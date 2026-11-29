@@ -42,14 +42,15 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
   （`reason` は `toc_stale`）を返す。SKILL は規模を利用者へ知らせ、呼び出し元に `index-docs`（機械取得の構築と[doc-db]の
   同期）の実行を求め、`--choice rebuild --target-file …` で `prepare` をやり直す。`--choice existing` は受け付けない。
   未構築は `initial_build_required`（対象指定が要る）、判定不能は障害である。再構築不要のとき、[doc-db]を同期して検索し、
-  `docdb_result` を返す（`documents` は[ToC]の検索結果と同じ形。`relevance` は `maybe` の固定）。同期・検索が接続できない (a)・
-  OpenAI の失敗 (b) になったときは、[ToC]へ切り替えて、`toc` の規則で続ける（`backend_switch` に通知）。ほかの失敗は障害である
+  `docdb_result` を返す（`documents` は[ToC]の検索結果と同じ形。`relevance` は `maybe` の固定）。同期・検索が
+  応答なし（1 回の再試行の後も）・OpenAI の失敗になったときは、切り替えず、止まって、`action` が `docdb_failed`（失敗の報告・
+  選択肢）の結果を返す（終了コード 0。利用者が選ぶ）。ほかの失敗は障害である
 - `toc`: [AI 生成フィールド]が未生成の文書（`toc_check` の `ai_unfilled`）があるとき、または、機械取得の情報は最新（再構築
   不要）なのに[AI 生成フィールド]が古い文書（`ai_needed`）があるときは、二択を示さず、`rebuild_required`（`reason` は
   `ai_fields_needed`）を返す（既存の[ToC]のままでは、検索できない・古い[AI 生成フィールド]を最新として検索するため）。それ以外は、
   現在のとおり（機械取得の情報が古いときは、[AI 生成フィールド]が古い文書があっても、二択を示す）
 
-結果（`prepare`・`collect`）は、`backend`・`forced`・`startup`・`backend_switch`（切り替えが無ければ `null`）を持つ。
+結果（`prepare`・`collect`）は、`backend`・`forced`・`startup`・`backend_switch`（利用者の選択による切り替えが無ければ `null`）を持つ。
 
 ## `query-worker` との受け渡し
 
@@ -575,14 +576,18 @@ def _docdb_documents(root: Path, toc_key: str):
     return listed, toc, paths, sections
 
 
-def _switch_to_toc(
-    decision, result: toc_check.TocCheck, outcome
-) -> "backend_select.Decision":
-    """[doc-db]の同期・検索が切り替えになったときの、[ToC]の判定を返す。影響（[AI 生成フィールド]が要る文書の件数）を添える。"""
-    switch = backend_select.Switch(
-        outcome.reason_code, outcome.cause, outcome.presumed
-    ).with_impact(result.ai_needed)
-    return decision.switched_to_toc(switch)
+def _docdb_failure(source) -> "backend_select.DocdbFailure":
+    """[doc-db]の同期・検索が止まったときの、失敗の報告を返す（切り替えない。利用者が選ぶ）。
+
+    `source` は、`docdb_sync.SyncOutcome` か `docdb_search.DocdbSearchError`（同じ項目を持つ）。
+    """
+    return backend_select.DocdbFailure(
+        source.reason_code,
+        source.cause,
+        presumed=source.presumed,
+        timed_out=source.timed_out,
+        retried=source.retried,
+    )
 
 
 def _prepare_docdb(
@@ -610,14 +615,8 @@ def _prepare_docdb(
     outcome = docdb_sync.run_sync(decision.client, root, result.toc_key, listed=listed)
     if outcome.status == docdb_sync.STATUS_FAILED:
         raise SearchError(outcome.errors)
-    if outcome.status == docdb_sync.STATUS_SWITCH:
-        return _prepare_toc(
-            root,
-            result,
-            task,
-            choice,
-            _switch_to_toc(decision, result, outcome).to_dict(),
-        )
+    if outcome.status == docdb_sync.STATUS_STOP:
+        return _docdb_failure(outcome).to_dict()
     try:
         found = docdb_search.search(
             decision.client,
@@ -630,10 +629,9 @@ def _prepare_docdb(
             met=outcome.contract_met,
         )
     except docdb_search.DocdbSearchError as exc:
-        if not exc.switch:
+        if not exc.stop:
             raise SearchError(exc.errors) from exc
-        switched = _switch_to_toc(decision, result, _SwitchCause(exc))
-        return _prepare_toc(root, result, task, choice, switched.to_dict())
+        return _docdb_failure(exc).to_dict()
     warnings = [] if outcome.contract_met else [docdb_contract.WARNING_CONTRACT_UNMET]
     return {
         **info,
@@ -651,15 +649,6 @@ def _prepare_docdb(
         "warnings": warnings,
         "precheck_status": result.status,
     }
-
-
-class _SwitchCause:
-    """`DocdbSearchError`（切り替え）を、同期の結果と同じ項目（`reason_code`・`cause`・`presumed`）で見せる。"""
-
-    def __init__(self, error: "docdb_search.DocdbSearchError"):
-        self.reason_code = error.reason_code
-        self.cause = error.cause
-        self.presumed = error.presumed
 
 
 def prepare(
@@ -689,6 +678,9 @@ def prepare(
             + [cause.describe() for cause in result.causes]
         )
     info = _backend_info(decision)
+    if decision is not None and decision.switch is not None:
+        # 利用者の選択で[ToC]へ切り替えたとき、通知の影響に、生成する文書の件数を添える（要件 FR-023）
+        info["backend_switch"] = decision.switch.with_impact(result.ai_needed).to_dict()
     if result.status == toc_check.STATUS_NOT_BUILT:
         return {
             **info,

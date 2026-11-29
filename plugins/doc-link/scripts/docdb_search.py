@@ -64,26 +64,30 @@ NOTICE_PATH = (
 
 
 class DocdbSearchError(Exception):
-    """検索を完了できない。`switch` が真のとき、[ToC]へ切り替える。
+    """検索を完了できない。`stop` が真のとき、切り替えず、止まって報告する（利用者が選ぶ）。
 
-    `reason_code`（`docdb_unreachable`・`docdb_openai_failed`）・`cause`（固定の語句）・`presumed`（原因が推定か）・
-    `errors`（障害のときの自然文）を持つ。
+    `reason_code`（`docdb_no_response`・`docdb_openai_failed`）・`cause`（固定の語句）・`presumed`（原因が推定か）・
+    `timed_out`・`retried`（応答なしのとき。待ち時間の超過か、再試行の後の失敗か）・`errors`（障害のときの自然文）を持つ。
     """
 
     def __init__(
         self,
         *,
-        switch: bool,
+        stop: bool,
         reason_code: str | None = None,
         cause: str | None = None,
         presumed: bool = False,
+        timed_out: bool = False,
+        retried: bool = False,
         errors: list[str] | None = None,
     ):
         super().__init__(cause or "; ".join(errors or []))
-        self.switch = switch
+        self.stop = stop
         self.reason_code = reason_code
         self.cause = cause
         self.presumed = presumed
+        self.timed_out = timed_out
+        self.retried = retried
         self.errors = errors or []
 
 
@@ -176,9 +180,11 @@ def search(
         response = client.query(key, series, task, MODE, top_n)
     except docdb_client.TransportError as exc:
         raise DocdbSearchError(
-            switch=True,
-            reason_code=docdb_sync.REASON_UNREACHABLE,
-            cause=f"検索の途中で接続が断たれた（{exc.detail}）",
+            stop=True,
+            reason_code=docdb_sync.REASON_NO_RESPONSE,
+            cause=f"検索の途中で応答が得られなかった（{exc.detail}）",
+            timed_out=exc.timed_out,
+            retried=exc.retried,
         ) from exc
     except docdb_client.ToolError as exc:
         kind, presumed = docdb_contract.classify_tool_error(
@@ -186,19 +192,19 @@ def search(
         )
         if kind == docdb_contract.KIND_OPENAI:
             raise DocdbSearchError(
-                switch=True,
+                stop=True,
                 reason_code=docdb_sync.REASON_OPENAI_FAILED,
                 cause=f"検索が OpenAI の失敗で失敗した（{exc.detail}）",
                 presumed=presumed,
             ) from exc
         raise DocdbSearchError(
-            switch=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
+            stop=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
         ) from exc
     except docdb_client.DocDbClientError as exc:
         raise DocdbSearchError(
-            switch=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
+            stop=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
         ) from exc
     try:
         return map_results(response, path_to_doc, paths, sections)
     except ValueError as exc:
-        raise DocdbSearchError(switch=False, errors=[str(exc)]) from exc
+        raise DocdbSearchError(stop=False, errors=[str(exc)]) from exc

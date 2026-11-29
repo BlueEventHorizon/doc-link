@@ -14,8 +14,9 @@ description: タスクに関連する文書を ToC（確定 ToC）から探し�
 検索前検査の script が、検索基盤（doc-db か ToC）を決める。決めるのは、設定ファイル（`.doc-link/config.json` の `backend`。`"auto"` か `"toc"`。無ければ `"auto"`）と、doc-db への接続の可否である。強制スイッチの呼び出しごとの指定（引数）は無い。`"auto"` のとき、doc-db に接続できなければ、script は doc-db を起動せずに止まる（手順 2 の `confirm_docdb_startup`）。利用者が許可したときだけ、doc-db を起動して再接続を試みる（停止・常駐化はしない）。
 
 - doc-db を使うとき: script が、doc-db を最新に同期して検索し、結果を返す（`query-worker` を使わない）。結果の `relevance` はすべて `maybe` で、doc-db の検索は上位の結果に限られる。文書が古ければ、二択を示さず、再構築してから検索する（手順 2 の `rebuild_required`）
-- ToC を使うとき（設定で強制、doc-db を使えず切り替えた、または利用者が今回は ToC で続けることを選んだ）: 現在のとおり、`query-worker` が文書を読んで検索する
-- 結果の `backend`・`backend_switch` を、呼び出し元へ返す。`backend_switch` が `null` でないときは、切り替えが起きている。その `notice` を、そのまま利用者へ伝える（理由・原因・影響・次の実行の扱いを、自分で書き足さない・言い換えて補わない）
+- ToC を使うとき（設定で強制、doc-db が未導入、または利用者が今回は ToC で続けることを選んだ）: 現在のとおり、`query-worker` が文書を読んで検索する
+- doc-db が導入済みで、同期・検索が失敗したとき（OpenAI の失敗、応答が得られない）: 自動で ToC へ切り替えない。止まって失敗を報告し、利用者が続け方を選ぶ（手順 2 の `docdb_failed`）
+- 結果の `backend`・`backend_switch` を、呼び出し元へ返す。`backend_switch` が `null` でないときは、利用者の選択で ToC へ切り替えている。その `notice` を、そのまま利用者へ伝える（理由・原因・影響・次の実行の扱いを、自分で書き足さない・言い換えて補わない）。`null` のとき（強制スイッチ、doc-db が未導入）は、通知しない
 
 ## 引数
 
@@ -39,7 +40,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/query_docs.py" prepare --project-ro
 ```
 
 - 終了コードが 0 のときは、標準出力の JSON の `action` に従う（手順 2）。`backend_switch` があれば、その `notice` を利用者へ伝える
-- 終了コードが 1 のときは、検索を停止し、標準出力の `errors` をそのまま呼び出し元へ返す。旧版（既存の ToC）で検索する選択肢を出さない。再構築後も一致しないときも同じである。設定ファイルを受理できないとき、doc-db の失敗（接続できない・OpenAI の失敗以外）も、ここである（切り替えない）
+- 終了コードが 1 のときは、検索を停止し、標準出力の `errors` をそのまま呼び出し元へ返す。旧版（既存の ToC）で検索する選択肢を出さない。再構築後も一致しないときも同じである。設定ファイルを受理できないとき、doc-db の再試行できない失敗（KEY の状態の異常など）も、ここである（切り替えない）
 
 ### 2. `action` で分ける
 
@@ -52,6 +53,11 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/query_docs.py" prepare --project-ro
 
 - 検索しない。返った `message`（起動できなかったこと・原因の分類・起動の command）を、そのまま利用者へ伝え、AskUserQuestion で「起動してやり直す」か「今回は ToC で続ける」かを確認する。原因を断定しない・自分で書き足さない
 - 「起動してやり直す」は、利用者が `command` で doc-db を起動した後に、`--docdb-startup` を付けずに `prepare` をやり直す。「今回は ToC で続ける」は、`options` の `argument` を付けて、やり直す
+
+`docdb_failed`（doc-db が導入済みで、同期・検索が失敗した。1 回再試行しても同じだった、または OpenAI の失敗である。切り替えていない）
+
+- 検索しない。返った `message`（失敗の分類・原因・再試行したか・不具合の可能性）を、そのまま利用者へ伝え、AskUserQuestion で `options` の「原因を直して、もう一度 doc-db で試す」か「今回は ToC で続ける」かを確認する。原因を断定しない・自分で書き足さない
+- 「もう一度 doc-db で試す」は、利用者が原因を直した後に、`--docdb-startup` を付けずに `prepare` をやり直す。「今回は ToC で続ける」は、`options` の `argument` を付けて、やり直す。選択を推測して決めない。利用者が選ばずに終えたときは、検索せずに終える。利用者に確認できない文脈では、自分で決めず、`message` と選択肢を呼び出し元へ返して終える
 
 `initial_build_required`（未構築）
 

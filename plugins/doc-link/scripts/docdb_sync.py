@@ -26,8 +26,8 @@ DES-011 §5、REQ-006 FR-024・AC-043（D-069）を実装する。入口 script 
 | `status`  | 意味                                                                                                            |
 | --------- | --------------------------------------------------------------------------------------------------------------- |
 | `synced`  | [doc-db]が一覧に一致した（S-03）                                                                                |
-| `switch`  | [ToC]へ切り替える。`reason_code` は `docdb_unreachable`（接続できない）か `docdb_openai_failed`（OpenAI の失敗） |
-| `failed`  | 障害。切り替えない（S-06）。`errors` に原因                                                                     |
+| `stop`    | 切り替えず、止まって報告する（利用者が選ぶ）。`reason_code` は `docdb_no_response`（応答なし。1 回の再試行の後も）か `docdb_openai_failed`（OpenAI の失敗） |
+| `failed`  | 障害。止まって、原因を返す（S-06）。`errors` に原因                                                             |
 
 `cause` は、通知の「原因」に載せてよい、固定の語句である。エラーの文言・HTTP の本文は載せない（要件 NFR-009）。
 """
@@ -43,10 +43,10 @@ import docdb_identity
 import state_store
 
 STATUS_SYNCED = "synced"
-STATUS_SWITCH = "switch"
+STATUS_STOP = "stop"
 STATUS_FAILED = "failed"
 
-REASON_UNREACHABLE = "docdb_unreachable"
+REASON_NO_RESPONSE = "docdb_no_response"
 REASON_OPENAI_FAILED = "docdb_openai_failed"
 
 #: 完了待ちの上限と間隔（秒）。TBD: 実測で決める値の暫定
@@ -75,6 +75,8 @@ class SyncOutcome:
     reason_code: str | None = None
     cause: str | None = None
     presumed: bool = False
+    timed_out: bool = False
+    retried: bool = False
     errors: list[str] = field(default_factory=list)
     counts: dict = field(default_factory=dict)
     contract_met: bool = False
@@ -122,9 +124,11 @@ def _from_exception(exc: docdb_client.DocDbClientError, listed: DocumentList):
     base = {"listed": listed.listed, "missing": listed.missing}
     if isinstance(exc, docdb_client.TransportError):
         return SyncOutcome(
-            STATUS_SWITCH,
-            reason_code=REASON_UNREACHABLE,
-            cause=f"同期の途中で接続が断たれた（{exc.detail}）",
+            STATUS_STOP,
+            reason_code=REASON_NO_RESPONSE,
+            cause=f"同期の途中で応答が得られなかった（{exc.detail}）",
+            timed_out=exc.timed_out,
+            retried=exc.retried,
             **base,
         )
     if isinstance(exc, docdb_client.ToolError):
@@ -132,7 +136,7 @@ def _from_exception(exc: docdb_client.DocDbClientError, listed: DocumentList):
         kind, _ = docdb_contract.classify_tool_error(exc.identifier, exc.code, True)
         if kind == docdb_contract.KIND_OPENAI:
             return SyncOutcome(
-                STATUS_SWITCH,
+                STATUS_STOP,
                 reason_code=REASON_OPENAI_FAILED,
                 cause=f"同期が OpenAI の失敗で失敗した（{exc.detail}）",
                 **base,
@@ -224,7 +228,7 @@ def run_sync(
             docdb_contract.classify_identifier(code) == docdb_contract.KIND_OPENAI
         ):
             return SyncOutcome(
-                STATUS_SWITCH,
+                STATUS_STOP,
                 reason_code=REASON_OPENAI_FAILED,
                 cause=f"同期のジョブが OpenAI の失敗で失敗した（{code}）",
                 **base,
@@ -246,7 +250,7 @@ def run_sync(
         return SyncOutcome(STATUS_SYNCED, **base)
     if kind == docdb_contract.KIND_OPENAI:
         return SyncOutcome(
-            STATUS_SWITCH,
+            STATUS_STOP,
             reason_code=REASON_OPENAI_FAILED,
             cause="同期での文書の Embedding が OpenAI の失敗で失敗した（"
             + "、".join(labels)

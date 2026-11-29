@@ -22,8 +22,10 @@
 `confirm_docdb_startup`（利用者に、起動してよいかを聞く）の結果を返す（終了コード 0。何も書き込まない）。利用者の回答は
 `--docdb-startup`（`start`＝起動してよい、`toc`＝今回は[ToC]で続ける）で渡して、`prepare` をやり直す。許可を得て起動した
 のに接続できなかったときは、切り替えずに `action` が `docdb_startup_failed`（起動できなかったこと・原因の分類・起動の
-command・選択肢）の結果を返す。実行ファイルが無い・[doc-db]の設定から `port` を得られないときは、許可を求めずに[ToC]へ切り替える。結果は、`backend`・`forced`・`startup`・`backend_switch`（切り替えが無ければ
-`null`。あれば `notice` に、AI が利用者へ伝える通知の文）を持つ。
+command・選択肢）の結果を返す。実行ファイルが無い・[doc-db]の設定から `port` を得られないとき（未導入）は、許可を求めず、何も知らせずに[ToC]で続ける。
+[doc-db]を使っている途中の失敗（応答なし・OpenAI の失敗）は、切り替えずに `action` が `docdb_failed`（失敗の報告・選択肢）の
+結果を返す（終了コード 0。利用者が選ぶ）。結果は、`backend`・`forced`・`startup`・`backend_switch`（利用者の選択による切り替えが
+無ければ `null`。あれば `notice` に、AI が利用者へ伝える通知の文）を持つ。
 
 ## 呼び出し方
 

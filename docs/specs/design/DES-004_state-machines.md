@@ -130,9 +130,9 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | S-06 | 開始／一覧確定／完了待ち | S-04・S-05 以外の失敗、完了待ちの超過                                        | 失敗                  | 切り替えず、止まって、原因を返す                                                                          |
 | S-07 | 開始                     | [確定 ToC]が無い                                                             | 失敗                  | 初回の構築が必要と返す（[REQ-004][req-004]。同期しない）                                                  |
 
-[des-009]: DES-009_verification.md "d35ff8247ac2 DLID-xmg0jcmep2h2"
+[des-009]: DES-009_verification.md "6647ced26a85 DLID-xmg0jcmep2h2"
 [des-008]: DES-008_content-rules.md "f28039845959 DLID-ywa6htx8vq09"
-[req-004]: ../requirement/REQ-004_search.md "3dee26a7c09a DLID-h96208rqr773"
+[req-004]: ../requirement/REQ-004_search.md "86f72a2c3b92 DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期-dlid-d7rhtwt0669r "d758ec647e5d DLID-d7rhtwt0669r"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m "3e5b0619aa70 DLID-89jss0ty2c7m"
@@ -144,5 +144,5 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 [req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-dlid-3mhrvbx44c87 "51b57b11c1e5 DLID-3mhrvbx44c87"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn "8e2a3ffce7fd DLID-dgcb7xq6remn"
+[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn "62320b5e9c61 DLID-dgcb7xq6remn"
 [des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72 "ff2404aedda3 DLID-2fn0zmfkgx72"

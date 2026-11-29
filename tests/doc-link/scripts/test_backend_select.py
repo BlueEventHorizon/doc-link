@@ -227,6 +227,19 @@ class SwitchTest(unittest.TestCase):
         self.assertIn("次の実行でも、doc-db を先に試す", notice)
         self.assertIn("config.json", notice)
 
+    def test_the_notice_points_at_config_backend_and_not_at_editing_the_file(self):
+        for reason in (
+            bs.REASON_UNREACHABLE,
+            bs.REASON_OPENAI_FAILED,
+            bs.REASON_STARTUP_DECLINED,
+        ):
+            with self.subTest(reason=reason):
+                notice = bs.Switch(reason, "c").notice
+                self.assertIn("`config-backend` で `toc` を設定する", notice)
+                self.assertIn("設定ファイルは `.doc-link/config.json`", notice)
+                self.assertNotIn("書式", notice)
+                self.assertNotIn('`backend` を `"toc"` にする', notice)
+
     def test_a_presumed_cause_is_marked(self):
         notice = bs.Switch(bs.REASON_OPENAI_FAILED, "c", presumed=True).notice
         self.assertIn("推定", notice)

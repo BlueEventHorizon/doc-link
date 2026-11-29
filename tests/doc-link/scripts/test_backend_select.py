@@ -168,6 +168,50 @@ class DecideTest(unittest.TestCase):
         self.assertIsNone(data["backend_switch"])
 
 
+class NeverWritesConfigTest(unittest.TestCase):
+    """基盤の判定と自動切り替えは、設定ファイルを書かない（FR-029・AC-050）。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def snapshot(self):
+        return {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in sorted(self.root.rglob("*"))
+            if p.is_file()
+        }
+
+    def put_config(self, data):
+        path = backend_config.config_path(self.root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def test_no_decision_path_creates_or_changes_the_config_file(self):
+        results = {
+            "available": available(),
+            "started": available("succeeded"),
+            "unreachable (switch to ToC)": unavailable(),
+            "startup required (stop to ask)": startup_required(),
+        }
+        for config in (None, b'{"backend": "auto"}', b'{"backend": "toc"}', b"{}"):
+            for name, result in results.items():
+                for answer in (None, "start", "toc"):
+                    with self.subTest(config=config, result=name, answer=answer):
+                        if config is not None:
+                            self.put_config(config)
+                        before = self.snapshot()
+                        bs.decide(
+                            self.root,
+                            lambda allow_startup=False, result=result: result,
+                            startup=answer,
+                        )
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertFalse((self.root / ".temp").exists())
+                        backend_config.config_path(self.root).unlink(missing_ok=True)
+
+
 class SwitchTest(unittest.TestCase):
     def test_the_notice_names_the_switch_reason_cause_impact_and_next_run(self):
         switch = bs.Switch(

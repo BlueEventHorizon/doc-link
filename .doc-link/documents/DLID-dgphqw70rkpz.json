@@ -1,5 +1,5 @@
 {
-  "applied_hash": "14efa6bf536a5a3ff275df915fce179fb3b1f652d432e6c8ff9fb2f6f145be0e",
+  "applied_hash": "743315289d36b8d6911c10a9e832a864f2caad8bd0de77c100ff96f0f4b557de",
   "content_hash": "14efa6bf536a5a3ff275df915fce179fb3b1f652d432e6c8ff9fb2f6f145be0e",
   "doc_link_id": "DLID-dgphqw70rkpz",
   "keywords": [
@@ -359,6 +359,12 @@
   ],
   "sections": [
     {
+      "content_hash": "07d50bf40a6a7b407a5c403d2eb9529f6da79aa74ed9187d18cb97724f5ad446",
+      "heading": "4. 必要情報の取得と候補確定",
+      "position": 5,
+      "section_id": "DLID-dfsegbf7p2q9"
+    },
+    {
       "content_hash": "2ff63793a51ec50b0d4fbc86dbd95bec12a26465699e1be1d65a09e4f7fe51ae",
       "heading": "2. 対象確定・ID 確認と DLID 付与",
       "position": 2,
@@ -377,16 +383,10 @@
       "section_id": "DLID-racs51864j70"
     },
     {
-      "content_hash": "4ec0ab1e3198d9b2a335ce92a3b27468497fb27b19f93b87ec2750e1e429f1be",
+      "content_hash": "a7cd9f1791a03a1c6a4382848831add71a13af80f53859768df5f1e76d21d560",
       "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
       "position": 0,
       "section_id": "DLID-yhb7552z92k6"
-    },
-    {
-      "content_hash": "5c3d928a1d6fe2a87eaad38c81139e1febdecc0c401e355a9318e9e119e0186c",
-      "heading": "4. 必要情報の取得と候補確定",
-      "position": 5,
-      "section_id": "DLID-dfsegbf7p2q9"
     },
     {
       "content_hash": "de8d1c751377ebb30d0d85fd23c6488f31be3843764f11322607aa0cbb4669cc",

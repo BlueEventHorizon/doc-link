@@ -1,5 +1,5 @@
 {
-  "applied_hash": "f9a04bdd7b0a6006c2dac1e9518dff4d2e0dc0fe39099ae3391d58df048c0ac2",
+  "applied_hash": "62a87ed2554407c81fa8b677af3b1fbfce6550ee4d7c70a843b62fe9d38e0057",
   "content_hash": "8c2f79e8daaaa71535a3cd548a162df75742608e67e7520644b181059427f936",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
@@ -341,6 +341,20 @@
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-fa8b68px7c38"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-011_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 52,
+      "recorded_content_hash": "8e2a3ffce7fd",
+      "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dwtbdwda6d0e",
+      "target_section_id": "DLID-dgcb7xq6remn"
     },
     {
       "check": {
@@ -751,10 +765,10 @@
   ],
   "sections": [
     {
-      "content_hash": "03a7011862188a3e6c2a8967a01bd55fb2db36dd762ee762bbfd2e01dcc98068",
-      "heading": "3. SKILL ごとのシーケンス",
-      "position": 5,
-      "section_id": "DLID-av4127n5ws5j"
+      "content_hash": "0a759647d76467c370afbf7fb4326f4d7dfbd96add01d0fc921d3bcc3423db96",
+      "heading": "1. 構成",
+      "position": 1,
+      "section_id": "DLID-154xfxg7rkzy"
     },
     {
       "content_hash": "1163ed673db60a67e3137f015ad55eeb880cd024502c374fa31737256c67eb37",
@@ -769,10 +783,10 @@
       "section_id": "DLID-sxtd5pf1atkb"
     },
     {
-      "content_hash": "21a2d88426f672671ef63a3091932886a991a0a092f148d64f4f7b531455328c",
-      "heading": "1. 構成",
-      "position": 1,
-      "section_id": "DLID-154xfxg7rkzy"
+      "content_hash": "186377411cd2af1a720602d1d5300f63978aec6976addac222e537f9652d203e",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
     },
     {
       "content_hash": "2a340a63448037029dde17d073be55239c608bd9e848e95709c35e12025562e7",
@@ -781,16 +795,22 @@
       "section_id": "DLID-ytajmhsv2p1t"
     },
     {
+      "content_hash": "2cc98b66fb56c73f53d34451f64cf787a258a7cb25dc1f726673c555d2c3137b",
+      "heading": "3. SKILL ごとのシーケンス",
+      "position": 5,
+      "section_id": "DLID-av4127n5ws5j"
+    },
+    {
+      "content_hash": "327ea9072010f040e837d981acc8b5f0ddc6d1157cf74b2c67d5ede712c498cd",
+      "heading": "1.1 操作と照会の SKILL の責務",
+      "position": 2,
+      "section_id": "DLID-qd4t2gvpvqfw"
+    },
+    {
       "content_hash": "3c33f06a03d8648dc7fc82f2fc6e70d7c9c6c2eb67eda41451fa3e6126eb2542",
       "heading": "3.6 check-toc",
       "position": 11,
       "section_id": "DLID-20xt1fpqm1k7"
-    },
-    {
-      "content_hash": "3c73d47582bb4fe8d6ea401f50d0d4790602985f0293ac1bc7551f20b81674b4",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
     },
     {
       "content_hash": "5e1090175f42158b5e7f1510b082ea07925f9efc8225fd47634849eb12d25991",
@@ -811,16 +831,16 @@
       "section_id": "DLID-venmkyh8532z"
     },
     {
-      "content_hash": "8a21ae9e17724bcd2323d28725f7263e7be17c27507ea6eaba3f2b288df53bab",
+      "content_hash": "7ba6f58c9dcee5a934eb156e2b83dda43c00aae7635a878e496dedab645ffb84",
       "heading": "3.2 index-docs",
       "position": 7,
       "section_id": "DLID-ryhengxjsv39"
     },
     {
-      "content_hash": "9fbd816be96ca3f9e4227ac13303f8c1f1938bd314712f4de5b68080b5a69219",
-      "heading": "1.1 操作と照会の SKILL の責務",
-      "position": 2,
-      "section_id": "DLID-qd4t2gvpvqfw"
+      "content_hash": "b4cf02fdb47d70e87e4c81150d9087d4047a5d898f5aa6c4a06802d78997b26f",
+      "heading": "3.3 query-docs",
+      "position": 8,
+      "section_id": "DLID-88bfc282eve1"
     },
     {
       "content_hash": "ca66de9e8025fb94c1daea4cfb210435e2f07eccd41044cf159e9dcd97b01e06",
@@ -845,12 +865,6 @@
       "heading": "3.7 check-impact",
       "position": 12,
       "section_id": "DLID-1nny3y551m4v"
-    },
-    {
-      "content_hash": "fd5652c5e38dcb09793ea245f28993dc649c1c39ec54d6d8df7a9f187ec36434",
-      "heading": "3.3 query-docs",
-      "position": 8,
-      "section_id": "DLID-88bfc282eve1"
     }
   ],
   "summary": [

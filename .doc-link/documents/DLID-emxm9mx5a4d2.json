@@ -1,5 +1,5 @@
 {
-  "applied_hash": "02d674ec1fb7d9ac8e3aa3d7a342f270e7fc7e8d0cc48bba0cf90710e4826ccd",
+  "applied_hash": "c2174aff30d365cd410fd9223220e50b7584a87c37bbd9c08cbcbca7960c5821",
   "content_hash": "0877573e25b209d1e337f17704fb9ba04bf97264e017ebbefa341f78507279af",
   "doc_link_id": "DLID-emxm9mx5a4d2",
   "keywords": [
@@ -149,16 +149,10 @@
   ],
   "sections": [
     {
-      "content_hash": "03bf992f12bb9c5b2373780fc3f4e7c3aa4e4f463adb1ca9d433846a816a30da",
-      "heading": "AC-039 OpenAI の失敗での自動切り替え",
-      "position": 20,
-      "section_id": "DLID-1g954jhz9wwv"
-    },
-    {
-      "content_hash": "1078cd21680e1c9b156cdcc3f558c08a4f67845c55a17645aebc08d9e235753f",
-      "heading": "AC-049 エラーの識別子による分類",
-      "position": 30,
-      "section_id": "DLID-ccq2cdrv3p11"
+      "content_hash": "00a7a47d57a2345966362b45772db8b9d76a3e6918ed772c2b4221797386f059",
+      "heading": "AC-042 [ToC]で続けるときの通知",
+      "position": 23,
+      "section_id": "DLID-4ym355hx2w8b"
     },
     {
       "content_hash": "145f177174780859854f4e957bad82cbb284afc4c7af8c07f8d2f8d3147c80fb",
@@ -167,22 +161,16 @@
       "section_id": "DLID-rdjxpkgzdx06"
     },
     {
-      "content_hash": "1e40c8b76414641416b823476c433736cdf0f8fd6c9be9cd4ab1f19acc909ebd",
-      "heading": "FR-023 切り替えの通知",
-      "position": 7,
-      "section_id": "DLID-teevqc3s1v6d"
+      "content_hash": "185183696da70904185c8e9717db14ec0fe6690c960c0df8daa36a321710ea54",
+      "heading": "FR-028 [doc-db]に求める契約",
+      "position": 12,
+      "section_id": "DLID-w17kedmxgr9s"
     },
     {
       "content_hash": "1ee742ef395376352daaee0567bdbacc35c7c6183e416bdd4ab424a46a8bea97",
       "heading": "AC-041 切り替え後の構築",
       "position": 22,
       "section_id": "DLID-eneb4zh60v0y"
-    },
-    {
-      "content_hash": "1f256b6b4d5f7b9e20a87569139efa25404d3b81b9f03dffb69bc942f2b0e97d",
-      "heading": "18. 検索基盤の切り替え",
-      "position": 1,
-      "section_id": "DLID-06wcf22rjcdy"
     },
     {
       "content_hash": "2129d12505fb75ac30083af838fe8897c6acb6bdebf656bbb7e32d98522b916c",
@@ -197,28 +185,46 @@
       "section_id": "DLID-k98mg8v33290"
     },
     {
+      "content_hash": "27e7e0f40f933d88e26ecfe628e391d816e9081f734b8fdfe082b3bfcff2b609",
+      "heading": "FR-023 [ToC]で続けるときの通知",
+      "position": 7,
+      "section_id": "DLID-teevqc3s1v6d"
+    },
+    {
       "content_hash": "2bced3b9cd6043fd6da2158827fdc98b7f96e95aebe7fab10b95d213da6d46d9",
       "heading": "AC-047 [doc-db]の起動",
       "position": 28,
       "section_id": "DLID-8024x7917dj0"
     },
     {
-      "content_hash": "4393528971aa405f324c6bb6e84b04b403634e85ff9c9737aeff0fd77b2c89c9",
-      "heading": "FR-021 自動切り替え",
-      "position": 5,
-      "section_id": "DLID-p310fey990k1"
+      "content_hash": "35dd62660bd4fab6865d6ed9af2580c5f13eb3a2ca11ed84b20f04fec3ff1204",
+      "heading": "AC-049 エラーの識別子による分類",
+      "position": 30,
+      "section_id": "DLID-ccq2cdrv3p11"
     },
     {
-      "content_hash": "4e0a5757fccde494b0db6152fb38b6d9ca13aef9572d017076eb1ad50b7820a8",
-      "heading": "AC-040 ほかの失敗では切り替えない",
-      "position": 21,
-      "section_id": "DLID-527hbjx06rxq"
+      "content_hash": "48010f11dd300e234517cb971797e675eaa066f39bf5862ce7c37f9c08c311d7",
+      "heading": "AC-050 [強制スイッチ]の設定の読み書き",
+      "position": 31,
+      "section_id": "DLID-w5by9qqq3a04"
     },
     {
-      "content_hash": "633cdbe6da459c20d7ff0a06ae93b70aab0568a63c68f93d925de2fc0a0f331b",
-      "heading": "FR-029 [強制スイッチ]の設定の読み書き",
-      "position": 13,
-      "section_id": "DLID-xynjbv7vfa57"
+      "content_hash": "5fb195cc0983eb09bdb563a356eaf12b7b4a8e298fae285a2a042af945c2f5be",
+      "heading": "18. 検索基盤の切り替え",
+      "position": 1,
+      "section_id": "DLID-06wcf22rjcdy"
+    },
+    {
+      "content_hash": "6d61ec022b431e4ae7b10eb4a5bc9ef20fc3baacfff17471f7666afd859af58a",
+      "heading": "FR-020 強制スイッチ",
+      "position": 4,
+      "section_id": "DLID-5xay6r1be1c5"
+    },
+    {
+      "content_hash": "7107da5bd549fc82389822adecabe93b7df0ba8ce6b0a75a0c9462403ca4aa83",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
     },
     {
       "content_hash": "760a181cc3be223eb05d495d595b685fee47223323d13d32363b9c0833055cc1",
@@ -245,10 +251,10 @@
       "section_id": "DLID-72q4mf9scrp3"
     },
     {
-      "content_hash": "838058f5dbb7a94054d6284476b5bc75b36f6db878e61674f9ea263dc3cb5a64",
-      "heading": "受け入れ条件",
-      "position": 16,
-      "section_id": "DLID-qtt85m1q17zf"
+      "content_hash": "9964738fcf2b1004de2bdef216c3036e88a2b8ff42eabe2fb387f0f32c13278a",
+      "heading": "AC-038 未導入のとき、起動を断ったとき",
+      "position": 19,
+      "section_id": "DLID-x1h8562xa7ta"
     },
     {
       "content_hash": "9b77fab7632b8901c6c4dfb10c6fcf3ad92ecfe7fcf0a7fe5bb723d24bb61c1b",
@@ -257,16 +263,28 @@
       "section_id": "DLID-mc29rz833cbk"
     },
     {
-      "content_hash": "b02512154459442743ab981ffa8c39f6e62a5f535c0f0e5cf85d21236a567c8c",
-      "heading": "AC-050 [強制スイッチ]の設定の読み書き",
-      "position": 31,
-      "section_id": "DLID-w5by9qqq3a04"
+      "content_hash": "9eb5c025a2a66e28b9cb9f6403b013ac6c9ee61cb2bde8fcc7db9160812e811d",
+      "heading": "AC-051 応答が得られない失敗の再試行と報告",
+      "position": 32,
+      "section_id": "DLID-sn5s2mrsjhpx"
     },
     {
-      "content_hash": "b4c4333b3161538fe321de29de18c98d44b8193041b6ab3e1b368a1d04bc000d",
-      "heading": "AC-042 切り替えの通知",
-      "position": 23,
-      "section_id": "DLID-4ym355hx2w8b"
+      "content_hash": "a862c118d34958d12a3d401314866962f3b85dc85ddbb01d10a681d163e2593d",
+      "heading": "AC-040 再試行できない失敗の扱い",
+      "position": 21,
+      "section_id": "DLID-527hbjx06rxq"
+    },
+    {
+      "content_hash": "b2c0d54beb32996596204e77e042310de5f42f88bd928ee80d3dd4ab8f1f4a6b",
+      "heading": "FR-027 [doc-db]の起動",
+      "position": 11,
+      "section_id": "DLID-tmyfwg26n6ss"
+    },
+    {
+      "content_hash": "b7102f8d53788b4fedb455962ddaf4df76f88fc122c50e4a9dc01aa478d04075",
+      "heading": "18.9 既存の要件との関係",
+      "position": 15,
+      "section_id": "DLID-cxeygdg5k5f5"
     },
     {
       "content_hash": "b8162d74055393b65139180e7a74e2efe366d43737b5b593e2a19f079f0d8ae2",
@@ -275,28 +293,28 @@
       "section_id": "DLID-j3azdgm64pqp"
     },
     {
+      "content_hash": "c61c618d5c5399c3bb2e85eb282028ca67a8f5f4b344931b92ae09e16eb30de9",
+      "heading": "FR-021 [doc-db]が使えないときの扱い",
+      "position": 5,
+      "section_id": "DLID-p310fey990k1"
+    },
+    {
+      "content_hash": "cafb2beb44453e58f6e672a1a6608f8e41188b2a4014f72d8243c1e41d114ea8",
+      "heading": "FR-029 [強制スイッチ]の設定の読み書き",
+      "position": 13,
+      "section_id": "DLID-xynjbv7vfa57"
+    },
+    {
       "content_hash": "cb1831b4fcf50300e4869073c0874c76cfc336abdec1f3da0b1520ce6d2cbd58",
       "heading": "FR-019 検索基盤の既定",
       "position": 3,
       "section_id": "DLID-qxmk354vw8v5"
     },
     {
-      "content_hash": "cd8f7f0c67e87d19b9a127162aa0eb251791c74f127578f5e5e4bde91552a016",
-      "heading": "FR-028 [doc-db]に求める契約",
-      "position": 12,
-      "section_id": "DLID-w17kedmxgr9s"
-    },
-    {
-      "content_hash": "dab175b2be87582111e77909cbfc8e695b0ed87edf5a86cb364affb1f17a4d9d",
-      "heading": "FR-020 強制スイッチ",
-      "position": 4,
-      "section_id": "DLID-5xay6r1be1c5"
-    },
-    {
-      "content_hash": "e108caf2a31943650bb41d7ff55f2afb4cd3ec2f6170760415df124f532d4e02",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
+      "content_hash": "e618fa6a43f6f4436755e51e5a96ee493b354a00e1e4c9bd0843bd1f20a01675",
+      "heading": "AC-039 OpenAI の失敗の報告",
+      "position": 20,
+      "section_id": "DLID-1g954jhz9wwv"
     },
     {
       "content_hash": "e761c9eb19aa7383ba62f84c584cc6b09db120df9d0afa1fb1176d497075b197",
@@ -311,28 +329,16 @@
       "section_id": "DLID-1njz3jgag0k6"
     },
     {
-      "content_hash": "e92236c586d48afe600b769eef01f80b5f0f53b58b56beee9b1c41d4ea5f55ab",
-      "heading": "FR-027 [doc-db]の起動",
-      "position": 11,
-      "section_id": "DLID-tmyfwg26n6ss"
-    },
-    {
-      "content_hash": "eca90d78f3da10bc3522eb2907b48aed4f1ed7a8179f9d13927c114fece4cff6",
-      "heading": "AC-038 接続できないときの切り替え",
-      "position": 19,
-      "section_id": "DLID-x1h8562xa7ta"
-    },
-    {
       "content_hash": "ef397ff9cc1729e70ec6211226b8ef666a28f8a71f6e883dd5d28e7cdc6b25d3",
       "heading": "FR-025 [doc-db]を使うときの検索結果",
       "position": 9,
       "section_id": "DLID-j457th355zzz"
     },
     {
-      "content_hash": "f4ba849ed85bf9b8ec1cc18e207fc95866cfd4528e292099acfd2d9b9d6e41f7",
-      "heading": "18.9 既存の要件との関係",
-      "position": 15,
-      "section_id": "DLID-cxeygdg5k5f5"
+      "content_hash": "f928106cd859ff0ff0cd7bb5987b9671ab4892449aeb141c9ebfc32a2d0f4260",
+      "heading": "受け入れ条件",
+      "position": 16,
+      "section_id": "DLID-qtt85m1q17zf"
     },
     {
       "content_hash": "fa49f64cd8d82713342f308c495cd4e0a73271ba3dcab28c830bbb85ef0c0146",

@@ -81,6 +81,28 @@ class SkillMdTest(unittest.TestCase):
                 self.assertIn(needle, self.body)
         self.assertIn("旧版（既存の ToC）で検索する選択肢を出さない", self.body)
 
+    def test_reports_a_doc_db_failure_and_lets_the_user_choose_without_switching(self):
+        # FR-021: 導入済みの doc-db の失敗は、自動で切り替えず、止まって報告し、利用者が選ぶ
+        self.assertIn("`docdb_failed`", self.body)
+        section = self.body[self.body.index("`docdb_failed`（") :]
+        section = section[: section.index("`initial_build_required`")]
+        for needle in (
+            "検索しない",
+            "そのまま利用者へ伝え",
+            "AskUserQuestion",
+            "原因を断定しない",
+            "選択を推測して決めない",
+            "もう一度 doc-db で試す",
+            "今回は ToC で続ける",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, section)
+
+    def test_does_not_say_that_the_skill_switches_to_toc_by_itself(self):
+        self.assertNotIn("doc-db を使えず切り替えた", self.body)
+        self.assertIn("自動で ToC へ切り替えない", self.body)
+        self.assertIn("未導入", self.body)
+
     def test_does_not_define_the_meaning_of_exit_code_1(self):
         # 1 は区別のないエラー。理由は script の表が持ち、SKILL は行動だけを書く
         self.assertNotIn("終了コードが 1 のときは、判定不能", self.body)

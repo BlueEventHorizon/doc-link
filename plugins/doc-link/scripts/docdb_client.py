@@ -60,7 +60,17 @@ class PortUnavailable(DocDbClientError):
 
 
 class TransportError(DocDbClientError):
-    """接続そのものを確立できなかった（未起動・接続の拒否・待ち時間の超過）。接続できない (a) の根拠になる。"""
+    """応答が得られなかった（未起動・接続の拒否・接続の断・待ち時間の超過）。
+
+    `timed_out` は、待ち時間を超過したか。`retried` は、1 回の再試行の後も失敗したか（要件 FR-021）。
+    """
+
+    def __init__(
+        self, message: str, detail: str | None = None, timed_out: bool = False
+    ):
+        super().__init__(message, detail)
+        self.timed_out = timed_out
+        self.retried = False
 
 
 class HttpError(DocDbClientError):
@@ -214,8 +224,11 @@ def post_json_rpc(
             body = ""
         raise HttpError(exc.code, body, url) from exc
     except (urllib.error.URLError, OSError) as exc:
+        reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
         raise TransportError(
-            "doc-db に接続できない", f"TransportError（{type(exc).__name__}）"
+            "doc-db に接続できない",
+            f"TransportError（{type(exc).__name__}）",
+            timed_out=isinstance(reason, TimeoutError),
         ) from exc
     if not raw:
         return None, headers
@@ -279,7 +292,16 @@ class Client:
         """`tools/call` を発行し、tool の応答の本文（dict）を返す。エラーは `ToolError`。"""
         if not self._initialized:
             self.initialize()
-        response = self._call_once(name, arguments)
+        try:
+            response = self._call_once(name, arguments)
+        except TransportError:
+            # 応答が得られない失敗・接続の断は、再試行できる。1 回だけやり直す（要件 FR-021）。
+            # 検索・状態の取得は読み取りで、同期の投入は同じ一覧を渡すと冪等なので、結果は変わらない
+            try:
+                response = self._call_once(name, arguments)
+            except TransportError as exc:
+                exc.retried = True
+                raise
         if response is None:
             raise ProtocolError(
                 f"tools/call({name}) が空の応答を返した", "ProtocolError: 応答が空"

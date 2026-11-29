@@ -4,7 +4,9 @@ import json
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
@@ -258,6 +260,140 @@ class ClientTest(unittest.TestCase):
     def test_transport_errors_propagate_as_connection_failures(self):
         client, _ = self.client([docdb_client.TransportError("x")])
         self.assertRaises(docdb_client.TransportError, client.initialize)
+
+
+class RetryTest(unittest.TestCase):
+    """応答が得られない失敗・接続の断は、1 回だけ再試行する（FR-021・AC-051）。"""
+
+    def client(self, replies):
+        transport = FakeTransport(replies)
+        return docdb_client.Client(58080, timeout=5, transport=transport), transport
+
+    def timeout(self):
+        return docdb_client.TransportError(
+            "x", "TransportError（TimeoutError）", timed_out=True
+        )
+
+    def dropped(self):
+        return docdb_client.TransportError(
+            "x", "TransportError（ConnectionResetError）"
+        )
+
+    def tool_calls(self, transport):
+        return [c[1] for c in transport.calls if c[1].get("method") == "tools/call"]
+
+    def test_a_timeout_that_succeeds_on_the_retry_is_not_reported(self):
+        client, transport = self.client(
+            [INIT, ACK, self.timeout(), tool_result({"results": []})]
+        )
+        self.assertEqual(client.query("K", "S", "t", "all", 1), {"results": []})
+        self.assertEqual(len(self.tool_calls(transport)), 2)
+
+    def test_a_dropped_connection_that_succeeds_on_the_retry_is_not_reported(self):
+        client, transport = self.client(
+            [INIT, ACK, self.dropped(), tool_result({"results": []})]
+        )
+        self.assertEqual(client.query("K", "S", "t", "all", 1), {"results": []})
+        self.assertEqual(len(self.tool_calls(transport)), 2)
+
+    def test_a_failure_that_repeats_is_raised_after_exactly_one_retry(self):
+        client, transport = self.client([INIT, ACK, self.timeout(), self.timeout()])
+        with self.assertRaises(docdb_client.TransportError) as raised:
+            client.query("K", "S", "t", "all", 1)
+        self.assertTrue(raised.exception.retried)
+        self.assertTrue(raised.exception.timed_out)
+        self.assertEqual(len(self.tool_calls(transport)), 2)
+
+    def test_the_retry_records_whether_the_last_failure_was_a_timeout(self):
+        client, _ = self.client([INIT, ACK, self.timeout(), self.dropped()])
+        with self.assertRaises(docdb_client.TransportError) as raised:
+            client.query("K", "S", "t", "all", 1)
+        self.assertTrue(raised.exception.retried)
+        self.assertFalse(raised.exception.timed_out)
+
+    def test_the_retry_sends_the_same_request(self):
+        client, transport = self.client([INIT, ACK, self.timeout(), self.timeout()])
+        with self.assertRaises(docdb_client.TransportError):
+            client.sync_documents("K", "S", [{"path": "a.md", "local_path": "/a.md"}])
+        first, second = self.tool_calls(transport)
+        self.assertEqual(first["params"], second["params"])
+
+    def test_sync_and_status_calls_are_retried_too(self):
+        client, transport = self.client(
+            [
+                INIT,
+                ACK,
+                self.timeout(),
+                tool_result({"job_id": "J"}),
+                self.dropped(),
+                tool_result({"status": "done"}),
+            ]
+        )
+        self.assertEqual(client.sync_documents("K", "S", []), {"job_id": "J"})
+        self.assertEqual(client.get_sync_status("J"), {"status": "done"})
+        self.assertEqual(len(self.tool_calls(transport)), 4)
+
+    def test_errors_the_server_returned_are_not_retried(self):
+        error = (
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "error": {
+                    "code": -32603,
+                    "message": "m",
+                    "data": {"code": "EMBEDDING_FAILED"},
+                },
+            },
+            {},
+        )
+        client, transport = self.client([INIT, ACK, error])
+        with self.assertRaises(docdb_client.ToolError):
+            client.query("K", "S", "t", "all", 1)
+        self.assertEqual(len(self.tool_calls(transport)), 1)
+
+    def test_the_connection_check_is_not_retried(self):
+        client, transport = self.client([self.timeout()])
+        with self.assertRaises(docdb_client.TransportError) as raised:
+            client.initialize()
+        self.assertFalse(raised.exception.retried)
+        self.assertEqual(len(transport.calls), 1)
+
+
+class TimedOutTest(unittest.TestCase):
+    """待ち時間の超過と、そのほかの通信の失敗を、見分ける。"""
+
+    def failure(self, error):
+        with mock.patch("urllib.request.urlopen", side_effect=error):
+            with self.assertRaises(docdb_client.TransportError) as raised:
+                docdb_client.post_json_rpc(
+                    "http://localhost:1/mcp",
+                    {"jsonrpc": "2.0", "id": 1, "method": "x"},
+                    None,
+                    1,
+                )
+        return raised.exception
+
+    def test_a_read_timeout_is_a_timeout(self):
+        self.assertTrue(self.failure(TimeoutError()).timed_out)
+
+    def test_a_connect_timeout_wrapped_by_urllib_is_a_timeout(self):
+        self.assertTrue(self.failure(urllib.error.URLError(TimeoutError())).timed_out)
+
+    def test_a_refused_or_reset_connection_is_not_a_timeout(self):
+        for error in (
+            urllib.error.URLError(ConnectionRefusedError()),
+            ConnectionResetError(),
+        ):
+            with self.subTest(error=type(error).__name__):
+                exc = self.failure(error)
+                self.assertFalse(exc.timed_out)
+                self.assertFalse(exc.retried)
+
+    def test_the_detail_carries_the_class_name_only(self):
+        self.assertEqual(
+            self.failure(TimeoutError("secret detail")).detail,
+            "TransportError（TimeoutError）",
+        )
 
 
 if __name__ == "__main__":

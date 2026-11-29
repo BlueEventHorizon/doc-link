@@ -1,5 +1,5 @@
 {
-  "applied_hash": "4f0d4538c864fc7bc6d8f3a1c60d5bbd3c1af4586de289df9ef80fccbb425c4b",
+  "applied_hash": "fbeaee0fc08b8379f119b9ce7d9ccf199ba2634d120d2d888c9fe45899c1477a",
   "content_hash": "4f0d4538c864fc7bc6d8f3a1c60d5bbd3c1af4586de289df9ef80fccbb425c4b",
   "doc_link_id": "DLID-3f92k3tz4rew",
   "keywords": [
@@ -47,6 +47,34 @@
       "source_section_id": null,
       "target_doc_id": "DLID-xmg0jcmep2h2",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-011_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 14,
+      "recorded_content_hash": "8e2a3ffce7fd",
+      "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dwtbdwda6d0e",
+      "target_section_id": "DLID-dgcb7xq6remn"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-011_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 15,
+      "recorded_content_hash": "ff2404aedda3",
+      "recorded_path": "DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dwtbdwda6d0e",
+      "target_section_id": "DLID-2fn0zmfkgx72"
     },
     {
       "check": {
@@ -219,6 +247,12 @@
   ],
   "sections": [
     {
+      "content_hash": "0f19b5e4610576df50b81bc3913d4cbf2898da21c70aa6b319dd7f35d7402c92",
+      "heading": "6. [doc-db]の同期の実行",
+      "position": 6,
+      "section_id": "DLID-qxveh3z6rq85"
+    },
+    {
       "content_hash": "28c6e80a0d94d023ef33b68d5397c0d6c99947a534b51dc2f7e2cacdee014db1",
       "heading": "2. [確定 ToC]",
       "position": 2,
@@ -231,22 +265,10 @@
       "section_id": "DLID-evgp45p8prf7"
     },
     {
-      "content_hash": "76fbd642d465fa4b17c44fbb0d9fe5d6f22a188fd6a5d1b8226cf01aa7fb417f",
-      "heading": "DES-004 状態モデルと許可遷移",
-      "position": 0,
-      "section_id": "DLID-h1mqw7dj0w2a"
-    },
-    {
       "content_hash": "882316ac4f9c8c65dc9ff1447ddd6f5b2177ab4c83d0163579db6bb31ff332fc",
       "heading": "1. 状態の分離と規範",
       "position": 1,
       "section_id": "DLID-avhjbcr0q865"
-    },
-    {
-      "content_hash": "a0d91293f3ddc6a30fad50c431810c66b53a089bd008c1d7394f278d33024691",
-      "heading": "6. [doc-db]の同期の実行",
-      "position": 6,
-      "section_id": "DLID-qxveh3z6rq85"
     },
     {
       "content_hash": "b4acd74a8f1456aad8aa49d38d2c7370b50b027fec57bf149f47f76951feb09c",
@@ -259,6 +281,12 @@
       "heading": "4. 検査結果と鮮度",
       "position": 4,
       "section_id": "DLID-dq5y0vdrzhbk"
+    },
+    {
+      "content_hash": "ee6deb7530c96bc176a041b8362713040f9528f37eb80e42a3a902ba88f496e6",
+      "heading": "DES-004 状態モデルと許可遷移",
+      "position": 0,
+      "section_id": "DLID-h1mqw7dj0w2a"
     }
   ],
   "summary": [

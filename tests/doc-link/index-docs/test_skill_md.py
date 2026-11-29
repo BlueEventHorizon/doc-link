@@ -75,6 +75,30 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("ScheduleWakeup", self.body)
         self.assertIn("待たない", self.body)
 
+    def test_reports_a_doc_db_failure_and_lets_the_user_choose_without_switching(self):
+        # FR-021: 導入済みの doc-db の同期の失敗は、自動で切り替えず、止まって報告し、利用者が選ぶ
+        section = self.body[self.body.index("- `action` が `docdb_failed` のとき") :]
+        section = section[: section.index("- 終了コードが 3 のときは")]
+        for needle in (
+            "そのまま利用者へ伝え",
+            "AskUserQuestion",
+            "原因を断定しない",
+            "選択を推測して決めない",
+            "もう一度 doc-db で試す",
+            "今回は ToC で続ける",
+            "`build_id` なし",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, section)
+
+    def test_does_not_say_that_the_skill_switches_to_toc_by_itself(self):
+        self.assertNotIn("doc-db を使えず切り替えた", self.body)
+        self.assertNotIn(
+            "同期が接続できない・OpenAI の失敗で切り替わったとき", self.body
+        )
+        self.assertIn("自動で ToC へ切り替えない", self.body)
+        self.assertIn("未導入", self.body)
+
     def test_arguments_are_only_key_and_target_spec(self):
         self.assertIn("ToC 識別キーと Index 対象指定だけ", self.body)
         self.assertNotIn("$ARGUMENTS", self.body)

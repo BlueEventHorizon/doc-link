@@ -138,6 +138,7 @@ def ensure_available(
     sleep=time.sleep,
     now=time.monotonic,
     probe_timeout=docdb_client.PROBE_TIMEOUT_SECONDS,
+    operation_timeout=docdb_client.OPERATION_TIMEOUT_SECONDS,
     deadline=RECONNECT_DEADLINE_SECONDS,
     interval=RECONNECT_INTERVAL_SECONDS,
     transport=None,
@@ -164,6 +165,8 @@ def ensure_available(
             return docdb_client.Client(port, timeout=timeout, **kwargs)
 
     def available(startup, client):
+        # 接続の確認だけに使う短い待ち時間を、検索・同期の呼び出しに残さない（成功した Client はそのまま使う）
+        client.timeout = operation_timeout
         return Availability(
             STATUS_AVAILABLE,
             startup,

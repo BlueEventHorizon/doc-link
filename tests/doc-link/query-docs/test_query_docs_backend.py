@@ -251,58 +251,93 @@ class DocdbAutomaticUpdateTest(Base):
 
 
 class DocdbFailureTest(Base):
-    def switch_result(self, client):
+    """導入済みの[doc-db]が使っている途中で失敗したとき、切り替えず、止まって報告する（AC-039・AC-040・AC-051）。"""
+
+    def stop_result(self, client):
         self.build()
         self.use_docdb(client)
         return self.prepare()
 
-    def test_an_openai_failure_in_the_sync_continues_as_toc(self):
-        # AC-039
-        job = {"status": "done", "errors": ['path "a.md": embed: x']}
-        code, result = self.switch_result(FakeDocDb(job=job))
+    def assert_stopped_for_a_choice(self, code, result, client=None):
         self.assertEqual(code, 0, result)
-        self.assertEqual(result["action"], "invoke_query_worker")
-        self.assertEqual(result["backend"], "toc")
-        self.assertEqual(result["backend_switch"]["reason_code"], "docdb_openai_failed")
-        self.assertIn(
-            "doc-db から ToC へ切り替えた", result["backend_switch"]["notice"]
-        )
-        self.assertTrue(result["backend_switch"]["cause_presumed"])
+        self.assertEqual(result["action"], "docdb_failed")
+        self.assertEqual([o["id"] for o in result["options"]], ["retry", "toc"])
+        self.assertIsNone(result["options"][0]["argument"])
+        self.assertEqual(result["options"][1]["argument"], "--docdb-startup toc")
+        # 切り替えない: ToC の検索の担当を作らず、通知（backend_switch）も持たない
+        self.assertNotIn("search_id", result)
+        self.assertNotIn("workers", result)
+        self.assertNotIn("backend_switch", result)
 
-    def test_the_switch_is_carried_into_the_toc_result(self):
+    def test_an_openai_failure_in_the_sync_stops_and_reports(self):
         job = {"status": "done", "errors": ['path "a.md": embed: x']}
-        _, result = self.switch_result(FakeDocDb(job=job))
-        self.work(result["workers"][0], {TITLE_A: []})
-        code, found = self.run_main("collect", "--search-id", result["search_id"])
-        self.assertEqual(code, 0, found)
-        self.assertEqual(found["backend"], "toc")
-        self.assertEqual(found["backend_switch"]["reason_code"], "docdb_openai_failed")
+        client = FakeDocDb(job=job)
+        code, result = self.stop_result(client)
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertEqual(result["reason_code"], "docdb_openai_failed")
+        self.assertTrue(result["cause_presumed"])
+        self.assertIn("断定できない", result["message"])
+        self.assertEqual(client.queried, [])
 
-    def test_an_embedding_failure_in_the_search_continues_as_toc(self):
+    def test_an_embedding_failure_in_the_search_stops_and_reports(self):
         error = docdb_client.ToolError(
             "m", code=-32603, data={"code": "EMBEDDING_FAILED"}
         )
-        code, result = self.switch_result(FakeDocDb(query_error=error, contract=True))
-        self.assertEqual(result["action"], "invoke_query_worker")
-        self.assertFalse(result["backend_switch"]["cause_presumed"])
+        code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertEqual(result["reason_code"], "docdb_openai_failed")
+        self.assertFalse(result["cause_presumed"])
 
     def test_an_internal_error_without_an_identifier_is_presumed_for_old_versions_only(
         self,
     ):
         error = docdb_client.ToolError("m", code=-32603)
-        _, result = self.switch_result(FakeDocDb(query_error=error))
-        self.assertEqual(result["action"], "invoke_query_worker")
-        self.assertTrue(result["backend_switch"]["cause_presumed"])
-        self.assertIn("推定", result["backend_switch"]["notice"])
-        code, result = self.switch_result(FakeDocDb(query_error=error, contract=True))
+        code, result = self.stop_result(FakeDocDb(query_error=error))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertTrue(result["cause_presumed"])
+        self.assertIn("推定", result["message"])
+        code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
         self.assertEqual(code, 1)
 
-    def test_a_dropped_connection_continues_as_toc(self):
-        error = docdb_client.TransportError("x", "TransportError（OSError）")
-        _, result = self.switch_result(FakeDocDb(sync_error=error))
-        self.assertEqual(result["backend_switch"]["reason_code"], "docdb_unreachable")
+    def test_no_response_after_the_retry_stops_and_reports_a_likely_defect(self):
+        error = docdb_client.TransportError(
+            "x", "TransportError（TimeoutError）", timed_out=True
+        )
+        error.retried = True
+        code, result = self.stop_result(FakeDocDb(sync_error=error))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertEqual(result["reason_code"], "docdb_no_response")
+        self.assertTrue(result["retried"])
+        self.assertTrue(result["timed_out"])
+        self.assertTrue(result["likely_defect"])
+        self.assertIn("不具合の可能性が高い", result["message"])
 
-    def test_other_failures_stop_without_switching(self):
+    def test_a_dropped_connection_stops_and_reports_without_a_likely_defect(self):
+        error = docdb_client.TransportError("x", "TransportError（OSError）")
+        error.retried = True
+        code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertEqual(result["reason_code"], "docdb_no_response")
+        self.assertFalse(result["likely_defect"])
+
+    def test_a_stop_changes_neither_the_state_nor_the_documents(self):
+        self.build()
+        self.use_docdb(FakeDocDb(sync_error=docdb_client.TransportError("x")))
+        before = self.snapshot()
+        code, result = self.prepare()
+        self.assertEqual(result["action"], "docdb_failed")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_the_report_carries_no_secrets(self):
+        error = docdb_client.ToolError(
+            "m", code=-32603, data={"code": "EMBEDDING_FAILED", "http_status": 401}
+        )
+        _, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        text = json.dumps(result, ensure_ascii=False)
+        self.assertIn("401", text)
+        self.assertNotIn("OPENAI_API_KEY", text)
+
+    def test_other_failures_stop_as_faults_without_a_choice(self):
         # AC-040
         cases = (
             FakeDocDb(
@@ -326,20 +361,47 @@ class DocdbFailureTest(Base):
         )
         for client in cases:
             with self.subTest(client=client.job):
-                code, result = self.switch_result(client)
+                code, result = self.stop_result(client)
                 self.assertEqual(code, 1, result)
                 self.assertNotIn("search_id", result)
+                self.assertNotIn("options", result)
                 self.assertNotIn("backend_switch", result)
                 self.assertNotIn("secret body", json.dumps(result, ensure_ascii=False))
 
-    def test_a_switch_with_unfilled_documents_asks_for_a_build_without_the_two_options(
-        self,
-    ):
-        # AC-041: AI 生成フィールドが未生成なら、二択を示さず構築を求める（ToC が無い場合を含む）
+    def test_an_uninstalled_doc_db_continues_as_toc_without_a_notice(self):
+        # AC-038: 未導入は利用者の状態。何も知らせず、ToC で続ける
+        self.build()
+        self.use_toc(forced=False, switch=None)
+        code, result = self.prepare()
+        self.assertEqual(result["action"], "invoke_query_worker")
+        self.assertEqual(result["backend"], "toc")
+        self.assertIsNone(result["backend_switch"])
+
+    def test_the_users_choice_to_continue_as_toc_carries_the_notice(self):
+        # AC-042: 利用者の選択で ToC で続けるときは、通知する
+        self.build()
+        switch = backend_select.Switch(
+            backend_select.REASON_STARTUP_DECLINED, "利用者の選択"
+        )
+        self.use_toc(forced=False, switch=switch)
+        code, result = self.prepare()
+        self.assertEqual(result["action"], "invoke_query_worker")
+        self.assertEqual(
+            result["backend_switch"]["reason_code"], "docdb_startup_declined"
+        )
+        self.assertIn(
+            "doc-db から ToC へ切り替えた", result["backend_switch"]["notice"]
+        )
+        self.assertNotIn("OPENAI", json.dumps(result))
+
+    def test_the_notice_carries_the_number_of_documents_to_generate(self):
+        # AC-041・FR-023: 切り替えの影響として、AI 生成フィールドを作る文書の件数を伝える
         self.build()
         self.unfill(ID_A, ID_B)
-        job = {"status": "done", "errors": ['path "a.md": embed: x']}
-        self.use_docdb(FakeDocDb(job=job))
+        switch = backend_select.Switch(
+            backend_select.REASON_STARTUP_DECLINED, "利用者の選択"
+        )
+        self.use_toc(forced=False, switch=switch)
         code, result = self.prepare()
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "rebuild_required")
@@ -348,18 +410,6 @@ class DocdbFailureTest(Base):
         self.assertEqual(result["ai_fields_unfilled"], 2)
         self.assertEqual(result["backend_switch"]["ai_fields_needed"], 2)
         self.assertIn("2 件", result["backend_switch"]["notice"])
-
-    def test_an_unreachable_doc_db_at_the_start_is_reported_in_the_toc_result(self):
-        # AC-038・AC-042
-        self.build()
-        switch = backend_select.Switch(
-            backend_select.REASON_UNREACHABLE, "executable_missing: 無い"
-        )
-        self.use_toc(forced=False, switch=switch)
-        code, result = self.prepare()
-        self.assertEqual(result["action"], "invoke_query_worker")
-        self.assertEqual(result["backend_switch"]["reason_code"], "docdb_unreachable")
-        self.assertNotIn("OPENAI", json.dumps(result))
 
 
 class TocRuleTest(Base):

@@ -1,5 +1,5 @@
 {
-  "applied_hash": "1f0fd78f0f81eb6618d168b6bb3d5fb91aa3277522d49ab73dd2aa3f5d917b90",
+  "applied_hash": "4f7c0a774e55d54c7648fcba934f235c4efabd4331567134217e23affa9e67d2",
   "content_hash": "",
   "doc_link_id": "DLID-4beh25rg3ar8",
   "keywords": [],
@@ -54,22 +54,16 @@
   ],
   "sections": [
     {
-      "content_hash": "13685285ac1408e25df3fbdc5129fb1fc6c5761555a06b6d655dc08582c8532f",
-      "heading": "1. 検索基盤の強制スイッチの設定を書く入口",
-      "position": 1,
-      "section_id": "DLID-gvc6jazztwhn"
-    },
-    {
-      "content_hash": "4ed7fbf31e4150421bd3dab65b107448a5f5f7fec18f2ffdf625bc36b29815a9",
+      "content_hash": "155636a9acd203790822b2478084de46e238dda55a7082cf5622ef4e6f47ca48",
       "heading": "1.2 決定",
       "position": 3,
       "section_id": "DLID-nf82ws92qdbw"
     },
     {
-      "content_hash": "51aeb1d17462b32531927232d22f32329222ad7a4b9da1b2924505265f201d3d",
-      "heading": "ADR-012 backend-switch の決定記録",
-      "position": 0,
-      "section_id": "DLID-w6mmkd08j60q"
+      "content_hash": "274a7fd62a01bdfa081d64426f38a68a164191fd3462468e19f147a63d8e60fd",
+      "heading": "1.3 検討した代替案",
+      "position": 4,
+      "section_id": "DLID-3dqr0wg95s9p"
     },
     {
       "content_hash": "626e2677e211a9db5fa9c860eb73332f1aefa6ef5cb3c8f4ac997689b5f330a9",
@@ -78,16 +72,22 @@
       "section_id": "DLID-pzrnh7rt1c9q"
     },
     {
-      "content_hash": "881c20d736f6a44a6077a74366f14c15a290cfd1680f63d201b5cc6dec8c85ef",
+      "content_hash": "656b04384bf6913e80b386b862d69f120eeeb65b5d0cc23746055431d7c5aea3",
+      "heading": "ADR-012 backend-switch の決定記録",
+      "position": 0,
+      "section_id": "DLID-w6mmkd08j60q"
+    },
+    {
+      "content_hash": "787fc86e85cd1112efacb2acf29e019ddf9cea0741bfdd5461fc5221ace3d441",
+      "heading": "1. 検索基盤の強制スイッチの設定を書く入口",
+      "position": 1,
+      "section_id": "DLID-gvc6jazztwhn"
+    },
+    {
+      "content_hash": "f12b02ce10ca3efd917f10457a67579cc5356fe89229f3b6a071af1d99a61771",
       "heading": "1.1 コンテキスト",
       "position": 2,
       "section_id": "DLID-ah8qvf47q418"
-    },
-    {
-      "content_hash": "c95f6c5b59676d46e243d16b75fc99c9a801d59ec0f1c2aa7a22d6a9fd971f6d",
-      "heading": "1.3 検討した代替案",
-      "position": 4,
-      "section_id": "DLID-3dqr0wg95s9p"
     }
   ],
   "summary": [],

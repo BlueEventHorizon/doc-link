@@ -27,19 +27,19 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 （利用者に、起動してよいかを聞く）の結果を返す（終了コード 0。何も書き込まない）。利用者の回答は、build-id を付けない
 最初の呼び出しの `--docdb-startup` で渡す。`start` は起動してよい（期限付きの再接続）、`toc` は起動せず今回は[ToC]で続ける。
 許可を得て起動したのに接続できなかったときは、切り替えずに `action` が `docdb_startup_failed`（起動できなかったこと・原因の
-分類・起動の command・選択肢）の結果を返す。実行ファイルが無い・[doc-db]の設定から `port` を得られないときは、起動できない
-ので、許可を求めずに[ToC]へ切り替える。
+分類・起動の command・選択肢）の結果を返す。実行ファイルが無い・[doc-db]の設定から `port` を得られないとき（未導入）は、
+起動できないので、許可を求めず、何も知らせずに[ToC]で続ける。
 
-- `toc`（強制スイッチ、または[doc-db]を使えず[自動切り替え]・利用者の選択で切り替えた）: 現在の構築のとおり、`toc-updater` に[AI 生成
-  フィールド]を作らせる。[doc-db]へ触れない。切り替えたときは、`backend_switch` に通知を持つ
+- `toc`（強制スイッチ、未導入、または利用者の選択で切り替えた）: 現在の構築のとおり、`toc-updater` に[AI 生成
+  フィールド]を作らせる。[doc-db]へ触れない。利用者の選択で切り替えたときは、`backend_switch` に通知を持つ
 - `doc-db`: 機械取得の構築（B-01〜B-07）だけを行い、[AI 生成フィールド]は作らない（`update_plan.apply_unfilled`。
   候補の検査は[文書情報]の[内容ハッシュ]を求めない）。[確定 ToC]を公開した後、[doc-db]の同期（`docdb_sync`）を行う。
-  同期が成功したら、`done` を返す。同期が接続できない (a)・OpenAI の失敗 (b) で切り替わったときは、[ToC]として続ける:
-  「[AI 生成フィールド]が要る文書」があれば、`invoke_toc_updater` を返し（`backend` は `toc`、`backend_switch` に通知）、
-  以後の `advance --build-id` は、作業状態に記録した基盤で続ける（[doc-db]へ再接続しない）。同期が障害のときは、
+  同期が成功したら、`done` を返す。同期が応答なし（1 回の再試行の後も）・OpenAI の失敗で止まったときは、切り替えず、
+  `action` が `docdb_failed`（失敗の報告・選択肢）の結果を返す（終了コード 0。[確定 ToC]は確定済み。利用者が選ぶ）。
+  「今回は[ToC]で続ける」を選んだときは、`--docdb-startup toc` で最初からやり直し、[ToC]として構築する。同期が障害のときは、
   終了コード 4 を返す（[確定 ToC]は確定済み）
 
-`advance` の結果は、`backend`（`doc-db` か `toc`）・`forced`・`startup`・`backend_switch`（切り替えが無ければ `null`）を持つ。
+`advance` の結果は、`backend`（`doc-db` か `toc`）・`forced`・`startup`・`backend_switch`（利用者の選択による切り替えが無ければ `null`）を持つ。
 `doc-db` のときは、`docdb_sync`（同期の結果。一覧の件数・除いた文書の件数・[doc-db]の処理の件数）も持つ。
 
 ## 呼び出し方
@@ -1007,8 +1007,7 @@ def _parse_target(args, root: Path):
 def _docdb_done(root, toc_key, spec, session, expansion, changes, decision, info: dict):
     """[doc-db]を使う構築。機械取得の構築を公開した後、[doc-db]を同期する。`(payload, 終了コード)` を返す。
 
-    同期が切り替え（(a)・(b)）になったときは、[ToC]として続ける。[確定 ToC]は既に確定している。
-    「[AI 生成フィールド]が要る文書」があれば `invoke_toc_updater` を返し、無ければ完了を返す。
+    同期が応答なし・OpenAI の失敗で止まったときは、切り替えず、失敗の報告（`docdb_failed`）を返す。[確定 ToC]は既に確定している。
     """
     payload = _finish(
         root,
@@ -1038,34 +1037,25 @@ def _docdb_done(root, toc_key, spec, session, expansion, changes, decision, info
             },
             EXIT_SYNC_FAILED,
         )
-    # 切り替え: [ToC]として続ける（[確定 ToC]の機械取得の情報は、基盤によらず確定済み）
-    switch = backend_select.Switch(outcome.reason_code, outcome.cause, outcome.presumed)
-    toc_session = _session(root, toc_key)
-    _, _, plan = _prepare(
-        root, spec, toc_key, toc_session, False, backend_select.BACKEND_TOC
+    # 止まる: 切り替えず、失敗を報告して、利用者に続け方を選んでもらう（要件 FR-021）。
+    # [確定 ToC]の機械取得の情報は、基盤によらず確定済みである（`toc_published`）。
+    # 「今回は[ToC]で続ける」は `--docdb-startup toc` で最初からやり直す。「もう一度試す」は引数なしでやり直す
+    failure = backend_select.DocdbFailure(
+        outcome.reason_code,
+        outcome.cause,
+        presumed=outcome.presumed,
+        timed_out=outcome.timed_out,
+        retried=outcome.retried,
     )
-    targets = plan.generation_targets
-    switched = {
-        "backend": backend_select.BACKEND_TOC,
-        "forced": False,
-        "startup": decision.startup,
-        "backend_switch": switch.with_impact(len(targets)).to_dict(),
-    }
-    if targets:
-        wave = _issue_wave(root, toc_key, spec, toc_session, None, targets, switched)
-        return (
-            {
-                **wave,
-                "machine_toc": {
-                    "version": payload["version"],
-                    "published": payload["published"],
-                    "detail_path": payload["detail_path"],
-                },
-                "docdb_sync": outcome.to_dict(),
-            },
-            script_output.EXIT_OK,
-        )
-    return {**payload, **switched}, script_output.EXIT_OK
+    return (
+        {
+            **failure.to_dict(),
+            "toc_published": True,
+            "toc_version": payload["version"],
+            "docdb_sync": outcome.to_dict(),
+        },
+        script_output.EXIT_OK,
+    )
 
 
 def advance(args: argparse.Namespace) -> int:
@@ -1107,6 +1097,14 @@ def advance(args: argparse.Namespace) -> int:
             targets = plan.generation_targets
             if build is not None:
                 _check_generation_received(root, build, targets)
+            if decision is not None and decision.switch is not None:
+                # 利用者の選択で[ToC]へ切り替えたとき、通知の影響に、生成する文書の件数を添える（要件 FR-023）
+                info = {
+                    **info,
+                    "backend_switch": decision.switch.with_impact(
+                        len(targets)
+                    ).to_dict(),
+                }
             if targets:
                 payload = _issue_wave(
                     root, toc_key, spec, session, build, targets, info

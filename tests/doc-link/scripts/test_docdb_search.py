@@ -135,34 +135,45 @@ class SearchTest(unittest.TestCase):
             self.search(FakeClient(error=exc))
         return raised.exception
 
-    def test_embedding_failures_switch(self):
+    def test_embedding_failures_stop_for_a_choice(self):
         exc = docdb_client.ToolError(
             "m", code=-32603, data={"code": "EMBEDDING_FAILED"}
         )
         raised = self.error(exc)
-        self.assertTrue(raised.switch)
+        self.assertTrue(raised.stop)
         self.assertEqual(raised.reason_code, "docdb_openai_failed")
         self.assertFalse(raised.presumed)
 
-    def test_an_internal_error_without_an_identifier_switches_only_for_old_versions(
+    def test_an_internal_error_without_an_identifier_stops_as_openai_only_for_old_versions(
         self,
     ):
         exc = docdb_client.ToolError("m", code=-32603)
         raised = self.error(exc)
-        self.assertTrue(raised.switch)
+        self.assertTrue(raised.stop)
         self.assertTrue(raised.presumed)
         with self.assertRaises(ds.DocdbSearchError) as faulted:
             self.search(FakeClient(error=exc), met=True)
-        self.assertFalse(faulted.exception.switch)
+        self.assertFalse(faulted.exception.stop)
 
-    def test_a_dropped_connection_switches_for_unreachable(self):
+    def test_a_dropped_connection_stops_as_no_response(self):
         raised = self.error(
             docdb_client.TransportError("x", "TransportError（OSError）")
         )
-        self.assertTrue(raised.switch)
-        self.assertEqual(raised.reason_code, "docdb_unreachable")
+        self.assertTrue(raised.stop)
+        self.assertEqual(raised.reason_code, "docdb_no_response")
+        self.assertIn("応答が得られなかった", raised.cause)
+        self.assertEqual((raised.timed_out, raised.retried), (False, False))
 
-    def test_other_failures_do_not_switch(self):
+    def test_a_timeout_after_the_retry_is_carried_into_the_error(self):
+        exc = docdb_client.TransportError(
+            "x", "TransportError（TimeoutError）", timed_out=True
+        )
+        exc.retried = True
+        raised = self.error(exc)
+        self.assertTrue(raised.stop)
+        self.assertEqual((raised.timed_out, raised.retried), (True, True))
+
+    def test_other_failures_are_faults_and_do_not_stop_for_a_choice(self):
         for exc in (
             docdb_client.ToolError("m", code=-31002, data={"code": "KEY_TRASHED"}),
             docdb_client.ToolError("m", code=-31001, data={"code": "KEY_NOT_FOUND"}),
@@ -172,14 +183,14 @@ class SearchTest(unittest.TestCase):
         ):
             with self.subTest(exc=type(exc).__name__):
                 raised = self.error(exc)
-                self.assertFalse(raised.switch)
+                self.assertFalse(raised.stop)
                 self.assertTrue(raised.errors)
                 self.assertNotIn("body", " ".join(raised.errors))
 
     def test_a_malformed_response_is_a_fault(self):
         with self.assertRaises(ds.DocdbSearchError) as raised:
             self.search(FakeClient({"results": "x"}))
-        self.assertFalse(raised.exception.switch)
+        self.assertFalse(raised.exception.stop)
 
 
 if __name__ == "__main__":

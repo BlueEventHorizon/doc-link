@@ -67,8 +67,8 @@ STARTUP_COMMAND = docdb_runtime.DOCDB_EXECUTABLE
 DECLINE_CAUSE = "利用者の選択（doc-db を起動せず、ToC で続ける）"
 
 NEXT_RUN = (
-    "次の実行でも、doc-db を先に試す（接続できなければ、起動してよいかを聞く）。ToC を使い続けるには、設定ファイル（`.doc-link/config.json`）の "
-    '`backend` を `"toc"` にする'
+    "次の実行でも、doc-db を先に試す（接続できなければ、起動してよいかを聞く）。ToC を使い続けるには、"
+    "`config-backend` で `toc` を設定する（設定ファイルは `.doc-link/config.json`）"
 )
 PRESUMED_NOTE = "OpenAI の失敗と推定している（doc-db が契約を満たすと確認できず、エラーの識別子が無いため。原因は doc-db のログで確認する）"
 UNREACHABLE_HINT = "doc-db を導入して起動できる状態にすると、既定で doc-db を使う"

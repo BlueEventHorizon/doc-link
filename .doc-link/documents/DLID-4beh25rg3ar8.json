@@ -1,0 +1,96 @@
+{
+  "applied_hash": "1f0fd78f0f81eb6618d168b6bb3d5fb91aa3277522d49ab73dd2aa3f5d917b90",
+  "content_hash": "",
+  "doc_link_id": "DLID-4beh25rg3ar8",
+  "keywords": [],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/adr/ADR-012_backend_switch.md",
+  "purpose": "",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-006_search.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 0,
+      "recorded_content_hash": "717e2591d2cd",
+      "recorded_path": "../design/DES-006_search.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-nnbgpzkkm5vq",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-011_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 1,
+      "recorded_content_hash": "05dc7165fae8",
+      "recorded_path": "../design/DES-011_backend-switch.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dwtbdwda6d0e",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "document",
+      "position": 2,
+      "recorded_content_hash": "02d674ec1fb7",
+      "recorded_path": "../requirement/REQ-006_backend-switch.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-emxm9mx5a4d2",
+      "target_section_id": null
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "13685285ac1408e25df3fbdc5129fb1fc6c5761555a06b6d655dc08582c8532f",
+      "heading": "1. 検索基盤の強制スイッチの設定を書く入口",
+      "position": 1,
+      "section_id": "DLID-gvc6jazztwhn"
+    },
+    {
+      "content_hash": "4ed7fbf31e4150421bd3dab65b107448a5f5f7fec18f2ffdf625bc36b29815a9",
+      "heading": "1.2 決定",
+      "position": 3,
+      "section_id": "DLID-nf82ws92qdbw"
+    },
+    {
+      "content_hash": "51aeb1d17462b32531927232d22f32329222ad7a4b9da1b2924505265f201d3d",
+      "heading": "ADR-012 backend-switch の決定記録",
+      "position": 0,
+      "section_id": "DLID-w6mmkd08j60q"
+    },
+    {
+      "content_hash": "626e2677e211a9db5fa9c860eb73332f1aefa6ef5cb3c8f4ac997689b5f330a9",
+      "heading": "1.4 影響",
+      "position": 5,
+      "section_id": "DLID-pzrnh7rt1c9q"
+    },
+    {
+      "content_hash": "881c20d736f6a44a6077a74366f14c15a290cfd1680f63d201b5cc6dec8c85ef",
+      "heading": "1.1 コンテキスト",
+      "position": 2,
+      "section_id": "DLID-ah8qvf47q418"
+    },
+    {
+      "content_hash": "c95f6c5b59676d46e243d16b75fc99c9a801d59ec0f1c2aa7a22d6a9fd971f6d",
+      "heading": "1.3 検討した代替案",
+      "position": 4,
+      "section_id": "DLID-3dqr0wg95s9p"
+    }
+  ],
+  "summary": [],
+  "tasks": [],
+  "title": "ADR-012 backend-switch の決定記録"
+}

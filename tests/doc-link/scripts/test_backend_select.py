@@ -168,6 +168,50 @@ class DecideTest(unittest.TestCase):
         self.assertIsNone(data["backend_switch"])
 
 
+class NeverWritesConfigTest(unittest.TestCase):
+    """基盤の判定と自動切り替えは、設定ファイルを書かない（FR-029・AC-050）。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def snapshot(self):
+        return {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in sorted(self.root.rglob("*"))
+            if p.is_file()
+        }
+
+    def put_config(self, data):
+        path = backend_config.config_path(self.root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def test_no_decision_path_creates_or_changes_the_config_file(self):
+        results = {
+            "available": available(),
+            "started": available("succeeded"),
+            "unreachable (switch to ToC)": unavailable(),
+            "startup required (stop to ask)": startup_required(),
+        }
+        for config in (None, b'{"backend": "auto"}', b'{"backend": "toc"}', b"{}"):
+            for name, result in results.items():
+                for answer in (None, "start", "toc"):
+                    with self.subTest(config=config, result=name, answer=answer):
+                        if config is not None:
+                            self.put_config(config)
+                        before = self.snapshot()
+                        bs.decide(
+                            self.root,
+                            lambda allow_startup=False, result=result: result,
+                            startup=answer,
+                        )
+                        self.assertEqual(self.snapshot(), before)
+                        self.assertFalse((self.root / ".temp").exists())
+                        backend_config.config_path(self.root).unlink(missing_ok=True)
+
+
 class SwitchTest(unittest.TestCase):
     def test_the_notice_names_the_switch_reason_cause_impact_and_next_run(self):
         switch = bs.Switch(
@@ -182,6 +226,19 @@ class SwitchTest(unittest.TestCase):
         self.assertIn("3 件", notice)
         self.assertIn("次の実行でも、doc-db を先に試す", notice)
         self.assertIn("config.json", notice)
+
+    def test_the_notice_points_at_config_backend_and_not_at_editing_the_file(self):
+        for reason in (
+            bs.REASON_UNREACHABLE,
+            bs.REASON_OPENAI_FAILED,
+            bs.REASON_STARTUP_DECLINED,
+        ):
+            with self.subTest(reason=reason):
+                notice = bs.Switch(reason, "c").notice
+                self.assertIn("`config-backend` で `toc` を設定する", notice)
+                self.assertIn("設定ファイルは `.doc-link/config.json`", notice)
+                self.assertNotIn("書式", notice)
+                self.assertNotIn('`backend` を `"toc"` にする', notice)
 
     def test_a_presumed_cause_is_marked(self):
         notice = bs.Switch(bs.REASON_OPENAI_FAILED, "c", presumed=True).notice

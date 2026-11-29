@@ -4,6 +4,8 @@ targets:
   - name: doc-link
     version_file: plugins/doc-link/.claude-plugin/plugin.json
     version_path: version
+    scope:
+      - "plugins/doc-link/**"
 
 changelog:
   file: CHANGELOG.md

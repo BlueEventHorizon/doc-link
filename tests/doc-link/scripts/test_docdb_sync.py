@@ -161,7 +161,7 @@ class RunSyncTest(Base):
         self.assertEqual(outcome.status, sync.STATUS_SYNCED)
         self.assertEqual(len(self.sleeps), 2)
 
-    def test_exceeding_the_wait_limit_is_a_fault_not_a_switch(self):
+    def test_exceeding_the_wait_limit_is_a_fault_not_a_stop_for_a_choice(self):
         self.build()
         client = FakeClient([{"status": "running"}] * 100)
         ticks = iter(range(0, 1000, 10))
@@ -169,7 +169,7 @@ class RunSyncTest(Base):
         self.assertEqual(outcome.status, sync.STATUS_FAILED)
         self.assertIn("完了しなかった", outcome.errors[0])
 
-    def test_an_embedding_failure_in_a_done_job_switches_for_openai(self):
+    def test_an_embedding_failure_in_a_done_job_stops_for_openai(self):
         self.build()
         job = {
             "status": "done",
@@ -177,13 +177,13 @@ class RunSyncTest(Base):
             "errors": ['path "a.md": embed: failed'],
         }
         outcome = self.run_sync(FakeClient([job]))
-        self.assertEqual(outcome.status, sync.STATUS_SWITCH)
+        self.assertEqual(outcome.status, sync.STATUS_STOP)
         self.assertEqual(outcome.reason_code, sync.REASON_OPENAI_FAILED)
         self.assertTrue(outcome.presumed)
         self.assertFalse(outcome.contract_met)
         self.assertNotIn("failed", outcome.cause.replace("失敗", ""))
 
-    def test_identifiers_make_the_switch_certain(self):
+    def test_identifiers_make_the_openai_failure_certain(self):
         self.build()
         job = {
             "status": "done",
@@ -191,16 +191,16 @@ class RunSyncTest(Base):
             "document_errors": [{"path": "a.md", "code": "EMBEDDING_FAILED"}],
         }
         outcome = self.run_sync(FakeClient([job]))
-        self.assertEqual(outcome.status, sync.STATUS_SWITCH)
+        self.assertEqual(outcome.status, sync.STATUS_STOP)
         self.assertFalse(outcome.presumed)
         self.assertTrue(outcome.contract_met)
 
-    def test_a_failed_job_with_the_embedding_identifier_switches(self):
+    def test_a_failed_job_with_the_embedding_identifier_stops(self):
         self.build()
         outcome = self.run_sync(
             FakeClient([{"status": "failed", "code": "EMBEDDING_FAILED"}])
         )
-        self.assertEqual(outcome.status, sync.STATUS_SWITCH)
+        self.assertEqual(outcome.status, sync.STATUS_STOP)
         outcome = self.run_sync(
             FakeClient([{"status": "failed", "code": "INTERNAL_ERROR"}])
         )
@@ -230,7 +230,7 @@ class RunSyncTest(Base):
         outcome = self.run_sync(FakeClient([{"status": "failed", "errors": ["x"]}]))
         self.assertEqual(outcome.status, sync.STATUS_FAILED)
 
-    def test_a_dropped_connection_switches_for_unreachable(self):
+    def test_no_response_stops_for_a_choice_instead_of_switching(self):
         self.build()
         for client in (
             FakeClient(
@@ -240,8 +240,21 @@ class RunSyncTest(Base):
         ):
             with self.subTest():
                 outcome = self.run_sync(client)
-                self.assertEqual(outcome.status, sync.STATUS_SWITCH)
-                self.assertEqual(outcome.reason_code, sync.REASON_UNREACHABLE)
+                self.assertEqual(outcome.status, sync.STATUS_STOP)
+                self.assertEqual(outcome.reason_code, sync.REASON_NO_RESPONSE)
+                self.assertIn("応答が得られなかった", outcome.cause)
+
+    def test_a_timeout_and_a_retry_are_carried_into_the_outcome(self):
+        self.build()
+        timed_out = docdb_client.TransportError(
+            "x", "TransportError（TimeoutError）", timed_out=True
+        )
+        timed_out.retried = True
+        dropped = docdb_client.TransportError("x", "TransportError（OSError）")
+        outcome = self.run_sync(FakeClient([], start=timed_out))
+        self.assertEqual((outcome.timed_out, outcome.retried), (True, True))
+        outcome = self.run_sync(FakeClient([], start=dropped))
+        self.assertEqual((outcome.timed_out, outcome.retried), (False, False))
 
     def test_tool_errors_follow_the_identifier(self):
         self.build()
@@ -255,7 +268,7 @@ class RunSyncTest(Base):
 
         # 同期の投入は Embedding を行わない。識別子だけで分類し、識別子の無い内部エラーは障害である
         cases = (
-            ("EMBEDDING_FAILED", sync.STATUS_SWITCH),
+            ("EMBEDDING_FAILED", sync.STATUS_STOP),
             ("KEY_TRASHED", sync.STATUS_FAILED),
             ("INTERNAL_ERROR", sync.STATUS_FAILED),
             (None, sync.STATUS_FAILED),

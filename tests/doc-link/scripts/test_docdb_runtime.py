@@ -50,6 +50,91 @@ def refused():
     return docdb_client.TransportError("x", "TransportError（ConnectionRefusedError）")
 
 
+class OperationTimeoutTest(unittest.TestCase):
+    """接続の確認の短い待ち時間が、そのあとの検索・同期の呼び出しに残らない。
+
+    成功した Client は、そのまま使われる（セッションを捨てて再接続しない）。接続の確認に使った短い待ち時間
+    （`PROBE_TIMEOUT_SECONDS`）のまま検索すると、少し遅れただけで TimeoutError になり、ToC へ切り替わる。
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.config = Path(self._tmp.name) / "doc-db.yaml"
+        self.config.write_text("server:\n  port: 58081\n", encoding="utf-8")
+        self.calls = []
+
+    def transport(self, url, payload, session_id, timeout):
+        method = payload.get("method")
+        name = (payload.get("params") or {}).get("name")
+        self.calls.append((method, name, timeout))
+        if method == "initialize":
+            return {"jsonrpc": "2.0", "id": payload["id"], "result": {}}, {
+                "mcp-session-id": "s"
+            }
+        if "id" not in payload:
+            return None, {}
+        return {
+            "jsonrpc": "2.0",
+            "id": payload["id"],
+            "result": {"structuredContent": {}},
+        }, {}
+
+    def timeouts(self):
+        return {(method, name): timeout for method, name, timeout in self.calls}
+
+    def test_the_probe_is_short_and_every_operation_uses_the_operation_timeout(self):
+        result = rt.ensure_available(config_path=self.config, transport=self.transport)
+        self.assertTrue(result.available)
+        result.client.query("k", "s", "q", "default", 20)
+        result.client.sync_documents("k", "s", [])
+        result.client.call("get_sync_status", {"job_id": "j"})
+        timeouts = self.timeouts()
+        self.assertEqual(
+            timeouts[("initialize", None)], docdb_client.PROBE_TIMEOUT_SECONDS
+        )
+        for name in ("query", "sync_documents", "get_sync_status"):
+            with self.subTest(operation=name):
+                self.assertEqual(
+                    timeouts[("tools/call", name)],
+                    docdb_client.OPERATION_TIMEOUT_SECONDS,
+                )
+
+    def test_the_operation_timeout_is_longer_than_the_probe_timeout(self):
+        self.assertGreater(
+            docdb_client.OPERATION_TIMEOUT_SECONDS, docdb_client.PROBE_TIMEOUT_SECONDS
+        )
+        self.assertGreaterEqual(docdb_client.OPERATION_TIMEOUT_SECONDS, 30)
+
+    def test_a_client_started_by_this_run_also_uses_the_operation_timeout(self):
+        # 起動した doc-db へ再接続できたときの Client も、同じである
+        attempts = []
+
+        def flaky(url, payload, session_id, timeout):
+            if payload.get("method") == "initialize" and not attempts:
+                attempts.append(1)
+                raise docdb_client.TransportError(
+                    "x", "TransportError（ConnectionRefusedError）"
+                )
+            return self.transport(url, payload, session_id, timeout)
+
+        clock = Clock()
+        result = rt.ensure_available(
+            config_path=self.config,
+            transport=flaky,
+            which=lambda name: "/bin/doc-db",
+            spawn=lambda executable: FakeProcess(),
+            sleep=clock.sleep,
+            now=clock.now,
+        )
+        self.assertEqual(result.startup, rt.STARTUP_SUCCEEDED)
+        result.client.query("k", "s", "q", "default", 20)
+        self.assertEqual(
+            self.timeouts()[("tools/call", "query")],
+            docdb_client.OPERATION_TIMEOUT_SECONDS,
+        )
+
+
 class EnsureAvailableTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

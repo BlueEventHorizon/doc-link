@@ -1,5 +1,5 @@
 {
-  "applied_hash": "05dc7165fae8e08fc15a1a8f908cc18d666090aa7d9c9633adec306f8278ce8d",
+  "applied_hash": "af6471b7171e69fe34ee8eb262251a4669a1c48e10d74c88aeed1453ff0ae8d5",
   "content_hash": "88a7205e5e8b2b32a66fda13cb786f14df184af7ed8e1dc194dddafc132be85c",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
@@ -163,40 +163,34 @@
   ],
   "sections": [
     {
-      "content_hash": "017facc8cd2ebf3f888417585373157d9d4cdbe37a61506180030dce5258b07f",
-      "heading": "7.1 検索前検査",
-      "position": 16,
-      "section_id": "DLID-h87td10ebpf7"
-    },
-    {
       "content_hash": "13a8375a842e26012e81af44cba988c28faa4fda879728ff02f472cae9171740",
       "heading": "5.4 同期の状態遷移",
       "position": 13,
       "section_id": "DLID-4ejebw3d2t3m"
     },
     {
-      "content_hash": "1594d50907d1e838e454acfa05740f77a8e316f55c8289e91952b75740c35023",
-      "heading": "2.4 設定の読み書き（`config-backend`）",
-      "position": 6,
-      "section_id": "DLID-ftcbyr80cezt"
+      "content_hash": "1c559c37eb7bb9994233506be2aab92696d1e7ce3c6d0faac8aab5e40c272328",
+      "heading": "6. 構築（`index-docs`）",
+      "position": 14,
+      "section_id": "DLID-bxb28mdy9mv6"
     },
     {
-      "content_hash": "2b3c3660e49aa2ce8b9a7623826cf69f584b83f9383328c91ec7a42922913458",
-      "heading": "12. 未決事項と未確認",
-      "position": 24,
-      "section_id": "DLID-qjv0z5ns32e2"
+      "content_hash": "23abf8c577f2be09aa104c7f7cc9998f5fd380e4a713416e575eb7a748d7cdda",
+      "heading": "2. 基盤判定",
+      "position": 2,
+      "section_id": "DLID-1m0mz21ac6eg"
     },
     {
-      "content_hash": "2d3565941a5eb62c761045693d028b64ca06ae58e9ca0fcccd7ac68a698bac74",
-      "heading": "7.4 検索結果の契約",
-      "position": 19,
-      "section_id": "DLID-tg62wwpqbmsy"
+      "content_hash": "35ea6455edc352c45cd79a141c9a59f4f4d1e1ddbb97c6bccdc791dea0406dad",
+      "heading": "2.2 [doc-db]への接続と起動",
+      "position": 4,
+      "section_id": "DLID-c065g6m6p3zk"
     },
     {
-      "content_hash": "3008a6abe14aa9964e7c1b7e08fe88e4a944bcb37e3e92e6f4138f61e1ea9708",
-      "heading": "2.3 失敗の分類",
-      "position": 5,
-      "section_id": "DLID-2fn0zmfkgx72"
+      "content_hash": "3cd95518e00a6c471fdbce8a8ebcac80416c6d65f5ed6184e69776f5e61fd088",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "485de29a0f9901b7353749c8b5b77aea835fc77bfb6872c9817d0ee755009d7b",
@@ -205,16 +199,16 @@
       "section_id": "DLID-4w03dr7n3397"
     },
     {
-      "content_hash": "53acd116029a7109fff524c398520d10ce8f3ab84d5b5840f76649ec1819b487",
-      "heading": "11. 既存の設計との関係",
-      "position": 23,
-      "section_id": "DLID-6j0cdp7b5cs4"
+      "content_hash": "53565a1403d209509323b64ca74348d31224b5244bb1467b7245bcb645f44ad9",
+      "heading": "8.1 失敗の報告（止まる）",
+      "position": 21,
+      "section_id": "DLID-fc6kgceyfk8e"
     },
     {
-      "content_hash": "5b1d31638cd4691a4546246525cbdc35e5e3bbd238d5c7fed784ab5cf8fe0721",
-      "heading": "2.2 [doc-db]への接続と起動",
-      "position": 4,
-      "section_id": "DLID-c065g6m6p3zk"
+      "content_hash": "54d7580b066061d7abc9e8a118c388b9555607fc7191c61c071de9e645a5e2b0",
+      "heading": "8.2 [ToC]で続けるときの通知",
+      "position": 22,
+      "section_id": "DLID-kj953y91qvgb"
     },
     {
       "content_hash": "5ea7d5746fbb329cd6ddc3368a4d2fd3b55c8910a802b10f99740939b1ca4548",
@@ -223,22 +217,22 @@
       "section_id": "DLID-xr38wnx30z05"
     },
     {
+      "content_hash": "5ebcfa18a760653f7da87dce0c073465298338cc0501dfc100d74758d12cd4f9",
+      "heading": "7. 検索（`query-docs`）",
+      "position": 15,
+      "section_id": "DLID-2g8yj5b314bg"
+    },
+    {
       "content_hash": "637b235dda18cb39a2cad0a060c69b68ce1ea65a772f7892d5d58e87c32d3ba6",
       "heading": "9. 検査・解決の SKILL",
-      "position": 21,
+      "position": 23,
       "section_id": "DLID-fa8b68px7c38"
     },
     {
-      "content_hash": "673fdc9b8c3d958f4130964ac23fc4d4a32e249438c3b1e5d096f2dbf5d1e95d",
-      "heading": "10. 導入・起動・OpenAI の認証情報",
-      "position": 22,
-      "section_id": "DLID-qw5hyw9agt2s"
-    },
-    {
-      "content_hash": "6abcb1da99036abcbc6a77d0d3237bf004c7a749ea370e7614836f51b2167c0e",
-      "heading": "6. 構築（`index-docs`）",
-      "position": 14,
-      "section_id": "DLID-bxb28mdy9mv6"
+      "content_hash": "6d3fc3fcf25758279cfd3321c3acd052a688b6d803047db7b4508c479e87cdc8",
+      "heading": "7.4 検索結果の契約",
+      "position": 19,
+      "section_id": "DLID-tg62wwpqbmsy"
     },
     {
       "content_hash": "7aec69a125865b02423d7f5d9c796d645c3ef6fa6dd734af3bd7e47a80dc7376",
@@ -247,40 +241,46 @@
       "section_id": "DLID-h0y83t7mgczc"
     },
     {
-      "content_hash": "818ca5fe9380e2521844942cf55aaf3a7266ba6557d9b2e83ffca9a9d9d9533a",
-      "heading": "7. 検索（`query-docs`）",
-      "position": 15,
-      "section_id": "DLID-2g8yj5b314bg"
-    },
-    {
       "content_hash": "8811746172ac14b0d696a111df7f0550e15ec22c60e0f1765acd7133d6467fd8",
       "heading": "1. 境界と構成",
       "position": 1,
       "section_id": "DLID-313cqdcx2dhv"
     },
     {
-      "content_hash": "8a542ef644d8c0ee5b1f6a75ba648a6bf3d72ff80608b0da3dcd0d7c13e2c693",
-      "heading": "7.2 [doc-db]の検索",
-      "position": 17,
-      "section_id": "DLID-kgetcnfk06tn"
+      "content_hash": "8930eb6263ee31ceb32da81550adc1ad95ade2176b161c24ecb21b2a2750afab",
+      "heading": "7.1 検索前検査",
+      "position": 16,
+      "section_id": "DLID-h87td10ebpf7"
     },
     {
-      "content_hash": "a3bf72003088d707a8b0d77490d54fb927bab031b07aaafe85ac6e9b61fc800e",
+      "content_hash": "8c1f490d215e4e23ba241f2f8f8110d657c94fe7545a6e1133f6236de8cee917",
+      "heading": "2.4 設定の読み書き（`config-backend`）",
+      "position": 6,
+      "section_id": "DLID-ftcbyr80cezt"
+    },
+    {
+      "content_hash": "8e2a3ffce7fd54c1c5646a022ed6a5ff1e3917b05136272356fd4d42737c02b4",
+      "heading": "8. 失敗の報告と通知",
+      "position": 20,
+      "section_id": "DLID-dgcb7xq6remn"
+    },
+    {
+      "content_hash": "952bb6dac99c741a456318bba2ce9bd998e18df3626ba1a9488f39c8e8ee2c85",
+      "heading": "2.1 強制スイッチの設定ファイル",
+      "position": 3,
+      "section_id": "DLID-mrgdxghyajjc"
+    },
+    {
+      "content_hash": "a8e068a335b88330e7502935dac13983a9b24dfcc53bb7cf174de2750b25d4df",
+      "heading": "11. 既存の設計との関係",
+      "position": 25,
+      "section_id": "DLID-6j0cdp7b5cs4"
+    },
+    {
+      "content_hash": "c4114d164d5e614978d831c04a34b0c1999592ff2bbd2fd543efa7c2cca24476",
       "heading": "5.3 完了の判定",
       "position": 12,
       "section_id": "DLID-ta6dd1atk12j"
-    },
-    {
-      "content_hash": "ad591b0340ef7d70c2fffca9200e121528191e18d481661f0c4be051ac2cbe44",
-      "heading": "5. [doc-db]の同期",
-      "position": 9,
-      "section_id": "DLID-d7rhtwt0669r"
-    },
-    {
-      "content_hash": "c3770a14d08fe1a2b48297586e5b9da07bd46e932186cbeb377c55354ccc644f",
-      "heading": "2. 基盤判定",
-      "position": 2,
-      "section_id": "DLID-1m0mz21ac6eg"
     },
     {
       "content_hash": "c91e484e5c6073b4c04da4f07a8d50785381997d998479c8ef0a862524019ff6",
@@ -289,16 +289,10 @@
       "section_id": "DLID-k163mb7mp4bt"
     },
     {
-      "content_hash": "c9ccafdf96f9d31e0b5746b103492ccb333bdd32b0b160a6f3eee9b761a3023e",
-      "heading": "2.1 強制スイッチの設定ファイル",
-      "position": 3,
-      "section_id": "DLID-mrgdxghyajjc"
-    },
-    {
-      "content_hash": "cfd2038528bf058c6978d144dcc5ac9db4441b4e8a00c06fb66bec0d7ffa64ad",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
+      "content_hash": "d2ec0733801e0330d8043f1a28e0bfedbaf18172c5d11ec070ed92a29aac3c66",
+      "heading": "7.2 [doc-db]の検索",
+      "position": 17,
+      "section_id": "DLID-kgetcnfk06tn"
     },
     {
       "content_hash": "d3900467da6b3f9b716602d88ccb47b8e62b2d5de4ed147e9a47e28e2a9d3d46",
@@ -307,10 +301,28 @@
       "section_id": "DLID-gtfn20gdckza"
     },
     {
-      "content_hash": "e3e7d3638c6752f60abfd9d45721fd23caa6285cca6585801ad2540270a7cd94",
-      "heading": "8. 自動切り替えと通知",
-      "position": 20,
-      "section_id": "DLID-dgcb7xq6remn"
+      "content_hash": "d758ec647e5d60a2e88b5adf7eb27a56d452250e46b5800641abb3c662095b4e",
+      "heading": "5. [doc-db]の同期",
+      "position": 9,
+      "section_id": "DLID-d7rhtwt0669r"
+    },
+    {
+      "content_hash": "d9dace4845449c13c91744cba024e63a1c5daafafbea7be45802573d74adde17",
+      "heading": "12. 未決事項と未確認",
+      "position": 26,
+      "section_id": "DLID-qjv0z5ns32e2"
+    },
+    {
+      "content_hash": "e58bb78800bc289ef863bfdc2c466da382edd132507e5b61d76c5adb424f0b85",
+      "heading": "10. 導入・起動・OpenAI の認証情報",
+      "position": 24,
+      "section_id": "DLID-qw5hyw9agt2s"
+    },
+    {
+      "content_hash": "ff2404aedda3d10d890f41a9653cef95548236eddf91471f19ad5d5ad724b021",
+      "heading": "2.3 失敗の分類",
+      "position": 5,
+      "section_id": "DLID-2fn0zmfkgx72"
     }
   ],
   "summary": [

@@ -10,6 +10,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import backend_config  # noqa: E402
 import backend_select as bs  # noqa: E402
+import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
 
 
@@ -88,13 +89,24 @@ class DecideTest(unittest.TestCase):
             bs.decide(self.root, self.provider(available()))
         self.assertEqual(self.probes, 0)
 
-    def test_an_unreachable_doc_db_switches_to_toc_with_a_notice(self):
+    def test_an_uninstalled_doc_db_continues_as_toc_without_a_notice(self):
+        # 未導入は利用者の状態であり、失敗ではない。何も聞かず、何も知らせず、ToC で続ける（FR-021）
         decision = bs.decide(self.root, self.provider(unavailable()))
         self.assertEqual(decision.backend, bs.BACKEND_TOC)
         self.assertFalse(decision.forced)
-        self.assertEqual(decision.switch.reason_code, bs.REASON_UNREACHABLE)
-        self.assertIn("executable_missing", decision.switch.cause)
+        self.assertIsNone(decision.switch)
+        self.assertIsNone(decision.pending)
         self.assertEqual(decision.startup, "failed")
+        self.assertIsNone(decision.to_dict()["backend_switch"])
+
+    def test_a_missing_doc_db_config_also_continues_as_toc_without_a_notice(self):
+        decision = bs.decide(
+            self.root,
+            self.provider(unavailable("config_unreadable", "設定ファイルを読めない")),
+        )
+        self.assertEqual(decision.backend, bs.BACKEND_TOC)
+        self.assertIsNone(decision.switch)
+        self.assertIsNone(decision.pending)
 
     def test_an_unreachable_doc_db_with_an_executable_stops_to_ask_for_permission(self):
         # 起動の許可を得ていない。起動せず、構築・検索をしない
@@ -144,10 +156,12 @@ class DecideTest(unittest.TestCase):
                 self.assertNotIn("sandbox", text.lower())
                 self.assertNotIn("サンドボックス", text)
 
-    def test_an_executable_that_does_not_exist_switches_even_with_permission(self):
+    def test_an_executable_that_does_not_exist_continues_as_toc_even_with_permission(
+        self,
+    ):
         decision = bs.decide(self.root, self.provider(unavailable()), startup="start")
         self.assertEqual(decision.backend, bs.BACKEND_TOC)
-        self.assertEqual(decision.switch.reason_code, bs.REASON_UNREACHABLE)
+        self.assertIsNone(decision.switch)
 
     def test_the_forced_switch_ignores_the_answer(self):
         self.write_config('{"backend": "toc"}')
@@ -169,7 +183,7 @@ class DecideTest(unittest.TestCase):
 
 
 class NeverWritesConfigTest(unittest.TestCase):
-    """基盤の判定と自動切り替えは、設定ファイルを書かない（FR-029・AC-050）。"""
+    """基盤の判定は、設定ファイルを書かない（FR-029・AC-050）。"""
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -192,7 +206,7 @@ class NeverWritesConfigTest(unittest.TestCase):
         results = {
             "available": available(),
             "started": available("succeeded"),
-            "unreachable (switch to ToC)": unavailable(),
+            "uninstalled (continue as ToC)": unavailable(),
             "startup required (stop to ask)": startup_required(),
         }
         for config in (None, b'{"backend": "auto"}', b'{"backend": "toc"}', b"{}"):
@@ -213,68 +227,108 @@ class NeverWritesConfigTest(unittest.TestCase):
 
 
 class SwitchTest(unittest.TestCase):
+    """利用者の選択で ToC へ切り替えて続けるときの通知（FR-023・AC-042）。"""
+
     def test_the_notice_names_the_switch_reason_cause_impact_and_next_run(self):
-        switch = bs.Switch(
-            bs.REASON_OPENAI_FAILED,
-            "同期での文書の Embedding が失敗した（EMBEDDING_FAILED）",
-        )
-        switch = switch.with_impact(3)
+        switch = bs.Switch(bs.REASON_STARTUP_DECLINED, "利用者の選択").with_impact(3)
         notice = switch.notice
         self.assertIn("doc-db から ToC へ切り替えた", notice)
-        self.assertIn("OpenAI の失敗", notice)
-        self.assertIn("EMBEDDING_FAILED", notice)
+        self.assertIn("利用者が今回は ToC で続けることを選んだ", notice)
+        self.assertIn("利用者の選択", notice)
         self.assertIn("3 件", notice)
         self.assertIn("次の実行でも、doc-db を先に試す", notice)
         self.assertIn("config.json", notice)
 
     def test_the_notice_points_at_config_backend_and_not_at_editing_the_file(self):
-        for reason in (
-            bs.REASON_UNREACHABLE,
-            bs.REASON_OPENAI_FAILED,
-            bs.REASON_STARTUP_DECLINED,
-        ):
-            with self.subTest(reason=reason):
-                notice = bs.Switch(reason, "c").notice
-                self.assertIn("`config-backend` で `toc` を設定する", notice)
-                self.assertIn("設定ファイルは `.doc-link/config.json`", notice)
-                self.assertNotIn("書式", notice)
-                self.assertNotIn('`backend` を `"toc"` にする', notice)
+        notice = bs.Switch(bs.REASON_STARTUP_DECLINED, "c").notice
+        self.assertIn("`config-backend` で `toc` を設定する", notice)
+        self.assertIn("設定ファイルは `.doc-link/config.json`", notice)
+        self.assertNotIn("書式", notice)
+        self.assertNotIn('`backend` を `"toc"` にする', notice)
 
-    def test_a_presumed_cause_is_marked(self):
-        notice = bs.Switch(bs.REASON_OPENAI_FAILED, "c", presumed=True).notice
-        self.assertIn("推定", notice)
-        self.assertNotIn("推定", bs.Switch(bs.REASON_OPENAI_FAILED, "c").notice)
+    def test_the_notice_does_not_say_doc_db_is_missing(self):
+        # 未導入は通知しない。切り替えの通知は、導入を勧めない
+        self.assertNotIn("導入", bs.Switch(bs.REASON_STARTUP_DECLINED, "c").notice)
 
-    def test_the_unreachable_notice_suggests_installing_doc_db(self):
-        notice = bs.Switch(bs.REASON_UNREACHABLE, "executable_missing").notice
-        self.assertIn("導入", notice)
+    def test_every_reason_has_a_label_and_none_is_for_an_automatic_switch(self):
+        # 理由は、失敗の報告（応答なし・OpenAI の失敗）と、利用者の選択（起動を断った）だけである
+        self.assertEqual(
+            set(bs.REASON_LABELS),
+            {
+                bs.REASON_NO_RESPONSE,
+                bs.REASON_OPENAI_FAILED,
+                bs.REASON_STARTUP_DECLINED,
+            },
+        )
+        self.assertNotIn("docdb_unreachable", bs.REASON_LABELS)
 
     def test_to_dict_carries_the_notice_and_no_secrets(self):
-        data = (
-            bs.Switch(bs.REASON_UNREACHABLE, "exited_early: 終了コード 1")
-            .with_impact(0)
-            .to_dict()
-        )
+        switch = bs.Switch(bs.REASON_STARTUP_DECLINED, "利用者の選択").with_impact(0)
+        data = switch.to_dict()
         self.assertEqual((data["from"], data["to"]), ("doc-db", "toc"))
-        self.assertEqual(data["reason_code"], "docdb_unreachable")
-        self.assertEqual(
-            data["notice"],
-            bs.Switch(bs.REASON_UNREACHABLE, "exited_early: 終了コード 1")
-            .with_impact(0)
-            .notice,
-        )
+        self.assertEqual(data["reason_code"], "docdb_startup_declined")
+        self.assertEqual(data["notice"], switch.notice)
         self.assertNotIn("OPENAI", str(data))
 
-    def test_switched_to_toc_keeps_the_startup_and_is_not_forced(self):
-        decision = bs.Decision(bs.BACKEND_DOCDB, startup="succeeded", client=object())
-        switched = decision.switched_to_toc(bs.Switch(bs.REASON_OPENAI_FAILED, "c"))
-        self.assertEqual(switched.backend, bs.BACKEND_TOC)
-        self.assertFalse(switched.forced)
-        self.assertEqual(switched.startup, "succeeded")
-        self.assertIsNone(switched.client)
-        self.assertEqual(
-            switched.to_dict()["backend_switch"]["reason_code"], "docdb_openai_failed"
+
+class DocdbFailureTest(unittest.TestCase):
+    """[doc-db]を使っている途中の失敗は、切り替えず、止まって報告する（FR-021・AC-039・AC-051）。"""
+
+    def no_response(self, **kwargs):
+        return bs.DocdbFailure(
+            bs.REASON_NO_RESPONSE, "検索の途中で応答が得られなかった", **kwargs
         )
+
+    def test_a_no_response_failure_says_it_stopped_and_names_the_cause(self):
+        message = self.no_response(retried=True).message
+        self.assertIn("止まった", message)
+        self.assertIn("切り替えず", message)
+        self.assertIn("検索の途中で応答が得られなかった", message)
+        self.assertIn("1 回再試行した", message)
+
+    def test_a_timeout_after_the_full_wait_is_reported_as_a_likely_defect(self):
+        failure = self.no_response(timed_out=True, retried=True)
+        self.assertTrue(failure.likely_defect)
+        self.assertIn("不具合の可能性が高い", failure.message)
+        self.assertIn(str(docdb_client.OPERATION_TIMEOUT_SECONDS), failure.message)
+        self.assertTrue(failure.to_dict()["likely_defect"])
+
+    def test_a_dropped_connection_is_not_reported_as_a_likely_defect(self):
+        failure = self.no_response(timed_out=False, retried=True)
+        self.assertFalse(failure.likely_defect)
+        self.assertNotIn("不具合の可能性", failure.message)
+
+    def test_an_openai_failure_does_not_assert_the_cause(self):
+        failure = bs.DocdbFailure(
+            bs.REASON_OPENAI_FAILED,
+            "検索が OpenAI の失敗で失敗した（EMBEDDING_FAILED）",
+        )
+        self.assertFalse(failure.likely_defect)
+        self.assertIn("断定できない", failure.message)
+        self.assertIn("EMBEDDING_FAILED", failure.message)
+        self.assertNotIn("推定", failure.message)
+
+    def test_a_presumed_cause_is_marked(self):
+        marked = bs.DocdbFailure(bs.REASON_OPENAI_FAILED, "c", presumed=True).message
+        self.assertIn("推定", marked)
+        self.assertNotIn("推定", bs.DocdbFailure(bs.REASON_OPENAI_FAILED, "c").message)
+
+    def test_to_dict_asks_the_user_to_choose_and_carries_no_secrets(self):
+        data = self.no_response(retried=True).to_dict()
+        self.assertEqual(data["action"], "docdb_failed")
+        self.assertEqual(data["reason_code"], "docdb_no_response")
+        self.assertTrue(data["retried"])
+        self.assertEqual([o["id"] for o in data["options"]], ["retry", "toc"])
+        self.assertIsNone(data["options"][0]["argument"])
+        self.assertEqual(data["options"][1]["argument"], "--docdb-startup toc")
+        self.assertEqual(data["message"], self.no_response(retried=True).message)
+        self.assertNotIn("OPENAI_API_KEY", str(data))
+
+    def test_the_toc_option_is_the_same_as_the_one_in_the_startup_questions(self):
+        failed = bs.DocdbFailure(bs.REASON_OPENAI_FAILED, "c").to_dict()["options"][1]
+        asked = bs.StartupPending("confirm").to_dict()["options"][1]
+        self.assertEqual(failed, asked)
+        self.assertEqual(failed, bs.toc_option())
 
 
 if __name__ == "__main__":

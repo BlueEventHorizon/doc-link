@@ -205,7 +205,7 @@ class WriteScopeTest(ConfigBackendTestBase):
 
 
 class OnlyTheEntryWritesTest(unittest.TestCase):
-    """設定を書けるのは、この入口だけである。構築・検索・自動切り替えは、書く API を使わない（FR-029・AC-050）。"""
+    """設定を書けるのは、この入口だけである。構築・検索は、書く API を使わない（FR-029・AC-050）。"""
 
     # 書く側の API。`config_path` は、書くための置き場の取得でもあるので、同じ扱いにする
     WRITING_API = {"save", "SaveResult", "WRITE_SKILL", "config_path"}

@@ -249,55 +249,110 @@ class DocdbBuildTest(Base):
         )
 
 
-class SwitchDuringBuildTest(Base):
-    def setUp(self):
-        super().setUp()
-        self.toc_calls = 0
+class DocdbFailureDuringBuildTest(Base):
+    """導入済みの[doc-db]の同期が失敗したとき、切り替えず、止まって報告する（AC-039・AC-040・AC-051）。"""
 
-    def test_an_openai_failure_in_the_sync_continues_as_toc_and_generates(self):
-        # AC-039・AC-041: 切り替え後は、AI 生成フィールドが要る文書だけを生成し、確定 ToC は確定済み
+    def assert_stopped_after_publishing_the_machine_toc(self, code, result):
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "docdb_failed")
+        self.assertEqual([o["id"] for o in result["options"]], ["retry", "toc"])
+        self.assertIsNone(result["options"][0]["argument"])
+        self.assertEqual(result["options"][1]["argument"], "--docdb-startup toc")
+        self.assertTrue(result["toc_published"])
+        self.assertIn("toc_version", result)
+        self.assertTrue(state_store.confirmed_toc_path(self.root, "k").exists())
+        # 切り替えない: ToC の生成の依頼を作らず、通知も持たない
+        self.assertNotIn("build_id", result)
+        self.assertNotIn("batches", result)
+        self.assertNotIn("backend_switch", result)
+
+    def test_an_openai_failure_in_the_sync_stops_after_publishing_the_machine_toc(
+        self,
+    ):
         job = {"status": "done", "failed": 0, "errors": ['path "docs/a.md": embed: x']}
         self.decide_with(docdb_decision(FakeDocDb([job])))
         code, result = self.advance()
-        self.assertEqual(code, 0, result)
+        self.assert_stopped_after_publishing_the_machine_toc(code, result)
+        self.assertEqual(result["reason_code"], "docdb_openai_failed")
+        self.assertTrue(result["cause_presumed"])
+        self.assertEqual(len(self.decisions), 1)
+
+    def test_no_response_after_the_retry_stops_and_reports_a_likely_defect(self):
+        error = docdb_client.TransportError(
+            "x", "TransportError（TimeoutError）", timed_out=True
+        )
+        error.retried = True
+        self.decide_with(docdb_decision(FakeDocDb(start=error)))
+        code, result = self.advance()
+        self.assert_stopped_after_publishing_the_machine_toc(code, result)
+        self.assertEqual(result["reason_code"], "docdb_no_response")
+        self.assertTrue(result["retried"])
+        self.assertTrue(result["likely_defect"])
+        self.assertIn("不具合の可能性が高い", result["message"])
+
+    def test_a_dropped_connection_stops_without_a_likely_defect(self):
+        error = docdb_client.TransportError("x", "TransportError（OSError）")
+        error.retried = True
+        self.decide_with(docdb_decision(FakeDocDb(start=error)))
+        code, result = self.advance()
+        self.assert_stopped_after_publishing_the_machine_toc(code, result)
+        self.assertFalse(result["likely_defect"])
+
+    def test_a_stop_generates_no_ai_fields(self):
+        error = docdb_client.TransportError("x", "TransportError（OSError）")
+        self.decide_with(docdb_decision(FakeDocDb(start=error)))
+        _, result = self.advance()
+        self.assertEqual(result["action"], "docdb_failed")
+        self.assertEqual(self.info(ID_A)["purpose"], "")
+        self.assertEqual(self.info(ID_B)["purpose"], "")
+
+    def test_choosing_toc_after_a_stop_builds_as_toc_with_the_notice_and_the_count(
+        self,
+    ):
+        # AC-041・AC-042: 利用者が「今回は ToC で続ける」を選んだ再実行
+        error = docdb_client.TransportError("x", "TransportError（OSError）")
+        self.decide_with(docdb_decision(FakeDocDb(start=error)))
+        self.advance()
+        switch = backend_select.Switch(
+            backend_select.REASON_STARTUP_DECLINED, "利用者の選択"
+        )
+        self.decide_with(
+            backend_select.Decision(
+                backend_select.BACKEND_TOC, startup="not_attempted", switch=switch
+            )
+        )
+        code, result = self.advance()
         self.assertEqual(result["action"], "invoke_toc_updater")
         self.assertEqual(result["backend"], "toc")
-        switch = result["backend_switch"]
-        self.assertEqual(switch["reason_code"], "docdb_openai_failed")
-        self.assertEqual(switch["ai_fields_needed"], 2)
-        self.assertIn("doc-db から ToC へ切り替えた", switch["notice"])
-        self.assertIn("version", result["machine_toc"])
-        self.assertTrue(state_store.confirmed_toc_path(self.root, "k").exists())
+        self.assertEqual(
+            result["backend_switch"]["reason_code"], "docdb_startup_declined"
+        )
+        self.assertEqual(result["backend_switch"]["ai_fields_needed"], 2)
+        self.assertIn("2 件", result["backend_switch"]["notice"])
         code, done = self.complete_generation(result)
         self.assertEqual(done["action"], "done")
         self.assertEqual(done["backend"], "toc")
-        self.assertEqual(done["backend_switch"]["reason_code"], "docdb_openai_failed")
+        self.assertEqual(
+            done["backend_switch"]["reason_code"], "docdb_startup_declined"
+        )
         self.assertEqual(done["generated_count"], 2)
-        self.assertEqual(len(self.decisions), 1, "構築の続きで、doc-db へ再接続しない")
 
-    def test_a_dropped_connection_in_the_sync_switches_for_unreachable(self):
+    def test_trying_again_after_a_stop_syncs_doc_db_again(self):
         error = docdb_client.TransportError("x", "TransportError（OSError）")
         self.decide_with(docdb_decision(FakeDocDb(start=error)))
-        code, result = self.advance()
-        self.assertEqual(result["backend_switch"]["reason_code"], "docdb_unreachable")
-        self.assertEqual(result["action"], "invoke_toc_updater")
-
-    def test_no_generation_is_needed_when_every_document_is_already_filled(self):
-        self.decide_with(
-            backend_select.Decision(backend_select.BACKEND_TOC, forced=True)
-        )
-        _, result = self.advance()
-        self.complete_generation(result)
-        job = {"status": "done", "errors": ['path "docs/a.md": embed: x']}
-        self.decide_with(docdb_decision(FakeDocDb([job])))
-        code, result = self.advance()
-        self.assertEqual(code, 0, result)
-        self.assertEqual(result["action"], "done")
-        self.assertEqual(result["backend"], "toc")
-        self.assertEqual(result["backend_switch"]["reason_code"], "docdb_openai_failed")
+        _, stopped = self.advance()
+        self.assertEqual(stopped["action"], "docdb_failed")
+        client = FakeDocDb()
+        self.decide_with(docdb_decision(client))
+        code, done = self.advance()
+        self.assertEqual(code, 0, done)
+        self.assertEqual(done["action"], "done")
+        self.assertEqual(done["backend"], "doc-db")
+        self.assertEqual(done["docdb_sync"]["status"], "synced")
+        self.assertEqual(len(client.synced), 1)
 
     def test_a_fault_in_the_sync_exits_4_after_publishing_the_machine_toc(self):
-        # AC-040: (a)(b) 以外では、切り替えず、失敗として返す
+        # AC-040: 再試行できない失敗は、選択肢を示さず、失敗として返す
         job = {
             "status": "done",
             "errors": ['path "docs/a.md": local_path を解決できません'],
@@ -309,26 +364,45 @@ class SwitchDuringBuildTest(Base):
         self.assertEqual(result["backend"], "doc-db")
         self.assertIsNone(result["backend_switch"])
         self.assertTrue(result["errors"])
+        self.assertNotIn("options", result)
         self.assertTrue(state_store.confirmed_toc_path(self.root, "k").exists())
         self.assertNotIn("build_id", result)
 
-    def test_an_unreachable_doc_db_at_the_start_builds_as_toc_with_a_notice(self):
-        # AC-038: 接続できないとき、ToC へ切り替えて構築を完了する
-        switch = backend_select.Switch(
-            backend_select.REASON_UNREACHABLE, "executable_missing: 無い"
-        )
-        decision = backend_select.Decision(
-            backend_select.BACKEND_TOC, startup="failed", switch=switch
-        )
+    def test_an_uninstalled_doc_db_builds_as_toc_without_a_notice(self):
+        # AC-038: 未導入は利用者の状態。何も知らせず、ToC で構築を完了する
+        decision = backend_select.Decision(backend_select.BACKEND_TOC, startup="failed")
         self.decide_with(decision)
         code, result = self.advance()
         self.assertEqual(result["action"], "invoke_toc_updater")
-        self.assertEqual(result["backend_switch"]["reason_code"], "docdb_unreachable")
+        self.assertIsNone(result["backend_switch"])
         code, done = self.complete_generation(result)
         self.assertEqual(done["action"], "done")
         self.assertEqual(done["backend"], "toc")
-        self.assertEqual(done["backend_switch"]["reason_code"], "docdb_unreachable")
+        self.assertIsNone(done["backend_switch"])
         self.assertEqual(done["generated_count"], 2)
+
+    def test_the_users_choice_needs_no_generation_when_every_document_is_filled(self):
+        self.decide_with(
+            backend_select.Decision(backend_select.BACKEND_TOC, forced=True)
+        )
+        _, result = self.advance()
+        self.complete_generation(result)
+        switch = backend_select.Switch(
+            backend_select.REASON_STARTUP_DECLINED, "利用者の選択"
+        )
+        self.decide_with(
+            backend_select.Decision(
+                backend_select.BACKEND_TOC, startup="not_attempted", switch=switch
+            )
+        )
+        code, result = self.advance()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "done")
+        self.assertEqual(result["backend"], "toc")
+        self.assertEqual(
+            result["backend_switch"]["reason_code"], "docdb_startup_declined"
+        )
+        self.assertEqual(result["backend_switch"]["ai_fields_needed"], 0)
 
 
 class SettingTest(Base):

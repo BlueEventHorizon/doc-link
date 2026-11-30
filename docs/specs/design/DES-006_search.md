@@ -60,15 +60,15 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 [ToC]、管理状態、[Index 対象文書]には書き込まない。
 
-[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子-dlid-m8vs7s3gahbx "bb9fe7144acf DLID-m8vs7s3gahbx"
-[des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査-dlid-h87td10ebpf7 "017facc8cd2e DLID-h87td10ebpf7"
-[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約-dlid-tg62wwpqbmsy "2d3565941a5e DLID-tg62wwpqbmsy"
+[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子-dlid-m8vs7s3gahbx "749488cfd936 DLID-m8vs7s3gahbx"
+[des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査-dlid-h87td10ebpf7 "8930eb6263ee DLID-h87td10ebpf7"
+[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約-dlid-tg62wwpqbmsy "6d3fc3fcf257 DLID-tg62wwpqbmsy"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe "e07d05aa8a87 DLID-cf1n0ndmf0fe"
-[des-005]: DES-005_indexing.md "189c8ffcc88b DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "743315289d36 DLID-dgphqw70rkpz"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
-[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3 "5b1ed8d54266 DLID-481cwc8365a3"
+[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3 "80036a2fb1f1 DLID-481cwc8365a3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz "96d41fc90490 DLID-99p6p9nf7npz"
 [req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ-dlid-ef9szvy6w2cj "4b38b784fc3e DLID-ef9szvy6w2cj"

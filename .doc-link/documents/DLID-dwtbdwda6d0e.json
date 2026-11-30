@@ -1,5 +1,5 @@
 {
-  "applied_hash": "af6471b7171e69fe34ee8eb262251a4669a1c48e10d74c88aeed1453ff0ae8d5",
+  "applied_hash": "d6d1d71475f2036f0d395cc18ded5eca169528006b261c641c17e13402d2feef",
   "content_hash": "88a7205e5e8b2b32a66fda13cb786f14df184af7ed8e1dc194dddafc132be85c",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
@@ -84,7 +84,7 @@
       },
       "kind": "section",
       "position": 9,
-      "recorded_content_hash": "a0d91293f3dd",
+      "recorded_content_hash": "0f19b5e46105",
       "recorded_path": "DES-004_state-machines.md#6-doc-dbの同期の実行-dlid-qxveh3z6rq85",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -187,12 +187,6 @@
       "section_id": "DLID-c065g6m6p3zk"
     },
     {
-      "content_hash": "3cd95518e00a6c471fdbce8a8ebcac80416c6d65f5ed6184e69776f5e61fd088",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "485de29a0f9901b7353749c8b5b77aea835fc77bfb6872c9817d0ee755009d7b",
       "heading": "7.3 結果の対応づけ",
       "position": 18,
@@ -221,6 +215,12 @@
       "heading": "7. 検索（`query-docs`）",
       "position": 15,
       "section_id": "DLID-2g8yj5b314bg"
+    },
+    {
+      "content_hash": "62320b5e9c61dfa77a42994800be7511b9eca6dca875564ac1c0ce44b314561f",
+      "heading": "8. 失敗の報告と通知",
+      "position": 20,
+      "section_id": "DLID-dgcb7xq6remn"
     },
     {
       "content_hash": "637b235dda18cb39a2cad0a060c69b68ce1ea65a772f7892d5d58e87c32d3ba6",
@@ -257,12 +257,6 @@
       "heading": "2.4 設定の読み書き（`config-backend`）",
       "position": 6,
       "section_id": "DLID-ftcbyr80cezt"
-    },
-    {
-      "content_hash": "8e2a3ffce7fd54c1c5646a022ed6a5ff1e3917b05136272356fd4d42737c02b4",
-      "heading": "8. 失敗の報告と通知",
-      "position": 20,
-      "section_id": "DLID-dgcb7xq6remn"
     },
     {
       "content_hash": "952bb6dac99c741a456318bba2ce9bd998e18df3626ba1a9488f39c8e8ee2c85",
@@ -311,6 +305,12 @@
       "heading": "12. 未決事項と未確認",
       "position": 26,
       "section_id": "DLID-qjv0z5ns32e2"
+    },
+    {
+      "content_hash": "e1728baa7104b6db46a7f4d6513416b734bed437c3f4dfe3fd5974d5bee2fb1b",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "e58bb78800bc289ef863bfdc2c466da382edd132507e5b61d76c5adb424f0b85",

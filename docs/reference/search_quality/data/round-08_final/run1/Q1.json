@@ -1,0 +1,51 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "引用された語句「書き写しの誤り」が本文にあった（2 文書中の 1 つ、「2. 検索結果の契約」）。検索 AI が文書を指す名前・ID・番号を見ず書かず、script が文書の位置を持つことで、書き写しの誤りを防ぐ仕組みの説明である。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "引用された語句「書き写しの誤り」は本文に無かった。ただし、Agent との受け渡しを識別値と依頼・結果のファイルで行う設計で、値の書き写しを避ける仕組みに近い可能性があるため、判断がつかず maybe とする。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "引用された語句「書き写しの誤り」が本文にあった（FR-006 文書検索）。保存済みの対象指定を AI が引数へ書き写すと誤りが起きうるため、target specification file を doc-link が渡して、検査した対象と再構築する対象を一致させる、という防ぐ仕組みの要件が書かれている。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-cc0451fc",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

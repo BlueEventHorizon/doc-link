@@ -1,0 +1,151 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "システム全体設計であり、検索の操作と共通不変条件（識別値の隔離など）を含むため、query-worker の見せ方に間接的に関わる可能性がある",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "検索 AI を含む実行主体の責務・権限と、Skill と script の接続規則を定める。検索 AI に何を見せるか（渡す情報の範囲）を決める根拠になる",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 責務と権限",
+          "section_id": "DLID-zex778vtfhtg"
+        },
+        {
+          "heading": "3. Skill と script の接続規則",
+          "section_id": "DLID-gjwba2n3mq4v"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "文書情報（目的・概要・適用される作業・キーワード・セクション）の定義元であり、検索 AI に見せる文書情報の内容に間接的に関わる可能性がある",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索 AI worker に script が何を見せるか（タイトル・目的・概要・作業・キーワード・見出し）と、答えの検証規則を直接定める設計書",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "目的・概要・作業・キーワードなど AI 生成フィールドの規則を定めており、検索 AI worker に見せる文書情報の中身に間接的に関わる",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. [AI 生成フィールド]",
+          "section_id": "DLID-7et3ryybpbag"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "検索前検査のテスト項目などを含む検証設計で、検索 AI worker の見せ方の検証に間接的に関わる可能性がある",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "query-worker の責務と、SKILL が検索のタスクをどう整えて query-worker に渡すか、Agent との受け渡しの契約を定めている",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 構成",
+          "section_id": "DLID-154xfxg7rkzy"
+        },
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        },
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "検索基盤（doc-db と ToC）の切り替えと検索結果の契約を扱い、query-worker は未確認事項として一度だけ言及される。ToC 検索で worker に見せる内容とは周辺的な関係",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7.4 検索結果の契約",
+          "section_id": "DLID-tg62wwpqbmsy"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、検索（DES-006）や Agent 構成（DES-010）への入口として間接的に関わる",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "用語集と文書検索フローを含む総論で、検索 AI に見せる内容の前提（用語・検索の流れ）として間接的に関わる",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.2 文書検索フロー",
+          "section_id": "DLID-eeaqehrykrje"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "文書情報（目的・概要・作業・キーワード・セクション）の要件を定めており、検索 AI に見せる文書情報の元になる点で間接的に関わる",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7.1 [文書情報]",
+          "section_id": "DLID-dyqq1wmrry2m"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "検索の要件（取りこぼし回避を優先する検索、結果に含める項目）を定める。query-worker の判断基準と見せる内容の要件元になる",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-66757f62",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

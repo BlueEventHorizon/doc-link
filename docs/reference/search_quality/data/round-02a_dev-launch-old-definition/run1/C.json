@@ -1,0 +1,70 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "本文に DL04 の語は無いが、DLID・ToC を含むシステム全体設計であり、DL04 が doc-link の識別子や用語である場合に周辺の文脈になりうる",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "本文に DL04 の語は無いが、DLID の発行・付与を扱う設計であり、DL04 が DLID に関わる語である場合に周辺の文脈になりうる",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "本文に DL04 の語は無いが、DLID の読取り・書込みの規則を定める設計であり、DL04 が DLID に関わる語である場合に周辺の文脈になりうる",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "本文の 3.1 システム全体フロー（図）に DL04 が出現し、ノード「参照を検査 check-links」を指している",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.1 システム全体フロー",
+          "section_id": "DLID-5e8mpztyp4me"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "本文に DL04 の語は無いが、DLID の形式（DLID- 接頭辞と 12 文字）を定める要件であり、DL04 が DLID の表記に近い語として確認対象になりうる",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-001 [文書 ID]の発行と読み取り",
+          "section_id": "DLID-z0g4zx0wr0cn"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-8c8330fa",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

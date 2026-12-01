@@ -1,0 +1,55 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-2g3cgnnry3bm",
+      "reason": "本文に CLAUDE_SESSION_ID の語は無いが、1 回の処理の間だけ存在する一過性データを識別値で運ぶ規則を定めており、セッション ID のような識別値の使い方の周辺として関連するかもしれない。",
+      "recorded_path": "docs/rules/agent_data_exchange_rules.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-tq1tc0r4nnpn",
+      "reason": "本文に CLAUDE_SESSION_ID の語は無いが、script・SKILL の実装規則を定めており、環境変数を使う実装の規則として間接的に関連するかもしれない。",
+      "recorded_path": "docs/rules/doc-link_implementation_rules.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-r079k4d191ym",
+      "reason": "本文に CLAUDE_SESSION_ID の語は無いが、SKILL と Agent の組み方・起動の規則を扱い、セッションの識別値を SKILL で使う場面の周辺として関連するかもしれない。",
+      "recorded_path": "docs/rules/plugin_claude_code_authoring_guide.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-n32vb00syfve",
+      "reason": "本文に CLAUDE_SESSION_ID の語は無いが、Claude Code の SKILL・Agent に関する事実を集めており、セッション関連の環境変数の扱いの根拠として関連するかもしれない。",
+      "recorded_path": "docs/rules/plugin_claude_code_reference.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-35fhyrzd02he",
+      "reason": "本文の一時ファイルの節に、一時ファイルの名前へ CLAUDE_SESSION_ID を使う記述（.temp/<plugin>/<skill>/<name>_${CLAUDE_SESSION_ID}.md）があり、この変数を使う箇所の規則そのものである。",
+      "recorded_path": "docs/rules/plugin_implementation_guidelines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "一時ファイルは `.temp/<plugin>/<skill>/` に `Write` ツールで書く [CRITICAL]",
+          "section_id": "DLID-jej8f9m3vz0h"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-75cf6566",
+  "startup": null,
+  "toc_key": "rules",
+  "toc_version": 4
+}

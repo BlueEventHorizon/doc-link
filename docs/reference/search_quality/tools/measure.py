@@ -13,10 +13,14 @@
 
 生の結果は `data/<回の名前>/run<実行の番号>/<検索の記号>.json`、集計は同じ場所の `summary.json` に置く。
 実行の途中の状態（検索 ID）は `.temp/search_quality/` に置く。
+
+変更の前の実装で測るときは、環境変数 `DOC_LINK_PLUGIN_ROOT` に、その版のプラグインのディレクトリ
+（`git worktree` で取り出したものの `plugins/doc-link`）を渡す。文書と管理状態は、このリポジトリのものを使う。
 """
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,15 +31,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 DATA = HERE.parent / "data"
 STATE = ROOT / ".temp" / "search_quality"
-QUERY_DOCS = (
-    ROOT
-    / "plugins"
-    / "doc-link"
-    / "skills"
-    / "query-docs"
-    / "scripts"
-    / "query_docs.py"
+PLUGIN_ROOT = Path(
+    os.environ.get("DOC_LINK_PLUGIN_ROOT") or ROOT / "plugins" / "doc-link"
 )
+QUERY_DOCS = PLUGIN_ROOT / "skills" / "query-docs" / "scripts" / "query_docs.py"
 
 
 def load_queries(only):

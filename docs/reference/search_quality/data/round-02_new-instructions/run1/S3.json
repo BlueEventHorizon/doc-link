@@ -1,0 +1,199 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "DLID は全 19 文書の本文にあり手がかりにならない。文書情報に、ID 未付与・重複の文書の扱い（ToC 構築の流れ）と DLID 付与の操作表があり、原本の決定に間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 全体の操作と接続",
+          "section_id": "DLID-xw8rpzytg31z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。文書情報に DLID 付与操作の部分失敗と script の論理的な操作があり、重複 DLID の原本確定の操作が含まれる可能性があるが、情報からは確認できない。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。識別子と一意性（見出し末尾の DLID によるセクションの識別）を扱うので、重複時の扱いに間接的に関わる可能性があるが、原本の決定は文書情報に無い。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "文書情報に、DLID 付与操作の状態と遷移（E-01 から E-07）に「重複の原本確認」が含まれると明記されている。DLID は全 19 文書にあり語の照合は手がかりにならないが、意味として直接関連する。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "5. DLID 付与操作の実行",
+          "section_id": "DLID-evgp45p8prf7"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "文書情報に「DLID 付与操作: 重複する DLID の原本の確定」と、重複のある文書を確定した対象から除いて報告する ID 確認が明記されている。DLID は全 19 文書にあり語の照合は手がかりにならないが、意味として直接関連する。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        },
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。不整合検査（check-dlid など）の分担を扱い、重複 DLID の検出に関わる可能性があるが、原本の決定は文書情報に無い。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 不整合検査",
+          "section_id": "DLID-wpjybjaee1df"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。文書 ID の読取りと書込みの規則を扱い、重複時の扱いに隣接するが、原本の決定は文書情報に無い。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。要件から設計・検証への対応表があり、重複 DLID の原本確定の要件の対応先を引ける可能性があるが、仕様そのものではない。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。embed-dlid と check-dlid の責務とシーケンスを扱い、重複 DLID の原本確定の利用者確認の流れが含まれる可能性があるが、文書情報からは確認できない。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.1 embed-dlid",
+          "section_id": "DLID-z9j2ys29jx12"
+        },
+        {
+          "heading": "3.4 check-dlid",
+          "section_id": "DLID-sxtd5pf1atkb"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の構成表で、DLID 付与操作を扱う設計（DES-004 の状態モデル、DES-005 の ToC 構築）への対応が本文にある。DLID は全 19 文書にあり語は手がかりにならないが、重複時の原本の仕様がどの設計書にあるかを引く手がかりになる。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "doc-link 設計書の構成",
+          "section_id": "DLID-2f3q114x45q6"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。総論として用語の定義と、エラー・検出事項（重複 ID の扱いを含み得る）を持つが、原本の決定の仕様そのものは文書情報に無い。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        },
+        {
+          "heading": "17. エラーおよび警告",
+          "section_id": "DLID-g9dhzhr5v566"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "文書情報に、文書 ID の検証での重複の検出範囲と「利用者による原本の選択」、AC-005 ID 重複、文書のコピー後の重複 ID の扱いが明記されている。DLID は全 19 文書にあり語の照合は手がかりにならないが、意味として直接関連する。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-002 [文書 ID]の検証",
+          "section_id": "DLID-edwjjf150svm"
+        },
+        {
+          "heading": "9.1 [文書 ID]確認処理",
+          "section_id": "DLID-5ht9ebyeq2m3"
+        },
+        {
+          "heading": "9.2 DLID 付与操作",
+          "section_id": "DLID-mkcvqte59nvc"
+        },
+        {
+          "heading": "AC-005 ID 重複",
+          "section_id": "DLID-zwwxj8ctqkn6"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "DLID は全 19 文書にあり手がかりにならない。不整合検査（FR-016）に ID の欠落と重複の検出が挙がり、セクション ID も DLID 付与操作だけが発行するとある。重複の検出は扱うが、原本の決定は文書情報に無い。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-016 不整合検査",
+          "section_id": "DLID-jhkngqtfdnhn"
+        },
+        {
+          "heading": "13.1 セクション参照",
+          "section_id": "DLID-5p5ms6a74w73"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-92884ede",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

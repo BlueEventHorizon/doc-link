@@ -63,6 +63,22 @@
       "task": "同じ DLID が複数の箇所に付いているときに、どれを原本とするかを決める仕様",
       "term": null,
       "expected": ["REQ-002_document-id.md"]
+    },
+    {
+      "id": "M1",
+      "key": "specs",
+      "kind": "common-term",
+      "task": "doc-db が失敗したときの扱い（再試行、止まって報告、利用者の選択）",
+      "term": null,
+      "expected": ["REQ-006_backend-switch.md", "DES-011_backend-switch.md"]
+    },
+    {
+      "id": "M2",
+      "key": "specs",
+      "kind": "alias",
+      "task": "query-worker に見せる内容を決めている仕様",
+      "term": null,
+      "expected": ["DES-006_search.md", "DES-010_skill-composition.md"]
     }
   ]
 }

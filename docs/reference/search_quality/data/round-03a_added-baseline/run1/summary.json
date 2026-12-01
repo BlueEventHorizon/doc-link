@@ -1,0 +1,39 @@
+[
+  {
+    "id": "M1",
+    "kind": "common-term",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 14,
+    "yes": 4,
+    "maybe": 10,
+    "expected": {
+      "REQ-006_backend-switch.md": "yes",
+      "DES-011_backend-switch.md": "yes"
+    },
+    "yes_documents": [
+      "DES-004_state-machines.md",
+      "DES-006_search.md",
+      "DES-011_backend-switch.md",
+      "REQ-006_backend-switch.md"
+    ]
+  },
+  {
+    "id": "M2",
+    "kind": "alias",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 11,
+    "yes": 3,
+    "maybe": 8,
+    "expected": {
+      "DES-006_search.md": "yes",
+      "DES-010_skill-composition.md": "yes"
+    },
+    "yes_documents": [
+      "DES-006_search.md",
+      "DES-010_skill-composition.md",
+      "REQ-004_search.md"
+    ]
+  }
+]

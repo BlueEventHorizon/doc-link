@@ -9,16 +9,20 @@
 
 ## 語
 
-タスクを NFKC で正規化し、次の 3 種類を語とする。字種の切れ目が、辞書なしに決められる語の境目だからである。
+タスクを NFKC で正規化し、次の 4 種類を語とする。字種の切れ目が、辞書なしに決められる語の境目だからである。
 
 - 英数字の語: ASCII の英数字が `-`・`_`・`.` でつながった 1 かたまり（例: `FR-021`、`docdb_failed`、`config.json`）。
   英字を 1 つも含まないかたまり（`3`、`0.5` など）と、1 文字のかたまりは、語としない
 - カタカナの語: カタカナ（長音符を含む）が `MIN_KATAKANA_CHARS` 文字以上続くかたまり（例: `サンドボックス`）
+- 漢字の語: 漢字（`々` を含む）が `MIN_KANJI_CHARS` 文字以上続くかたまり（例: `参照情報`、`実機`）。漢字の語は、
+  ありふれたものが多い（多くの文書の本文にある）。ありふれた語の扱いは、下の「ありふれた語」に定める
 - 引用された語句: `「」`・`『』`・`""`・`“”`・バッククォートで囲まれた、改行を含まない語句（例: `「強制スイッチ」`）。
-  囲みの中の文字列を、そのまま 1 つの語とする。漢字・ひらがなの語は、辞書なしには切り出せないので、タスクを書く側が
-  囲んで指定する
+  囲みの中の文字列を、そのまま 1 つの語とする。囲まれた語句は、「その語句そのものを探している」という、タスクを書いた側の
+  指定でもある（`extract_quoted_terms` が、囲まれていた語句を返す。[検索 AI]は、囲まれた語句が本文に無い文書を、
+  意味が近くても `yes` にしない）。ひらがなを含む語句（`書き写しの誤り` など）は、辞書なしには
+  切り出せないので、タスクを書く側が囲んで指定する
 
-それ以外の日本語の語は取り出さない（日本語の意味の関連は、[検索 AI]が[文書情報]から判断する）。大文字と小文字は
+それ以外の日本語の語（ひらがなの語、1 文字の漢字）は取り出さない（日本語の意味の関連は、[検索 AI]が[文書情報]から判断する）。大文字と小文字は
 区別しない。同じ語は 1 回だけ取り出し、タスクでの最初の書き方を保つ。並びは、タスクでの出現の順である。
 
 ## 照合
@@ -26,13 +30,21 @@
 本文（frontmatter を除く）の各行を、NFKC で正規化して小文字にし、空白を詰めて、語と照合する。語の端が ASCII の
 英数字のときは、その隣が ASCII の英数字でない位置だけを一致とする（`db` は `docdb_failed` の中では一致しない。
 `index_docs` は `index_docs.py` に一致する）。語の端がカタカナのときは、その隣がカタカナでない位置だけを一致とする
-（`ボックス` は `サンドボックス` の中では一致しない）。行は、その行を含む最も内側の見出しのセクションに属する。
+（`ボックス` は `サンドボックス` の中では一致しない）。語の端が漢字のときは、隣の文字を問わない（`参照` は
+`参照情報` の中でも一致する。漢字の語は、より長い複合語の一部として書かれることが多いためである）。行は、その行を含む最も内側の見出しのセクションに属する。
 見出しの読取りは `markdown_reader`（DES-008）による。
+
+## ありふれた語
+
+語がある文書の数が、照合できた文書の数の `COMMON_TERM_RATIO` を超える語は、ほとんどの文書にあり、文書を見分ける
+手がかりにならない。`is_common` が、この判定を行う。呼び出し側（`search_prepare`）は、ありふれた語について、
+一致の数だけを見せ、行と見出しを省く（[検索 AI]に見せる量と、手がかりにならない情報を減らすため）。
 
 ## 仕様の解釈（設計書が値を定めていない点）
 
 - 語ごとに見せる行の数の上限 `MAX_LINES_PER_TERM` と、1 行の文字数の上限 `MAX_LINE_CHARS` は、暫定の値である
   （設計書では TBD。実測で決める）。上限を超えた行は見せないが、一致の数（`count`）には数える
+- ありふれた語とする割合 `COMMON_TERM_RATIO` と、漢字の語とする最小の文字数 `MIN_KANJI_CHARS` も、暫定の値である
 - カタカナの語とする最小の文字数 `MIN_KATAKANA_CHARS` と、引用された語句の文字数の範囲（`MIN_QUOTED_CHARS` 以上
   `MAX_QUOTED_CHARS` 以下）も、暫定の値である
 """
@@ -46,6 +58,8 @@ MAX_LINES_PER_TERM = 3
 MAX_LINE_CHARS = 200
 
 MIN_KATAKANA_CHARS = 3
+MIN_KANJI_CHARS = 2
+COMMON_TERM_RATIO = 0.5
 MIN_QUOTED_CHARS = 2
 MAX_QUOTED_CHARS = 100
 
@@ -55,6 +69,7 @@ _ASCII_TERM_PATTERN = re.compile(r"[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*")
 _LETTER_PATTERN = re.compile(r"[A-Za-z]")
 _KATAKANA_TERM_PATTERN = re.compile(f"[{_KATAKANA_CLASS}]{{{MIN_KATAKANA_CHARS},}}")
 _KATAKANA_LETTER_PATTERN = re.compile(r"[ァ-ヶ]")
+_KANJI_TERM_PATTERN = re.compile(f"[一-龥々]{{{MIN_KANJI_CHARS},}}")
 _QUOTED_BODY = f"{{{MIN_QUOTED_CHARS},{MAX_QUOTED_CHARS}}}"
 _QUOTED_PATTERN = re.compile(
     "|".join(
@@ -90,6 +105,8 @@ def extract_terms(task: str) -> list[str]:
     for match in _KATAKANA_TERM_PATTERN.finditer(text):
         if _KATAKANA_LETTER_PATTERN.search(match.group(0)):
             found.append((match.start(), 1, match.group(0)))
+    for match in _KANJI_TERM_PATTERN.finditer(text):
+        found.append((match.start(), 1, match.group(0)))
     terms: list[str] = []
     seen: set[str] = set()
     for _start, _order, term in sorted(found):
@@ -98,6 +115,24 @@ def extract_terms(task: str) -> list[str]:
             seen.add(key)
             terms.append(term)
     return terms
+
+
+def extract_quoted_terms(task: str) -> list[str]:
+    """`extract_terms` が返す語のうち、タスクの中で引用符に囲まれていた語句だけを返す（書き方と並びは同じ）。
+
+    囲まれた語句は、タスクを書いた側が「その語句そのものを探している」と示したものである。
+    """
+    text = unicodedata.normalize("NFKC", task)
+    quoted = {
+        _fold(next(group for group in match.groups() if group))
+        for match in _QUOTED_PATTERN.finditer(text)
+    }
+    return [term for term in extract_terms(task) if _fold(term) in quoted]
+
+
+def is_common(documents_with_term: int, documents_checked: int) -> bool:
+    """語が、照合できた文書の `COMMON_TERM_RATIO` を超える数の文書にあるか（ありふれた語か）。"""
+    return documents_with_term > documents_checked * COMMON_TERM_RATIO
 
 
 def _edge_class(char: str) -> str | None:

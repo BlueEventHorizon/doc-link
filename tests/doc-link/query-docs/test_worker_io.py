@@ -68,6 +68,7 @@ class WorkerIoTest(QueryTestBase):
                 "keywords",
                 "position",
                 "purpose",
+                "quoted_terms",
                 "sections",
                 "summary",
                 "task",

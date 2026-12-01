@@ -86,17 +86,20 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
 ## 本文の語の照合（DES-006 §2）
 
 固定するとき（`_fix`）に、タスクから語を取り出し（`body_terms.extract_terms`。英数字の語、カタカナの語、引用された
-語句）、固定した[ToC]のすべての文書の本文と照合する（`body_terms.match_document`）。結果は、
+語句、漢字の語）、固定した[ToC]のすべての文書の本文と照合する（`body_terms.match_document`）。結果は、
 見せる内容に加える。文書を候補から外す根拠にはしない（語が無い文書も、検索 AI が判定する）。依頼は次を持つ。
 
 - `body_checked`: その文書の本文を照合できたか。記録されたパスの文書を読めないとき（移動・削除、プロジェクトの外を
   指すパス、UTF-8 として読めない）は偽で、下の 3 つは空になる
 - `body_terms`: タスクの語のうち、その文書の本文にあった語の配列。語ごとに、`term`（タスクでの書き方）・`count`
   （本文で一致した数）・`documents_with_term`（その語が本文にあった文書の数。照合できた文書の中で数える）・`sections`
-  （一致した行が属する見出しの名前。`sections` の名前と同じ）・`lines`（一致した行。先頭の数行）を持つ
+  （一致した行が属する見出しの名前。`sections` の名前と同じ）・`lines`（一致した行。先頭の数行）を持つ。ありふれた語
+  （`body_terms.is_common`。半数を超える文書にある語）は、`sections` と `lines` を空にする
 - `body_terms_absent`: タスクの語のうち、その文書の本文には無く、ほかの文書の本文にはあった語の配列
 - `body_terms_nowhere`: タスクの語のうち、照合できたどの文書の本文にも無かった語の配列。表記が違うだけかもしれないので、
   「その文書に無い語」と分ける（無いことを、その文書を選ばない根拠にさせない）
+- `quoted_terms`: タスクの語のうち、タスクの中で引用符に囲まれていた語句の配列（どの文書の依頼でも同じ）。タスクを
+  書いた側が、その語句そのものを探していることを示す
 - `documents_total`: 固定した[ToC]の文書の数（`documents_with_term` と比べるための数）
 
 タスクに語が無いときは、`body_terms`・`body_terms_absent`・`body_terms_nowhere` はすべて空である。
@@ -421,7 +424,10 @@ def _attach_body_terms(root: Path, documents: dict, terms: list[str]) -> None:
         term: sum(1 for found in matches.values() if found and term in found)
         for term in terms
     }
-    checked_any = any(found is not None for found in matches.values())
+    checked = sum(1 for found in matches.values() if found is not None)
+    checked_any = checked > 0
+    # ありふれた語（半数を超える文書にある語）は、文書を見分ける手がかりにならない。一致の数だけを見せる
+    common = {term for term in terms if body_terms.is_common(with_term[term], checked)}
     # どの文書の本文にも無い語は、表記が違うだけかもしれない。「この文書に無い語」とは分けて伝える
     nowhere = [term for term in terms if checked_any and with_term[term] == 0]
     for doc_id, document in documents.items():
@@ -435,12 +441,14 @@ def _attach_body_terms(root: Path, documents: dict, terms: list[str]) -> None:
                 "term": term,
                 "count": found[term]["count"],
                 "documents_with_term": with_term[term],
-                "sections": [
+                "sections": []
+                if term in common
+                else [
                     names[section_id]
                     for section_id in found[term]["section_ids"]
                     if section_id in names
                 ],
-                "lines": found[term]["lines"],
+                "lines": [] if term in common else found[term]["lines"],
             }
             for term in terms
             if found and term in found
@@ -500,6 +508,7 @@ def _fix(
         for doc_id in doc_ids
     }
     terms = body_terms.extract_terms(task)
+    quoted_terms = body_terms.extract_quoted_terms(task)
     _attach_body_terms(root, fixed_documents, terms)
 
     search_id = "SEARCH-" + secrets.token_hex(4)
@@ -516,6 +525,7 @@ def _fix(
         {
             "search_id": search_id,
             "task": task,
+            "quoted_terms": quoted_terms,
             "toc_key": toc_key,
             "toc_version": toc["version"],
             "freshness": freshness,
@@ -828,6 +838,7 @@ def _next_payload(
             "body_terms": document["body_terms"],
             "body_terms_absent": document["body_terms_absent"],
             "body_terms_nowhere": document["body_terms_nowhere"],
+            "quoted_terms": fixed["quoted_terms"],
             "documents_total": len(fixed["documents"]),
         }
         _publish_new(root, path, _serialize_item(item))

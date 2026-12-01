@@ -405,7 +405,7 @@ class BodyTermsTest(SearchTestBase):
         self.assertNotIn("DLID-", path.read_text("utf-8"))
 
     def test_a_task_without_terms_has_no_body_terms(self):
-        item_a, item_b = self.items("検索のタスクだけの文")
+        item_a, item_b = self.items("ひらがなだけのぶん")
         for item in (item_a, item_b):
             self.assertTrue(item["body_checked"])
             self.assertEqual(item["body_terms"], [])
@@ -438,13 +438,41 @@ class BodyTermsTest(SearchTestBase):
             [
                 ("サンドボックス", 1, ["実行の環境"]),
                 ("強制スイッチ", 1, ["実行の環境"]),
+                ("強制", 1, ["実行の環境"]),
                 ("スイッチ", 1, ["実行の環境"]),
             ],
         )
-        # 「スイッチ」は、囲まれた語句の中のカタカナの語としても取り出される
+        # 囲まれた語句の中の漢字の語（強制）とカタカナの語（スイッチ）も、語として取り出される
         self.assertEqual(
-            item_b["body_terms_absent"], ["サンドボックス", "強制スイッチ", "スイッチ"]
+            item_b["body_terms_absent"],
+            ["サンドボックス", "強制スイッチ", "強制", "スイッチ"],
         )
+
+    def test_a_common_term_shows_only_its_count(self):
+        text = f"---\ndoc_link_id: {ID_A}\n---\n# A {SEC_A}\n\nfoo_bar と qux_one を使う。\n"
+        self.build(a_text=text)
+        (self.root / "b.md").write_bytes(
+            f"---\ndoc_link_id: {ID_B}\n---\n# B {SEC_B}\n\nfoo_bar だけを使う。\n".encode()
+        )
+        payload = sp._fix(
+            self.root,
+            KEY,
+            "foo_bar と qux_one",
+            sp.FRESHNESS_POSSIBLY_STALE,
+            "rebuild_needed",
+        )
+        item = self.read_item(payload["workers"][0])
+        by_term = {entry["term"]: entry for entry in item["body_terms"]}
+        # foo_bar は 2 文書のどちらにもある（ありふれた語）。一致の数だけを見せる
+        self.assertEqual(by_term["foo_bar"]["documents_with_term"], 2)
+        self.assertEqual(by_term["foo_bar"]["count"], 1)
+        self.assertEqual(
+            (by_term["foo_bar"]["sections"], by_term["foo_bar"]["lines"]), ([], [])
+        )
+        # qux_one は 1 文書だけにある。見出しと行を見せる
+        self.assertEqual(by_term["qux_one"]["documents_with_term"], 1)
+        self.assertEqual(by_term["qux_one"]["sections"], [HEAD_A])
+        self.assertEqual(len(by_term["qux_one"]["lines"]), 1)
 
     def test_an_unreadable_body_is_marked_and_does_not_stop_the_search(self):
         self.build(a_text=self.TERM_A_TEXT)
@@ -495,6 +523,7 @@ class NextItemTest(SearchTestBase):
                     "body_terms",
                     "body_terms_absent",
                     "body_terms_nowhere",
+                    "quoted_terms",
                     "documents_total",
                 ]
             ),
@@ -503,8 +532,10 @@ class NextItemTest(SearchTestBase):
         self.assertTrue(item["body_checked"])
         self.assertEqual(item["body_terms"], [])
         self.assertEqual(item["body_terms_absent"], [])
-        # タスクの語（カタカナの語 `タスク`、引用された `引用` と `code`）は、どの文書の本文にも無い
-        self.assertEqual(item["body_terms_nowhere"], ["タスク", "引用", "code"])
+        # タスクの語（漢字の語 `検索`、カタカナの語 `タスク`、引用された `引用` と `code`）は、どの文書の本文にも無い
+        self.assertEqual(item["body_terms_nowhere"], ["検索", "タスク", "引用", "code"])
+        # 引用符に囲まれていた語句は、別に伝える
+        self.assertEqual(item["quoted_terms"], ["引用", "code"])
         self.assertEqual(item["documents_total"], 2)
         self.assertEqual(item["task"], TASK)
         self.assertEqual(item["position"], 1)

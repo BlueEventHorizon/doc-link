@@ -41,10 +41,13 @@ class ExtractTermsTest(unittest.TestCase):
             ],
         )
 
-    def test_japanese_words_are_not_terms(self):
+    def test_hiragana_words_and_single_kanji_are_not_terms(self):
+        self.assertEqual(body_terms.extract_terms("この文をそのままかくときの話"), [])
+
+    def test_kanji_runs_are_terms(self):
         self.assertEqual(
             body_terms.extract_terms("検索基盤が失敗したときに利用者へどう報告するか"),
-            [],
+            ["検索基盤", "失敗", "利用者", "報告"],
         )
 
     def test_terms_without_a_letter_and_single_characters_are_dropped(self):
@@ -59,14 +62,14 @@ class ExtractTermsTest(unittest.TestCase):
         )
 
     def test_full_width_characters_are_normalized(self):
-        self.assertEqual(body_terms.extract_terms("ＦＲ－０２１ の内容"), ["FR-021"])
+        self.assertEqual(body_terms.extract_terms("ＦＲ－０２１ のこと"), ["FR-021"])
 
 
 class JapaneseTermsTest(unittest.TestCase):
     def test_katakana_runs_are_terms(self):
         self.assertEqual(
             body_terms.extract_terms("サンドボックスの扱いと、ワイルドカードの一致"),
-            ["サンドボックス", "ワイルドカード"],
+            ["サンドボックス", "ワイルドカード", "一致"],
         )
 
     def test_short_katakana_runs_and_lone_long_vowel_marks_are_not_terms(self):
@@ -80,11 +83,23 @@ class JapaneseTermsTest(unittest.TestCase):
             body_terms.extract_terms(
                 '「強制スイッチ」と『原本』と `docdb_failed` と "検索 基盤"'
             ),
-            ["強制スイッチ", "スイッチ", "原本", "docdb_failed", "検索 基盤"],
+            [
+                "強制スイッチ",
+                "強制",
+                "スイッチ",
+                "原本",
+                "docdb_failed",
+                "検索 基盤",
+                "検索",
+                "基盤",
+            ],
         )
 
     def test_a_quoted_phrase_spanning_lines_or_too_short_is_not_a_term(self):
-        self.assertEqual(body_terms.extract_terms("「あ」と「一行目\n二行目」"), [])
+        # 囲みは語句にならない。中の漢字の語（`一行目`・`二行目`）だけが取り出される
+        self.assertEqual(
+            body_terms.extract_terms("「あ」と「一行目\n二行目」"), ["一行目", "二行目"]
+        )
 
     def test_a_katakana_term_inside_a_longer_katakana_run_does_not_match(self):
         self.assertEqual(
@@ -101,6 +116,38 @@ class JapaneseTermsTest(unittest.TestCase):
         )
         self.assertEqual(found["検索 基盤"]["count"], 1)
         self.assertEqual(found["原本"]["count"], 1)
+
+
+class QuotedTermsTest(unittest.TestCase):
+    def test_only_the_quoted_phrases_are_returned_in_the_spelling_of_the_terms(self):
+        task = "参照情報と「強制スイッチ」と `docdb_failed` の扱い"
+        self.assertEqual(
+            body_terms.extract_quoted_terms(task), ["強制スイッチ", "docdb_failed"]
+        )
+
+    def test_a_term_written_both_ways_is_quoted_and_keeps_its_first_spelling(self):
+        task = "ScopeReady と `scopeready`"
+        self.assertEqual(body_terms.extract_terms(task), ["ScopeReady"])
+        self.assertEqual(body_terms.extract_quoted_terms(task), ["ScopeReady"])
+
+    def test_a_task_without_quotes_has_no_quoted_terms(self):
+        self.assertEqual(body_terms.extract_quoted_terms("参照情報の定義"), [])
+
+
+class KanjiAndCommonTermsTest(unittest.TestCase):
+    def test_a_kanji_term_matches_inside_a_longer_compound(self):
+        found = body_terms.match_document(
+            "参照情報と参照元を、参照する\n", ["参照", "参照情報"]
+        )
+        self.assertEqual(found["参照"]["count"], 3)
+        self.assertEqual(found["参照情報"]["count"], 1)
+
+    def test_a_term_in_more_than_half_of_the_documents_is_common(self):
+        self.assertFalse(body_terms.is_common(1, 2))
+        self.assertTrue(body_terms.is_common(2, 2))
+        self.assertFalse(body_terms.is_common(9, 19))
+        self.assertTrue(body_terms.is_common(10, 19))
+        self.assertFalse(body_terms.is_common(0, 0))
 
 
 class MatchDocumentTest(unittest.TestCase):

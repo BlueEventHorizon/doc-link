@@ -95,6 +95,46 @@
       "task": "ワイルドカードの一致の規則",
       "term": "ワイルドカード",
       "expected": ["REQ-002_document-id.md"]
+    },
+    {
+      "id": "K1",
+      "key": "specs",
+      "kind": "kanji",
+      "task": "参照情報の定義",
+      "term": "参照情報",
+      "expected": ["REQ-003_toc.md"]
+    },
+    {
+      "id": "K2",
+      "key": "specs",
+      "kind": "kanji",
+      "task": "実機での確認の結果",
+      "term": "実機",
+      "expected": ["DES-011_backend-switch.md"]
+    },
+    {
+      "id": "K1Q",
+      "key": "specs",
+      "kind": "quoted",
+      "task": "「参照情報」の定義",
+      "term": "参照情報",
+      "expected": ["REQ-003_toc.md"]
+    },
+    {
+      "id": "Q1",
+      "key": "specs",
+      "kind": "quoted",
+      "task": "「書き写しの誤り」を防ぐ仕組み",
+      "term": "書き写しの誤り",
+      "expected": ["REQ-004_search.md", "DES-006_search.md"]
+    },
+    {
+      "id": "Q1U",
+      "key": "specs",
+      "kind": "unquoted",
+      "task": "書き写しの誤りを防ぐ仕組み",
+      "term": "書き写しの誤り",
+      "expected": ["REQ-004_search.md", "DES-006_search.md"]
     }
   ]
 }

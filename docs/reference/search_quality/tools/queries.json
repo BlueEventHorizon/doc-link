@@ -1,0 +1,68 @@
+{
+  "queries": [
+    {
+      "id": "A",
+      "key": "specs",
+      "kind": "identifier",
+      "task": "heading_path を扱う箇所の仕様",
+      "term": "heading_path",
+      "expected": ["DES-011_backend-switch.md"]
+    },
+    {
+      "id": "B",
+      "key": "specs",
+      "kind": "identifier",
+      "task": "ScopeReady の定義",
+      "term": "ScopeReady",
+      "expected": ["DES-004_state-machines.md"]
+    },
+    {
+      "id": "C",
+      "key": "specs",
+      "kind": "identifier",
+      "task": "DL04 とは何か",
+      "term": "DL04",
+      "expected": ["REQ-001_overview.md"]
+    },
+    {
+      "id": "R1",
+      "key": "rules",
+      "kind": "identifier",
+      "task": "CLAUDE_SESSION_ID を使う箇所の規則",
+      "term": "CLAUDE_SESSION_ID",
+      "expected": ["plugin_implementation_guidelines.md"]
+    },
+    {
+      "id": "R2",
+      "key": "rules",
+      "kind": "identifier",
+      "task": "DES-028 に言及している規則",
+      "term": "DES-028",
+      "expected": ["plugin_implementation_guidelines.md"]
+    },
+    {
+      "id": "S1",
+      "key": "specs",
+      "kind": "semantic",
+      "task": "検索の前に索引が古いと分かったとき、再構築するか、そのまま検索するかを利用者に確認する仕様",
+      "term": null,
+      "expected": ["REQ-004_search.md", "DES-006_search.md"]
+    },
+    {
+      "id": "S2",
+      "key": "specs",
+      "kind": "semantic",
+      "task": "参照先の文書が変わったときに、参照元の文書の見直しが要るかを知らせる仕様",
+      "term": null,
+      "expected": ["REQ-005_references.md", "DES-007_references-impact.md"]
+    },
+    {
+      "id": "S3",
+      "key": "specs",
+      "kind": "semantic",
+      "task": "同じ DLID が複数の箇所に付いているときに、どれを原本とするかを決める仕様",
+      "term": null,
+      "expected": ["REQ-002_document-id.md"]
+    }
+  ]
+}

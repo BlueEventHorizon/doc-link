@@ -1,0 +1,51 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-2g3cgnnry3bm",
+      "reason": "SKILL と Agent の間のデータ受け渡しの規則であり、DES-028 に言及しているかは情報から判断できない。各機能の設計が受け渡しの項目を決めるという規則なので、設計書への言及があるかもしれない。",
+      "recorded_path": "docs/rules/agent_data_exchange_rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "各機能が決めること",
+          "section_id": "DLID-1qmnw1t0tgcm"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-tq1tc0r4nnpn",
+      "reason": "doc-link 固有の実装ルールであり、DES-028 への言及は情報から確認できないが、SKILL の実行モデルやカスタム Agent の実装など設計書と関わる規則を含むため、言及の可能性を排除できない。",
+      "recorded_path": "docs/rules/doc-link_implementation_rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "SKILL の実行モデル [MANDATORY]",
+          "section_id": "DLID-nrwvj497nqt8"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-59vzewmxghxc",
+      "reason": "script の終了コードと出力の規則であり、DES-028 への言及は情報から確認できない。既存 script への適用の注記に設計書への言及があるかもしれない。",
+      "recorded_path": "docs/rules/plugin_script_error_output_rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "例外",
+          "section_id": "DLID-shjyhry8ty4b"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-897c8ff4",
+  "startup": null,
+  "toc_key": "rules",
+  "toc_version": 4
+}

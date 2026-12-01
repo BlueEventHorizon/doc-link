@@ -1,0 +1,236 @@
+[
+  {
+    "id": "A",
+    "kind": "identifier",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 4,
+    "yes": 1,
+    "maybe": 3,
+    "expected": {
+      "DES-011_backend-switch.md": "yes"
+    },
+    "yes_documents": [
+      "DES-011_backend-switch.md"
+    ],
+    "documents_with_term": [
+      "DES-011_backend-switch.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "B",
+    "kind": "identifier",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 2,
+    "yes": 1,
+    "maybe": 1,
+    "expected": {
+      "DES-004_state-machines.md": "yes"
+    },
+    "yes_documents": [
+      "DES-004_state-machines.md"
+    ],
+    "documents_with_term": [
+      "DES-004_state-machines.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "C",
+    "kind": "identifier",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 1,
+    "yes": 1,
+    "maybe": 0,
+    "expected": {
+      "REQ-001_overview.md": "yes"
+    },
+    "yes_documents": [
+      "REQ-001_overview.md"
+    ],
+    "documents_with_term": [
+      "REQ-001_overview.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "R1",
+    "kind": "identifier",
+    "toc_version": 4,
+    "total": 7,
+    "returned": 1,
+    "yes": 1,
+    "maybe": 0,
+    "expected": {
+      "plugin_implementation_guidelines.md": "yes"
+    },
+    "yes_documents": [
+      "plugin_implementation_guidelines.md"
+    ],
+    "documents_with_term": [
+      "plugin_implementation_guidelines.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "R2",
+    "kind": "identifier",
+    "toc_version": 4,
+    "total": 7,
+    "returned": 1,
+    "yes": 1,
+    "maybe": 0,
+    "expected": {
+      "plugin_implementation_guidelines.md": "yes"
+    },
+    "yes_documents": [
+      "plugin_implementation_guidelines.md"
+    ],
+    "documents_with_term": [
+      "plugin_implementation_guidelines.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "S1",
+    "kind": "semantic",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 15,
+    "yes": 5,
+    "maybe": 10,
+    "expected": {
+      "REQ-004_search.md": "yes",
+      "DES-006_search.md": "yes"
+    },
+    "yes_documents": [
+      "DES-006_search.md",
+      "DES-010_skill-composition.md",
+      "DES-011_backend-switch.md",
+      "REQ-001_overview.md",
+      "REQ-004_search.md"
+    ]
+  },
+  {
+    "id": "S2",
+    "kind": "semantic",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 12,
+    "yes": 6,
+    "maybe": 6,
+    "expected": {
+      "REQ-005_references.md": "yes",
+      "DES-007_references-impact.md": "yes"
+    },
+    "yes_documents": [
+      "DES-001_system-overview.md",
+      "DES-002_execution-responsibilities.md",
+      "DES-007_references-impact.md",
+      "DES-010_skill-composition.md",
+      "REQ-001_overview.md",
+      "REQ-005_references.md"
+    ]
+  },
+  {
+    "id": "S3",
+    "kind": "semantic",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 14,
+    "yes": 3,
+    "maybe": 11,
+    "expected": {
+      "REQ-002_document-id.md": "yes"
+    },
+    "yes_documents": [
+      "DES-004_state-machines.md",
+      "DES-005_indexing.md",
+      "REQ-002_document-id.md"
+    ]
+  },
+  {
+    "id": "M1",
+    "kind": "common-term",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 14,
+    "yes": 4,
+    "maybe": 10,
+    "expected": {
+      "REQ-006_backend-switch.md": "yes",
+      "DES-011_backend-switch.md": "yes"
+    },
+    "yes_documents": [
+      "DES-004_state-machines.md",
+      "DES-010_skill-composition.md",
+      "DES-011_backend-switch.md",
+      "REQ-006_backend-switch.md"
+    ]
+  },
+  {
+    "id": "M2",
+    "kind": "alias",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 9,
+    "yes": 2,
+    "maybe": 7,
+    "expected": {
+      "DES-006_search.md": "yes",
+      "DES-010_skill-composition.md": "yes"
+    },
+    "yes_documents": [
+      "DES-006_search.md",
+      "DES-010_skill-composition.md"
+    ]
+  },
+  {
+    "id": "J1",
+    "kind": "japanese",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 1,
+    "yes": 1,
+    "maybe": 0,
+    "expected": {
+      "DES-011_backend-switch.md": "yes"
+    },
+    "yes_documents": [
+      "DES-011_backend-switch.md"
+    ],
+    "documents_with_term": [
+      "DES-011_backend-switch.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "J2",
+    "kind": "japanese",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 3,
+    "yes": 1,
+    "maybe": 2,
+    "expected": {
+      "REQ-002_document-id.md": "yes"
+    },
+    "yes_documents": [
+      "REQ-002_document-id.md"
+    ],
+    "documents_with_term": [
+      "REQ-002_document-id.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  }
+]

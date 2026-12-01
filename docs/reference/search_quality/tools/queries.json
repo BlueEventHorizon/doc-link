@@ -79,6 +79,22 @@
       "task": "query-worker に見せる内容を決めている仕様",
       "term": null,
       "expected": ["DES-006_search.md", "DES-010_skill-composition.md"]
+    },
+    {
+      "id": "J1",
+      "key": "specs",
+      "kind": "japanese",
+      "task": "サンドボックスの扱い",
+      "term": "サンドボックス",
+      "expected": ["DES-011_backend-switch.md"]
+    },
+    {
+      "id": "J2",
+      "key": "specs",
+      "kind": "japanese",
+      "task": "ワイルドカードの一致の規則",
+      "term": "ワイルドカード",
+      "expected": ["REQ-002_document-id.md"]
     }
   ]
 }

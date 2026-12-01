@@ -411,13 +411,40 @@ class BodyTermsTest(SearchTestBase):
             self.assertEqual(item["body_terms"], [])
             self.assertEqual(item["body_terms_absent"], [])
 
-    def test_a_term_found_in_every_document_shows_how_common_it_is(self):
+    def test_a_term_in_no_document_is_reported_apart_from_absent_terms(self):
         item_a, item_b = self.items("doc_link_id と body", a_text=A_TEXT)
-        # frontmatter は照合しないので doc_link_id はどちらにも無く、body は a.md だけにある
-        self.assertEqual(item_a["body_terms_absent"], ["doc_link_id"])
+        # frontmatter は照合しないので doc_link_id はどの文書にも無く、body は a.md だけにある
         self.assertEqual(item_a["body_terms"][0]["term"], "body")
         self.assertEqual(item_a["body_terms"][0]["documents_with_term"], 1)
-        self.assertEqual(item_b["body_terms_absent"], ["doc_link_id", "body"])
+        self.assertEqual(item_a["body_terms_absent"], [])
+        self.assertEqual(item_b["body_terms_absent"], ["body"])
+        # どの文書にも無い語は、「この文書に無い語」に入れない（表記が違うだけかもしれない）
+        for item in (item_a, item_b):
+            self.assertEqual(item["body_terms_nowhere"], ["doc_link_id"])
+
+    def test_katakana_words_and_quoted_phrases_are_matched(self):
+        text = (
+            f"---\ndoc_link_id: {ID_A}\n---\n# A {SEC_A}\n\n"
+            f"## 実行の環境 {SEC_A1}\n\nサンドボックスの中では、強制スイッチを読まない。\n"
+        )
+        item_a, item_b = self.items(
+            "サンドボックスと「強制スイッチ」の扱い", a_text=text
+        )
+        self.assertEqual(
+            [
+                (entry["term"], entry["count"], entry["sections"])
+                for entry in item_a["body_terms"]
+            ],
+            [
+                ("サンドボックス", 1, ["実行の環境"]),
+                ("強制スイッチ", 1, ["実行の環境"]),
+                ("スイッチ", 1, ["実行の環境"]),
+            ],
+        )
+        # 「スイッチ」は、囲まれた語句の中のカタカナの語としても取り出される
+        self.assertEqual(
+            item_b["body_terms_absent"], ["サンドボックス", "強制スイッチ", "スイッチ"]
+        )
 
     def test_an_unreadable_body_is_marked_and_does_not_stop_the_search(self):
         self.build(a_text=self.TERM_A_TEXT)
@@ -433,6 +460,7 @@ class BodyTermsTest(SearchTestBase):
         self.assertFalse(item["body_checked"])
         self.assertEqual(item["body_terms"], [])
         self.assertEqual(item["body_terms_absent"], [])
+        self.assertEqual(item["body_terms_nowhere"], [])
 
     def test_a_recorded_path_outside_the_project_is_not_read(self):
         self.assertIsNone(sp._read_body(self.root, "../outside.md"))
@@ -466,6 +494,7 @@ class NextItemTest(SearchTestBase):
                     "body_checked",
                     "body_terms",
                     "body_terms_absent",
+                    "body_terms_nowhere",
                     "documents_total",
                 ]
             ),
@@ -473,7 +502,9 @@ class NextItemTest(SearchTestBase):
         # タスクの語（`code`）は、この文書の本文に無い
         self.assertTrue(item["body_checked"])
         self.assertEqual(item["body_terms"], [])
-        self.assertEqual(item["body_terms_absent"], ["code"])
+        self.assertEqual(item["body_terms_absent"], [])
+        # タスクの語（カタカナの語 `タスク`、引用された `引用` と `code`）は、どの文書の本文にも無い
+        self.assertEqual(item["body_terms_nowhere"], ["タスク", "引用", "code"])
         self.assertEqual(item["documents_total"], 2)
         self.assertEqual(item["task"], TASK)
         self.assertEqual(item["position"], 1)

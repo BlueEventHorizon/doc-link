@@ -63,6 +63,7 @@ class WorkerIoTest(QueryTestBase):
                 "body_checked",
                 "body_terms",
                 "body_terms_absent",
+                "body_terms_nowhere",
                 "documents_total",
                 "keywords",
                 "position",

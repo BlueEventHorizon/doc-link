@@ -1,0 +1,27 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "サンドボックスそのものの記述は無いが、実行主体ごとの権限・書き込み範囲、ファイルをプロジェクト内に閉じる規則、一時ファイルの置き場を扱い、実行環境の制約の周辺話題として関連するかもしれない。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 責務と権限",
+          "section_id": "DLID-zex778vtfhtg"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-7bc04945",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

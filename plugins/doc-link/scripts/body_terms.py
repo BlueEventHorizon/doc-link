@@ -9,21 +9,32 @@
 
 ## 語
 
-タスクを NFKC で正規化し、ASCII の英数字が `-`・`_`・`.` でつながった 1 かたまりを、1 つの語とする
-（例: `FR-021`、`docdb_failed`、`config.json`）。日本語の語は取り出さない（語の境界を、辞書なしには決められない
-ため。日本語の意味の関連は、[検索 AI]が[文書情報]から判断する）。英字を 1 つも含まないかたまり（`3`、`0.5` など）と、
-1 文字のかたまりは、語としない。大文字と小文字は区別しない。同じ語は 1 回だけ取り出し、タスクでの最初の書き方を保つ。
+タスクを NFKC で正規化し、次の 3 種類を語とする。字種の切れ目が、辞書なしに決められる語の境目だからである。
+
+- 英数字の語: ASCII の英数字が `-`・`_`・`.` でつながった 1 かたまり（例: `FR-021`、`docdb_failed`、`config.json`）。
+  英字を 1 つも含まないかたまり（`3`、`0.5` など）と、1 文字のかたまりは、語としない
+- カタカナの語: カタカナ（長音符を含む）が `MIN_KATAKANA_CHARS` 文字以上続くかたまり（例: `サンドボックス`）
+- 引用された語句: `「」`・`『』`・`""`・`“”`・バッククォートで囲まれた、改行を含まない語句（例: `「強制スイッチ」`）。
+  囲みの中の文字列を、そのまま 1 つの語とする。漢字・ひらがなの語は、辞書なしには切り出せないので、タスクを書く側が
+  囲んで指定する
+
+それ以外の日本語の語は取り出さない（日本語の意味の関連は、[検索 AI]が[文書情報]から判断する）。大文字と小文字は
+区別しない。同じ語は 1 回だけ取り出し、タスクでの最初の書き方を保つ。並びは、タスクでの出現の順である。
 
 ## 照合
 
-本文（frontmatter を除く）の各行を、NFKC で正規化して小文字にし、語の前後が ASCII の英数字でない位置を一致とする
-（`db` は `docdb_failed` の中では一致しない。`index_docs` は `index_docs.py` に一致する）。行は、その行を含む
-最も内側の見出しのセクションに属する。見出しの読取りは `markdown_reader`（DES-008）による。
+本文（frontmatter を除く）の各行を、NFKC で正規化して小文字にし、空白を詰めて、語と照合する。語の端が ASCII の
+英数字のときは、その隣が ASCII の英数字でない位置だけを一致とする（`db` は `docdb_failed` の中では一致しない。
+`index_docs` は `index_docs.py` に一致する）。語の端がカタカナのときは、その隣がカタカナでない位置だけを一致とする
+（`ボックス` は `サンドボックス` の中では一致しない）。行は、その行を含む最も内側の見出しのセクションに属する。
+見出しの読取りは `markdown_reader`（DES-008）による。
 
 ## 仕様の解釈（設計書が値を定めていない点）
 
 - 語ごとに見せる行の数の上限 `MAX_LINES_PER_TERM` と、1 行の文字数の上限 `MAX_LINE_CHARS` は、暫定の値である
   （設計書では TBD。実測で決める）。上限を超えた行は見せないが、一致の数（`count`）には数える
+- カタカナの語とする最小の文字数 `MIN_KATAKANA_CHARS` と、引用された語句の文字数の範囲（`MIN_QUOTED_CHARS` 以上
+  `MAX_QUOTED_CHARS` 以下）も、暫定の値である
 """
 
 import re
@@ -34,30 +45,78 @@ import markdown_reader
 MAX_LINES_PER_TERM = 3
 MAX_LINE_CHARS = 200
 
-_TERM_PATTERN = re.compile(r"[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*")
+MIN_KATAKANA_CHARS = 3
+MIN_QUOTED_CHARS = 2
+MAX_QUOTED_CHARS = 100
+
+_ASCII_CLASS = "a-z0-9"
+_KATAKANA_CLASS = "ァ-ヶー"
+_ASCII_TERM_PATTERN = re.compile(r"[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*")
 _LETTER_PATTERN = re.compile(r"[A-Za-z]")
+_KATAKANA_TERM_PATTERN = re.compile(f"[{_KATAKANA_CLASS}]{{{MIN_KATAKANA_CHARS},}}")
+_KATAKANA_LETTER_PATTERN = re.compile(r"[ァ-ヶ]")
+_QUOTED_BODY = f"{{{MIN_QUOTED_CHARS},{MAX_QUOTED_CHARS}}}"
+_QUOTED_PATTERN = re.compile(
+    "|".join(
+        f"{re.escape(opening)}([^{re.escape(closing)}\\n]{_QUOTED_BODY}){re.escape(closing)}"
+        for opening, closing in (
+            ("「", "」"),
+            ("『", "』"),
+            ('"', '"'),
+            ("“", "”"),
+            ("`", "`"),
+        )
+    )
+)
 
 
 def _fold(text: str) -> str:
-    return unicodedata.normalize("NFKC", text).lower()
+    """照合に使う形にする。全角半角（NFKC）と大文字小文字を揃え、空白を詰める。"""
+    return " ".join(unicodedata.normalize("NFKC", text).lower().split())
 
 
 def extract_terms(task: str) -> list[str]:
     """タスクから語を取り出す。並びはタスクでの出現の順で、同じ語（大文字小文字を区別しない）は 1 回だけ。"""
+    text = unicodedata.normalize("NFKC", task)
+    found: list[tuple[int, int, str]] = []
+    for match in _QUOTED_PATTERN.finditer(text):
+        phrase = " ".join(next(group for group in match.groups() if group).split())
+        if len(phrase) >= MIN_QUOTED_CHARS:
+            found.append((match.start(), 0, phrase))
+    for match in _ASCII_TERM_PATTERN.finditer(text):
+        term = match.group(0)
+        if len(term) >= 2 and _LETTER_PATTERN.search(term):
+            found.append((match.start(), 1, term))
+    for match in _KATAKANA_TERM_PATTERN.finditer(text):
+        if _KATAKANA_LETTER_PATTERN.search(match.group(0)):
+            found.append((match.start(), 1, match.group(0)))
     terms: list[str] = []
     seen: set[str] = set()
-    for match in _TERM_PATTERN.finditer(unicodedata.normalize("NFKC", task)):
-        term = match.group(0)
-        key = term.lower()
-        if len(term) < 2 or not _LETTER_PATTERN.search(term) or key in seen:
-            continue
-        seen.add(key)
-        terms.append(term)
+    for _start, _order, term in sorted(found):
+        key = _fold(term)
+        if key not in seen:
+            seen.add(key)
+            terms.append(term)
     return terms
 
 
+def _edge_class(char: str) -> str | None:
+    """語の端の文字の字種。隣に同じ字種の文字が続く位置は、語の途中なので、一致としない。"""
+    if re.fullmatch(f"[{_ASCII_CLASS}]", char):
+        return _ASCII_CLASS
+    if re.fullmatch(f"[{_KATAKANA_CLASS}]", char):
+        return _KATAKANA_CLASS
+    return None
+
+
 def _matcher(term: str) -> re.Pattern:
-    return re.compile(r"(?<![a-z0-9])" + re.escape(term.lower()) + r"(?![a-z0-9])")
+    folded = _fold(term)
+    left, right = _edge_class(folded[0]), _edge_class(folded[-1])
+    return re.compile(
+        (f"(?<![{left}])" if left else "")
+        + re.escape(folded)
+        + (f"(?![{right}])" if right else "")
+    )
 
 
 def _shorten(line: str) -> str:

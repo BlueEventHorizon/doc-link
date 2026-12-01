@@ -83,6 +83,10 @@ class AgentMdTest(unittest.TestCase):
         for needle in (
             "`body_terms`",
             "`body_terms_absent`",
+            "`body_terms_nowhere`",
+            "カタカナの語",
+            "囲まれた語句",
+            "この語が無いことを、文書を選ばない根拠にしない",
             "`documents_with_term`",
             "`documents_total`",
             "`body_checked`",

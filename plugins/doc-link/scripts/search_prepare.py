@@ -85,19 +85,21 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
 
 ## 本文の語の照合（DES-006 §2）
 
-固定するとき（`_fix`）に、タスクから語を取り出し（`body_terms.extract_terms`。ASCII の英数字が `-`・`_`・`.` で
-つながった 1 かたまり）、固定した[ToC]のすべての文書の本文と照合する（`body_terms.match_document`）。結果は、
+固定するとき（`_fix`）に、タスクから語を取り出し（`body_terms.extract_terms`。英数字の語、カタカナの語、引用された
+語句）、固定した[ToC]のすべての文書の本文と照合する（`body_terms.match_document`）。結果は、
 見せる内容に加える。文書を候補から外す根拠にはしない（語が無い文書も、検索 AI が判定する）。依頼は次を持つ。
 
 - `body_checked`: その文書の本文を照合できたか。記録されたパスの文書を読めないとき（移動・削除、プロジェクトの外を
-  指すパス、UTF-8 として読めない）は偽で、下の 2 つは空になる
+  指すパス、UTF-8 として読めない）は偽で、下の 3 つは空になる
 - `body_terms`: タスクの語のうち、その文書の本文にあった語の配列。語ごとに、`term`（タスクでの書き方）・`count`
   （本文で一致した数）・`documents_with_term`（その語が本文にあった文書の数。照合できた文書の中で数える）・`sections`
   （一致した行が属する見出しの名前。`sections` の名前と同じ）・`lines`（一致した行。先頭の数行）を持つ
-- `body_terms_absent`: タスクの語のうち、その文書の本文に無かった語の配列
+- `body_terms_absent`: タスクの語のうち、その文書の本文には無く、ほかの文書の本文にはあった語の配列
+- `body_terms_nowhere`: タスクの語のうち、照合できたどの文書の本文にも無かった語の配列。表記が違うだけかもしれないので、
+  「その文書に無い語」と分ける（無いことを、その文書を選ばない根拠にさせない）
 - `documents_total`: 固定した[ToC]の文書の数（`documents_with_term` と比べるための数）
 
-タスクに語が無いときは、`body_terms`・`body_terms_absent` はどちらも空である。
+タスクに語が無いときは、`body_terms`・`body_terms_absent`・`body_terms_nowhere` はすべて空である。
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -405,7 +407,7 @@ def _read_body(root: Path, path: str) -> str | None:
 
 
 def _attach_body_terms(root: Path, documents: dict, terms: list[str]) -> None:
-    """タスクの語を各文書の本文と照合し、見せる内容に加える（`body_terms`・`body_terms_absent`・`body_checked`）。
+    """タスクの語を各文書の本文と照合し、見せる内容に加える（`body_checked`・`body_terms`・`body_terms_absent`・`body_terms_nowhere`）。
 
     語があった文書の数（`documents_with_term`）は、照合できた文書の中で数える。語が無い文書も、候補から外さない。
     """
@@ -419,6 +421,9 @@ def _attach_body_terms(root: Path, documents: dict, terms: list[str]) -> None:
         term: sum(1 for found in matches.values() if found and term in found)
         for term in terms
     }
+    checked_any = any(found is not None for found in matches.values())
+    # どの文書の本文にも無い語は、表記が違うだけかもしれない。「この文書に無い語」とは分けて伝える
+    nowhere = [term for term in terms if checked_any and with_term[term] == 0]
     for doc_id, document in documents.items():
         found = matches[doc_id]
         names = {
@@ -441,8 +446,11 @@ def _attach_body_terms(root: Path, documents: dict, terms: list[str]) -> None:
             if found and term in found
         ]
         document["body_terms_absent"] = [
-            term for term in terms if found is not None and term not in found
+            term
+            for term in terms
+            if found is not None and term not in found and term not in nowhere
         ]
+        document["body_terms_nowhere"] = nowhere if found is not None else []
 
 
 def _fix(
@@ -819,6 +827,7 @@ def _next_payload(
             "body_checked": document["body_checked"],
             "body_terms": document["body_terms"],
             "body_terms_absent": document["body_terms_absent"],
+            "body_terms_nowhere": document["body_terms_nowhere"],
             "documents_total": len(fixed["documents"]),
         }
         _publish_new(root, path, _serialize_item(item))

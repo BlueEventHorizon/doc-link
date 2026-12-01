@@ -62,6 +62,47 @@ class ExtractTermsTest(unittest.TestCase):
         self.assertEqual(body_terms.extract_terms("ＦＲ－０２１ の内容"), ["FR-021"])
 
 
+class JapaneseTermsTest(unittest.TestCase):
+    def test_katakana_runs_are_terms(self):
+        self.assertEqual(
+            body_terms.extract_terms("サンドボックスの扱いと、ワイルドカードの一致"),
+            ["サンドボックス", "ワイルドカード"],
+        )
+
+    def test_short_katakana_runs_and_lone_long_vowel_marks_are_not_terms(self):
+        self.assertEqual(body_terms.extract_terms("キーとーーーの話"), [])
+
+    def test_half_width_katakana_is_normalized(self):
+        self.assertEqual(body_terms.extract_terms("ｻﾝﾄﾞﾎﾞｯｸｽの扱い"), ["サンドボックス"])
+
+    def test_quoted_phrases_are_terms_as_written(self):
+        self.assertEqual(
+            body_terms.extract_terms(
+                '「強制スイッチ」と『原本』と `docdb_failed` と "検索 基盤"'
+            ),
+            ["強制スイッチ", "スイッチ", "原本", "docdb_failed", "検索 基盤"],
+        )
+
+    def test_a_quoted_phrase_spanning_lines_or_too_short_is_not_a_term(self):
+        self.assertEqual(body_terms.extract_terms("「あ」と「一行目\n二行目」"), [])
+
+    def test_a_katakana_term_inside_a_longer_katakana_run_does_not_match(self):
+        self.assertEqual(
+            body_terms.match_document("サンドボックスを使う\n", ["ボックス"]), {}
+        )
+        found = body_terms.match_document(
+            "ｻﾝﾄﾞﾎﾞｯｸｽとサンドボックスの中\n", ["サンドボックス"]
+        )
+        self.assertEqual(found["サンドボックス"]["count"], 2)
+
+    def test_a_quoted_phrase_matches_as_a_substring_with_collapsed_spaces(self):
+        found = body_terms.match_document(
+            "この検索   基盤の原本を確定する\n", ["検索 基盤", "原本"]
+        )
+        self.assertEqual(found["検索 基盤"]["count"], 1)
+        self.assertEqual(found["原本"]["count"], 1)
+
+
 class MatchDocumentTest(unittest.TestCase):
     def test_no_terms_means_nothing_is_matched(self):
         self.assertEqual(body_terms.match_document(TEXT, []), {})

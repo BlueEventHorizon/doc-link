@@ -1530,6 +1530,12 @@
     {
       "source_doc_id": "DLID-xmg0jcmep2h2",
       "source_section_id": null,
+      "target_doc_id": "DLID-h96208rqr773",
+      "target_section_id": "DLID-cmd4kkw7c34y"
+    },
+    {
+      "source_doc_id": "DLID-xmg0jcmep2h2",
+      "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-5btzbc2qvhqz"
     },
@@ -1885,5 +1891,5 @@
     "paths": []
   },
   "toc_key": "specs",
-  "version": 63
+  "version": 65
 }

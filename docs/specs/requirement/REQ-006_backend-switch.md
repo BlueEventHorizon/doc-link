@@ -173,6 +173,7 @@ doc_link_id: DLID-emxm9mx5a4d2
 | 検索は、取りこぼしを出さないことを優先する（[REQ-004 FR-006][req-004-fr-006]）                           | 上位の結果に限る（FR-025）                                                                                                                                                                            |
 | 再構築が必要なとき、利用者に二択を示す（[REQ-004 FR-006][req-004-fr-006]、[D-010][req-004-fr-006]）      | 二択を示さず、自動で更新する（FR-024）。[ToC]のときも、[AI 生成フィールド]が未生成の文書があるとき、または機械取得の情報は最新なのに[AI 生成フィールド]が古いときは、二択を示さずに構築する（FR-022） |
 | 検索結果の関連の強弱は、[検索 AI]が決める（[REQ-004 FR-006][req-004-fr-006]）                            | `maybe` とする（FR-025）                                                                                                                                                                              |
+| 検索は、タスクの語を文書の本文と照合し、結果を関連の判断の材料にする（[REQ-004 FR-006][req-004-fr-006]） | 行わない。[doc-db]が、本文から検索する                                                                                                                                                                |
 | 呼び出し元が決めた値だけを受け取り、doc-link は設定ファイルを読まない（[DES-001 §1][des-001-sec-1]）     | [強制スイッチ]は、doc-link 自身の設定ファイルで指定する（FR-020）。設計は [DES-011 §2.1][des-011-sec-2-1]                                                                                             |
 
 ## 受け入れ条件 DLID-qtt85m1q17zf
@@ -242,10 +243,10 @@ doc_link_id: DLID-emxm9mx5a4d2
 [doc-db]の応答が待ち時間内に得られない失敗と、操作の途中の接続の断では、1 回だけ再試行すること。再試行が成功したときは、何も報告せず、[doc-db]で続けること。再試行も失敗したときは、[ToC]へ切り替えず、止まって失敗を報告し、「今回は[ToC]で続ける」と「原因を直して、もう一度[doc-db]で試す」を選べること。待ち時間を待っても応答が無かったときは、不具合の可能性が高いことを報告に含めること。止まっている間、構築・検索をせず、何も書き込まないこと。
 
 [req-003-fr-005]: REQ-003_toc.md#fr-005-文書情報の生成-dlid-65nf6n2jax82 "a1933c3964a7 DLID-65nf6n2jax82"
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3 "80036a2fb1f1 DLID-481cwc8365a3"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3 "af29c045fb39 DLID-481cwc8365a3"
 [req-001]: REQ-001_overview.md "557e312adc9a DLID-veg2nsjk8zw1"
 [req-003]: REQ-003_toc.md "693db354a8ba DLID-kxe3nxfgk491"
-[req-004]: REQ-004_search.md "86f72a2c3b92 DLID-h96208rqr773"
+[req-004]: REQ-004_search.md "900342a5a1f2 DLID-h96208rqr773"
 [req-001-sec-4]: REQ-001_overview.md#4-用語-dlid-4g10ekjssxdx "4af796d3eb1e DLID-4g10ekjssxdx"
 [req-003-sec-7]: REQ-003_toc.md#7-tocの情報要件-dlid-3x56epwte9qn "7a3ffa4475ec DLID-3x56epwte9qn"
 [des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界-dlid-gzrbkxrazr3s "c9a70afb040f DLID-gzrbkxrazr3s"

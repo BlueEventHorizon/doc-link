@@ -1,21 +1,20 @@
 {
-  "applied_hash": "a4fd04123d82a79dc96ddc26e5d7241fbb0c1f9f49848fb738f782d88b560f94",
-  "content_hash": "a4fd04123d82a79dc96ddc26e5d7241fbb0c1f9f49848fb738f782d88b560f94",
+  "applied_hash": "c72c4de44041d4c39625f49fbd86f34ba32bf7c5c7cfb1fe794b2a9ec4fef10c",
+  "content_hash": "c72c4de44041d4c39625f49fbd86f34ba32bf7c5c7cfb1fe794b2a9ec4fef10c",
   "doc_link_id": "DLID-zvepba87h7zk",
   "keywords": [
-    "design index",
     "design documents",
+    "doc-link",
     "DES-001",
-    "DES-011",
     "document structure",
     "requirements precedence",
-    "state machines"
+    "design index"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/README.md",
-  "purpose": "Index of the doc-link design documents DES-001 to DES-011, stating what each covers and the precedence between requirements and designs.",
+  "purpose": "Index of the doc-link design documents DES-001 to DES-011, stating the content each one is responsible for and that requirements take precedence over design.",
   "references": [
     {
       "check": {
@@ -174,27 +173,27 @@
   ],
   "sections": [
     {
-      "content_hash": "07f4d8dc63221fc89898cd52ce10ff3dc0170b3e9082d1f6bcc94a9076d7c0a1",
+      "content_hash": "6aa00977400b097e316778f14ee7d97fa535cb4eef631af6b4ef241e9cb04a14",
       "heading": "doc-link 設計書の構成",
       "position": 0,
       "section_id": "DLID-2f3q114x45q6"
     }
   ],
   "summary": [
-    "Requirements are the source for behavior and constraints; designs for subjects, information, states, processing",
-    "Design must not override requirements when they conflict",
-    "Table mapping DES-001 to DES-011 to their responsibilities",
-    "Covers overall design, execution subjects, data model, state models, ToC build, search",
-    "Covers references and impact notices, content rules, verification, SKILL and Agent composition",
-    "DES-011 covers backend switching between doc-db and ToC",
-    "Diagrams are for understanding; DES-004 transition table is normative",
-    "Details live only in the owning document, not duplicated in overall design"
+    "States that requirements are the source of behavior and constraints and designs the source of how they are realized",
+    "Rule that design alone must not override requirements when they conflict",
+    "Table mapping each design document DES-001 to DES-011 to its responsibility",
+    "DES-001 covers system boundary, main operations and common invariants",
+    "DES-002 and DES-003 cover actor responsibilities and the data model",
+    "DES-004 to DES-007 cover state machines, ToC build, search and references",
+    "DES-008 to DES-011 cover content rules, verification, Skill composition and backend switching",
+    "Diagrams are explanatory and the transition table in DES-004 is normative"
   ],
   "tasks": [
     "Finding which design document covers a topic",
-    "Adding or restructuring design documents",
-    "Resolving conflicts between requirements and designs",
-    "Starting design review or implementation planning"
+    "Starting design or implementation work on doc-link",
+    "Adding a new design document and updating the index",
+    "Resolving conflicts between requirements and design"
   ],
   "title": "doc-link 設計書の構成"
 }

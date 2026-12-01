@@ -1,24 +1,24 @@
 {
-  "applied_hash": "717e2591d2cd889b705e9321071773fa9c3773d1fafafc90fe54202fa887861e",
-  "content_hash": "717e2591d2cd889b705e9321071773fa9c3773d1fafafc90fe54202fa887861e",
+  "applied_hash": "771788c393acbd5b8f1b16569a2ff56ea71560b66f21edd198c0399644738bc3",
+  "content_hash": "771788c393acbd5b8f1b16569a2ff56ea71560b66f21edd198c0399644738bc3",
   "doc_link_id": "DLID-nnbgpzkkm5vq",
   "keywords": [
-    "document search",
+    "search",
     "pre-search check",
     "rebuild confirmation",
     "search AI",
-    "relevance",
+    "body-term matching",
+    "relevance yes maybe",
     "resolve-dlid",
-    "target file",
-    "freshness",
-    "heading resolution",
-    "query-docs"
+    "DLID resolution",
+    "ToC",
+    "quoted phrase"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-006_search.md",
-  "purpose": "Design for document search: pre-search freshness check, search result contract, semantic judgment by search AI workers, and DLID resolution via resolve-dlid.",
+  "purpose": "Design of document search: pre-search staleness checks, the search result contract with per-document AI judgment and body-term matching, and DLID resolution.",
   "references": [
     {
       "check": {
@@ -211,13 +211,13 @@
       "section_id": "DLID-ksmh21dbz9zv"
     },
     {
-      "content_hash": "5ccbc8f2d25b95389492c00cd54c17054b19bb5f5adb85d61cbcb5a78345bcc8",
+      "content_hash": "19e9cf4fd5ffd47d3c238f7811ebbd3cd6ea75a571a994c2fd774c20cfb80a1f",
       "heading": "DES-006 文書検索設計",
       "position": 0,
       "section_id": "DLID-wwna81gbj3jz"
     },
     {
-      "content_hash": "a27d63240974fb0440d4591cdec745ce3cbd79af66897cab5e2cc5b948e216d2",
+      "content_hash": "69e518b76653c07926f3dc167f6ecd40d53ffbbe65909d555d307a27f005e5ef",
       "heading": "2. 検索結果の契約",
       "position": 2,
       "section_id": "DLID-p07g3hc4e4xd"
@@ -230,25 +230,25 @@
     }
   ],
   "summary": [
-    "Pre-search judgment: rebuild not needed, rebuild needed, or undeterminable, independent of the search backend",
-    "ToC backend flow: user chooses rebuild-then-search or search the existing version, with scale counts and detail file",
-    "Target specification file passed via --target-file so AI does not copy specs",
-    "Undeterminable state is a failure; search stops and no old version is offered",
-    "Search result contract: document ID, path, relevance yes or maybe, reason, sections, key, ToC version, freshness",
-    "Search AI workers read every document one at a time; script splits assignments and shows only titles, purposes, summaries, tasks, keywords, headings",
-    "Answer validation: closed words yes, maybe, no; heading resolution by normalized exact or unique prefix match; no silent repair",
-    "Completion requires an answer for every document; result order is the assignment order, not relevance",
-    "resolve-dlid: resolves document and section DLIDs from recorded paths, verifies against actual files, adds content hash",
-    "Resolution outcomes: resolved, not at recorded path, no record; no writes to ToC, state, or documents"
+    "Pre-search check distinguishing rebuild-not-needed, rebuild-needed, and undeterminable states",
+    "Rebuild confirmation flow with change counts, detail file, and target-specification file",
+    "Search result contract: candidate fields, yes/maybe relevance, no scores or ranking",
+    "Partitioning of ToC documents among search AI workers decided by the script",
+    "Content shown to the search AI: document info and headings, without IDs or paths",
+    "Deterministic body-term matching of task words against all document bodies",
+    "Rules for how the search AI uses matching results and quoted phrases",
+    "Answer validation, heading resolution, and failure when answers are missing",
+    "resolve-dlid: resolving document and section DLIDs to recorded paths with content hashes",
+    "Result ordering by worker assignment, not relevance"
   ],
   "tasks": [
-    "Implementing query-docs and the search pre-check",
-    "Implementing the search AI worker and answer validation",
+    "Implementing or modifying the query-docs search flow",
+    "Designing the search AI agent prompt and its answer format",
+    "Implementing body-term matching of task words",
     "Implementing resolve-dlid",
-    "Designing search result output and assignment splitting",
-    "Handling stale ToC versions and rebuild confirmation",
-    "Writing tests for search and DLID resolution",
-    "Reviewing backend switching behavior in search"
+    "Handling pre-search ToC freshness checks and rebuild confirmation",
+    "Reviewing search design against requirements",
+    "Writing tests for search and DLID resolution"
   ],
   "title": "DES-006 文書検索設計"
 }

@@ -66,10 +66,12 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
 
 - `<ID>.fixed.json`: script が固定して持つもの。最後に公開する（作業ファイルを探す印でもある）。`task`・`toc_key`・
   `toc_version`・`freshness`、文書ごとの記録されたパス・タイトル・見せる内容（`purpose`・`summary`・`tasks`・`keywords`）・
-  セクション（`section_id`・`heading`・名前 `name`）、担当ごとの文書の並び（`workers`。文書は[文書 ID]で持つ。並びは
+  セクション（`section_id`・`heading`・名前 `name`）、本文の語の照合の結果（`body_checked`・`body_terms`・
+  `body_terms_absent`）、担当ごとの文書の並び（`workers`。文書は[文書 ID]で持つ。並びは
   パスの昇順）。名前から[セクション ID]への対応は、ここだけが持つ
 - `<ID>.w<k>.item-<NNNN>.json`: 担当 k の NNNN 件目の依頼。`next` が、その文書の答えが無いときに書いて公開する。
-  `task`・`position`・`total`・`title`・`purpose`・`summary`・`tasks`・`keywords`・`sections`（見出しの名前の配列）を持つ。
+  `task`・`position`・`total`・`title`・`purpose`・`summary`・`tasks`・`keywords`・`sections`（見出しの名前の配列）と、
+  本文の語の照合の結果（下記）を持つ。
   [文書 ID]・[セクション ID]・パス・[内容ハッシュ]・参照関係・検査結果は入れない。検索 AI は、ID・番号を見ず、書かない
   （書き写しの誤りを、構造で起こさない。Issue #17・#19）。`sections` の名前は、正規化（`_normalize`）して比べても
   一意になるよう、同じ見出しに `（同名 k/n）` を足す（`_unique_names`）
@@ -80,6 +82,22 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
 答えの形は `{"relevance": "yes", "reason": "…", "headings": ["…"]}`（`"yes"`: 関連する、`"maybe"`: 判断がつかないが関連するかもしれない。
 取りこぼさないために結果に含める）または `{"relevance": "no"}`（明らかに無関係）。`relevance` は、この 3 つの語のどれかだけである
 （点数・順位は付けない）。`headings` は省略できる。`"no"` は `relevance` だけを持つ。
+
+## 本文の語の照合（DES-006 §2）
+
+固定するとき（`_fix`）に、タスクから語を取り出し（`body_terms.extract_terms`。ASCII の英数字が `-`・`_`・`.` で
+つながった 1 かたまり）、固定した[ToC]のすべての文書の本文と照合する（`body_terms.match_document`）。結果は、
+見せる内容に加える。文書を候補から外す根拠にはしない（語が無い文書も、検索 AI が判定する）。依頼は次を持つ。
+
+- `body_checked`: その文書の本文を照合できたか。記録されたパスの文書を読めないとき（移動・削除、プロジェクトの外を
+  指すパス、UTF-8 として読めない）は偽で、下の 2 つは空になる
+- `body_terms`: タスクの語のうち、その文書の本文にあった語の配列。語ごとに、`term`（タスクでの書き方）・`count`
+  （本文で一致した数）・`documents_with_term`（その語が本文にあった文書の数。照合できた文書の中で数える）・`sections`
+  （一致した行が属する見出しの名前。`sections` の名前と同じ）・`lines`（一致した行。先頭の数行）を持つ
+- `body_terms_absent`: タスクの語のうち、その文書の本文に無かった語の配列
+- `documents_total`: 固定した[ToC]の文書の数（`documents_with_term` と比べるための数）
+
+タスクに語が無いときは、`body_terms`・`body_terms_absent` はどちらも空である。
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -107,6 +125,7 @@ import unicodedata
 from pathlib import Path
 
 import backend_select
+import body_terms
 import detail_file
 import docdb_contract
 import docdb_search
@@ -371,6 +390,61 @@ def _backend_info(decision) -> dict:
     return decision.to_dict()
 
 
+def _read_body(root: Path, path: str) -> str | None:
+    """記録されたパスの文書の本文を読む。読めないときは `None`（照合できなかった文書として扱う）。
+
+    記録されたパスが、字面でプロジェクトの外へ出る（絶対パスや `..` で始まる）ときは、読まない。
+    """
+    parts = Path(path).parts
+    if Path(path).is_absolute() or (parts and parts[0] == ".."):
+        return None
+    try:
+        return (root / path).read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _attach_body_terms(root: Path, documents: dict, terms: list[str]) -> None:
+    """タスクの語を各文書の本文と照合し、見せる内容に加える（`body_terms`・`body_terms_absent`・`body_checked`）。
+
+    語があった文書の数（`documents_with_term`）は、照合できた文書の中で数える。語が無い文書も、候補から外さない。
+    """
+    matches: dict[str, dict | None] = {}
+    for doc_id, document in documents.items():
+        text = _read_body(root, document["path"]) if terms else ""
+        matches[doc_id] = (
+            None if text is None else body_terms.match_document(text, terms)
+        )
+    with_term = {
+        term: sum(1 for found in matches.values() if found and term in found)
+        for term in terms
+    }
+    for doc_id, document in documents.items():
+        found = matches[doc_id]
+        names = {
+            section["section_id"]: section["name"] for section in document["sections"]
+        }
+        document["body_checked"] = found is not None
+        document["body_terms"] = [
+            {
+                "term": term,
+                "count": found[term]["count"],
+                "documents_with_term": with_term[term],
+                "sections": [
+                    names[section_id]
+                    for section_id in found[term]["section_ids"]
+                    if section_id in names
+                ],
+                "lines": found[term]["lines"],
+            }
+            for term in terms
+            if found and term in found
+        ]
+        document["body_terms_absent"] = [
+            term for term in terms if found is not None and term not in found
+        ]
+
+
 def _fix(
     root: Path,
     toc_key: str,
@@ -417,6 +491,8 @@ def _fix(
         }
         for doc_id in doc_ids
     }
+    terms = body_terms.extract_terms(task)
+    _attach_body_terms(root, fixed_documents, terms)
 
     search_id = "SEARCH-" + secrets.token_hex(4)
     while _file(root, search_id, "fixed").exists():
@@ -740,6 +816,10 @@ def _next_payload(
             "tasks": document["tasks"],
             "keywords": document["keywords"],
             "sections": [section["name"] for section in document["sections"]],
+            "body_checked": document["body_checked"],
+            "body_terms": document["body_terms"],
+            "body_terms_absent": document["body_terms_absent"],
+            "documents_total": len(fixed["documents"]),
         }
         _publish_new(root, path, _serialize_item(item))
     return {

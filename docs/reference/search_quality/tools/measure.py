@@ -56,6 +56,7 @@ def run_script(arguments):
             "--project-root",
             str(ROOT),
         ],
+        check=False,
         capture_output=True,
         text=True,
         cwd=ROOT,

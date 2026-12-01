@@ -357,6 +357,88 @@ class FixTest(SearchTestBase):
         self.assertEqual(self.fixed_state(payload["search_id"])["workers"], {})
 
 
+class BodyTermsTest(SearchTestBase):
+    """タスクの語を本文と照合した結果が、依頼に入る（DES-006 §2「本文の語の照合」）。"""
+
+    TERM_A_TEXT = (
+        f"---\ndoc_link_id: {ID_A}\n---\n# A {SEC_A}\n\n"
+        f"## 概要 {SEC_A1}\n\nfoo_bar は、ここで定める。\n\n"
+        f"## foo_bar の扱い {SEC_A2}\n\nFOO_BAR を 2 回、foo_bar と書く。\n"
+    )
+
+    def items(self, task, **build_options):
+        self.build(**build_options)
+        payload = sp.prepare(self.root, KEY, None, task)
+        wid = payload["workers"][0]
+        first = self.read_item(wid)
+        self.answer(wid, NOT_RELEVANT)
+        return first, self.read_item(wid)
+
+    def test_a_term_in_the_body_is_reported_with_its_count_sections_and_lines(self):
+        item_a, item_b = self.items("foo_bar の定義", a_text=self.TERM_A_TEXT)
+        self.assertEqual(
+            item_a["body_terms"],
+            [
+                {
+                    "term": "foo_bar",
+                    "count": 4,
+                    "documents_with_term": 1,
+                    "sections": ["概要", "foo_bar の扱い"],
+                    "lines": [
+                        "foo_bar は、ここで定める。",
+                        "## foo_bar の扱い",
+                        "FOO_BAR を 2 回、foo_bar と書く。",
+                    ],
+                }
+            ],
+        )
+        self.assertEqual(item_a["body_terms_absent"], [])
+        # 語が無い文書も、依頼として出る（候補から外さない）
+        self.assertEqual(item_b["body_terms"], [])
+        self.assertEqual(item_b["body_terms_absent"], ["foo_bar"])
+        self.assertEqual((item_a["documents_total"], item_b["documents_total"]), (2, 2))
+
+    def test_the_item_shows_no_id_even_when_a_heading_line_matches(self):
+        self.build(a_text=self.TERM_A_TEXT)
+        payload = sp.prepare(self.root, KEY, None, "foo_bar の定義")
+        path = Path(sp.next_item(self.root, payload["workers"][0])["item_path"])
+        self.assertNotIn("DLID-", path.read_text("utf-8"))
+
+    def test_a_task_without_terms_has_no_body_terms(self):
+        item_a, item_b = self.items("検索のタスクだけの文")
+        for item in (item_a, item_b):
+            self.assertTrue(item["body_checked"])
+            self.assertEqual(item["body_terms"], [])
+            self.assertEqual(item["body_terms_absent"], [])
+
+    def test_a_term_found_in_every_document_shows_how_common_it_is(self):
+        item_a, item_b = self.items("doc_link_id と body", a_text=A_TEXT)
+        # frontmatter は照合しないので doc_link_id はどちらにも無く、body は a.md だけにある
+        self.assertEqual(item_a["body_terms_absent"], ["doc_link_id"])
+        self.assertEqual(item_a["body_terms"][0]["term"], "body")
+        self.assertEqual(item_a["body_terms"][0]["documents_with_term"], 1)
+        self.assertEqual(item_b["body_terms_absent"], ["doc_link_id", "body"])
+
+    def test_an_unreadable_body_is_marked_and_does_not_stop_the_search(self):
+        self.build(a_text=self.TERM_A_TEXT)
+        (self.root / "a.md").unlink()
+        payload = sp._fix(
+            self.root,
+            KEY,
+            "foo_bar の定義",
+            sp.FRESHNESS_POSSIBLY_STALE,
+            "rebuild_needed",
+        )
+        item = self.read_item(payload["workers"][0])
+        self.assertFalse(item["body_checked"])
+        self.assertEqual(item["body_terms"], [])
+        self.assertEqual(item["body_terms_absent"], [])
+
+    def test_a_recorded_path_outside_the_project_is_not_read(self):
+        self.assertIsNone(sp._read_body(self.root, "../outside.md"))
+        self.assertIsNone(sp._read_body(self.root, str(self.root / "a.md")))
+
+
 class NextItemTest(SearchTestBase):
     def test_returns_the_path_of_the_item_with_only_the_specified_content(self):
         sid, wid = self.start()
@@ -381,9 +463,18 @@ class NextItemTest(SearchTestBase):
                     "tasks",
                     "keywords",
                     "sections",
+                    "body_checked",
+                    "body_terms",
+                    "body_terms_absent",
+                    "documents_total",
                 ]
             ),
         )
+        # タスクの語（`code`）は、この文書の本文に無い
+        self.assertTrue(item["body_checked"])
+        self.assertEqual(item["body_terms"], [])
+        self.assertEqual(item["body_terms_absent"], ["code"])
+        self.assertEqual(item["documents_total"], 2)
         self.assertEqual(item["task"], TASK)
         self.assertEqual(item["position"], 1)
         self.assertEqual(item["total"], 2)

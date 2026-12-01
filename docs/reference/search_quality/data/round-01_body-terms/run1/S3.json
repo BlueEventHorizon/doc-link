@@ -1,0 +1,234 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "全体設計の ToC 構築フローに ID の欠落・重複した文書の扱いがあり、同じ DLID が複数箇所にある場合の原本の決め方に間接的に関わる可能性がある。共通不変条件にも関連しうる。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. 全体シーケンスの概要",
+          "section_id": "DLID-wa3zfxxced6j"
+        },
+        {
+          "heading": "4. 共通不変条件",
+          "section_id": "DLID-9wx7mkwga40b"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "DLID の解決・ID 管理・DLID 付与の失敗処理を扱う設計で、重複 DLID の扱いが含まれる可能性があるが、要約からは原本決定の規定は確認できない。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "情報の識別子・一次情報源（primary source）と多重度を定めるデータモデルで、DLID による見出しの識別や doc_link_id ごとの文書情報の持ち方を規定しており、同一 DLID が複数箇所にあるときの原本の扱いの根拠になりうる。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        },
+        {
+          "heading": "3. 多重度と範囲",
+          "section_id": "DLID-1dsp2vtrmj3q"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "DLID 付与操作の状態遷移（E-01 から E-07）に「重複した原本の確認」が含まれており、同じ DLID が複数箇所にあるときにどれを原本とするかの扱いを直接規定している。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "5. DLID 付与操作の実行",
+          "section_id": "DLID-evgp45p8prf7"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "DLID 付与操作に「重複した原本の解決（duplicate original resolution）」があり、ID 確認で重複した文書の扱いも定めている。同じ DLID が複数箇所にあるときの原本決定の設計そのものである。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        },
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "DLID の解決（resolve-dlid）を定めるが、記録されたパスでの解決・実ファイルでの検証が中心で、重複 DLID の原本決定は直接扱わない可能性がある。解決結果の判定が間接的に関連する。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. [DLID]の解決",
+          "section_id": "DLID-m0xegzfyhc3k"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "不整合検査に check-dlid があり、DLID の重複検出が含まれる可能性がある。ただし原本の決定そのものを定めるかは要約から判断できない。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 不整合検査",
+          "section_id": "DLID-wpjybjaee1df"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "文書 ID の読取りと分類（欠落・認識不能の扱い）を定める。重複 DLID の原本決定は直接は扱わないかもしれないが、DLID の読み書き規則として周辺で関連する。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "要件から設計・検証への対応表があり、重複原本の確認に関する要件の対応先や検証項目が載っている可能性がある。直接の仕様ではなく間接的な関連。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "embed-dlid と check-dlid の SKILL の責務・シーケンスを定め、重複した DLID の原本確認や検査・報告の扱いが含まれる可能性が高い。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.1 embed-dlid",
+          "section_id": "DLID-z9j2ys29jx12"
+        },
+        {
+          "heading": "3.4 check-dlid",
+          "section_id": "DLID-sxtd5pf1atkb"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、DLID 付与操作や重複原本の仕様がどの設計書にあるかを辿る入口になるが、仕様本体ではない。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "用語集（DLID・文書 ID・原本に関する用語）とエラー・検出事項の分類を持つ総論で、重複 DLID が ToC 確定を妨げるエラーかどうかの根拠になる。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        },
+        {
+          "heading": "17.1 エラー候補",
+          "section_id": "DLID-8crwqpf21hbe"
+        },
+        {
+          "heading": "17.2 [ToC]確定を妨げない検出事項",
+          "section_id": "DLID-qjvks8663ycf"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "文書 ID の検証で重複の検出範囲と、利用者による原本の選択を要件として定めている。コピー後の重複 ID の扱いと受け入れ条件 AC-005 も含み、このタスクの中心となる仕様である。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-002 [文書 ID]の検証",
+          "section_id": "DLID-edwjjf150svm"
+        },
+        {
+          "heading": "9.1 [文書 ID]確認処理",
+          "section_id": "DLID-5ht9ebyeq2m3"
+        },
+        {
+          "heading": "9.2 DLID 付与操作",
+          "section_id": "DLID-mkcvqte59nvc"
+        },
+        {
+          "heading": "AC-005 ID 重複",
+          "section_id": "DLID-zwwxj8ctqkn6"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "移動・改名の認識（FR-003）や情報ごとの一次情報源（11.1）を定める。同じ DLID が複数箇所に現れる状況（コピーや移動）と間接的に関わるが、原本決定は直接扱わない。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-003 文書の移動・改名の認識",
+          "section_id": "DLID-grzqdx81bakh"
+        },
+        {
+          "heading": "11.1 情報ごとの一次情報源",
+          "section_id": "DLID-51sw4vnthwzg"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "不整合検査 FR-016 が重複 ID を検出対象に挙げており、セクション ID の DLID 付与（13.1）も含む。重複した DLID の検出・扱いに関わる。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-016 不整合検査",
+          "section_id": "DLID-jhkngqtfdnhn"
+        },
+        {
+          "heading": "13.1 セクション参照",
+          "section_id": "DLID-5p5ms6a74w73"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-b2a5283a",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

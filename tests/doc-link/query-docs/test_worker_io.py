@@ -60,6 +60,10 @@ class WorkerIoTest(QueryTestBase):
         self.assertEqual(
             sorted(item),
             [
+                "body_checked",
+                "body_terms",
+                "body_terms_absent",
+                "documents_total",
                 "keywords",
                 "position",
                 "purpose",

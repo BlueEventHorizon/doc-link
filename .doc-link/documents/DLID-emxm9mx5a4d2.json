@@ -1,24 +1,24 @@
 {
   "applied_hash": "c2174aff30d365cd410fd9223220e50b7584a87c37bbd9c08cbcbca7960c5821",
-  "content_hash": "0877573e25b209d1e337f17704fb9ba04bf97264e017ebbefa341f78507279af",
+  "content_hash": "c2174aff30d365cd410fd9223220e50b7584a87c37bbd9c08cbcbca7960c5821",
   "doc_link_id": "DLID-emxm9mx5a4d2",
   "keywords": [
     "doc-db",
-    "ToC",
     "search backend",
     "force switch",
-    "automatic fallback",
-    "OpenAI failure",
-    "Embedding",
+    "ToC fallback",
     "AI-generated fields",
-    "EMBEDDING_FAILED",
-    "document_errors"
+    "embedding failure",
+    "error codes",
+    "document_errors",
+    "retry",
+    "doc-db startup"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-006_backend-switch.md",
-  "purpose": "Requirements for switching the search backend between doc-db and ToC: default, force switch, automatic fallback, notification, doc-db sync, results, startup, and the contract required of doc-db.",
+  "purpose": "Requirements for switching the search backend between doc-db and ToC: defaults, force switch, failure handling, doc-db sync, startup, contract, and acceptance conditions.",
   "references": [
     {
       "check": {
@@ -42,7 +42,7 @@
       },
       "kind": "section",
       "position": 8,
-      "recorded_content_hash": "874dbcf330b2",
+      "recorded_content_hash": "952bb6dac99c",
       "recorded_path": "../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル-dlid-mrgdxghyajjc",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -84,7 +84,7 @@
       },
       "kind": "document",
       "position": 3,
-      "recorded_content_hash": "ff59d70f59e6",
+      "recorded_content_hash": "693db354a8ba",
       "recorded_path": "REQ-003_toc.md",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -98,7 +98,7 @@
       },
       "kind": "section",
       "position": 0,
-      "recorded_content_hash": "47be50aa7f05",
+      "recorded_content_hash": "a1933c3964a7",
       "recorded_path": "REQ-003_toc.md#fr-005-文書情報の生成-dlid-65nf6n2jax82",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -112,7 +112,7 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_content_hash": "f7a6a86cd652",
+      "recorded_content_hash": "7a3ffa4475ec",
       "recorded_path": "REQ-003_toc.md#7-tocの情報要件-dlid-3x56epwte9qn",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -140,7 +140,7 @@
       },
       "kind": "section",
       "position": 1,
-      "recorded_content_hash": "5b1ed8d54266",
+      "recorded_content_hash": "80036a2fb1f1",
       "recorded_path": "REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -348,27 +348,24 @@
     }
   ],
   "summary": [
-    "Defines the two search backends (doc-db and ToC) and which AI-generated fields depend on the backend",
-    "Default backend rule (FR-019) and the configuration-file force switch to ToC (FR-020)",
-    "Automatic fallback to ToC on connection failure or OpenAI failure, and no fallback for other failures (FR-021)",
-    "Build rules after switching to ToC, including generating only missing or stale AI-generated fields (FR-022)",
-    "Switch notification content for users (FR-023)",
-    "doc-db update from managed state, search result format, and its limits (FR-024, FR-025)",
-    "Independence of DLID and managed state from the backend (FR-026)",
-    "doc-db startup with user permission and handling of startup failure (FR-027)",
-    "Contract required of doc-db: error codes, document_errors, incomplete-embedding handling (FR-028), and no credential handling (NFR-009)",
-    "Relation to existing requirements table and acceptance criteria AC-036 to AC-049"
+    "Search backend definition: doc-db versus ToC, with AI-generated fields depending on the backend (FR-019)",
+    "Force switch setting in a config file and its read/write entry point (FR-020, FR-029)",
+    "Handling when doc-db is unavailable or fails: no automatic fallback, stop and report, one retry (FR-021)",
+    "Building after switching to ToC and the notice when continuing with ToC (FR-022, FR-023)",
+    "doc-db update from the confirmed ToC and the search result format with limits (FR-024, FR-025)",
+    "Independence of DLID management state from the backend (FR-026)",
+    "doc-db startup with user permission (FR-027)",
+    "Contract required from doc-db: error codes, document_errors, handling of missing embeddings (FR-028)",
+    "NFR-009 on credentials, relation to existing requirements, and acceptance conditions AC-036 to AC-051"
   ],
   "tasks": [
-    "Designing or implementing the backend switch between doc-db and ToC",
-    "Implementing the force switch setting and its configuration file handling",
-    "Implementing automatic fallback and failure classification",
-    "Implementing doc-db synchronization from the confirmed ToC",
-    "Implementing doc-db startup with permission",
-    "Implementing search result mapping from doc-db to document IDs",
-    "Writing switch notifications to users",
-    "Writing tests against acceptance criteria AC-036 to AC-049",
-    "Reviewing consistency with REQ-001, REQ-003, and REQ-004"
+    "Implementing backend selection between doc-db and ToC",
+    "Implementing the force switch configuration entry point",
+    "Designing doc-db failure handling and retries",
+    "Implementing doc-db sync from the confirmed ToC",
+    "Implementing doc-db launch with user permission",
+    "Verifying acceptance conditions AC-036 to AC-051",
+    "Reviewing handling of OpenAI credentials and error output"
   ],
   "title": "doc-link 要件定義書 — 検索基盤の切り替え"
 }

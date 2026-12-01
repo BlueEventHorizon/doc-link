@@ -1,24 +1,24 @@
 {
   "applied_hash": "faeedbfb429aabe7dcc84c00396452ded3cf7c566fa25f7539d8715e282f5f9c",
-  "content_hash": "3a9861334737b5f30e782ca225fe686b5ee8f1cd3d219a7c28970380c2a10b91",
+  "content_hash": "faeedbfb429aabe7dcc84c00396452ded3cf7c566fa25f7539d8715e282f5f9c",
   "doc_link_id": "DLID-anz9vack2xzt",
   "keywords": [
-    "responsibility",
-    "write permission",
+    "responsibilities",
+    "write permissions",
     "script operations",
     "Skill",
-    "DLID assignment",
     "information generation AI",
     "search AI",
-    "managed state",
-    "ToC",
+    "management state",
+    ".doc-link",
+    "temporary files",
     "deterministic output"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-002_execution-responsibilities.md",
-  "purpose": "Design document defining which actors (callers, Skills, deterministic scripts, info-generation AI, search AI, users) do what, their write permissions, script operations, and managed-state storage.",
+  "purpose": "Defines the actors that execute doc-link, their responsibilities and write permissions, the logical script operations, Skill-script connection rules, and how management state files are stored.",
   "references": [
     {
       "check": {
@@ -56,7 +56,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_content_hash": "9c1137e525bf",
+      "recorded_content_hash": "a27d63240974",
       "recorded_path": "DES-006_search.md#2-検索結果の契約-dlid-p07g3hc4e4xd",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -98,7 +98,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "e6cd2ff8b7ec",
+      "recorded_content_hash": "62a87ed25544",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -250,25 +250,23 @@
     }
   ],
   "summary": [
-    "Responsibility and write-permission table for each actor, including prohibitions",
-    "Logical script operations table: input, success result, side effects and failure promises",
-    "Connection rules between Skills and scripts: inherited execution, state-checked transitions",
-    "Information boundary for the generation AI: it never sees the internal upper limit H",
-    "Change-impact notification is mechanical enumeration by script, with no AI judgment",
-    "Search relevance is judged by a read-only search AI reading ToC documents one by one",
-    "DLID assignment partial-failure handling: written DLIDs are kept and reruns resume",
-    "All doc-link files live inside the project, with temporary files under .temp/doc-link",
-    "Managed state in .doc-link/ as JSON split into per-document info and per-ToC files",
-    "Deterministic byte-identical output and convergence after merge conflicts"
+    "Responsibility and permission table for caller AI, Skill, scripts, information-generating AI, search AI and user",
+    "Logical operations scripts provide, with inputs, results, side effects and failure promises",
+    "Skill-script connection rules: inherited execution, version and state guards, no self-reported success",
+    "Information-generating AI receives only the public limit and never the internal tolerance limit",
+    "Change-impact notification enumerates mechanically with no AI judgment or fix proposals",
+    "Partial failure of DLID assignment: written DLIDs kept, failures reported per document",
+    "All files stay inside the project; temporary files go under .temp/doc-link/<skill>/",
+    "Management state stored as JSON under .doc-link/, split into document info and confirmed ToC files",
+    "Deterministic byte output and conflict convergence by rebuilding"
   ],
   "tasks": [
-    "Designing or changing doc-link actor responsibilities and permissions",
-    "Implementing script operations for indexing, checking, search, or DLID resolution",
-    "Writing or revising SKILL.md and Skill-to-script connections",
-    "Designing the information-generation AI prompt and validation boundary",
-    "Implementing DLID assignment and failure recovery",
-    "Designing managed-state file layout and temporary file placement",
-    "Reviewing write boundaries for user documents"
+    "Implementing doc-link scripts or Skills",
+    "Deciding which actor may write what",
+    "Designing custom Agent boundaries",
+    "Implementing DLID assignment error handling",
+    "Designing management state storage",
+    "Reviewing permission or write-boundary violations"
   ],
   "title": "DES-002 実行主体と処理責務"
 }

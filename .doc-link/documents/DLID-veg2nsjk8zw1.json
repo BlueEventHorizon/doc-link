@@ -1,24 +1,24 @@
 {
   "applied_hash": "557e312adc9ac3f146c3feabf78f1822e9d54474c2a63856c09625fe32d91b66",
-  "content_hash": "9e80926f0773e43da81ea86238c7a1b4dafe886f2f10e3282231c0e86a841f1e",
+  "content_hash": "557e312adc9ac3f146c3feabf78f1822e9d54474c2a63856c09625fe32d91b66",
   "doc_link_id": "DLID-veg2nsjk8zw1",
   "keywords": [
     "doc-link",
     "DLID",
-    "glossary",
+    "document ID",
     "ToC",
+    "glossary",
     "non-functional requirements",
-    "write boundary",
     "system flow",
+    "write boundary",
     "change impact notification",
-    "responsibility boundary",
-    "DocAdvisor replacement"
+    "document search"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-001_overview.md",
-  "purpose": "Overview requirements for doc-link: purpose, background, overall flows, glossary, scope, responsibility boundaries, common non-functional requirements and error/warning categories.",
+  "purpose": "Overview requirements for the doc-link plugin: goals, background, glossary, scope, overall flows, non-functional requirements, and errors and warnings, replacing DocAdvisor with DLID-based document management.",
   "references": [
     {
       "check": {
@@ -182,7 +182,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "3a6cc3bcee23",
+      "recorded_content_hash": "c2174aff30d3",
       "recorded_path": "REQ-006_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
@@ -336,22 +336,21 @@
     }
   ],
   "summary": [
-    "Document purpose and background: replacing DocAdvisor with permanent document-ID based indexing and search",
-    "Goals: related document search, move-resistant tracking, reference graph, change impact notification, integrity checks",
-    "System-wide flow (section 3.1): DLID check, assignment, link check, ToC build, impact check, with user confirmation for link rewrites",
-    "Document search flow (section 3.2) including stale ToC handling and the doc-db versus ToC backend behavior",
-    "Glossary of terms such as DLID, document ID, section ID, ToC, content hash and search backend",
-    "Scope: included and excluded items, plus responsibility boundary between doc-link and the project management AI",
-    "Non-functional requirements NFR-001 to NFR-008: rebuild consistency, determinism, idempotence, write boundary (DLID only), diagnosability, resumability, scalability, generation limit separation",
-    "Error candidates and detections that do not block ToC finalization"
+    "Purpose and background: limits of path-keyed DocAdvisor indexing and the goals of doc-link",
+    "Overall system flow: check-dlid, embed-dlid, check-links, index-docs, check-impact, with project management AI and user roles",
+    "Document search flow: ToC rebuild check, user choice of search method, and staleness disclosure",
+    "Glossary defining DLID, document ID, section ID, ToC, content hash, AI-generated fields, search backend, and force switch",
+    "Scope: included items, items excluded in the initial stage, and responsibility boundary between doc-link and project management AI",
+    "NFR-001 to NFR-008: rebuild consistency, determinism, idempotence, write boundary limited to DLID, diagnosability, resumability, scalability, separation of generation limits",
+    "Errors that block normal completion versus findings that do not block ToC confirmation"
   ],
   "tasks": [
-    "Understanding the overall purpose and scope of doc-link",
-    "Writing or reviewing requirement and design documents that use glossary terms",
-    "Designing the index-building and change-impact flow",
-    "Implementing write-boundary checks for user documents",
-    "Defining error handling and reporting behavior",
-    "Designing document search behavior and backend switching"
+    "Understanding the overall goals and architecture of doc-link",
+    "Looking up glossary term definitions before writing specifications",
+    "Designing or implementing the index-docs operation flow",
+    "Implementing DLID writing while honoring the write boundary",
+    "Designing error handling and findings reporting",
+    "Reviewing requirements for consistency across REQ documents"
   ],
   "title": "doc-link 要件定義書 — 総論"
 }

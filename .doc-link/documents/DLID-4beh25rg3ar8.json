@@ -1,13 +1,24 @@
 {
   "applied_hash": "4f7c0a774e55d54c7648fcba934f235c4efabd4331567134217e23affa9e67d2",
-  "content_hash": "",
+  "content_hash": "4f7c0a774e55d54c7648fcba934f235c4efabd4331567134217e23affa9e67d2",
   "doc_link_id": "DLID-4beh25rg3ar8",
-  "keywords": [],
+  "keywords": [
+    "ADR",
+    "backend switch",
+    "config-backend",
+    "backend_config.py",
+    ".doc-link/config.json",
+    "ToC fallback",
+    "doc-db",
+    "rejected alternatives",
+    "override argument",
+    "Issue #28"
+  ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/adr/ADR-012_backend_switch.md",
-  "purpose": "",
+  "purpose": "Records the decision to provide a single entry point (SKILL config-backend) for writing the search backend force-switch config, and the rejected alternatives with the premises behind their rejection.",
   "references": [
     {
       "check": {
@@ -31,7 +42,7 @@
       },
       "kind": "document",
       "position": 1,
-      "recorded_content_hash": "af6471b7171e",
+      "recorded_content_hash": "d6d1d71475f2",
       "recorded_path": "../design/DES-011_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -90,7 +101,25 @@
       "section_id": "DLID-ah8qvf47q418"
     }
   ],
-  "summary": [],
-  "tasks": [],
+  "summary": [
+    "Context: Issue #28, no SKILL exists to read or write .doc-link/config.json",
+    "Decision: only SKILL config-backend writes the config; backend_config.py alone knows the file format",
+    "doc-link processing (index build, search) never writes the config",
+    "Rejected: processing writes config, e.g. writing toc when falling back to ToC",
+    "Rejected: publish the format and rely on manual editing only",
+    "Rejected: per-call override argument alongside the config",
+    "Premises: config is git-tracked and affects all users; user-decided values are not changed without instruction",
+    "Invalid config stops build and search instead of silently reverting to default",
+    "Reconsideration condition for the override argument: real demand for a one-time switch",
+    "Impact section states no derivable impact was given"
+  ],
+  "tasks": [
+    "Proposing that processing write the backend config",
+    "Designing or changing the config-backend SKILL",
+    "Changing backend_config.py or the config file format",
+    "Considering a per-call backend override argument",
+    "Reviewing proposals against rejected alternatives for backend switching",
+    "Handling invalid config file behavior in build and search"
+  ],
   "title": "ADR-012 backend-switch の決定記録"
 }

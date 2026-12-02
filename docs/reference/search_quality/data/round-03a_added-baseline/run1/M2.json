@@ -1,0 +1,145 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "システム全体設計で検索操作の位置づけと共通不変条件を定めるが、query-worker に見せる内容そのものは扱っていない可能性が高い。検索の全体像として間接的に関連する。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "検索 AI を含む実行主体の責務と権限、Agent の境界を定める。検索 AI（query-worker）に何を見せるかの前提となる責務規定を含む可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 責務と権限",
+          "section_id": "DLID-zex778vtfhtg"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "文書情報（目的・概要・キーワード等）の論理データモデルを定める。検索 AI に見せる文書の情報の元となる項目の定義に間接的に関わる。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索 AI worker が見る内容（タイトル・目的・概要・作業・キーワード・見出しだけを script が見せる）と、その判断・回答検証の契約を定める設計書であり、タスクの中心となる仕様である。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "検索 AI が見る文書情報（目的・内容概要・適用される作業・キーワード）の生成規則を定める。見せる内容の元になる値の規則として間接的に関連する。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. [AI 生成フィールド]",
+          "section_id": "DLID-7et3ryybpbag"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "query-worker Agent の構成、query-docs の流れ、Agent との受け渡し（依頼・結果）の契約を定める設計であり、query-worker に何を見せるかを決める仕様に直接関わる。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        },
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "検索基盤（doc-db か ToC か）の切り替えに伴う検索フローと結果の契約を定める。ToC 検索で query-worker を使う場面の前提として間接的に関連するが、worker に見せる内容そのものは主題ではない。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7. 検索（`query-docs`）",
+          "section_id": "DLID-2g8yj5b314bg"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、どの設計書がどの主題を扱うかを示す。トピックから該当する設計書を探す入口として間接的に関連するが、内容自体は扱わない。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "文書検索フローと用語（検索 AI 等）を定める総論で、AI に渡す内容の分離を述べる非機能要件を含む。query-worker に見せる内容の要件的な前提として間接的に関連する。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.2 文書検索フロー",
+          "section_id": "DLID-eeaqehrykrje"
+        },
+        {
+          "heading": "NFR-008 生成指示と検証基準の分離",
+          "section_id": "DLID-fc5e4s6nctp9"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "文書情報（目的・内容概要・適用される作業・キーワード・セクション）の情報要件を定める。query-worker に見せる文書情報の項目の元になる要件として間接的に関連する。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7.1 [文書情報]",
+          "section_id": "DLID-dyqq1wmrry2m"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "ToC を使う文書検索の要件（取りこぼし回避優先、検索結果の必須項目）を定める。検索 AI の判断と結果に何を含めるかの要件であり、query-worker に見せる内容を決める仕様の上位にあたる。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-00986391",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

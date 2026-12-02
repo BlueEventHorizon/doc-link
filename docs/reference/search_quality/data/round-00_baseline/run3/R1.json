@@ -1,0 +1,70 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-2g3cgnnry3bm",
+      "reason": "CLAUDE_SESSION_ID を直接扱う文書ではないが、SKILL と Agent の間で識別値を運ぶ規則を定めており、識別値を使う箇所の規則として間接的に関連する可能性がある。",
+      "recorded_path": "docs/rules/agent_data_exchange_rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "運ぶのは識別値だけ [MANDATORY]",
+          "section_id": "DLID-v3fcy1fkkdpp"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-tq1tc0r4nnpn",
+      "reason": "SKILL の実行モデルや script の実行規則を定める文書で、環境変数を使う箇所の規則が含まれる可能性があるが、CLAUDE_SESSION_ID への言及は情報から確認できない。",
+      "recorded_path": "docs/rules/doc-link_implementation_rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "SKILL の実行モデル [MANDATORY]",
+          "section_id": "DLID-nrwvj497nqt8"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-r079k4d191ym",
+      "reason": "SKILL と Agent の組み方の規約で、SKILL 実行時の値の扱いに関する規則を含む可能性があるが、CLAUDE_SESSION_ID への直接の言及は確認できない。",
+      "recorded_path": "docs/rules/plugin_claude_code_authoring_guide.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "継承型 SKILL",
+          "section_id": "DLID-dmy5gkkra1qh"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-n32vb00syfve",
+      "reason": "Claude Code の SKILL や Agent の事実を集めた参考資料で、セッションに関わる環境値の事実を含む可能性があるが、CLAUDE_SESSION_ID への直接の言及は確認できない。",
+      "recorded_path": "docs/rules/plugin_claude_code_reference.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-35fhyrzd02he",
+      "reason": "SKILL.md や一時ファイルの扱いの規則を定めており、一時ファイルの名前にセッション識別値を使う場合の規則が含まれる可能性がある。CLAUDE_SESSION_ID への直接の言及は確認できない。",
+      "recorded_path": "docs/rules/plugin_implementation_guidelines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "一時ファイルは `.temp/<plugin>/<skill>/` に `Write` ツールで書く [CRITICAL]",
+          "section_id": "DLID-jej8f9m3vz0h"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-49f99a88",
+  "startup": null,
+  "toc_key": "rules",
+  "toc_version": 4
+}

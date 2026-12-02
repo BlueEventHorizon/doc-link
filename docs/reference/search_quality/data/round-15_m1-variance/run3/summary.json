@@ -1,0 +1,23 @@
+[
+  {
+    "id": "M1",
+    "kind": "common-term",
+    "toc_version": 73,
+    "total": 20,
+    "returned": 14,
+    "yes": 6,
+    "maybe": 8,
+    "expected": {
+      "REQ-006_backend-switch.md": "yes",
+      "DES-011_backend-switch.md": "yes"
+    },
+    "yes_documents": [
+      "DES-004_state-machines.md",
+      "DES-005_indexing.md",
+      "DES-009_verification.md",
+      "DES-010_skill-composition.md",
+      "DES-011_backend-switch.md",
+      "REQ-006_backend-switch.md"
+    ]
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "「参照情報」は本文に無い（body_terms_absent）。ただし文書の情報に、参照の記述（reference description）と参照の検査結果を論理データモデルとして定める内容があり、意味として近い可能性がある。「定義」は本文に 2 回あるが、13 文書にあるありふれた語で手がかりにならない。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "「参照情報」は本文に無い（body_terms_absent）。ただし文書の情報に、参照の定義（正式な参照は title が DLID で終わるリファレンスリンクの定義）と参照検査の設計があり、意味として近い可能性がある。「定義」は 13 文書にあるありふれた語で手がかりにならない。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "「参照情報」は本文に無い（body_terms_absent）。ただし文書の情報に、リファレンスリンクの解析規則と、リンクの title に記録する内容ハッシュの規則があり、参照に関する記述として近い可能性がある。「定義」は 13 文書にあるありふれた語で手がかりにならない。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. Markdown 参照と位置",
+          "section_id": "DLID-7d2f9n4a3vry"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "「参照情報」は本文に無い（body_terms_absent）。ただし、どの設計書が参照や参照検査を扱うかを示す索引であり、定義の所在を探す手がかりになる可能性がある。「定義」は 13 文書にあるありふれた語で手がかりにならない。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "「参照情報」は本文に無い（body_terms_absent）ので、一致とは言えない。ただし文書の情報に、用語集（用語の定義）があり、参照に関する用語の定義が書かれている可能性がある。「定義」は 13 文書にあるありふれた語で手がかりにならない。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "「参照情報」が本文にあった（body_terms。この文書だけにある語）。変更検出で「参照情報を比較できるハッシュ」「参照情報が異なる」と使われ、参照エントリの情報要件（7.3）も定める。語そのものの定義文は照合の結果からは確認できないが、参照に記録する情報の定義の中心になる文書である。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 参照エントリ",
+          "section_id": "DLID-r2n99ygsnvcd"
+        },
+        {
+          "heading": "10.2 変更検出処理",
+          "section_id": "DLID-kv0da6ws6th9"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "「参照情報」は本文に無い（body_terms_absent）ので、一致とは言えない。ただし文書の情報に、正式な参照（リファレンスリンクの定義。title に DLID と内容ハッシュを持つ）の要件があり、参照に関する定義として近い可能性がある。「定義」は 13 文書にあるありふれた語で手がかりにならない。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-007 [文書 ID]を使用した参照",
+          "section_id": "DLID-p7t2pht6h17a"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-fbf4b997",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

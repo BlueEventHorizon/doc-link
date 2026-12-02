@@ -1,0 +1,4446 @@
+{
+  "baseline": {
+    "A": {
+      "terms": [
+        "heading_path",
+        "箇所",
+        "仕様"
+      ],
+      "phrases_candidates": 2,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "ADR-012_backend_switch.md",
+        "ADR-013_search.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "箇所"
+      ]
+    },
+    "B": {
+      "terms": [
+        "ScopeReady",
+        "定義"
+      ],
+      "phrases_candidates": 0,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "ADR-013_search.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "定義"
+      ]
+    },
+    "C": {
+      "terms": [
+        "DL04"
+      ],
+      "phrases_candidates": 0,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "REQ-001_overview.md"
+      ],
+      "common_terms": []
+    },
+    "R1": {
+      "terms": [
+        "CLAUDE_SESSION_ID",
+        "箇所",
+        "規則"
+      ],
+      "phrases_candidates": 2,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "agent_data_exchange_rules.md",
+        "plugin_implementation_guidelines.md"
+      ],
+      "common_terms": []
+    },
+    "R2": {
+      "terms": [
+        "DES-028",
+        "言及",
+        "規則"
+      ],
+      "phrases_candidates": 0,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "plugin_implementation_guidelines.md"
+      ],
+      "common_terms": []
+    },
+    "S1": {
+      "terms": [
+        "検索",
+        "索引",
+        "再構築",
+        "利用者",
+        "確認",
+        "仕様"
+      ],
+      "phrases_candidates": 9,
+      "phrases_selected": [
+        "利用者に確認"
+      ],
+      "documents_with_any_term": [
+        "ADR-012_backend_switch.md",
+        "ADR-013_search.md",
+        "DES-001_system-overview.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "検索",
+        "再構築",
+        "利用者",
+        "確認"
+      ]
+    },
+    "S2": {
+      "terms": [
+        "参照先",
+        "文書",
+        "参照元",
+        "見直",
+        "仕様"
+      ],
+      "phrases_candidates": 17,
+      "phrases_selected": [
+        "参照先の文書",
+        "参照元の文書"
+      ],
+      "documents_with_any_term": [
+        "ADR-012_backend_switch.md",
+        "ADR-013_search.md",
+        "DES-001_system-overview.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "参照先",
+        "文書"
+      ]
+    },
+    "S3": {
+      "terms": [
+        "DLID",
+        "複数",
+        "箇所",
+        "原本",
+        "仕様"
+      ],
+      "phrases_candidates": 3,
+      "phrases_selected": [
+        "複数の箇所"
+      ],
+      "documents_with_any_term": [
+        "ADR-012_backend_switch.md",
+        "ADR-013_search.md",
+        "DES-001_system-overview.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "DLID",
+        "複数",
+        "箇所"
+      ]
+    },
+    "M1": {
+      "terms": [
+        "doc-db",
+        "失敗",
+        "再試行",
+        "報告",
+        "利用者",
+        "選択"
+      ],
+      "phrases_candidates": 2,
+      "phrases_selected": [
+        "止まって報告",
+        "利用者の選択"
+      ],
+      "documents_with_any_term": [
+        "ADR-012_backend_switch.md",
+        "DES-001_system-overview.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "doc-db",
+        "失敗",
+        "報告",
+        "利用者",
+        "選択"
+      ]
+    },
+    "M2": {
+      "terms": [
+        "query-worker",
+        "内容",
+        "仕様"
+      ],
+      "phrases_candidates": 2,
+      "phrases_selected": [
+        "見せる内容を決",
+        "見せる内容"
+      ],
+      "documents_with_any_term": [
+        "ADR-012_backend_switch.md",
+        "ADR-013_search.md",
+        "DES-001_system-overview.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "内容"
+      ]
+    },
+    "J1": {
+      "terms": [
+        "サンドボックス"
+      ],
+      "phrases_candidates": 1,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "DES-011_backend-switch.md"
+      ],
+      "common_terms": []
+    },
+    "J2": {
+      "terms": [
+        "ワイルドカード",
+        "一致",
+        "規則"
+      ],
+      "phrases_candidates": 3,
+      "phrases_selected": [
+        "一致の規則"
+      ],
+      "documents_with_any_term": [
+        "ADR-012_backend_switch.md",
+        "ADR-013_search.md",
+        "DES-001_system-overview.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "一致",
+        "規則"
+      ]
+    },
+    "K1": {
+      "terms": [
+        "参照情報",
+        "定義"
+      ],
+      "phrases_candidates": 1,
+      "phrases_selected": [
+        "参照情報の定義"
+      ],
+      "documents_with_any_term": [
+        "ADR-013_search.md",
+        "DES-003_data-model.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "定義"
+      ]
+    },
+    "K2": {
+      "terms": [
+        "実機",
+        "確認",
+        "結果"
+      ],
+      "phrases_candidates": 3,
+      "phrases_selected": [
+        "実機での確認",
+        "確認の結果"
+      ],
+      "documents_with_any_term": [
+        "ADR-013_search.md",
+        "DES-001_system-overview.md",
+        "DES-002_execution-responsibilities.md",
+        "DES-003_data-model.md",
+        "DES-004_state-machines.md",
+        "DES-005_indexing.md",
+        "DES-006_search.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "確認",
+        "結果"
+      ]
+    },
+    "K1Q": {
+      "terms": [
+        "参照情報",
+        "定義"
+      ],
+      "phrases_candidates": 0,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "ADR-013_search.md",
+        "DES-003_data-model.md",
+        "DES-007_references-impact.md",
+        "DES-008_content-rules.md",
+        "DES-009_verification.md",
+        "DES-010_skill-composition.md",
+        "DES-011_backend-switch.md",
+        "README.md",
+        "REQ-001_overview.md",
+        "REQ-002_document-id.md",
+        "REQ-003_toc.md",
+        "REQ-004_search.md",
+        "REQ-005_references.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": [
+        "定義"
+      ]
+    },
+    "Q1": {
+      "terms": [
+        "書き写しの誤り",
+        "仕組"
+      ],
+      "phrases_candidates": 0,
+      "phrases_selected": [],
+      "documents_with_any_term": [
+        "ADR-013_search.md",
+        "DES-006_search.md",
+        "REQ-004_search.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": []
+    },
+    "Q1U": {
+      "terms": [
+        "仕組"
+      ],
+      "phrases_candidates": 6,
+      "phrases_selected": [
+        "書き写しの誤りを防ぐ仕組",
+        "書き写しの誤"
+      ],
+      "documents_with_any_term": [
+        "ADR-013_search.md",
+        "DES-006_search.md",
+        "REQ-004_search.md",
+        "REQ-006_backend-switch.md"
+      ],
+      "common_terms": []
+    }
+  },
+  "variations": {
+    "MAX_CONNECTING_HIRAGANA": {
+      "1": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 4,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 5,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 2,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": true
+        }
+      },
+      "2": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 8,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "3": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "4": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 12,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 5,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "5": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 12,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 5,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 5,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      }
+    },
+    "MIN_PHRASE_CHARS": {
+      "3": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 13,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 18,
+          "phrases_selected": 3,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 4,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 10,
+          "phrases_selected": 3,
+          "documents_with_any_term": 7,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": true
+        }
+      },
+      "4": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 13,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 18,
+          "phrases_selected": 3,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 4,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 9,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "5": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "6": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 14,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 1,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "8": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 4,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 11,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": true
+        }
+      }
+    },
+    "MAX_PHRASE_PARTS": {
+      "2": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 2,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": true
+        }
+      },
+      "3": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 6,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 11,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 3,
+          "phrases_selected": 3,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        }
+      },
+      "4": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 8,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 14,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 5,
+          "phrases_selected": 3,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": true,
+          "documents_changed": false
+        }
+      },
+      "6": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "8": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      }
+    },
+    "MIN_KANJI_CHARS": {
+      "2": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "3": {
+        "A": {
+          "terms": 1,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "B": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 1,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "R2": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 2,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 18,
+          "common_terms": 2,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "S2": {
+          "terms": 2,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "S3": {
+          "terms": 1,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 18,
+          "common_terms": 2,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "M2": {
+          "terms": 1,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 1,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "K1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "K2": {
+          "terms": 0,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "K1Q": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "Q1": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 3,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        },
+        "Q1U": {
+          "terms": 0,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 3,
+          "common_terms": 0,
+          "terms_changed": true,
+          "selected_changed": false,
+          "documents_changed": true
+        }
+      }
+    },
+    "MIN_KATAKANA_CHARS": {
+      "2": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "3": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "4": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      }
+    },
+    "COMMON_TERM_RATIO": {
+      "0.3": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 6,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "0.5": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 5,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      },
+      "0.7": {
+        "A": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 17,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "B": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 15,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "C": {
+          "terms": 1,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R1": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 0,
+          "documents_with_any_term": 2,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "R2": {
+          "terms": 3,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S1": {
+          "terms": 6,
+          "phrases_candidates": 9,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 4,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S2": {
+          "terms": 5,
+          "phrases_candidates": 17,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "S3": {
+          "terms": 5,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M1": {
+          "terms": 6,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 3,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "M2": {
+          "terms": 3,
+          "phrases_candidates": 2,
+          "phrases_selected": 2,
+          "documents_with_any_term": 20,
+          "common_terms": 1,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J1": {
+          "terms": 1,
+          "phrases_candidates": 1,
+          "phrases_selected": 0,
+          "documents_with_any_term": 1,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "J2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 1,
+          "documents_with_any_term": 20,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1": {
+          "terms": 2,
+          "phrases_candidates": 1,
+          "phrases_selected": 1,
+          "documents_with_any_term": 14,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K2": {
+          "terms": 3,
+          "phrases_candidates": 3,
+          "phrases_selected": 2,
+          "documents_with_any_term": 19,
+          "common_terms": 2,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "K1Q": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 14,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1": {
+          "terms": 2,
+          "phrases_candidates": 0,
+          "phrases_selected": 0,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        },
+        "Q1U": {
+          "terms": 1,
+          "phrases_candidates": 6,
+          "phrases_selected": 2,
+          "documents_with_any_term": 4,
+          "common_terms": 0,
+          "terms_changed": false,
+          "selected_changed": false,
+          "documents_changed": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-4beh25rg3ar8",
+      "reason": "「強制スイッチ」が本文にある（見出しと 1.1）。強制スイッチの設定ファイルを書く入口（SKILL config-backend）の決定と棄却案の記録で、仕様の本文は REQ-006 / DES-011 にあると述べる。",
+      "recorded_path": "docs/specs/adr/ADR-012_backend_switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 検索基盤の強制スイッチの設定を書く入口",
+          "section_id": "DLID-gvc6jazztwhn"
+        },
+        {
+          "heading": "1.2 決定",
+          "section_id": "DLID-nf82ws92qdbw"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "「強制スイッチ」は本文では DES-011 §2.1 へのリンク定義にだけある。全体設計として設定の操作と検索基盤の判定を概説するが、設定の仕様そのものは DES-011 側にあると思われる。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 全体の操作と接続",
+          "section_id": "DLID-xw8rpzytg31z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "「強制スイッチ」の設定ファイル .doc-link/config.json が、利用者が決める入力で管理状態ではないと位置づけられている（本文の 4 節）。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4. 保留と後続設計",
+          "section_id": "DLID-8ck587eq1qnd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "「強制スイッチ」が本文にある。FR-029 の設定の読み書き（書式を知らずに読み書き、現行設定の表示、定義外の値の拒否など）と、設定ファイルによる強制スイッチの検証対応を載せる。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "本文に「強制スイッチ」があり、config-backend SKILL が強制スイッチの設定ファイルだけを書くこと、index-docs・query-docs の検索基盤判定との関係が書かれている（設定の書き込み主体の仕様）。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1.1 操作と照会の SKILL の責務",
+          "section_id": "DLID-qd4t2gvpvqfw"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "本文に「強制スイッチ」が多数あり、強制スイッチの設定ファイル（2.1）と設定の読み書き（2.4 config-backend）を設計する中心の文書。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2.1 強制スイッチの設定ファイル",
+          "section_id": "DLID-mrgdxghyajjc"
+        },
+        {
+          "heading": "2.4 設定の読み書き（`config-backend`）",
+          "section_id": "DLID-ftcbyr80cezt"
+        },
+        {
+          "heading": "2. 基盤判定",
+          "section_id": "DLID-1m0mz21ac6eg"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "用語集に「強制スイッチ」の定義（doc-db が動作しても ToC を検索基盤に使うことを利用者が明示する指定）が本文にある。設定の詳細は REQ-006 に委ねられている。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "本文に「強制スイッチ」が19回あり、FR-020（設定ファイルで指定する要件）、FR-029（設定の読み書き）、AC-037・AC-048・AC-050 が強制スイッチの設定の要件そのもの。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-020 強制スイッチ",
+          "section_id": "DLID-5xay6r1be1c5"
+        },
+        {
+          "heading": "FR-029 [強制スイッチ]の設定の読み書き",
+          "section_id": "DLID-xynjbv7vfa57"
+        },
+        {
+          "heading": "AC-048 [強制スイッチ]の設定",
+          "section_id": "DLID-6qp5149sa9aq"
+        },
+        {
+          "heading": "AC-050 [強制スイッチ]の設定の読み書き",
+          "section_id": "DLID-w5by9qqq3a04"
+        },
+        {
+          "heading": "AC-037 強制スイッチ",
+          "section_id": "DLID-1njz3jgag0k6"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-5fdcf721",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 73
+}

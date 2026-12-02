@@ -97,7 +97,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 標準出力に載せないのは、検出事項（`check-dlid`・`check-links`）、検査できなかったリンクと参照元の文書（`check-links`）、変更のある文書とセクション・除外した文書（`check-toc`・検索前検査）、変更影響候補と走査した参照元の文書（`check-impact`）である。件数は標準出力に持つ。
 - 検査は、[Index 対象文書]と管理状態を書き換えない。書くのは、この明細ファイルだけである。
 
-[des-010]: DES-010_skill-composition.md "e6cd2ff8b7ec DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "e6faaf07a80d DLID-7e90gq3sdncc"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務-dlid-h9bg56gdypm5 "ca66de9e8025 DLID-h9bg56gdypm5"
 [des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact-dlid-1nny3y551m4v "dd9a5fefa574 DLID-1nny3y551m4v"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry "77f12128e9ca DLID-7d2f9n4a3vry"
@@ -116,4 +116,4 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定-dlid-cnw6h5pzv3wz "6af5f019bff6 DLID-cnw6h5pzv3wz"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "275305521655 DLID-5p5ms6a74w73"
 [req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外-dlid-ag3rwsh3paj1 "d6cab5ccfaa7 DLID-ag3rwsh3paj1"
-[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定-dlid-dfsegbf7p2q9 "66dfc8d142d0 DLID-dfsegbf7p2q9"
+[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定-dlid-dfsegbf7p2q9 "07d50bf40a6a DLID-dfsegbf7p2q9"

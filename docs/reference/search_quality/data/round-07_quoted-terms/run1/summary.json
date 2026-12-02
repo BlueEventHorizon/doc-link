@@ -1,0 +1,67 @@
+[
+  {
+    "id": "K1Q",
+    "kind": "quoted",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 7,
+    "yes": 1,
+    "maybe": 6,
+    "expected": {
+      "REQ-003_toc.md": "yes"
+    },
+    "yes_documents": [
+      "REQ-003_toc.md"
+    ],
+    "documents_with_term": [
+      "REQ-003_toc.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "Q1",
+    "kind": "quoted",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 5,
+    "yes": 2,
+    "maybe": 3,
+    "expected": {
+      "REQ-004_search.md": "yes",
+      "DES-006_search.md": "yes"
+    },
+    "yes_documents": [
+      "DES-006_search.md",
+      "REQ-004_search.md"
+    ],
+    "documents_with_term": [
+      "DES-006_search.md",
+      "REQ-004_search.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "Q1U",
+    "kind": "unquoted",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 11,
+    "yes": 1,
+    "maybe": 10,
+    "expected": {
+      "REQ-004_search.md": "maybe",
+      "DES-006_search.md": "yes"
+    },
+    "yes_documents": [
+      "DES-006_search.md"
+    ],
+    "documents_with_term": [
+      "DES-006_search.md",
+      "REQ-004_search.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  }
+]

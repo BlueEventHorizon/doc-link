@@ -1,0 +1,50 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "設計検証・受け入れ検証の観点とシナリオを定める文書で、確認の話題とは周辺的に関わる。ただし「実機」は本文に無く、確認の結果そのものを記録した文書ではない。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "本文に「実機」があり、実機での確認済み事項と未確認事項（確認結果）が書かれている。「実機」は 1 文書だけの本文にある語である。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "10. 導入・起動・OpenAI の認証情報",
+          "section_id": "DLID-qw5hyw9agt2s"
+        },
+        {
+          "heading": "12. 未決事項と未確認",
+          "section_id": "DLID-qjv0z5ns32e2"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-wmrn6hrbkay0",
+      "reason": "本文に「実機」「確認」は無い（「結果」はありふれた語）。ただし検索品質の測定結果を根拠にした決定記録であり、測定結果という点で周辺的に関連するかもしれない。",
+      "recorded_path": "docs/specs/search/adr/ADR-013_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1.1 コンテキスト",
+          "section_id": "DLID-wb29t0nes10a"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-3bcd3f33",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 67
+}

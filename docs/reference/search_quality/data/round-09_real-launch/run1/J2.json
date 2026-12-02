@@ -1,0 +1,51 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "本文に「ワイルドカード」の語は無い。ただし文書情報に、対象確定でのパターン展開と除外の規則があり、ワイルドカード（glob）の一致規則に近い可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "本文に「ワイルドカード」の語は無い。ただしタスクの語と本文の一致（照合）の規則を定める文書で、「一致」が本文に14回ある。ワイルドカードの扱いがあるかは不明。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "本文の「ワイルドカード」は、この文書だけにある。6.1.2 に、ワイルドカード（*・?・[）が1階層の名前に一致するという規則がある。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "6.1.2 パターンの照合",
+          "section_id": "DLID-fhfbhsf0svej"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-a777d815",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

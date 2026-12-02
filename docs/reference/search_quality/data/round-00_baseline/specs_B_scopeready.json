@@ -1,0 +1,174 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "ScopeReady の定義は不明だが、全体設計の共通不変条件や操作の接続に関係する可能性がある周辺文書。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 共通不変条件",
+          "section_id": "DLID-9wx7mkwga40b"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "ScopeReady の定義は不明だが、実行主体の責務や script の論理操作・状態の準備に関わる可能性がある周辺文書。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "ScopeReady の定義は不明だが、範囲(scope)と値の鮮度・有効範囲を扱うデータモデルで、範囲の準備状態に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. 多重度と範囲",
+          "section_id": "DLID-1dsp2vtrmj3q"
+        },
+        {
+          "heading": "4. 値の意味と鮮度",
+          "section_id": "DLID-61vvsqe67hht"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "ScopeReady が状態名であれば状態モデル・許可遷移の文書に定義がある可能性があるため、取りこぼし防止で含める。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 状態の分離と規範",
+          "section_id": "DLID-avhjbcr0q865"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "対象確定(scope)の規則を扱うため、ScopeReady が対象範囲の確定済み状態を指すなら関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索前の判定(準備状態)や対象指定を扱うため、ScopeReady が検索前の範囲の準備状態を指すなら関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 検索前の判定",
+          "section_id": "DLID-ksmh21dbz9zv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "doc-db の一覧作成・同期の完了判定・検索前検査など、対象範囲の準備状態を扱う箇所があり、ScopeReady の定義が含まれる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "5.3 完了の判定",
+          "section_id": "DLID-ta6dd1atk12j"
+        },
+        {
+          "heading": "7.1 検索前検査",
+          "section_id": "DLID-h87td10ebpf7"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、ScopeReady の定義がどの設計書にあるかを探す入口になりうる。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "用語集があり、用語の定義を探す第一の候補。ScopeReady が用語なら定義の記載先になりうる。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        },
+        {
+          "heading": "5. 対象範囲",
+          "section_id": "DLID-wsdmwtxdbjv8"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "Index 対象範囲(scope)の確定と段階完了を扱い、ScopeReady が対象範囲確定済みを指すなら関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "6.1 Index 対象範囲",
+          "section_id": "DLID-aggqjh0wkhe9"
+        },
+        {
+          "heading": "8. [Index 対象リスト]の確定",
+          "section_id": "DLID-ephpayqvh78w"
+        },
+        {
+          "heading": "AC-025 [文書 ID]確認の段階完了",
+          "section_id": "DLID-hxt7pyfq2jks"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "検索前の確認や対象指定ファイルなど検索の準備状態を扱い、ScopeReady が検索前の範囲の準備状態を指すなら関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "18.1 に範囲と用語の節があり、doc-db 更新の完了など準備状態の用語定義を含む可能性があるため、取りこぼし防止で含める。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "18.1 範囲と用語",
+          "section_id": "DLID-vs1s6jpez375"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-4779f2f3",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

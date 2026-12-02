@@ -1,0 +1,45 @@
+[
+  {
+    "id": "J1",
+    "kind": "japanese",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 1,
+    "yes": 0,
+    "maybe": 1,
+    "expected": {
+      "DES-011_backend-switch.md": "missing"
+    },
+    "yes_documents": [],
+    "documents_with_term": [
+      "DES-011_backend-switch.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": [
+      "DES-011_backend-switch.md"
+    ]
+  },
+  {
+    "id": "J2",
+    "kind": "japanese",
+    "toc_version": 63,
+    "total": 19,
+    "returned": 7,
+    "yes": 2,
+    "maybe": 5,
+    "expected": {
+      "REQ-002_document-id.md": "yes"
+    },
+    "yes_documents": [
+      "DES-005_indexing.md",
+      "REQ-002_document-id.md"
+    ],
+    "documents_with_term": [
+      "REQ-002_document-id.md"
+    ],
+    "yes_without_term": [
+      "DES-005_indexing.md"
+    ],
+    "with_term_missing": []
+  }
+]

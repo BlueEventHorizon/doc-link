@@ -1,0 +1,123 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "本文に「書き写しの誤り」があり、検索 AI が文書の名前・ID・番号を書き写さず script が文書の位置を持つ方式で、書き写しの誤りを防ぐ設計を述べている。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "「書き写しの誤り」は本文に無い（body_terms_absent）。ただし resolve-dlid と内容ハッシュで参照を書く手順があり、DLID の手書き・書き写しの誤りを防ぐ仕組みに意味として近い可能性がある。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.8 resolve-dlid",
+          "section_id": "DLID-venmkyh8532z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "「書き写しの誤り」は本文に無い（body_terms_absent）。ただし目的・背景に、DLID による文書管理と参照の機械的把握があり、手書き参照の誤りを防ぐ話題と間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 背景",
+          "section_id": "DLID-y8grft64a0qp"
+        },
+        {
+          "heading": "3. 目的",
+          "section_id": "DLID-60kcbxa4yzy6"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "「書き写しの誤り」は本文に無い（body_terms_absent）。ただし DLID の発行・付与・解決（システム発行、不変性、解決で内容ハッシュを付ける）は、手で書き写す誤りを避ける仕組みと意味として近い可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-001 [文書 ID]の発行と読み取り",
+          "section_id": "DLID-z0g4zx0wr0cn"
+        },
+        {
+          "heading": "FR-018 [DLID]の解決",
+          "section_id": "DLID-8vajyevfatkv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "「書き写しの誤り」は本文に無い（body_terms_absent）。関連は薄いが、リンクの title に記録する 12 桁の内容ハッシュと参照関係の機械的抽出は、参照の転記の誤りの検出と間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "10.1.2 [内容ハッシュ]",
+          "section_id": "DLID-c3prh9y4nbzw"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "「書き写しの誤り」が本文にある。FR-006 で、保存済みの対象指定を AI が引数へ書き写す誤りを避け、検査した対象と再構築する対象が同じであることを doc-link が保証する仕組みを述べている。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "「書き写しの誤り」は本文に無い（body_terms_absent）。ただし AC-032（title に書く値の提示）や、ハッシュ不一致・リンクの検査は、参照の手書きによる誤りを防ぐ・検出する仕組みに意味として近い可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "AC-032 title に書く値の提示",
+          "section_id": "DLID-nc6z2c2w5wx3"
+        },
+        {
+          "heading": "FR-016 不整合検査",
+          "section_id": "DLID-jhkngqtfdnhn"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-wmrn6hrbkay0",
+      "reason": "「書き写しの誤り」が本文にある。検索 AI に文書を指す名前・ID・パスを見せない設計が、書き写しの誤りを構造で防ぐものだと述べている（DES-006 §2 を参照）。",
+      "recorded_path": "docs/specs/search/adr/ADR-013_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1.3 検討した代替案",
+          "section_id": "DLID-309kw24zyeht"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-be84bbaa",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 67
+}

@@ -1,0 +1,150 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-s1ds8dcyfn7p",
+      "reason": "計画書を作る start-plan のフェーズ構成を扱う設計書で、計画書の形式そのものを定める文書ではなさそうだが周辺として関連しうる。「実装計画書」の語は本文に無い。",
+      "recorded_path": "docs/specs/forge/design/DES-010_create_skills_orchestrator_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4.2 start-plan",
+          "section_id": "DLID-7r2d232cbg8r"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-1585cw3yt8pa",
+      "reason": "計画書の作成ワークフロー（Phase 4 の計画書の作成・更新、タスク分割の粒度、required_reading）を定める設計書で、計画書の形式に間接的に関わりうるが、形式そのものを定める文書かは判断がつかない。「実装計画書」の語は本文に無い。",
+      "recorded_path": "docs/specs/forge/design/DES-019_create_plan_workflow_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "Phase 4: 計画書の作成・更新",
+          "section_id": "DLID-9gebcqqx39a4"
+        },
+        {
+          "heading": "タスクは Agent 実行単位で分割 [MANDATORY]",
+          "section_id": "DLID-6p5tttv2ejmx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-42wh7646hjhq",
+      "reason": "実装計画書の既定のフォーマット（JSON スキーマ、フィールド定義、フォーマット選定理由）そのものを定める文書。本文に「実装計画書」「形式」「仕様」の語がすべてある。",
+      "recorded_path": "docs/specs/forge/design/DES-074_plan_format_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "計画書 デフォルトフォーマット",
+          "section_id": "DLID-89nwcbbnh6wz"
+        },
+        {
+          "heading": "フォーマット選定理由",
+          "section_id": "DLID-24jey4ez4zdd"
+        },
+        {
+          "heading": "JSON スキーマ",
+          "section_id": "DLID-wpnav2v7qbqd"
+        },
+        {
+          "heading": "フィールド定義",
+          "section_id": "DLID-azv7wrdbxj39"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ct64b13ee182",
+      "reason": "FNC-005 が文書フォーマットの選定基準（機械的に解析する計画書は JSON、要件定義書・設計書は Markdown）を要件として定めており、計画書の形式の根拠にあたる。本文に「実装計画書」の語は無く、「形式」は一般的な語。",
+      "recorded_path": "docs/specs/forge/requirements/REQ-001_orchestrator_pattern.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FNC-005: 文書フォーマットの選定基準",
+          "section_id": "DLID-47mx8a943xcd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zehb6ge71vgb",
+      "reason": "実装計画書が保持すべき内容（タスク、順序、依存、進行状態、トレーサビリティ、タスクグループ）を定める要件定義書。本文に「実装計画書」の語がある。形式（JSON スキーマ）そのものは別文書だが、計画書の仕様の正本として関連する。",
+      "recorded_path": "docs/specs/forge/requirements/REQ-024_implementation_plan_spec.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "REQ-024 実装計画書 要件定義書",
+          "section_id": "DLID-d7vyj47j9crf"
+        },
+        {
+          "heading": "3. 機能要件",
+          "section_id": "DLID-e576kkv3zcpq"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-8aaxgj88j28q",
+      "reason": "差分開発の仕組みの要件で、計画書は識別子を持たず参照する要件定義書で判定する、という計画書の扱いに周辺的に触れる。計画書の形式そのものは定めない。「実装計画書」「形式」の語は本文に無い。",
+      "recorded_path": "docs/specs/forge/requirements/REQ-025_additive_development_spec.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-y42g1frxwkf5",
+      "reason": "レビュー対象の種別に「計画書（plan）」があり、種別ごとの基準文書を定める箇所が周辺的に関わりうる。計画書の形式そのものは定めない。「実装計画書」「形式」の語は本文に無い。",
+      "recorded_path": "docs/specs/review/requirements/REQ-027_reviewer.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FNC-308: target 種別ごとに扱う文書",
+          "section_id": "DLID-61hb0xx1e7p1"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-f8gem0wa3ac4",
+      "reason": "start-implement が読み書きする計画書の具体構造（6.2 計画書）と、計画書の検査（4.7）を含む設計書。計画書の形式の定義そのものは別文書にあるかもしれないが、構造を扱う節があり関連しうる。「実装計画書」の語は本文に無い。",
+      "recorded_path": "docs/specs/start-implement/design/DES-088_start_implement_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "6.2 データの具体構造",
+          "section_id": "DLID-k4h1tma5w48x"
+        },
+        {
+          "heading": "計画書",
+          "section_id": "DLID-cta65efx5p4j"
+        },
+        {
+          "heading": "4.7 計画書の検査（SC-25）",
+          "section_id": "DLID-hra0za8q8gek"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ypd7r1j5ga4n",
+      "reason": "FNC-008 計画書の形式と更新と 5.1 計画書（データ形式）が、start-implement から見た実装計画書の形式（JSON）を定めている。本文に「実装計画書」「形式」「仕様」の語がすべてある。",
+      "recorded_path": "docs/specs/start-implement/requirements/REQ-034_start_implement_spec.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FNC-008: 計画書の形式と更新",
+          "section_id": "DLID-8qjc3qxbgw1e"
+        },
+        {
+          "heading": "5.1 計画書",
+          "section_id": "DLID-ppp5y146x3t9"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-acc56519",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

@@ -1,0 +1,24 @@
+{
+  "source": "完了通知（task-notification）の usage の値を、そのまま転記した。ファイルから得た値ではない",
+  "launch": "本来の起動（doc-link:query-worker）。担当 1 本が、specs の 20 文書（rules は 7 文書）を読む",
+  "setup": "作業用のコピーの MIN_DOCUMENTS_PER_WORKER を 20 にして prepare した",
+  "workers": [
+    { "id": "A", "tokens": 57466, "duration_ms": 59099 },
+    { "id": "B", "tokens": 54604, "duration_ms": 58392 },
+    { "id": "C", "tokens": 53500, "duration_ms": 56569 },
+    { "id": "R1", "tokens": 32821, "duration_ms": 25826 },
+    { "id": "R2", "tokens": 32020, "duration_ms": 29593 },
+    { "id": "S1", "tokens": 66581, "duration_ms": 62115 },
+    { "id": "S2", "tokens": 66436, "duration_ms": 64607 },
+    { "id": "S3", "tokens": 63185, "duration_ms": 80337 },
+    { "id": "M1", "tokens": 66969, "duration_ms": 78813 },
+    { "id": "M2", "tokens": 61144, "duration_ms": 59640 },
+    { "id": "J1", "tokens": 53655, "duration_ms": 75068 },
+    { "id": "J2", "tokens": 56172, "duration_ms": 76611 },
+    { "id": "K1", "tokens": 56332, "duration_ms": 61639 },
+    { "id": "K2", "tokens": 55242, "duration_ms": 67355 },
+    { "id": "K1Q", "tokens": 55261, "duration_ms": 75072 },
+    { "id": "Q1", "tokens": 57706, "duration_ms": 64874 },
+    { "id": "Q1U", "tokens": 58345, "duration_ms": 71945 }
+  ]
+}

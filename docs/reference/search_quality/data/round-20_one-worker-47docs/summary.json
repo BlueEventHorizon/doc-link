@@ -1,0 +1,79 @@
+[
+  {
+    "id": "L1",
+    "returned": 2,
+    "yes": 1,
+    "expected": {
+      "DES-088_start_implement_design.md": "yes"
+    },
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "L2",
+    "returned": 6,
+    "yes": 1,
+    "expected": {
+      "DES-083_evaluator_perspective_design.md": "yes"
+    },
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "L3",
+    "returned": 4,
+    "yes": 1,
+    "expected": {
+      "DES-023_version_management_workflow_design.md": "yes"
+    },
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "L4",
+    "returned": 4,
+    "yes": 1,
+    "expected": {
+      "DES-057_doc_link_search_wrapper_design.md": "yes"
+    },
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "L5",
+    "returned": 1,
+    "yes": 1,
+    "expected": {
+      "DES-017_create_requirements_workflow_design.md": "yes"
+    },
+    "yes_without_term": [],
+    "with_term_missing": []
+  },
+  {
+    "id": "E1",
+    "returned": 14,
+    "yes": 5,
+    "expected": {
+      "REQ-026_evaluator_perspective.md": "yes",
+      "DES-083_evaluator_perspective_design.md": "yes"
+    }
+  },
+  {
+    "id": "E2",
+    "returned": 9,
+    "yes": 4,
+    "expected": {
+      "REQ-024_implementation_plan_spec.md": "yes",
+      "DES-074_plan_format_design.md": "yes"
+    }
+  },
+  {
+    "id": "E3",
+    "returned": 9,
+    "yes": 4,
+    "expected": {
+      "REQ-019_agenda_record.md": "yes",
+      "DES-075_agenda_mechanism_design.md": "yes"
+    }
+  }
+]

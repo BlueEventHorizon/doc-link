@@ -1,0 +1,48 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-2g3cgnnry3bm",
+      "reason": "本文に CLAUDE_SESSION_ID の語は無いが、SKILL と Agent の間で識別値を運ぶ規則を定めており、セッション ID を識別値として使う箇所の規則に間接的に関連しうる。",
+      "recorded_path": "docs/rules/agent_data_exchange_rules.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-r079k4d191ym",
+      "reason": "SKILL 作成の規約文書で、本文に CLAUDE_SESSION_ID の語は無い。SKILL.md の書き方に関わるため、SKILL 内で環境変数を使う規則が含まれる可能性があり、周辺の関連として含める。",
+      "recorded_path": "docs/rules/plugin_claude_code_authoring_guide.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-n32vb00syfve",
+      "reason": "Claude Code の SKILL・Agent 実行に関する事実の参照文書。本文に CLAUDE_SESSION_ID の語は無いが、Claude Code 環境の挙動に関する周辺の話題として関連しうる。",
+      "recorded_path": "docs/rules/plugin_claude_code_reference.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-35fhyrzd02he",
+      "reason": "一時ファイルのパスに ${CLAUDE_SESSION_ID} を含める規則（.temp/<plugin>/<skill>/<name>_${CLAUDE_SESSION_ID}.md を Write ツールで書く）が本文にある。",
+      "recorded_path": "docs/rules/plugin_implementation_guidelines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "一時ファイルは `.temp/<plugin>/<skill>/` に `Write` ツールで書く [CRITICAL]",
+          "section_id": "DLID-jej8f9m3vz0h"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-161a6ed1",
+  "startup": null,
+  "toc_key": "rules",
+  "toc_version": 4
+}

@@ -1,0 +1,51 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "heading_path という語は本文に無い（照合の結果で不在）。ただし検索結果の見出しの引き当て（正規化した完全一致・一意な先頭一致）を扱うため、見出しの扱いとして間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "heading_path は本文に無い（照合の結果で不在）。ただし Markdown の見出しとセクションの解析・アンカー生成を扱うため、見出しの階層の扱いとして間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. Markdown 参照と位置",
+          "section_id": "DLID-7d2f9n4a3vry"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "heading_path は 4 回、本文の 7.3 にだけある（この語がある文書は 19 件中 1 件）。doc-db のチャンク結果の heading_path の末尾のセクション ID を取り出して文書・セクションへ対応づける規則と、コードブロック内の # を見出しとして扱うため heading_path が実際の見出しと食い違いうる点が書かれている。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 結果の対応づけ",
+          "section_id": "DLID-4w03dr7n3397"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-270aec92",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

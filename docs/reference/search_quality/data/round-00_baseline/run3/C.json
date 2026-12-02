@@ -1,0 +1,162 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "DL04 の意味は不明だが、DLID など doc-link 全体の識別・操作を扱う総論の設計書であり、用語や識別子の位置づけが載る可能性がある。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "DL04 の意味は不明。DLID 付与の失敗処理など doc-link の識別子関連の責務を扱うため、間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "DL04 の意味は不明。識別子（doc_link_id、DLID、セクション ID）を定義するデータモデルで、識別子体系の用語が載る可能性がある。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "DL04 の意味は不明。状態遷移や失敗コードの識別子を持つ設計書で、DLID 付与の状態などが載るため間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "DL04 の意味は不明。DLID の付与と検証を扱う設計書で、DLID 関連の用語・識別子の説明が載る可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "DL04 の意味は不明。DLID の解決（resolve-dlid）と検索を扱うため、DLID 関連の用語として間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. [DLID]の解決",
+          "section_id": "DLID-m0xegzfyhc3k"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "DL04 の意味は不明。check-dlid など DLID の不整合検査を含むため、検査項目や識別子として関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 不整合検査",
+          "section_id": "DLID-wpjybjaee1df"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "DL04 の意味は不明。DLID の読み書きとフォーマットの規則を定めるため、DLID の書式などに関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "DL04 が要件・検証項目などの識別子であれば、要件から設計・検証への対応表に出てくる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "DL04 の意味は不明。check-dlid など DLID 関連の SKILL の責務を扱うため、間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.4 check-dlid",
+          "section_id": "DLID-sxtd5pf1atkb"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "DL04 の意味は不明。設計書の索引で、DES 系の識別子から主題を引く文書なので、DL04 の探索の入口になり得る。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "DL04 の意味は不明。DLID などの用語集を持つ総論で、用語の定義が載る可能性が最も高い。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "DL04 の意味は不明。DLID の形式（DLID- 接頭辞と 12 文字）や発行・検証を定めており、DL04 が DLID の一種か類似の識別子かを判断する材料になる。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "6.2 Markdown への[文書 ID]記載",
+          "section_id": "DLID-5h2et5v540gs"
+        },
+        {
+          "heading": "FR-001 [文書 ID]の発行と読み取り",
+          "section_id": "DLID-z0g4zx0wr0cn"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "DL04 の意味は不明。DLID を使う参照とセクション ID の扱いを定めるため、DLID 関連の識別子として間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "13.1 セクション参照",
+          "section_id": "DLID-5p5ms6a74w73"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-f4936e92",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

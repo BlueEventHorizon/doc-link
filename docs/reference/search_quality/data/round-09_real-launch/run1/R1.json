@@ -1,0 +1,34 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-2g3cgnnry3bm",
+      "reason": "CLAUDE_SESSION_ID は本文に無い（body_terms_absent）。ただし、識別値や一過性データの受け渡し規則を扱う文書であり、識別値を使う箇所の規則として周辺的に関連する可能性がある。",
+      "recorded_path": "docs/rules/agent_data_exchange_rules.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-35fhyrzd02he",
+      "reason": "CLAUDE_SESSION_ID が本文にあり（1 件）、一時ファイルのパス ${CLAUDE_PROJECT_DIR}/.temp/<plugin>/<skill>/<name>_${CLAUDE_SESSION_ID}.md の規則の中で使われている。",
+      "recorded_path": "docs/rules/plugin_implementation_guidelines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "一時ファイルは `.temp/<plugin>/<skill>/` に `Write` ツールで書く [CRITICAL]",
+          "section_id": "DLID-jej8f9m3vz0h"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-ab86e306",
+  "startup": null,
+  "toc_key": "rules",
+  "toc_version": 4
+}

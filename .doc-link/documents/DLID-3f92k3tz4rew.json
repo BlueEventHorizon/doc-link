@@ -1,24 +1,24 @@
 {
   "applied_hash": "fbeaee0fc08b8379f119b9ce7d9ccf199ba2634d120d2d888c9fe45899c1477a",
-  "content_hash": "4f0d4538c864fc7bc6d8f3a1c60d5bbd3c1af4586de289df9ef80fccbb425c4b",
+  "content_hash": "fbeaee0fc08b8379f119b9ce7d9ccf199ba2634d120d2d888c9fe45899c1477a",
   "doc_link_id": "DLID-3f92k3tz4rew",
   "keywords": [
     "state machine",
-    "transition table",
+    "transitions",
     "confirmed ToC",
-    "ToC build",
-    "embed-dlid",
-    "doc-db synchronization",
-    "failure and retry",
-    "fallback",
-    "publication state",
-    "reference check result"
+    "build execution",
+    "DLID assignment",
+    "doc-db sync",
+    "failure and rerun",
+    "guards",
+    "reference check result",
+    "embed-dlid"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-004_state-machines.md",
-  "purpose": "Defines the state models and permitted transitions for ToC publication, ToC build runs, DLID assignment runs and doc-db synchronization runs; the transition tables are normative.",
+  "purpose": "Defines the state models and permitted transitions for ToC publication, build execution, DLID assignment and doc-db synchronization, as the normative table that scripts enforce.",
   "references": [
     {
       "check": {
@@ -42,7 +42,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "d35ff8247ac2",
+      "recorded_content_hash": "06f401decc6f",
       "recorded_path": "DES-009_verification.md",
       "source_section_id": null,
       "target_doc_id": "DLID-xmg0jcmep2h2",
@@ -56,7 +56,7 @@
       },
       "kind": "section",
       "position": 14,
-      "recorded_content_hash": "8e2a3ffce7fd",
+      "recorded_content_hash": "62320b5e9c61",
       "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -84,7 +84,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_content_hash": "ad591b0340ef",
+      "recorded_content_hash": "d758ec647e5d",
       "recorded_path": "DES-011_backend-switch.md#5-doc-dbの同期-dlid-d7rhtwt0669r",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -98,7 +98,7 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_content_hash": "6abcb1da9903",
+      "recorded_content_hash": "1c559c37eb7b",
       "recorded_path": "DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -210,7 +210,7 @@
       },
       "kind": "document",
       "position": 2,
-      "recorded_content_hash": "3dee26a7c09a",
+      "recorded_content_hash": "d3d87fec53c1",
       "recorded_path": "../requirement/REQ-004_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -290,21 +290,23 @@
     }
   ],
   "summary": [
-    "Separation of publication state and build progress; rebuild-needed and reference-missing are judgments or check results, not states",
-    "Confirmed ToC publication states (unbuilt, published) with transitions P-01 to P-03 and a state diagram",
-    "ToC build run states and transitions B-01 to B-09, including failure, re-execution, and AI generation only when the backend is ToC",
-    "Failure keeps the old confirmed ToC and never publishes the candidate; already confirmed document information is not rolled back",
-    "Reference check result categories and freshness: match, path mismatch, missing in directory, with fragment reachability",
-    "DLID assignment (embed-dlid) run states E-01 to E-07, including duplicate original confirmation and writes limited to the plan-confirmed stage",
-    "doc-db synchronization run states S-01 to S-07, including fallback to ToC on connection failure or embedding failure",
-    "Transitions not in the tables are rejected by scripts; search, DLID resolution and checks hold no state"
+    "Separation of publication state, build progress and derived judgments; transition tables are normative",
+    "Confirmed ToC publication states (unbuilt, published) and transitions P-01 to P-03",
+    "Build execution states and transitions B-01 to B-09 with failure and rerun",
+    "Information generation by AI happens only for the ToC backend, not doc-db",
+    "Reference check results (match, path mismatch, absent) and freshness",
+    "Testing of state transitions, referring to the verification design",
+    "DLID assignment states and transitions E-01 to E-07 including duplicate origin confirmation",
+    "doc-db synchronization states and transitions S-01 to S-07 including OpenAI failure and no-response stops",
+    "Mermaid state diagrams visualizing the tables"
   ],
   "tasks": [
-    "Implementing state transition guards in build, DLID assignment or sync scripts",
+    "Implementing state transition guards in scripts",
     "Writing state transition tests",
-    "Designing failure handling and re-execution behavior",
-    "Implementing doc-db synchronization and fallback to ToC",
-    "Reviewing allowed transitions for the confirmed ToC"
+    "Implementing ToC build or rebuild",
+    "Implementing DLID assignment",
+    "Implementing doc-db synchronization",
+    "Designing failure and rerun handling"
   ],
   "title": "DES-004 状態モデルと許可遷移"
 }

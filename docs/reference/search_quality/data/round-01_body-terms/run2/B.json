@@ -1,0 +1,58 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "ScopeReady は ToC 構築・再構築の実行状態（対象確定）として本文に定義・遷移があり、タスクの対象そのもの。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3. [ToC]構築・再構築の実行",
+          "section_id": "DLID-kz06g0w7tsvs"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "本文に ScopeReady の語は無いが、ScopeReady（対象確定）状態に対応する対象確定の処理を設計しており、周辺として関連しうる。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "ScopeReady の語は無いが、状態モデル（DES-004）の所在を示す設計書の索引であり、間接的に関連しうる。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "ScopeReady の語は無いが、対象確定（Index 対象リストの確定、文書 ID 確認の段階完了）の要件を扱い、ScopeReady 状態の意味に周辺で関連しうる。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "8. [Index 対象リスト]の確定",
+          "section_id": "DLID-ephpayqvh78w"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-aa55887c",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

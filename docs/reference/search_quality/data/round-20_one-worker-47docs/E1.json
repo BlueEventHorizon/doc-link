@@ -1,0 +1,247 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-rzp2zxe38068",
+      "reason": "本文に evaluator の語があるが、reviewer・evaluator を起動する review 本体の責務表に出るだけで、評価の観点を定める記述は無い（指摘・観点・仕様の語は本文に無い）。reviewer バックエンドの設計で、周辺の話題として含める。",
+      "recorded_path": "docs/specs/agent-review/design/DES-072_agent_review_backend_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2.1 コンポーネント",
+          "section_id": "DLID-x7dezwckz2wf"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-vyz6fzhdfk3a",
+      "reason": "本文に evaluator と指摘の語があり、3.2 で forge:evaluator が外部の指摘を検証する主体であり、agenda 機構は検証結果を保持しないと述べる。評価の観点を定める仕様ではなく、agenda との境界の言及に留まる。評価・観点・仕様の語は本文に無い。",
+      "recorded_path": "docs/specs/consult/agenda/design/DES-075_agenda_mechanism_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.2 クラス図",
+          "section_id": "DLID-c9ves6s5g96q"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-0868m80sm7hy",
+      "reason": "本文に evaluator と指摘の語があり、FNC-010 の注記で forge:evaluator が指摘の真偽を検証する主体であり、agenda 機構は検証結果を保持しないと述べる。評価の観点を定める仕様ではなく境界の言及に留まる。FNC-012 には指摘の同型・同一土台の構造判定の記述がある。評価・観点・仕様の語は本文に無い。",
+      "recorded_path": "docs/specs/consult/agenda/requirements/REQ-019_agenda_record.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FNC-010: 既存記録の破棄",
+          "section_id": "DLID-y6czm10qksc2"
+        },
+        {
+          "heading": "FNC-012: 個別処理の前に構造の妥当性を判定する [MANDATORY]",
+          "section_id": "DLID-5x3m6k1g1tct"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-s3cjh3q3c0vc",
+      "reason": "本文に evaluator・指摘・評価・観点の語がある。5.1 で review の evaluator が書いた評価 JSON（REQ-029 DM-201）を consult が読み取りのみで扱うと定め、評価の内容を根拠に brief を作る。evaluator が評価するときの観点を定める記述ではなく、評価の受け手（consult）側の仕様である。観点は 6.7 のテストの観点の見出しだけ。",
+      "recorded_path": "docs/specs/consult/design/DES-078_consult_dialogue_flow_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "5.1 共有データ定義",
+          "section_id": "DLID-kcgqer3adsq2"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-433459yse70c",
+      "reason": "本文に evaluator・指摘・評価の語がある。2. 用語で evaluation を review の evaluator が書く判定と定義し（REQ-029 DM-201 参照）、レビュー所見の評価は本スキルの対象外と明記する。evaluator が評価するときの観点を定める仕様ではなく、評価の受け手側の要件である。観点の語は本文に無い。",
+      "recorded_path": "docs/specs/consult/requirements/REQ-017_consult_skill.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 用語",
+          "section_id": "DLID-xs89h7sy9e8e"
+        },
+        {
+          "heading": "3.2 対象外",
+          "section_id": "DLID-ek8844c3jjc6"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-fpfqhpad552k",
+      "reason": "本文に evaluator・指摘・評価の語がある。4. 責務境界で evaluator の責務を所見の当否の評価の書き出しとし、review 本体が修正を担うという境界を定める。evaluator が評価するときの観点を定める文書ではなく、責務の分担の言及に留まる。観点の語は本文に無い。",
+      "recorded_path": "docs/specs/forge/design/DES-047_fix_safety_guardrails_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 概要",
+          "section_id": "DLID-2r1t18257dv0"
+        },
+        {
+          "heading": "4. 責務境界",
+          "section_id": "DLID-w11w017gh44e"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-2becz9x7x407",
+      "reason": "本文に evaluator（28 回）・指摘・評価・観点が書かれている。evaluator を read-only の所見の評価 Agent として位置づけ、3.3 で reviewer と evaluator の結果の扱い、3.10 で evaluator が述べる確信度（指摘が正しいか）と本体の確信の区別、3.10a で所見と評価の対応付けを定める。evaluator の評価区間そのものの詳細は DES-083 が定めると本文が述べており、本書は本体側から見た評価の扱いである。",
+      "recorded_path": "docs/specs/forge/design/DES-066_review_body_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.3 reviewer と evaluator の結果の扱い",
+          "section_id": "DLID-zg5qf3snjzjn"
+        },
+        {
+          "heading": "3.10 位置による振り分けと 2 つの確信",
+          "section_id": "DLID-zhwtd2gd01sm"
+        },
+        {
+          "heading": "3.10a 所見と評価の対応付け（REQ-013 FNC-1322）",
+          "section_id": "DLID-n54qfp6qq1te"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ct64b13ee182",
+      "reason": "本文に evaluator・評価・観点の語があるが、review が evaluator を起動し所見と評価を吟味するという適用対象の記述と、特定スキル専用の観点定義の置き場の例外に限られる。evaluator の評価の観点を定める記述ではない。指摘の語は本文に無い。",
+      "recorded_path": "docs/specs/forge/requirements/REQ-001_orchestrator_pattern.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "適用対象",
+          "section_id": "DLID-cf9v4hahqs5p"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yg0c67zs3zky",
+      "reason": "本文に evaluator・指摘・評価・観点・仕様のすべてが書かれている。FNC-1322 が所見評価の独立検証（evaluator による評価）と、全所見が評価に紐づくことの機械的な保証を定め、evaluator が付けた重大度・判定は採否の決定権を持たないと明記する。確信（☑️ 所見＝レビュアの指摘は正しい）の区分や FNC-1321 の自己検証、レビュー観点の優先度体系（FNC-1301）も、evaluator が指摘を評価するときの観点に直結する。",
+      "recorded_path": "docs/specs/forge/requirements/REQ-013_review_policy.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FNC-1322: 所見評価の独立検証と、全所見が評価に紐づくことの機械的な保証",
+          "section_id": "DLID-hawzjn9swphd"
+        },
+        {
+          "heading": "FNC-1301: レビュー観点の優先度体系",
+          "section_id": "DLID-m5czk07a4bs5"
+        },
+        {
+          "heading": "FNC-1321: 全所見の自己検証",
+          "section_id": "DLID-5b0xje4t2263"
+        },
+        {
+          "heading": "確信が自動修正の可否を決める [MANDATORY]",
+          "section_id": "DLID-xetkzas7c28z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-mzeyx39mfryw",
+      "reason": "本文に evaluator（99 回）・指摘・評価・観点が書かれている。evaluator が所見を起点に当否を判定して評価を書く作業、5 つのメタ観点、判定の種別（valid・invalid・misunderstanding・out_of_scope・flawed_premise）、評価の理由・重大度・確信の書き方を、設計として定める。evaluator が指摘を評価するときの観点そのものを定める文書である。仕様の語は本文に無い。",
+      "recorded_path": "docs/specs/review/design/DES-083_evaluator_perspective_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4.1 evaluator",
+          "section_id": "DLID-rt8ccytg75p2"
+        },
+        {
+          "heading": "作業",
+          "section_id": "DLID-h6n4xeth6xyk"
+        },
+        {
+          "heading": "5.1 評価の結果（`evaluate_result.json`）",
+          "section_id": "DLID-t7m65wsdcyk3"
+        },
+        {
+          "heading": "判断の内容",
+          "section_id": "DLID-3cf79dd0r25n"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-j50s0xwkwx00",
+      "reason": "本文に evaluator の語は 7. テスト設計の 2 箇所（reviewer.md に evaluator のラッパーが現れないこと等）だけで、指摘・評価の語は本文に無い。観点の語は、target 種別ごとに上乗せする観点文書（review_target_types.md）の対応を定める記述にあり、同じ判定と対応を他の主体も使うと述べる。evaluator が評価するときの観点を直接定める文書ではないが、evaluator の評価の設計（DES-083）が reviewer と同じ仕組みを共有する前提を成す。",
+      "recorded_path": "docs/specs/review/design/DES-084_reviewer_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "target 種別ごとに読む文書",
+          "section_id": "DLID-jwh82yyg7928"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-p1v5z5mme4tw",
+      "reason": "本文に evaluator（39 回）・指摘・評価・観点が書かれている。evaluator の振る舞いを定める要件で、FNC-201 が指摘の奥にある本質・対象情報を疑うメタ観点を定め、FNC-206 が見落としの新規指摘、FNC-209 が評価として返すもの、FNC-208 が定義の中身を定める。evaluator が指摘を評価するときの観点を定める仕様そのものである。",
+      "recorded_path": "docs/specs/review/requirements/REQ-026_evaluator_perspective.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FNC-201: evaluator は指摘の奥にある本質・対象情報を疑う",
+          "section_id": "DLID-yx9mk48pma60"
+        },
+        {
+          "heading": "FNC-206: evaluator は reviewer の見落としを新規に指摘できる",
+          "section_id": "DLID-ydyn01vdpd85"
+        },
+        {
+          "heading": "FNC-209: evaluator が評価として返すもの",
+          "section_id": "DLID-4cwy5kqnhnv0"
+        },
+        {
+          "heading": "FNC-208: evaluator の定義が持つ中身",
+          "section_id": "DLID-047nk4rzb4gn"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-y42g1frxwkf5",
+      "reason": "本文に evaluator の語は無いが、観点（レビュー観点・観点文書）を定義し、target 種別ごとに扱う観点文書を FNC-308 で定める。evaluator は reviewer と同じ観点文書を使う（REQ-026 の記述）ため、観点の出所として周辺の関連がある。evaluator が指摘を評価するときの観点そのものではなく、reviewer の契約である。",
+      "recorded_path": "docs/specs/review/requirements/REQ-027_reviewer.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FNC-308: target 種別ごとに扱う文書",
+          "section_id": "DLID-61hb0xx1e7p1"
+        },
+        {
+          "heading": "用語",
+          "section_id": "DLID-zrv1z7gs5bbv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-5vrs9fnet7de",
+      "reason": "本文に evaluator（43 回）・指摘・評価・観点・仕様のすべてが書かれている。DM-201 が evaluation の構成と判定の種別の意味（invalid は観点文書・対象の実態に照らして妥当でない指摘、out_of_scope は意図的な未実装を欠陥とした指摘 など）を定め、FNC-203 が全 finding_id を評価に紐づけることを定める。ただし本書は、evaluator が何を手がかりに当否を判定するかは REQ-026 が定め、本書は踏み込まないと述べる。観点そのものは REQ-026 で、本書は評価の共通契約と判定種別の意味である。",
+      "recorded_path": "docs/specs/review/requirements/REQ-029_review_exchange.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "DM-201: evaluation の構成",
+          "section_id": "DLID-a2ppgaywcmds"
+        },
+        {
+          "heading": "FNC-203: 全 finding_id はいずれかの evaluation に紐づく",
+          "section_id": "DLID-e1znbm6339cf"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-418f5614",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

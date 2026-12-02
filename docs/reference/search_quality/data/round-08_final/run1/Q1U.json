@@ -1,0 +1,238 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "全体設計の共通不変条件や書き込み境界（DLID だけを書き込む）に、転記の誤りを防ぐ仕組みが含まれる可能性がある。文書の情報に直接の記述は無く、照合した語「仕組」は本文に無かったため、周辺の関連として含める。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 共通不変条件",
+          "section_id": "DLID-9wx7mkwga40b"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "Skill と script の接続規則や、AI に値を渡さず script が機械的に扱う設計など、AI の転記誤りを防ぐ仕組みに関わる可能性がある。ただし文書の情報に直接の記述は無く、照合した語「仕組」は本文に無かったため、間接的な関連として含める。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. Skill と script の接続規則",
+          "section_id": "DLID-gjwba2n3mq4v"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "識別子（文書 ID・内容ハッシュ）の意味と鮮度を定める文書で、値の写し間違いの検出に関わる可能性がある程度の薄い関連。照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 値の意味と鮮度",
+          "section_id": "DLID-61vvsqe67hht"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "参照の検査結果（一致・パス不一致・不在）や状態遷移の検証など、誤りを機械的に検出する仕組みに関わる可能性がある。ただし書き写しの誤りを直接扱う記述は文書の情報に無く、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 検査結果と鮮度",
+          "section_id": "DLID-dq5y0vdrzhbk"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "DLID 付与操作に書き込みの検証があり、DLID の書き込み・転記の誤りを防ぐ仕組みに関わる可能性がある。ただし書き写しの誤りを直接扱うかは文書の情報から確かめられず、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索 AI に ID やパスを見せず、script が文書の位置を持つ設計と、回答の検証・見出しの引き当てが、AI の書き写しの誤りを防ぐ仕組みに当たると考えられる。照合した語「仕組」は本文に無かったため、意味の判断による。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "参照の DLID・パス・内容ハッシュの不一致を検査する設計で、書いた参照の写し間違いを検出する仕組みに関わる可能性がある。直接の記述は文書の情報に無く、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 不整合検査",
+          "section_id": "DLID-wpjybjaee1df"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "DLID の書き込みで再パースによる検証と atomic replace を行い、内容ハッシュ（SHA-256）で比較する規則を定めており、書き込み・転記の誤りを防ぐ仕組みに当たると考えられる。照合した語「仕組」は本文に無かったため、意味の判断による。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        },
+        {
+          "heading": "3. 比較値とハッシュ",
+          "section_id": "DLID-2f452e4mna91"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "要件と設計の対応、テストの規範、検証の観点を定める文書で、誤りを検出する仕組みの周辺に当たる可能性がある。書き写しの誤りを直接扱う記述は文書の情報に無く、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "Agent との受け渡しを識別子と依頼・結果のファイルで行い、script が答えを検査する設計と、resolve-dlid で得た内容ハッシュを使って参照を書く手順が、AI の書き写しの誤りを防ぐ仕組みに当たると考えられる。照合した語「仕組」は本文に無かったため、意味の判断による。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        },
+        {
+          "heading": "3.8 resolve-dlid",
+          "section_id": "DLID-venmkyh8532z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "doc-db の検索結果を文書 ID と節へ機械的に対応づける設計があり、転記の誤りを避ける仕組みに触れる可能性がある程度の薄い関連。主題は検索基盤の切り替えで、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7.3 結果の対応づけ",
+          "section_id": "DLID-4w03dr7n3397"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "目的・背景（パスでなく DLID による管理）と、DLID だけを書く書き込み境界（NFR-004）、決定性・冪等性の要件があり、書き写しの誤りを防ぐ仕組みの要件の周辺に当たる可能性がある。直接の記述は文書の情報に無く、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "NFR-004 [Index 対象文書]への書き込み境界",
+          "section_id": "DLID-kp2w32mbpdb8"
+        },
+        {
+          "heading": "2. 背景",
+          "section_id": "DLID-y8grft64a0qp"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "文書 ID を、システムが発行する Crockford Base32 の非意味的な値とし、発行・検証・重複検出・DLID 解決を定めており、手で書く ID の誤りや転記の誤りを防ぐ仕組みに関わると考えられる。照合した語「仕組」は本文に無かったため、意味の判断による。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-001 [文書 ID]の発行と読み取り",
+          "section_id": "DLID-z0g4zx0wr0cn"
+        },
+        {
+          "heading": "FR-002 [文書 ID]の検証",
+          "section_id": "DLID-edwjjf150svm"
+        },
+        {
+          "heading": "AC-013 [文書 ID]のシステム発行",
+          "section_id": "DLID-dxz2fxfybpqc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "内容ハッシュによる変更検出と、AI 生成フィールドの検証（ToC 候補の検査と確定）を定めており、AI が写した・生成した値の誤りを機械的に検出する仕組みの周辺に当たる可能性がある。書き写しの誤りを直接扱う記述は文書の情報に無く、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "10.1.2 [内容ハッシュ]",
+          "section_id": "DLID-c3prh9y4nbzw"
+        },
+        {
+          "heading": "11.2.4 [ToC 候補]の検査と確定",
+          "section_id": "DLID-3mhrvbx44c87"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "再構築の確認で対象指定をファイルのパスで渡すなど、値の書き写しを避ける要件が含まれる可能性がある。主題は文書検索で、書き写しの誤りを直接扱う記述は文書の情報に無く、照合した語「仕組」は本文に無かった。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "参照の title に書く内容ハッシュと DLID を script が提示する（AC-032）、リンク検査で不一致を検出する（FR-009・AC-003）、書き直しの前に利用者が一覧を確認する（AC-033）など、書き写しの誤りを防ぐ仕組みを要件として定めていると考えられる。照合した語「仕組」は本文に無かったため、意味の判断による。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-009 ID 付きリンクの検査",
+          "section_id": "DLID-zacf5tmy6x4x"
+        },
+        {
+          "heading": "AC-032 title に書く値の提示",
+          "section_id": "DLID-nc6z2c2w5wx3"
+        },
+        {
+          "heading": "AC-033 書き直しの確認",
+          "section_id": "DLID-p2nyvmexdjg3"
+        },
+        {
+          "heading": "AC-003 参照パス不一致の検出",
+          "section_id": "DLID-4wyyhbdg1we0"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-fc5c3ff0",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

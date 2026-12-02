@@ -279,7 +279,7 @@ sequenceDiagram
 
 ## 8. 失敗の報告と通知 DLID-dgcb7xq6remn
 
-[doc-db]が失敗したとき、script は、切り替えず、止まって報告する（要件 [FR-021][req-006]）。利用者の選択で[ToC]へ切り替えて続けるときは、通知を行う（要件 [FR-023][req-006]）。報告と通知の文は、どちらも script が組み立てる。AI は、script が返した報告と通知を利用者へ伝える（要件 [D-068][req-006]）。AI が文を自分で書かないのは、理由・原因を推測で補うことを防ぐためである。
+[doc-db]が失敗したとき、script は、切り替えず、止まって報告する（要件 [FR-021][req-006]）。利用者の選択で[ToC]へ切り替えて続けるときは、通知を行う（要件 [FR-023][req-006]）。報告と通知の文は、どちらも script が組み立てる。AI は、script が返した報告と通知を利用者へ伝える（要件 [D-066][req-006]・[D-068][req-006]）。AI が文を自分で書かないのは、理由・原因を推測で補うことを防ぐためである。
 
 ### 8.1 失敗の報告（止まる） DLID-fc6kgceyfk8e
 
@@ -381,13 +381,13 @@ sequenceDiagram
 - SKILL を通した、AI（`toc-updater`・`query-worker`）を含む一連の動作（script の入口は実機で確かめたが、AI の起動は確かめていない）
 - 契約を実装した[doc-db]の、リリース版での動作（確かめたのは、未 merge のブランチのビルド）
 
-[req-004]: ../requirement/REQ-004_search.md "3dee26a7c09a DLID-h96208rqr773"
-[req-006]: ../requirement/REQ-006_backend-switch.md "3a6cc3bcee23 DLID-emxm9mx5a4d2"
-[des-001]: DES-001_system-overview.md "1468229e4b8e DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "3a9861334737 DLID-anz9vack2xzt"
-[des-003]: DES-003_data-model.md "aebbc925440f DLID-yqqrwtycr379"
-[des-004]: DES-004_state-machines.md "d3b39867775c DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "189c8ffcc88b DLID-dgphqw70rkpz"
-[des-006]: DES-006_search.md "10973b6b4341 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "e6cd2ff8b7ec DLID-7e90gq3sdncc"
-[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行-dlid-qxveh3z6rq85 "a0d91293f3dd DLID-qxveh3z6rq85"
+[req-004]: ../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
+[req-006]: ../requirement/REQ-006_backend-switch.md "04627354b665 DLID-emxm9mx5a4d2"
+[des-001]: DES-001_system-overview.md "4a7657109ab6 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "67a1d78590f0 DLID-anz9vack2xzt"
+[des-003]: DES-003_data-model.md "a44ff906a48e DLID-yqqrwtycr379"
+[des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
+[des-005]: DES-005_indexing.md "743315289d36 DLID-dgphqw70rkpz"
+[des-006]: DES-006_search.md "fd6b9a06246b DLID-nnbgpzkkm5vq"
+[des-010]: DES-010_skill-composition.md "e6faaf07a80d DLID-7e90gq3sdncc"
+[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行-dlid-qxveh3z6rq85 "0f19b5e46105 DLID-qxveh3z6rq85"

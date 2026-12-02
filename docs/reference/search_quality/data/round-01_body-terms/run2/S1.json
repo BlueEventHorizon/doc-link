@@ -1,0 +1,237 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-4beh25rg3ar8",
+      "reason": "検索基盤の切替設定と ToC へのフォールバックを扱う ADR で、検索時に処理が設定を書かない・利用者の決定を黙って変えない前提を含むが、索引が古いときの確認仕様そのものではない。周辺の話題として含める。",
+      "recorded_path": "docs/specs/adr/ADR-012_backend_switch.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "全体設計として検索・ToC 構築の操作と接続、共通不変条件を持つ。索引が古いときの確認が全体の流れのどこに入るかに関わる可能性があるが、直接の記述は不明。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 全体の操作と接続",
+          "section_id": "DLID-xw8rpzytg31z"
+        },
+        {
+          "heading": "3. 全体シーケンスの概要",
+          "section_id": "DLID-wa3zfxxced6j"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "Skill と script の責務分担・接続規則（状態ガード等）を定める。索引の古さの判定と利用者への確認をどの主体が担うかに関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 責務と権限",
+          "section_id": "DLID-zex778vtfhtg"
+        },
+        {
+          "heading": "3. Skill と script の接続規則",
+          "section_id": "DLID-gjwba2n3mq4v"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "索引（確認済み ToC・文書情報）の鮮度を内容ハッシュで判定する意味を定めており、索引が古いという判断の根拠に関わる。確認の仕様自体は含まない可能性が高い。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 値の意味と鮮度",
+          "section_id": "DLID-61vvsqe67hht"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "確定 ToC の公開状態、構築・再構築の状態遷移、鮮度を定める。索引が古いときに再構築へ進む遷移や doc-db 同期の扱いに関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. [確定 ToC]",
+          "section_id": "DLID-yn0j8tdebdah"
+        },
+        {
+          "heading": "3. [ToC]構築・再構築の実行",
+          "section_id": "DLID-kz06g0w7tsvs"
+        },
+        {
+          "heading": "4. 検査結果と鮮度",
+          "section_id": "DLID-dq5y0vdrzhbk"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "ToC 構築・再構築の設計で、変更集合の確定（索引が古いことの検出）と再実行を扱う。検索前の確認仕様は扱わないが、再構築の中身として周辺的に関連する。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. 変更集合の確定",
+          "section_id": "DLID-ext9ze054hbx"
+        },
+        {
+          "heading": "6. 完了と再実行",
+          "section_id": "DLID-y2hq26s4zws0"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索前の鮮度判定と、再構築してから検索するか既存版で検索するかを利用者が選ぶ流れ、判定不能時は停止する扱いを定めており、タスクの仕様そのもの。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 検索前の判定",
+          "section_id": "DLID-ksmh21dbz9zv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "検索前判定のテスト項目と要件・設計・検証の対応表を持つ。再構築確認の仕様を検証する観点で関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. テストの規範",
+          "section_id": "DLID-13qfqbvamwny"
+        },
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "query-docs の流れとして、検索基盤の判定と再構築の確認、query-worker への割り当てを SKILL のシーケンスで定めている。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        },
+        {
+          "heading": "1.1 操作と照会の SKILL の責務",
+          "section_id": "DLID-qd4t2gvpvqfw"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "query-docs の検索前検査と、基盤ごとの構築・検索の流れ（doc-db では同期、ToC では再構築確認）を定める。索引が古いときの扱いが基盤別に含まれる。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.1 検索前検査",
+          "section_id": "DLID-h87td10ebpf7"
+        },
+        {
+          "heading": "7. 検索（`query-docs`）",
+          "section_id": "DLID-2g8yj5b314bg"
+        },
+        {
+          "heading": "6. 構築（`index-docs`）",
+          "section_id": "DLID-bxb28mdy9mv6"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、検索設計（DES-006 等）への入口になる。トピック自体は扱わないが、該当設計の所在を示す。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "文書検索フローで、ToC の再構築確認、利用者による検索方法の選択、古さの開示を定める要件。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.2 文書検索フロー",
+          "section_id": "DLID-eeaqehrykrje"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "ToC の再構築と変更検出（索引が古い判定の根拠）を定める要件。検索前の確認仕様は直接扱わないが、再構築要否の判断に関わる。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "10.2 変更検出処理",
+          "section_id": "DLID-kv0da6ws6th9"
+        },
+        {
+          "heading": "FR-004 [ToC]の構築と再構築",
+          "section_id": "DLID-7hjmngynv8sb"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "検索前に再構築が必要と分かったとき、利用者が再構築して検索するか既存の ToC で検索するかを選ぶ二択の要件（FR-006、AC-019）そのもの。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        },
+        {
+          "heading": "AC-019 検索前の[ToC]再構築確認",
+          "section_id": "DLID-36g5pqvaxrh9"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "ToC へ切り替えた後の構築と継続時の通知、doc-db の更新を定める。検索前の再構築確認の二択は FR-006 側が主だが、基盤ごとの索引の古さへの対応として関連する。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-022 [ToC]への切り替え後の構築",
+          "section_id": "DLID-j3azdgm64pqp"
+        },
+        {
+          "heading": "FR-023 [ToC]で続けるときの通知",
+          "section_id": "DLID-teevqc3s1v6d"
+        },
+        {
+          "heading": "FR-024 [doc-db]の更新",
+          "section_id": "DLID-z0yzq2wwxee1"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-93fd71ab",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

@@ -1,0 +1,180 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "「参照情報」「定義」はどちらも本文に無い。ただし全体設計として参照の確認や DLID の解決、参照元 title の内容ハッシュを扱うため、参照情報の扱いに間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "「参照情報」「定義」はどちらも本文に無い。ただし、管理状態の配置や script の論理操作を定めており、参照に関する情報の保持先に間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "「参照情報」の語は本文に無いが、論理データモデルとして参照（参照の記述・参照確認の結果）の識別子・属性・正本・関係を定義している。「定義」は本文にあるがありふれた語である。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "「参照情報」「定義」はどちらも本文に無い。ただし参照の検査結果（一致・パス不一致・不在）と鮮度の状態を扱っており、参照に関する情報の扱いに間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 検査結果と鮮度",
+          "section_id": "DLID-dq5y0vdrzhbk"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "「参照情報」「定義」はどちらも本文に無い。ただし DLID の解決で参照先の記録パスや内容ハッシュを扱うため、参照に関する情報に間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. [DLID]の解決",
+          "section_id": "DLID-m0xegzfyhc3k"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "「参照情報」の語は本文に無いが、正式な参照をどう抽出・定義するか（参照リンク定義、title 末尾の DLID、記録された内容ハッシュ）と検査根拠を定めている。「定義」は本文にあるがありふれた語である。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. [正式な参照]と検査根拠",
+          "section_id": "DLID-pnrn5dyy7z05"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "「参照情報」の語は本文に無いが、Markdown の参照リンク定義の解析規則と、リンク title の内容ハッシュの規則を定めており、参照の記述と記録値の定義に関わる。「定義」は本文にあるがありふれた語である。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. Markdown 参照と位置",
+          "section_id": "DLID-7d2f9n4a3vry"
+        },
+        {
+          "heading": "3. 比較値とハッシュ",
+          "section_id": "DLID-2f452e4mna91"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "「参照情報」の語は本文に無い。ただし check-links の title 記録の検証や、要件から設計への対応表を扱うため、参照の定義の検証に間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "「参照情報」は本文に無い。ただし参照の書き方（resolve-dlid と内容ハッシュ）や check-links の扱いを述べており、間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.8 resolve-dlid",
+          "section_id": "DLID-venmkyh8532z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "「参照情報」は本文に無い。設計書の索引であり、参照を扱う設計書（DES-004〜DES-007 の範囲）への案内として間接的に関連しうる。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "「参照情報」の語は本文に無い。ただし用語集（用語の定義）を持つ文書で、参照に関する用語が別の名前で定義されている可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "「参照情報」の語は本文に無い。DLID の解決（FR-018）で参照先の特定に関わるが、参照情報の定義そのものかは不明。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-018 [DLID]の解決",
+          "section_id": "DLID-8vajyevfatkv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "「参照情報」が本文にあるのはこの文書だけ（1 文書）。参照エントリ（7.3）の情報要件と、参照情報の変更検出での扱いを述べている。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 参照エントリ",
+          "section_id": "DLID-r2n99ygsnvcd"
+        },
+        {
+          "heading": "10.2 変更検出処理",
+          "section_id": "DLID-kv0da6ws6th9"
+        },
+        {
+          "heading": "11.2 情報取得・[ToC]更新処理",
+          "section_id": "DLID-eba00rv8bg66"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "「参照情報」の語は本文に無いが、正式な参照の形式（参照リンク定義、title の内容ハッシュと DLID）を定める文書で、参照情報の内容の定義に意味として近い。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-007 [文書 ID]を使用した参照",
+          "section_id": "DLID-p7t2pht6h17a"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-3188dd25",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 67
+}

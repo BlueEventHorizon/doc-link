@@ -1,0 +1,266 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "全体設計の中で変更影響の通知（参照先変更時に参照元へ内容ハッシュで知らせる、読み取り専用）の位置づけと全体シーケンス・不変条件を定めている。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 全体の操作と接続",
+          "section_id": "DLID-xw8rpzytg31z"
+        },
+        {
+          "heading": "3. 全体シーケンスの概要",
+          "section_id": "DLID-wa3zfxxced6j"
+        },
+        {
+          "heading": "4. 共通不変条件",
+          "section_id": "DLID-9wx7mkwga40b"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "変更影響通知を機械的に列挙し AI 判断や修正提案を行わないという責務を含むが、主題は実行主体と権限全般で、通知仕様は一部。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 責務と権限",
+          "section_id": "DLID-zex778vtfhtg"
+        },
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "参照記述の内容ハッシュ（反映済みハッシュ）の意味と鮮度、通知状態を持たないモデル境界など、変更影響通知の判定に必要なデータの定義を含む。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. モデルの境界",
+          "section_id": "DLID-3wwk8rkdkpam"
+        },
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        },
+        {
+          "heading": "4. 値の意味と鮮度",
+          "section_id": "DLID-61vvsqe67hht"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "参照の検査結果と鮮度の状態を扱うが、通知そのものの仕様ではなく周辺的な関連。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 検査結果と鮮度",
+          "section_id": "DLID-dq5y0vdrzhbk"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "構築時の内容ハッシュ変更検出と変更集合の確定を扱い、通知の前提になるが、通知自体は別設計。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. 変更集合の確定",
+          "section_id": "DLID-ext9ze054hbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "変更影響候補の通知の中心的な設計。記録した内容ハッシュと現在のハッシュの比較、逆参照、通知の返し方を定める。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. [正式な参照]と検査根拠",
+          "section_id": "DLID-pnrn5dyy7z05"
+        },
+        {
+          "heading": "2. 逆参照と影響候補",
+          "section_id": "DLID-9chw5bzdm8zm"
+        },
+        {
+          "heading": "3. [変更影響候補の通知]",
+          "section_id": "DLID-mjeyc85ak4w3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "変更検出に使う内容ハッシュの算出規則（参照定義行の除外、12 文字切り詰め）と参照リンクの解析規則を定め、通知の比較値の根拠になる。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. Markdown 参照と位置",
+          "section_id": "DLID-7d2f9n4a3vry"
+        },
+        {
+          "heading": "3. 比較値とハッシュ",
+          "section_id": "DLID-2f452e4mna91"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "check-impact（変更影響通知）の検証項目（読み取り専用、ハッシュ比較、繰り返し通知、連鎖しない）と要件対応表を含む。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. テストの規範",
+          "section_id": "DLID-13qfqbvamwny"
+        },
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        },
+        {
+          "heading": "3. 横断シナリオ",
+          "section_id": "DLID-7ppw4fp92v08"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "check-impact SKILL の責務とシーケンス、検査結果の扱い手、運用の流れ（変更後の影響確認）を定める。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1.2 検査の SKILL の責務",
+          "section_id": "DLID-h9bg56gdypm5"
+        },
+        {
+          "heading": "3.7 check-impact",
+          "section_id": "DLID-1nny3y551m4v"
+        },
+        {
+          "heading": "3.9 運用の流れ（導入と変更後で共通）",
+          "section_id": "DLID-7abvxracbbba"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、参照・影響通知を扱う設計書（DES-007）への案内として間接的に関連する。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "変更影響の通知を含む全体目的・全体フロー、用語（内容ハッシュ等）、責務境界を定める総論の要件。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.1 システム全体フロー",
+          "section_id": "DLID-5e8mpztyp4me"
+        },
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        },
+        {
+          "heading": "5.3 責務境界",
+          "section_id": "DLID-1eq5zz8q9cnd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "内容ハッシュ・反映済みハッシュによる変更検出、参照エントリ、再構築と通知の独立性（AC-020）を定め、通知の根拠となる要件。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 参照エントリ",
+          "section_id": "DLID-r2n99ygsnvcd"
+        },
+        {
+          "heading": "10.1 変更検出に使用するハッシュ",
+          "section_id": "DLID-dmkbxbz5ph81"
+        },
+        {
+          "heading": "10.1.2 [内容ハッシュ]",
+          "section_id": "DLID-c3prh9y4nbzw"
+        },
+        {
+          "heading": "10.1.3 [反映済みハッシュ]の更新時点",
+          "section_id": "DLID-5grnsnsn6vpp"
+        },
+        {
+          "heading": "AC-020 再構築と通知の独立",
+          "section_id": "DLID-snfg4kcq0805"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "参照先変更時の変更影響候補の特定・通知（FR-013〜015）、内容ハッシュの書き直し責務、受け入れ条件を定める、タスクの中核の要件。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "14. 変更影響候補の列挙と通知",
+          "section_id": "DLID-1g7ec6b0rtyv"
+        },
+        {
+          "heading": "FR-013 変更影響候補の特定",
+          "section_id": "DLID-cnw6h5pzv3wz"
+        },
+        {
+          "heading": "FR-014 [変更影響候補の通知]",
+          "section_id": "DLID-j0z4w1wm0g4p"
+        },
+        {
+          "heading": "FR-015 変更報告の管理",
+          "section_id": "DLID-8btcs80840gr"
+        },
+        {
+          "heading": "AC-006 変更影響候補の列挙",
+          "section_id": "DLID-n874z4gfzc0v"
+        },
+        {
+          "heading": "AC-007 セクション単位の限定",
+          "section_id": "DLID-jxfyfhrr6xt4"
+        },
+        {
+          "heading": "AC-008 Index 対象から外れた文書への参照",
+          "section_id": "DLID-3tk5yc6qm05w"
+        },
+        {
+          "heading": "AC-009 [変更影響候補の通知]",
+          "section_id": "DLID-q6z4hhkyvpna"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-5d964368",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

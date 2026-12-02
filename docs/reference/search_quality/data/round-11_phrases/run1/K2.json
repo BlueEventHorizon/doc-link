@@ -1,0 +1,43 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "「確認の結果」は本文にあった（この文書だけ。1 件）が、シンボリックリンクの対象確認の結果で一覧が変わらない理由の文であり、実機での確認の結果とは別の使われ方。「実機」は本文に無く、文書の情報にも実機確認に関する内容は無い。語の一致のみを根拠とした弱い候補。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "本文に「実機」（4 件、この文書だけ）と「実機での確認」（1 件）があり、doc-db の実装の確認結果や、実機で確認済みの内容、実機では未確認の事項が書かれている。「確認の結果」という語そのものは本文に無い。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "10. 導入・起動・OpenAI の認証情報",
+          "section_id": "DLID-qw5hyw9agt2s"
+        },
+        {
+          "heading": "12. 未決事項と未確認",
+          "section_id": "DLID-qjv0z5ns32e2"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-a018c0ff",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 67
+}

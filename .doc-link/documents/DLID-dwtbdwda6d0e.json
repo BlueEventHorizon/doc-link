@@ -1,24 +1,24 @@
 {
-  "applied_hash": "af6471b7171e69fe34ee8eb262251a4669a1c48e10d74c88aeed1453ff0ae8d5",
-  "content_hash": "88a7205e5e8b2b32a66fda13cb786f14df184af7ed8e1dc194dddafc132be85c",
+  "applied_hash": "d6d1d71475f2036f0d395cc18ded5eca169528006b261c641c17e13402d2feef",
+  "content_hash": "d6d1d71475f2036f0d395cc18ded5eca169528006b261c641c17e13402d2feef",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
+    "backend switch",
     "doc-db",
     "ToC",
-    "search backend",
-    "backend switch",
-    "automatic fallback",
-    "config.json",
-    "doc-db sync",
-    "startup permission",
+    "config-backend",
+    "force switch",
+    "sync",
     "failure classification",
-    "result mapping"
+    "result mapping",
+    "startup permission",
+    "query-docs"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-011_backend-switch.md",
-  "purpose": "Design for switching the search backend between doc-db and ToC: backend decision, config, doc-db startup, sync, result mapping, automatic fallback and notices, realizing REQ-006.",
+  "purpose": "Design for switching the search backend between doc-db and ToC: backend decision, doc-db startup, sync, result mapping, failure reporting and notices.",
   "references": [
     {
       "check": {
@@ -28,7 +28,7 @@
       },
       "kind": "document",
       "position": 2,
-      "recorded_content_hash": "1468229e4b8e",
+      "recorded_content_hash": "4a7657109ab6",
       "recorded_path": "DES-001_system-overview.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3da82gspdp44",
@@ -42,7 +42,7 @@
       },
       "kind": "document",
       "position": 3,
-      "recorded_content_hash": "3a9861334737",
+      "recorded_content_hash": "67a1d78590f0",
       "recorded_path": "DES-002_execution-responsibilities.md",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -56,7 +56,7 @@
       },
       "kind": "document",
       "position": 4,
-      "recorded_content_hash": "aebbc925440f",
+      "recorded_content_hash": "a44ff906a48e",
       "recorded_path": "DES-003_data-model.md",
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
@@ -70,7 +70,7 @@
       },
       "kind": "document",
       "position": 5,
-      "recorded_content_hash": "d3b39867775c",
+      "recorded_content_hash": "fbeaee0fc08b",
       "recorded_path": "DES-004_state-machines.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -84,7 +84,7 @@
       },
       "kind": "section",
       "position": 9,
-      "recorded_content_hash": "a0d91293f3dd",
+      "recorded_content_hash": "0f19b5e46105",
       "recorded_path": "DES-004_state-machines.md#6-doc-dbの同期の実行-dlid-qxveh3z6rq85",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -98,7 +98,7 @@
       },
       "kind": "document",
       "position": 6,
-      "recorded_content_hash": "189c8ffcc88b",
+      "recorded_content_hash": "743315289d36",
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -112,7 +112,7 @@
       },
       "kind": "document",
       "position": 7,
-      "recorded_content_hash": "10973b6b4341",
+      "recorded_content_hash": "fd6b9a06246b",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -126,7 +126,7 @@
       },
       "kind": "document",
       "position": 8,
-      "recorded_content_hash": "e6cd2ff8b7ec",
+      "recorded_content_hash": "e6faaf07a80d",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -140,7 +140,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "3dee26a7c09a",
+      "recorded_content_hash": "d3d87fec53c1",
       "recorded_path": "../requirement/REQ-004_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -154,7 +154,7 @@
       },
       "kind": "document",
       "position": 1,
-      "recorded_content_hash": "3a6cc3bcee23",
+      "recorded_content_hash": "04627354b665",
       "recorded_path": "../requirement/REQ-006_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
@@ -187,12 +187,6 @@
       "section_id": "DLID-c065g6m6p3zk"
     },
     {
-      "content_hash": "3cd95518e00a6c471fdbce8a8ebcac80416c6d65f5ed6184e69776f5e61fd088",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "485de29a0f9901b7353749c8b5b77aea835fc77bfb6872c9817d0ee755009d7b",
       "heading": "7.3 結果の対応づけ",
       "position": 18,
@@ -221,6 +215,12 @@
       "heading": "7. 検索（`query-docs`）",
       "position": 15,
       "section_id": "DLID-2g8yj5b314bg"
+    },
+    {
+      "content_hash": "62320b5e9c61dfa77a42994800be7511b9eca6dca875564ac1c0ce44b314561f",
+      "heading": "8. 失敗の報告と通知",
+      "position": 20,
+      "section_id": "DLID-dgcb7xq6remn"
     },
     {
       "content_hash": "637b235dda18cb39a2cad0a060c69b68ce1ea65a772f7892d5d58e87c32d3ba6",
@@ -257,12 +257,6 @@
       "heading": "2.4 設定の読み書き（`config-backend`）",
       "position": 6,
       "section_id": "DLID-ftcbyr80cezt"
-    },
-    {
-      "content_hash": "8e2a3ffce7fd54c1c5646a022ed6a5ff1e3917b05136272356fd4d42737c02b4",
-      "heading": "8. 失敗の報告と通知",
-      "position": 20,
-      "section_id": "DLID-dgcb7xq6remn"
     },
     {
       "content_hash": "952bb6dac99c741a456318bba2ce9bd998e18df3626ba1a9488f39c8e8ee2c85",
@@ -313,6 +307,12 @@
       "section_id": "DLID-qjv0z5ns32e2"
     },
     {
+      "content_hash": "e1728baa7104b6db46a7f4d6513416b734bed437c3f4dfe3fd5974d5bee2fb1b",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
+    },
+    {
       "content_hash": "e58bb78800bc289ef863bfdc2c466da382edd132507e5b61d76c5adb424f0b85",
       "heading": "10. 導入・起動・OpenAI の認証情報",
       "position": 24,
@@ -326,24 +326,25 @@
     }
   ],
   "summary": [
-    "Boundary between backend-independent parts (DLID, checks, confirmed ToC) and backend-dependent parts (AI-generated fields, search, doc-db update)",
-    "Backend decision: .doc-link/config.json force switch (auto or toc), invalid-value rejection, no per-call override",
-    "doc-db connection and startup: MCP initialize check, executable resolution, user permission, detached launch, bounded reconnect, startup-failure stop",
-    "Failure classification table: unreachable, startup failure, OpenAI failure, fault, and handling of doc-db versions not meeting the contract",
-    "Management state: unfilled AI-generated fields, no doc-db sync record, sync before every search",
-    "doc-db identification: KEY, series, path and local_path conventions",
-    "doc-db sync: list creation from confirmed ToC, job execution, completion judgment, state transitions",
-    "Index build and search flows, pre-search check behavior per backend, mapping chunk results to documents and sections, result contract",
-    "Automatic switching notices, unchanged check/resolve SKILLs, setup and credential notes, relation to existing designs, open and unconfirmed items"
+    "Boundary between backend-independent and backend-dependent parts",
+    "Backend decision and the .doc-link/config.json force switch, including config-backend read/write",
+    "doc-db connection check, user-permitted startup, and reconnect with deadlines",
+    "Failure classification: not installed, no response, startup failure, OpenAI failure, fault",
+    "Managed state and AI-generated fields that may be ungenerated",
+    "doc-db identification: KEY, series, path, local_path",
+    "doc-db sync: list building, execution, completion judgment",
+    "index-docs build flow and query-docs search flow with pre-search check",
+    "Mapping doc-db chunk results to document IDs and sections, and the result contract",
+    "Failure reports, ToC fallback notices, relation to existing designs, open items"
   ],
   "tasks": [
-    "Implementing backend decision and doc-db connection or startup scripts",
-    "Implementing doc-db sync and search in query-docs",
-    "Implementing index-docs build flow with backend switching",
-    "Designing or reviewing fallback from doc-db to ToC and user notifications",
-    "Editing .doc-link/config.json handling",
-    "Mapping doc-db search results to document IDs and sections",
-    "Reviewing consistency with REQ-006 and existing designs DES-001 to DES-010"
+    "Implementing backend determination and doc-db connection or startup",
+    "Implementing doc-db sync and search result mapping",
+    "Implementing or changing config-backend and the config file",
+    "Changing index-docs or query-docs behavior by backend",
+    "Designing or reviewing failure reports and fallback notices",
+    "Writing tests for backend switching and failure handling",
+    "Reviewing consistency with REQ-006 and existing designs"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

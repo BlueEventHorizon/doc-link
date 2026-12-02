@@ -1,0 +1,234 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "全体設計の共通不変条件や書き込み境界（DLID だけを書く）が、転記ミス防止に関わる可能性がある。本文照合では「仕組」は無く、文書の情報の意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 共通不変条件",
+          "section_id": "DLID-9wx7mkwga40b"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "AI と script の責務分担や Skill と script の接続規則に、AI による ID・パスの書き写しを避ける仕組みが含まれる可能性がある。本文照合では「仕組」は無く、文書の情報の意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. Skill と script の接続規則",
+          "section_id": "DLID-gjwba2n3mq4v"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "文書 ID による恒久的な識別や内容ハッシュによる鮮度判定が、パス等の書き写しの誤りを防ぐ根拠に関わる可能性がある。本文照合では「仕組」は無く、意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "DLID 付与での書き込み検証や重複の確認が、ID の誤記入・誤転記を防ぐ仕組みに当たる可能性がある。本文照合では「仕組」は無く、意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索 AI に ID やパスを見せず、見出しの解決と回答の検証を script が行う設計で、AI による書き写しの誤りを防ぐ仕組みに当たると判断した。本文照合では「仕組」は無く、文書の情報の意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "参照の DLID・パス・記録ハッシュの不一致を検出する不整合検査が、書き写しの誤りを見つける仕組みに当たる可能性がある。本文照合では「仕組」は無く、意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 不整合検査",
+          "section_id": "DLID-wpjybjaee1df"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "DLID 書込み後の再解析による検証や、内容ハッシュ・比較値の規則が、書き写し・書込みの誤りを防ぐ仕組みに当たると判断した。本文照合では「仕組」は無く、意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        },
+        {
+          "heading": "3. 比較値とハッシュ",
+          "section_id": "DLID-2f452e4mna91"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "check-links・check-impact の検査の検証観点が、記録の誤り検出に間接的に関わる可能性がある。本文照合では「仕組」は無く、意味からの判断である。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "タスクの語「仕組」は本文に無かった。文書の情報では、resolve-dlid と内容ハッシュで参照を書く手順や、Agent との受け渡しで script が答えを検査する点が、書き写しの誤り防止に間接的に関係するかもしれない。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.8 resolve-dlid",
+          "section_id": "DLID-venmkyh8532z"
+        },
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "タスクの語「仕組」は本文に無かった。設計書の索引で、参照や検証を担う設計文書（DES-007、DES-008 など）への案内として間接的に関係するかもしれない。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "タスクの語「仕組」は本文に無かった。DLID による恒久的な文書管理と参照関係の機械的把握という目的があり、パスの手書きによる誤りを避ける趣旨に間接的に関係するかもしれない。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 文書の目的",
+          "section_id": "DLID-rfk4m7ftwvmr"
+        },
+        {
+          "heading": "3. 目的",
+          "section_id": "DLID-60kcbxa4yzy6"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "タスクの語「仕組」は本文に無かった。文書の情報では、文書 ID をシステムが発行し、Crockford Base32 の形式で非意味的な値にすること、DLID の解決で記録された状態からパスを引くことが、手書き・書き写しによる誤りを防ぐ仕組みにあたる可能性が高い。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-001 [文書 ID]の発行と読み取り",
+          "section_id": "DLID-z0g4zx0wr0cn"
+        },
+        {
+          "heading": "FR-018 [DLID]の解決",
+          "section_id": "DLID-8vajyevfatkv"
+        },
+        {
+          "heading": "9.2 DLID 付与操作",
+          "section_id": "DLID-mkcvqte59nvc"
+        },
+        {
+          "heading": "AC-013 [文書 ID]のシステム発行",
+          "section_id": "DLID-dxz2fxfybpqc"
+        },
+        {
+          "heading": "AC-031 [DLID]の解決",
+          "section_id": "DLID-3yrk3sey2krp"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "タスクの語「仕組」は本文に無かった。内容ハッシュによる変更検出と、ToC 候補の検査・確定、AI 生成フィールドの上限検証が、転記や生成の誤りを検出する仕組みとして間接的に関係するかもしれない。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "10.1.2 [内容ハッシュ]",
+          "section_id": "DLID-c3prh9y4nbzw"
+        },
+        {
+          "heading": "11.2.4 [ToC 候補]の検査と確定",
+          "section_id": "DLID-3mhrvbx44c87"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "タスクの語「仕組」は本文に無かった。タスクの語を本文と照合して判断の根拠にする要件があり、検索の取りこぼしや誤判断を防ぐ仕組みとして間接的に関係するかもしれない。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "AC-052 タスクの語と本文の照合",
+          "section_id": "DLID-cmd4kkw7c34y"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "タスクの語「仕組」は本文に無かった。文書の情報では、DLID と内容ハッシュを使う参照、リンク検査（ID・ハッシュの不一致の検出）、title に書く値の提示、不整合検査が、参照の書き写しの誤りを検出・防止する仕組みにあたる。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-007 [文書 ID]を使用した参照",
+          "section_id": "DLID-p7t2pht6h17a"
+        },
+        {
+          "heading": "FR-009 ID 付きリンクの検査",
+          "section_id": "DLID-zacf5tmy6x4x"
+        },
+        {
+          "heading": "FR-016 不整合検査",
+          "section_id": "DLID-jhkngqtfdnhn"
+        },
+        {
+          "heading": "AC-032 title に書く値の提示",
+          "section_id": "DLID-nc6z2c2w5wx3"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-190a391a",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 67
+}

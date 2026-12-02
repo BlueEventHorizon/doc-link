@@ -1,0 +1,27 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-35fhyrzd02he",
+      "reason": "本文に DES-028 があった（1 件）。配布物は開発用の文書を参照しない規則の中で、禁止する書き方の例（❌ 複数文書間の優先順位は DES-028 §3.4.1 に従う）として言及している。",
+      "recorded_path": "docs/rules/plugin_implementation_guidelines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "配布物は開発用の文書を参照しない [MANDATORY]",
+          "section_id": "DLID-mhrmweybjx9z"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-4af708bb",
+  "startup": null,
+  "toc_key": "rules",
+  "toc_version": 4
+}

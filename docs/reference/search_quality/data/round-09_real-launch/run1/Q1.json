@@ -1,0 +1,158 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただし文書 ID と DLID による恒久的な参照と書き込み境界の全体設計であり、書き写し（転記）の誤りを防ぐ仕組みと間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただし Skill と script の接続規則や、AI に機械処理を任せず script が機械的に列挙する責務分担を定めており、受け渡しでの転記ミスを防ぐ仕組みと間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. Skill と script の接続規則",
+          "section_id": "DLID-gjwba2n3mq4v"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただし DLID 付与の書き込み検証や、完了結果を詳細ファイルに出す設計を含み、転記・書き込みの誤りを防ぐ仕組みと間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "本文に「書き写しの誤り」があり、検索 AI に文書名・ID・番号を書かせず script が持つ位置で答えを対応づける方式で、書き写しの誤りを防ぐ設計を述べている（照合で 2 文書に出現）。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただし DLID 書き込み後の再解析検証や原子的置換など、書き込みの誤りを防ぐ規則を含み、間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただし Agent との受け渡しを識別値とファイルで行う設計を含み、転記ミスを避ける仕組みと間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただし検索結果を文書 ID とセクションへ機械的に対応づける設計と検索結果の契約を含み、転記の誤りを防ぐ仕組みと間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7.3 結果の対応づけ",
+          "section_id": "DLID-4w03dr7n3397"
+        },
+        {
+          "heading": "7.4 検索結果の契約",
+          "section_id": "DLID-tg62wwpqbmsy"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただしパスでなく DLID による恒久的な文書管理の目的と、決定性・書き込み境界の非機能要件を述べ、転記の誤りを防ぐ目的と間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 背景",
+          "section_id": "DLID-y8grft64a0qp"
+        },
+        {
+          "heading": "NFR-002 決定性",
+          "section_id": "DLID-a15zpxfdm683"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただしシステム発行の DLID と、記録からのパス解決（FR-018）を定め、人が書き写す代わりに機械で引き当てる点で間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-018 [DLID]の解決",
+          "section_id": "DLID-8vajyevfatkv"
+        },
+        {
+          "heading": "AC-013 [文書 ID]のシステム発行",
+          "section_id": "DLID-dxz2fxfybpqc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "本文に「書き写しの誤り」があり、保存済みの対象指定を AI が引数へ書き写すと誤りで別の対象を再構築しうるため、対象指定ファイルのパスを返し doc-link が同一性を保証する、という防止策を述べている。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い。ただし title に書く値の提示（AC-032）や書き直し前の一覧確認（AC-033）を定めており、ハッシュ等の転記ミスを防ぐ仕組みと間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "AC-032 title に書く値の提示",
+          "section_id": "DLID-nc6z2c2w5wx3"
+        },
+        {
+          "heading": "AC-033 書き直しの確認",
+          "section_id": "DLID-p2nyvmexdjg3"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-f000d97d",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

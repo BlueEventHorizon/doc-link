@@ -1,0 +1,99 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "文書の情報に、検索 AI の契約と、script が語を本文と照合するが文書を絞り込まないことがある。query-worker という語は本文に無く、仕様の語も本文に無いが、検索 AI に何を見せるかに近い責務の文書である。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "文書の情報に、検索 AI（query-worker）に見せる内容（文書の情報と見出し。ID とパスは見せない）と、本文の語の照合結果の使い方を決める設計とある。query-worker と仕様の語は本文に無いが、検索 AI という呼び名で同じ事柄を扱っている。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "検索と本文の語の照合の検証点を持つが、検索 AI に見せる内容を決める文書ではなく、周辺の関連である。query-worker と仕様の語は本文に無い。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "本文に query-worker があり（9 件、2 文書のみ）、query-worker の責務、script が見せる照合結果を判断材料にすること、SKILL が親の指示をそのまま渡さず検索のタスクに整えて渡すことが書かれている。query-worker に何を見せるかを決める設計である。仕様の語は本文に無い。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 構成",
+          "section_id": "DLID-154xfxg7rkzy"
+        },
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        },
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "query-worker は本文に 1 件だけあり、AI の起動が未確認であるという記述の中である。query-worker に見せる内容を定める文書ではないが、doc-db の検索の結果の契約と対応づけに触れ、周辺として関連するかもしれない。仕様の語は本文に無い。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7.4 検索結果の契約",
+          "section_id": "DLID-tg62wwpqbmsy"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "文書の情報に、検索で、タスクの語を本文と照合して判断の根拠にすること、引用された語句が本文に無いと yes にしないことなど、検索 AI の判断に見せる内容を定める要件がある。query-worker と仕様の語は本文に無いが、検索 AI という呼び名ではなく要件としての記述である。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        },
+        {
+          "heading": "AC-052 タスクの語と本文の照合",
+          "section_id": "DLID-cmd4kkw7c34y"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-c22a74b8",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

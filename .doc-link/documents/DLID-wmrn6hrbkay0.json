@@ -1,24 +1,24 @@
 {
-  "applied_hash": "f9401a0305b56aa415907361f9782256eaaac59383230cc955449cfc38b81f67",
-  "content_hash": "f9401a0305b56aa415907361f9782256eaaac59383230cc955449cfc38b81f67",
+  "applied_hash": "831e2c9ee70705efe427b920568121760375dc82c9234e761eca9ae110550211",
+  "content_hash": "831e2c9ee70705efe427b920568121760375dc82c9234e761eca9ae110550211",
   "doc_link_id": "DLID-wmrn6hrbkay0",
   "keywords": [
     "ADR-013",
     "search",
     "body term matching",
-    "ToC search",
+    "ToC",
     "search AI",
     "quoted phrase",
-    "hiragana phrase",
+    "hiragana",
     "false negative",
     "FR-006",
-    "search quality measurement"
+    "measurement"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/search/adr/ADR-013_search.md",
-  "purpose": "Records the decision to match task terms against document bodies by script and show the result to the search AI as judgment material, without narrowing candidates, with context, rationale, alternatives and impact.",
+  "purpose": "Decision record: ToC-based search matches task terms against document bodies by script and shows results to the search AI as evidence, without filtering documents; covers context, alternatives, and impacts.",
   "references": [
     {
       "check": {
@@ -65,16 +65,16 @@
   ],
   "sections": [
     {
-      "content_hash": "252074a8b5189a971114c10472ccdafa027b75583c2a1fde03c42924a1698df8",
-      "heading": "1.2 決定",
-      "position": 3,
-      "section_id": "DLID-zzwg41hnpap8"
-    },
-    {
       "content_hash": "26d0b9ab982823e99f761ac9d586905332217a322dd2491d8df1c5cba6daf55f",
       "heading": "1.1 コンテキスト",
       "position": 2,
       "section_id": "DLID-wb29t0nes10a"
+    },
+    {
+      "content_hash": "659f8eb2334d4203444997c1e5b0d16074b8ebd59aa3ae26742ba92d6048853b",
+      "heading": "ADR-013 search の決定記録",
+      "position": 0,
+      "section_id": "DLID-3hna1zdysy89"
     },
     {
       "content_hash": "773b094c82d1ff66274cb7fb22d28c872d301fe29036566b0d5db15d28e934f4",
@@ -83,42 +83,41 @@
       "section_id": "DLID-309kw24zyeht"
     },
     {
-      "content_hash": "7d74fdf42f149b9c0c325e6098284aaf3ddcce4c4fa48854aa18a52fcbb07a37",
-      "heading": "ADR-013 search の決定記録",
-      "position": 0,
-      "section_id": "DLID-3hna1zdysy89"
+      "content_hash": "b2cc95d48da2373fd83e9d89a05d4c07d8f11d7554e04f5cfdf80581bc915b81",
+      "heading": "1.2 決定",
+      "position": 3,
+      "section_id": "DLID-zzwg41hnpap8"
     },
     {
-      "content_hash": "92fa8342f67b4642568e6d335b4facee1e1306e526f9aaa6110ed87ecd6da4ef",
-      "heading": "1. タスクの語を本文と照合し、結果を検索 AI の判断の材料にする（絞り込みには使わない）",
-      "position": 1,
-      "section_id": "DLID-bd32wh1wd0jd"
-    },
-    {
-      "content_hash": "c184b100efd203f8a1ff25705dd667b6952a7b94911c6b5c0e1f384b8f78ef48",
+      "content_hash": "bbf7579c6eb125d64debc43b0a272b7bf59e852df49d184a990a8e0a912185c2",
       "heading": "1.4 影響",
       "position": 5,
       "section_id": "DLID-cqr10wtddhg6"
+    },
+    {
+      "content_hash": "fe1df2adefbc2675c52c5fcad7cb9e41415965bfd8106643451f7c30725ceb73",
+      "heading": "1. タスクの語を本文と照合し、結果を検索 AI の判断の材料にする（絞り込みには使わない）",
+      "position": 1,
+      "section_id": "DLID-bd32wh1wd0jd"
     }
   ],
   "summary": [
     "Context: the search AI saw only document info and headings, so body-only terms caused missed documents and false yes judgments",
-    "Decision: a script deterministically matches task terms against all document bodies and shows results to the search AI",
-    "Matching results never filter documents; all documents are judged by the search AI",
-    "Quoted phrases are treated as exact-phrase searches",
-    "Hiragana-linked phrases attached to kanji, katakana or alphanumeric chunks are matched only if they appear verbatim in some body",
-    "Rationale based on measurements: correct documents returned as yes, and yes limited to documents containing the term",
-    "Rejected alternatives: narrowing by matching, AI opening files, morphological analysis, quoted-only hiragana, extending to trailing hiragana, showing all candidates, stuffing identifiers into document info",
-    "Impact: larger requests, unmeasured scale with hundreds of documents, quoting needed for exact terms, real-launch verification pending"
+    "Decision: a script deterministically matches task terms against all document bodies and shows results as evidence, never as a filter",
+    "Quoted phrases are treated as exact-phrase searches; unquoted phrases are not",
+    "Hiragana-linked phrases next to kanji, katakana, or alphanumerics are matched if they appear verbatim in some body",
+    "Measurement evidence: yes judgments narrowed to documents containing the term, and correct documents were returned",
+    "Rejected alternatives: filtering by match, AI opening files, morphological analysis, quote-only hiragana, and richer document info",
+    "Impacts: requests grow about 21 percent on average, and quoting is needed for exact terms",
+    "Unverified points: timing and token effects, large ToCs, original-launch confirmation, and why returned counts differ"
   ],
   "tasks": [
-    "Changing the body-term matching design or behavior of ToC-based search",
-    "Reviewing why search results are not narrowed by body matching",
-    "Proposing alternatives such as BM25, morphological analysis or letting the search AI open files",
-    "Writing search tasks with quoted phrases for exact-term lookup",
-    "Modifying how hiragana-containing phrases are extracted from tasks",
-    "Changing document info generation limits or contents",
-    "Evaluating search quality measurements and scaling concerns"
+    "Changing body term matching in ToC search",
+    "Designing or revising the search AI request content",
+    "Reviewing search recall and false negative behavior",
+    "Proposing filtering or ranking of documents before AI judgment",
+    "Handling hiragana phrases in search term extraction",
+    "Evaluating search quality measurements"
   ],
   "title": "ADR-013 search の決定記録"
 }

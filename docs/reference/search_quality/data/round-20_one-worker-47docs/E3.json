@@ -1,0 +1,187 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-vyz6fzhdfk3a",
+      "reason": "agenda 機構そのものの設計書。本文に「agenda」が 134 回あり、議題項目の記録・状態遷移判定・表示生成（agenda.json への記録、record の 1 回 1 値、書き込み後の自動再描画）を定めている。「記録」も本文にある。「仕様」は本文に無い。",
+      "recorded_path": "docs/specs/consult/agenda/design/DES-075_agenda_mechanism_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 概要",
+          "section_id": "DLID-asm2r76v348f"
+        },
+        {
+          "heading": "4. データ設計（スキーマ）",
+          "section_id": "DLID-k0e7merjnkkq"
+        },
+        {
+          "heading": "6. 入力インターフェース設計（FNC-005・NFR-006）",
+          "section_id": "DLID-qfhrzrrmv0w9"
+        },
+        {
+          "heading": "6.1 `record`のセマンティクス（1 回 1 値）",
+          "section_id": "DLID-vfmbeh1t5xvj"
+        },
+        {
+          "heading": "7. 置き場・個数・寿命設計（NFR-003）",
+          "section_id": "DLID-9j1zv12z3263"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-8s8p9ah1hyry",
+      "reason": "agenda の表示層の設計書。本文に「agenda」が 45 回あり、記録そのものは親設計書が持つが、agenda.json の記録（last_changed_fields）を HTML に表示する側を定めており、記録との一致（FNC-003）にも触れる。間接的な関連。「仕様」は本文に無い。",
+      "recorded_path": "docs/specs/consult/agenda/design/DES-077_agenda_display_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 概要",
+          "section_id": "DLID-j5ckxcbfs60h"
+        },
+        {
+          "heading": "3.1b 変更箇所は欄の粒度まで示す",
+          "section_id": "DLID-qb5db41da4ex"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-n11844q5g8qn",
+      "reason": "agenda の記録の保存形式（agenda.json、JSON）と記録の維持に要する出力量の測定方法という未解決の設計論点を扱う。本文に「agenda」「記録」がある。「仕様」は本文に無い。確定仕様ではなくメモである。",
+      "recorded_path": "docs/specs/consult/agenda/design/NOTES_open_design_questions.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "保存形式・ファイル名（旧 REQ-019 TBD-001）",
+          "section_id": "DLID-hjqphz82eb99"
+        },
+        {
+          "heading": "FNC-004 の測定方法（旧 REQ-019 TBD-002）",
+          "section_id": "DLID-kjnyt6nc6vxq"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-0868m80sm7hy",
+      "reason": "agenda の記録層の要件定義書。本文に「agenda」「記録」があり、議題項目と状態の記録、入力、状態遷移の必要条件、保存形式、置き場・寿命を定める。「仕様」は本文に無い。",
+      "recorded_path": "docs/specs/consult/agenda/requirements/REQ-019_agenda_record.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 概要",
+          "section_id": "DLID-362c0rpm3fex"
+        },
+        {
+          "heading": "4. 機能要件",
+          "section_id": "DLID-pq91xamnasfx"
+        },
+        {
+          "heading": "FNC-005: 入力は 1 回の構造化された受け渡し",
+          "section_id": "DLID-0ezzkxkzbdrz"
+        },
+        {
+          "heading": "FNC-008: 状態遷移の必要条件は機械可読な定義として持つ",
+          "section_id": "DLID-xa1ts5q4hkhq"
+        },
+        {
+          "heading": "NFR-001: 保存形式は値の境界を形式自身が持つ [MANDATORY]",
+          "section_id": "DLID-anc8xcrd30b5"
+        },
+        {
+          "heading": "NFR-003: 置き場・個数・寿命は導出根拠を持つ",
+          "section_id": "DLID-9qsb2ca8mxkc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-hsj370z603x4",
+      "reason": "agenda の表示層の要件定義書。記録そのものではなく、記録から提示を生成することと、提示と記録の一致（FNC-003）を定める。本文に「agenda」「記録」がある。間接的な関連。「仕様」は本文に無い。",
+      "recorded_path": "docs/specs/consult/agenda/requirements/REQ-021_agenda_display.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 概要",
+          "section_id": "DLID-7e30hh9s68g4"
+        },
+        {
+          "heading": "FNC-003: 提示と記録の一致",
+          "section_id": "DLID-kr6q98nabe64"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-s3cjh3q3c0vc",
+      "reason": "consult の対話進行と consult brief の記録（record_review_brief.py）の設計書。agenda 機構の呼び出し側だが、本文に「agenda」は 1 回だけ（6.1 手段）で、記録の対象は consult brief であり agenda ではない。本文に「記録」は多数ある。「仕様」は本文に無い。周辺の関連。",
+      "recorded_path": "docs/specs/consult/design/DES-078_consult_dialogue_flow_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "6.1 手段",
+          "section_id": "DLID-c8y8tv3k6evc"
+        },
+        {
+          "heading": "4.2 consult topic の提示と記録（S-02・S-05・S-06・S-07・S-08・S-13）",
+          "section_id": "DLID-byg88wrxvf2c"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-2becz9x7x407",
+      "reason": "review 本体の設計書。本文の「agenda」は 2 回で、3.11 に「consult は提示の状態を agenda へ記録せず会話コンテキストにだけ持つ（暫定措置）。agenda の再設計は別の差分 feature が扱う」とある。agenda への記録の暫定的な扱いを述べた周辺の記述で、記録の仕様そのものではない。「仕様」は本文に無い。",
+      "recorded_path": "docs/specs/forge/design/DES-066_review_body_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.11 段階的提示",
+          "section_id": "DLID-p668xr30n7my"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-mzeyx39mfryw",
+      "reason": "本文に「agenda」が 12 回あり、4.3 で「実装期間中、consult は agenda への記録を行わない」とする暫定措置と、その理由（agenda の structural_judgment の必須記録が評価の構造と合わず、別の差分 feature で全面刷新される）を定めている。agenda への記録の扱いを定める記述だが、記録しない暫定の規定である。「仕様」は本文に無い。",
+      "recorded_path": "docs/specs/review/design/DES-083_evaluator_perspective_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4.3 consult（暫定措置）",
+          "section_id": "DLID-g58822ngf943"
+        },
+        {
+          "heading": "agenda を使わない",
+          "section_id": "DLID-67etbx0gtyts"
+        },
+        {
+          "heading": "状態はコンテキストに持つ",
+          "section_id": "DLID-h7wytm06em9a"
+        },
+        {
+          "heading": "未対応所見の出所",
+          "section_id": "DLID-7a6z3swnsr5g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-p1v5z5mme4tw",
+      "reason": "evaluator の要件定義書。本文の「agenda」は 4 回で、概要にだけ、agenda の記録機構の再設計はスコープ外で別 feature が扱い、再設計までは consult は agenda へ記録しない、とある。agenda への記録の暫定的な扱いを述べた周辺の記述で、記録の仕様そのものではない。「仕様」は本文に無い。",
+      "recorded_path": "docs/specs/review/requirements/REQ-026_evaluator_perspective.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "概要",
+          "section_id": "DLID-h7z4zvbt8y7e"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-30d3f4a8",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

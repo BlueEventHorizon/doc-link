@@ -1,0 +1,59 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-f8gem0wa3ac4",
+      "reason": "本文に done_task_ids が 10 回あり（この語がある文書は 47 件中この 1 件だけ）、選択結果での定義（以前の実行から実装済みのまま残るメンバー）、タスク選択（SEL-01）の出力、done_task_ids が空でないタスクグループを並列に入れず単独で演じる扱い、範囲導出での扱いが書かれている。タスクが求める「done_task_ids を使う箇所の仕様」にあたる。",
+      "recorded_path": "docs/specs/start-implement/design/DES-088_start_implement_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "4.2 準備と実装（SC-07〜11）",
+          "section_id": "DLID-sfvdq4httb6b"
+        },
+        {
+          "heading": "4.4 タスクグループの完了（SC-14）",
+          "section_id": "DLID-ac7dd2cp8jz7"
+        },
+        {
+          "heading": "タスク選択（種別: Script）",
+          "section_id": "DLID-vq1k331dghzn"
+        },
+        {
+          "heading": "範囲導出（種別: AI と Script の併用）",
+          "section_id": "DLID-2fjsc14r9qws"
+        },
+        {
+          "heading": "選択結果",
+          "section_id": "DLID-ga1nerfvy17e"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ypd7r1j5ga4n",
+      "reason": "done_task_ids という語は本文に無い（本文照合で不在）。ただし、done_task_ids を扱う仕様の上流にあたる、タスクグループのメンバーの選択・実装済みメンバーの扱い（FNC-001・FNC-006）が書かれており、周辺の要件として関連するかもしれない。",
+      "recorded_path": "docs/specs/start-implement/requirements/REQ-034_start_implement_spec.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FNC-001: タスクの選択と提示",
+          "section_id": "DLID-nmdgxxj3d192"
+        },
+        {
+          "heading": "FNC-006: タスクグループ",
+          "section_id": "DLID-0k4wtqqzmj04"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-701c404d",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

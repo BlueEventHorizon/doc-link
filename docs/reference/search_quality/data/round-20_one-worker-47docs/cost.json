@@ -1,0 +1,47 @@
+{
+  "source": "完了通知（task-notification）の usage の値を、そのまま転記した。ファイルから得た値ではない",
+  "launch": "開発用の起動（general-purpose、sonnet）。担当 1 本が 47 文書を読む",
+  "setup": "作業用のコピーの MIN_DOCUMENTS_PER_WORKER を 47 にして prepare した",
+  "workers": [
+    {
+      "id": "L1",
+      "tokens": 162527,
+      "duration_ms": 189345
+    },
+    {
+      "id": "L2",
+      "tokens": 149559,
+      "duration_ms": 197772
+    },
+    {
+      "id": "L3",
+      "tokens": 162429,
+      "duration_ms": 184928
+    },
+    {
+      "id": "L4",
+      "tokens": 152692,
+      "duration_ms": 142500
+    },
+    {
+      "id": "L5",
+      "tokens": 161272,
+      "duration_ms": 186057
+    },
+    {
+      "id": "E1",
+      "tokens": 178604,
+      "duration_ms": 206472
+    },
+    {
+      "id": "E2",
+      "tokens": 158571,
+      "duration_ms": 187762
+    },
+    {
+      "id": "E3",
+      "tokens": 168483,
+      "duration_ms": 194597
+    }
+  ]
+}

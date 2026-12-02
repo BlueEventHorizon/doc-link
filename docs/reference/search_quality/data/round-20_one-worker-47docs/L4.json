@@ -1,0 +1,53 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-5k6jt9qvf60d",
+      "reason": "QuerySkill は本文の 3.1 コンポーネント図の中にだけある語で（QuerySkill[query-db-* SKILL] として query-db-* SKILL を表すノードを定義し、Caller と LinkQuery への関係を示す）、タスクが求める定義に当たる。ほかの文書の本文にはこの語が無い。",
+      "recorded_path": "docs/specs/doc-db/design/DES-057_doc_link_search_wrapper_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.1 コンポーネント図",
+          "section_id": "DLID-at8e7cfamfj3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-0nfgax46wehg",
+      "reason": "QuerySkill の語は本文に無い。ただ、DES-057 で QuerySkill が表す query-db-* SKILL の要件（FNC-002 query の実行など）を定める文書なので、意味として周辺の関連がある。",
+      "recorded_path": "docs/specs/doc-db/requirements/REQ-014_doc_link_search_wrapper_spec.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-d9fpywv4txra",
+      "reason": "QuerySkill の語は本文に無い。ただ、DES-057 で QuerySkill が表す query-db-* SKILL の設計（3. query 系、SKILL 契約）を定める文書なので、意味として周辺の関連がある。",
+      "recorded_path": "docs/specs/forge/design/DES-001_forge_query_abstraction_design.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-m0zzg6nfe1sf",
+      "reason": "QuerySkill の語は本文に無い。ただ、検索の SKILL（query-forge-rules の検索窓口）を定義する節 8.4 があり、query 系 SKILL の定義という意味で周辺の関連がある。",
+      "recorded_path": "docs/specs/forge/design/DES-090_builtin_docs_search_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "8.4 検索窓口（SKILL の定義）",
+          "section_id": "DLID-745wwkyxgs0y"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-4e5cce2d",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

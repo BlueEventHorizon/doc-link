@@ -1,0 +1,111 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-2becz9x7x407",
+      "reason": "evaluator_resolve_inputs は本文に無い。ただし review 本体が reviewer と evaluator の結果を扱う設計（3.3、3.10a 所見と評価の対応付け）であり、evaluator 周辺の関数の背景になりうる。",
+      "recorded_path": "docs/specs/forge/design/DES-066_review_body_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.3 reviewer と evaluator の結果の扱い",
+          "section_id": "DLID-zg5qf3snjzjn"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yg0c67zs3zky",
+      "reason": "evaluator_resolve_inputs は本文に無い。ただし evaluator による所見評価の独立検証と所見・評価の機械的な紐づけを要件とする文書で、evaluator 周辺の関数の背景になりうる。",
+      "recorded_path": "docs/specs/forge/requirements/REQ-013_review_policy.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FNC-1322: 所見評価の独立検証と、全所見が評価に紐づくことの機械的な保証",
+          "section_id": "DLID-hawzjn9swphd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-mzeyx39mfryw",
+      "reason": "本文に evaluator_resolve_inputs が 5 回あり、この文書だけが持つ（documents_with_term が 1）。入力の節に、review_id と round_number を渡すと依頼と所見の 2 つの絶対パスが 1 回で返り、所見が正常終了でなければどちらも返らないという定義がある。6.1 は evaluator のラッパーとして、2 と 3 は呼び出しの流れと関係を示す。",
+      "recorded_path": "docs/specs/review/design/DES-083_evaluator_perspective_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "入力",
+          "section_id": "DLID-30nn9x13zbcg"
+        },
+        {
+          "heading": "6.1 evaluator のラッパー",
+          "section_id": "DLID-433ysk0pt19v"
+        },
+        {
+          "heading": "2. シーケンス",
+          "section_id": "DLID-k8330d17mc44"
+        },
+        {
+          "heading": "3. クラス図",
+          "section_id": "DLID-ybezw5b732bv"
+        },
+        {
+          "heading": "7. テスト設計",
+          "section_id": "DLID-hdjjeyq8ds5g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-j50s0xwkwx00",
+      "reason": "evaluator_resolve_inputs は本文に無い。ただし reviewer 側の受け渡し機構（resolve_review_path.py、--kind を固定するラッパー）を扱い、evaluator のラッパーが依拠する共通の約束の背景になりうる。定義そのものは DES-083 にある。",
+      "recorded_path": "docs/specs/review/design/DES-084_reviewer_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "6.6 ラッパー",
+          "section_id": "DLID-ay2jzjm585n9"
+        },
+        {
+          "heading": "6.5 `resolve_review_path.py`",
+          "section_id": "DLID-0fqp5q41k524"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-p1v5z5mme4tw",
+      "reason": "evaluator_resolve_inputs は本文に無い。ただし evaluator の入力（依頼と所見、DM-202）を要件として定めており、この関数が返す入力の背景になりうる。",
+      "recorded_path": "docs/specs/review/requirements/REQ-026_evaluator_perspective.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "DM-202: evaluator の入力",
+          "section_id": "DLID-bgse98q4gaj3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-5vrs9fnet7de",
+      "reason": "evaluator_resolve_inputs は本文に無い。ただし review_id と round_number による入力の受け渡し、script による入力の組み立て（FNC-302、FNC-303）を要件として定めており、この関数が返す入力の背景になりうる。",
+      "recorded_path": "docs/specs/review/requirements/REQ-029_review_exchange.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FNC-302: 入力は `review_id` と `round_number` で受け渡す [MANDATORY]",
+          "section_id": "DLID-tgyfygv11b5m"
+        },
+        {
+          "heading": "FNC-303: 入力は script が組み立てる [MANDATORY]",
+          "section_id": "DLID-h1phx6rya2yd"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-39682bc0",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

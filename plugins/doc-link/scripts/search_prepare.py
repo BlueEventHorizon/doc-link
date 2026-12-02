@@ -86,7 +86,8 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
 ## 本文の語の照合（DES-006 §2）
 
 固定するとき（`_fix`）に、タスクから語を取り出し（`body_terms.extract_terms`。英数字の語、カタカナの語、引用された
-語句、漢字の語）、固定した[ToC]のすべての文書の本文と照合する（`body_terms.match_document`）。結果は、
+語句、漢字の語。ひらがなでつながった語句は、`body_terms.extract_phrases` の候補のうち、どれかの文書の本文に
+そのまま現れ、ありふれていないものだけ。`_select_phrases`）、固定した[ToC]のすべての文書の本文と照合する（`body_terms.match_document`）。結果は、
 見せる内容に加える。文書を候補から外す根拠にはしない（語が無い文書も、検索 AI が判定する）。依頼は次を持つ。
 
 - `body_checked`: その文書の本文を照合できたか。記録されたパスの文書を読めないとき（移動・削除、プロジェクトの外を
@@ -409,6 +410,41 @@ def _read_body(root: Path, path: str) -> str | None:
         return None
 
 
+def _select_phrases(root: Path, documents: dict, phrases: list[str]) -> list[str]:
+    """ひらがなでつながった語句の候補のうち、語として使うものを選ぶ。
+
+    本文にそのまま現れた候補だけを使う。ありふれた候補（半数を超える文書にある）は、手がかりにならないので使わない。
+    より長い候補に含まれ、現れる文書の数がその長い候補と同じ候補は、同じ箇所を指すので使わない。
+    """
+    if not phrases:
+        return []
+    with_phrase = {phrase: 0 for phrase in phrases}
+    checked = 0
+    for document in documents.values():
+        text = _read_body(root, document["path"])
+        if text is None:
+            continue
+        checked += 1
+        for phrase in body_terms.match_document(text, phrases):
+            with_phrase[phrase] += 1
+    present = [
+        phrase
+        for phrase in phrases
+        if with_phrase[phrase] > 0
+        and not body_terms.is_common(with_phrase[phrase], checked)
+    ]
+    return [
+        phrase
+        for phrase in present
+        if not any(
+            other != phrase
+            and phrase in other
+            and with_phrase[other] == with_phrase[phrase]
+            for other in present
+        )
+    ]
+
+
 def _attach_body_terms(root: Path, documents: dict, terms: list[str]) -> None:
     """タスクの語を各文書の本文と照合し、見せる内容に加える（`body_checked`・`body_terms`・`body_terms_absent`・`body_terms_nowhere`）。
 
@@ -509,6 +545,9 @@ def _fix(
     }
     terms = body_terms.extract_terms(task)
     quoted_terms = body_terms.extract_quoted_terms(task)
+    terms = terms + _select_phrases(
+        root, fixed_documents, body_terms.extract_phrases(task)
+    )
     _attach_body_terms(root, fixed_documents, terms)
 
     search_id = "SEARCH-" + secrets.token_hex(4)

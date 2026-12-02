@@ -381,13 +381,13 @@ sequenceDiagram
 - SKILL を通した、AI（`toc-updater`・`query-worker`）を含む一連の動作（script の入口は実機で確かめたが、AI の起動は確かめていない）
 - 契約を実装した[doc-db]の、リリース版での動作（確かめたのは、未 merge のブランチのビルド）
 
-[req-004]: ../requirement/REQ-004_search.md "900342a5a1f2 DLID-h96208rqr773"
+[req-004]: ../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
 [req-006]: ../requirement/REQ-006_backend-switch.md "04627354b665 DLID-emxm9mx5a4d2"
 [des-001]: DES-001_system-overview.md "4a7657109ab6 DLID-3da82gspdp44"
 [des-002]: DES-002_execution-responsibilities.md "67a1d78590f0 DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "a44ff906a48e DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "743315289d36 DLID-dgphqw70rkpz"
-[des-006]: DES-006_search.md "771788c393ac DLID-nnbgpzkkm5vq"
+[des-006]: DES-006_search.md "fd6b9a06246b DLID-nnbgpzkkm5vq"
 [des-010]: DES-010_skill-composition.md "e6faaf07a80d DLID-7e90gq3sdncc"
 [des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行-dlid-qxveh3z6rq85 "0f19b5e46105 DLID-qxveh3z6rq85"

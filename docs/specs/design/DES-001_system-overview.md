@@ -92,7 +92,7 @@ sequenceDiagram
 [des-007]: DES-007_references-impact.md "27c0b9daf7fd DLID-pr3jp4hzb8js"
 [des-005]: DES-005_indexing.md "743315289d36 DLID-dgphqw70rkpz"
 [des-003]: DES-003_data-model.md "a44ff906a48e DLID-yqqrwtycr379"
-[des-006]: DES-006_search.md "771788c393ac DLID-nnbgpzkkm5vq"
+[des-006]: DES-006_search.md "fd6b9a06246b DLID-nnbgpzkkm5vq"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "23abf8c577f2 DLID-1m0mz21ac6eg"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル-dlid-mrgdxghyajjc "952bb6dac99c DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt "8c1f490d215e DLID-ftcbyr80cezt"

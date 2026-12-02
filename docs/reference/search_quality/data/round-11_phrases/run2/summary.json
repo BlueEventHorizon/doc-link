@@ -1,0 +1,27 @@
+[
+  {
+    "id": "Q1U",
+    "kind": "unquoted",
+    "toc_version": 67,
+    "total": 20,
+    "returned": 16,
+    "yes": 3,
+    "maybe": 13,
+    "expected": {
+      "REQ-004_search.md": "yes",
+      "DES-006_search.md": "yes"
+    },
+    "yes_documents": [
+      "ADR-013_search.md",
+      "DES-006_search.md",
+      "REQ-004_search.md"
+    ],
+    "documents_with_term": [
+      "ADR-013_search.md",
+      "DES-006_search.md",
+      "REQ-004_search.md"
+    ],
+    "yes_without_term": [],
+    "with_term_missing": []
+  }
+]

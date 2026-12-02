@@ -398,6 +398,37 @@ class BodyTermsTest(SearchTestBase):
         self.assertEqual(item_b["body_terms_absent"], ["foo_bar"])
         self.assertEqual((item_a["documents_total"], item_b["documents_total"]), (2, 2))
 
+    PHRASE_A_TEXT = (
+        f"---\ndoc_link_id: {ID_A}\n---\n# A {SEC_A}\n\n"
+        f"## 概要 {SEC_A1}\n\n書き写しの誤りで、違う対象を再構築しうる。\n"
+    )
+
+    def test_a_phrase_joined_by_hiragana_is_a_term_when_a_body_has_it_as_written(
+        self,
+    ):
+        item_a, item_b = self.items(
+            "書き写しの誤りを防ぐ仕組み", a_text=self.PHRASE_A_TEXT
+        )
+        self.assertEqual(
+            [entry["term"] for entry in item_a["body_terms"]], ["書き写しの誤"]
+        )
+        self.assertEqual(
+            item_a["body_terms"][0]["lines"],
+            ["書き写しの誤りで、違う対象を再構築しうる。"],
+        )
+        self.assertEqual(item_b["body_terms_absent"], ["書き写しの誤"])
+        # 囲まれていない語句は、「その語句そのものの指定」にはならない
+        self.assertEqual(item_a["quoted_terms"], [])
+
+    def test_a_phrase_that_no_body_has_is_not_a_term(self):
+        item_a, _item_b = self.items("参照情報の定義", a_text=self.PHRASE_A_TEXT)
+        terms = (
+            [entry["term"] for entry in item_a["body_terms"]]
+            + item_a["body_terms_absent"]
+            + item_a["body_terms_nowhere"]
+        )
+        self.assertNotIn("参照情報の定義", terms)
+
     def test_the_item_shows_no_id_even_when_a_heading_line_matches(self):
         self.build(a_text=self.TERM_A_TEXT)
         payload = sp.prepare(self.root, KEY, None, "foo_bar の定義")

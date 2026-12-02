@@ -1,24 +1,24 @@
 {
-  "applied_hash": "900342a5a1f2392351463213575e086ea4de98835ac0304461349f08fd237113",
-  "content_hash": "900342a5a1f2392351463213575e086ea4de98835ac0304461349f08fd237113",
+  "applied_hash": "d3d87fec53c10639157a711923b3982ee5a7f73ddda1c806f8ff0efb96f61f8d",
+  "content_hash": "d3d87fec53c10639157a711923b3982ee5a7f73ddda1c806f8ff0efb96f61f8d",
   "doc_link_id": "DLID-h96208rqr773",
   "keywords": [
     "document search",
-    "FR-006",
     "ToC",
+    "FR-006",
     "body term matching",
-    "quoted phrase",
-    "no missed documents",
+    "recall priority",
     "rebuild confirmation",
-    "target specification file",
-    "AC-019",
-    "AC-052"
+    "quoted phrase",
+    "Index target specification",
+    "AC-052",
+    "AC-019"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-004_search.md",
-  "purpose": "Requirements for task-based document search over the ToC: no-miss priority, body-term matching, pre-search rebuild confirmation, failure handling, and the result contents.",
+  "purpose": "Requirements for document search over the ToC: finding task-relevant documents without misses, matching task terms against document bodies, and handling rebuild checks before search.",
   "references": [
     {
       "check": {
@@ -79,16 +79,28 @@
   ],
   "sections": [
     {
-      "content_hash": "002b0743c3727c6af1072fbca676f7d0fa53cb6bbd139323d9d4f670d359adaf",
+      "content_hash": "29ee4390fc79a46d70f40439ac528fd91d83584c408f739169c2e46c155f9ad7",
+      "heading": "FR-006 文書検索",
+      "position": 2,
+      "section_id": "DLID-481cwc8365a3"
+    },
+    {
+      "content_hash": "456679faaccef2cc20141be5eed9b269f98e9ba2d6343327d478e87e989bc00c",
+      "heading": "doc-link 要件定義書 — 文書検索",
+      "position": 0,
+      "section_id": "DLID-tc02dcf51xb4"
+    },
+    {
+      "content_hash": "51f1c21d76384fdc1771ec931cb5f0a75aebf37984bdb2e20ca8e5a6521fd4fc",
       "heading": "受け入れ条件",
       "position": 3,
       "section_id": "DLID-4g7wbsyxbr16"
     },
     {
-      "content_hash": "1e43e6d62d19ef51c9c826abe22a9541a43f15a950df0df01523ad786c3779ef",
-      "heading": "AC-052 タスクの語と本文の照合",
-      "position": 5,
-      "section_id": "DLID-cmd4kkw7c34y"
+      "content_hash": "62e6dda79d8ca7aaeba3c427f3545f236ad7456fb86636114e3d8e85ef46fd81",
+      "heading": "12. 文書検索",
+      "position": 1,
+      "section_id": "DLID-r6j09pswcpzg"
     },
     {
       "content_hash": "703368d890ba0e623d365952e5b290e6eefe857e3be9afd817adbc8ae12685d2",
@@ -97,44 +109,31 @@
       "section_id": "DLID-36g5pqvaxrh9"
     },
     {
-      "content_hash": "7a740ddb0c6bd76b86fe0ad84b458a510be723089f398ffcf0ad04885147986a",
-      "heading": "doc-link 要件定義書 — 文書検索",
-      "position": 0,
-      "section_id": "DLID-tc02dcf51xb4"
-    },
-    {
-      "content_hash": "af29c045fb3910ba045253fa98d41ca330546ad08dfb59dbb77c9e8a83a9d850",
-      "heading": "FR-006 文書検索",
-      "position": 2,
-      "section_id": "DLID-481cwc8365a3"
-    },
-    {
-      "content_hash": "b812f9f45f3d93e9c5229d20488f6cb246640af44877c0b5965910d357e0f2cd",
-      "heading": "12. 文書検索",
-      "position": 1,
-      "section_id": "DLID-r6j09pswcpzg"
+      "content_hash": "a3b1403626c2749c4beafd70ef86b1e5c8a96c73cf337eb845e30b2056e82a66",
+      "heading": "AC-052 タスクの語と本文の照合",
+      "position": 5,
+      "section_id": "DLID-cmd4kkw7c34y"
     }
   ],
   "summary": [
-    "FR-006 document search: finds documents related to a task, prioritizing no missed documents over fewer results",
-    "Task terms (alphanumeric, katakana, kanji, quoted phrases) are matched against document bodies as evidence for relevance (D-074)",
-    "A quoted phrase absent from a body prevents a yes judgment; documents lacking terms are never excluded",
-    "Search uses the ToC for the given key, or the reserved key all in single mode; missing ToC requires initial build",
-    "Pre-search inspection decides whether a rebuild is needed; the user chooses rebuild first or search the existing ToC",
-    "Confirmation returns counts by change type and summary-generation count, with details in a work file, plus a target-specification file path",
-    "Failure to judge rebuild necessity stops the search and offers no existing-ToC option",
-    "Searching an existing ToC notifies that it may not reflect current targets and does not re-confirm it",
-    "Results include document ID, recorded path, relevance reason, relevant section, and ToC state",
-    "Acceptance criteria AC-019 (pre-search rebuild confirmation) and AC-052 (task term and body matching)"
+    "FR-006 document search when the search backend is ToC, with doc-db search defined elsewhere",
+    "Recall-first policy: uncertain documents are included and only clearly unrelated ones are excluded",
+    "Task terms are matched against the bodies of all ToC documents (D-074) to supplement incomplete document information",
+    "Matched terms: alphanumeric, katakana, kanji, quoted phrases, and hiragana-connected phrases found verbatim in a body",
+    "Quoted phrases absent from a body prevent a yes relevance; unreadable bodies fall back to document information without stopping search",
+    "Search key selection with default key all, and a first-build-required response when the ToC does not exist",
+    "Pre-search rebuild check with a user choice between rebuild-then-search and search with the existing ToC, plus the target specification file",
+    "Failure to judge rebuild necessity stops the search and no existing-ToC option is offered",
+    "Required search result contents: document ID, path, reason, section, and ToC state",
+    "Acceptance criteria AC-019 for pre-search rebuild confirmation and AC-052 for task-term body matching"
   ],
   "tasks": [
-    "Implementing or changing the document search behavior",
-    "Designing search over the ToC and body-term matching",
-    "Implementing the query-docs skill",
-    "Writing tests for search and acceptance conditions AC-019 and AC-052",
-    "Designing the pre-search rebuild confirmation flow",
-    "Defining search result contents and ToC state reporting",
-    "Reviewing the consistency of search requirements with the doc-db backend"
+    "Implementing or modifying the ToC document search",
+    "Implementing task-term to body matching for search",
+    "Designing the pre-search ToC rebuild check and confirmation",
+    "Writing search result output and ToC state notification",
+    "Writing tests for search acceptance criteria AC-019 and AC-052",
+    "Reviewing search recall and relevance judgment behavior"
   ],
   "title": "doc-link 要件定義書 — 文書検索"
 }

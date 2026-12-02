@@ -19,10 +19,13 @@
 - 引用された語句: `「」`・`『』`・`""`・`“”`・バッククォートで囲まれた、改行を含まない語句（例: `「強制スイッチ」`）。
   囲みの中の文字列を、そのまま 1 つの語とする。囲まれた語句は、「その語句そのものを探している」という、タスクを書いた側の
   指定でもある（`extract_quoted_terms` が、囲まれていた語句を返す。[検索 AI]は、囲まれた語句が本文に無い文書を、
-  意味が近くても `yes` にしない）。ひらがなを含む語句（`書き写しの誤り` など）は、辞書なしには
-  切り出せないので、タスクを書く側が囲んで指定する
+  意味が近くても `yes` にしない）
+- ひらがなでつながった語句: 漢字・カタカナ・英数字のかたまりが、短いひらがなでつながったもの（例: `書き写しの誤`、
+  `参照情報の定義`）。ひらがなを含む語句は、辞書なしには 1 つに決めて切り出せないので、`extract_phrases` が
+  候補を挙げ、呼び出し側（`search_prepare`）が、どれかの文書の本文にそのまま現れた候補だけを、語として使う。
+  囲まれた語句と違い、「その語句そのものの指定」にはならない
 
-それ以外の日本語の語（ひらがなの語、1 文字の漢字）は取り出さない（日本語の意味の関連は、[検索 AI]が[文書情報]から判断する）。大文字と小文字は
+それ以外の日本語の語（ひらがなの語、1 文字の漢字、本文にそのまま現れないひらがなを含む語句）は取り出さない（日本語の意味の関連は、[検索 AI]が[文書情報]から判断する）。大文字と小文字は
 区別しない。同じ語は 1 回だけ取り出し、タスクでの最初の書き方を保つ。並びは、タスクでの出現の順である。
 
 ## 照合
@@ -47,6 +50,8 @@
 - ありふれた語とする割合 `COMMON_TERM_RATIO` と、漢字の語とする最小の文字数 `MIN_KANJI_CHARS` も、暫定の値である
 - カタカナの語とする最小の文字数 `MIN_KATAKANA_CHARS` と、引用された語句の文字数の範囲（`MIN_QUOTED_CHARS` 以上
   `MAX_QUOTED_CHARS` 以下）も、暫定の値である
+- ひらがなでつながった語句の、間のひらがなの文字数の上限 `MAX_CONNECTING_HIRAGANA`、候補とする最小の文字数
+  `MIN_PHRASE_CHARS`、1 つの候補に含めるかたまりの数の上限 `MAX_PHRASE_PARTS` も、暫定の値である
 """
 
 import re
@@ -62,6 +67,9 @@ MIN_KANJI_CHARS = 2
 COMMON_TERM_RATIO = 0.5
 MIN_QUOTED_CHARS = 2
 MAX_QUOTED_CHARS = 100
+MAX_CONNECTING_HIRAGANA = 3
+MIN_PHRASE_CHARS = 5
+MAX_PHRASE_PARTS = 6
 
 _ASCII_CLASS = "a-z0-9"
 _KATAKANA_CLASS = "ァ-ヶー"
@@ -83,6 +91,10 @@ _QUOTED_PATTERN = re.compile(
         )
     )
 )
+_PART = r"(?:[一-龥々]+|[ァ-ヶー]+|[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)*)"
+_CONNECTOR = f"[ぁ-ゖ]{{1,{MAX_CONNECTING_HIRAGANA}}}"
+_PART_PATTERN = re.compile(_PART)
+_CHAIN_PATTERN = re.compile(f"{_PART}(?:{_CONNECTOR}{_PART})+")
 
 
 def _fold(text: str) -> str:
@@ -128,6 +140,37 @@ def extract_quoted_terms(task: str) -> list[str]:
         for match in _QUOTED_PATTERN.finditer(text)
     }
     return [term for term in extract_terms(task) if _fold(term) in quoted]
+
+
+def extract_phrases(task: str) -> list[str]:
+    """タスクから、ひらがなでつながった語句の候補を取り出す（例: `書き写しの誤`、`参照情報の定義`）。
+
+    漢字・カタカナ・英数字のかたまりが、`MAX_CONNECTING_HIRAGANA` 文字以下のひらがなでつながった並びを見つけ、
+    その中の連続する 2 つ以上のかたまり（`MAX_PHRASE_PARTS` 個まで）を、間のひらがなごと 1 つの候補とする。
+    候補は、かたまりで始まり、かたまりで終わる（後ろのひらがなは、送り仮名か助詞かを辞書なしに決められないので含めない）。
+    `MIN_PHRASE_CHARS` 文字に満たない候補と、引用符で囲まれた部分は、対象にしない。
+
+    候補は、本文にそのまま現れたものだけを、語として使う（選ぶのは呼び出し側）。並びは、タスクでの出現の順で、
+    同じ位置から始まる候補は長いものが先である。
+    """
+    text = unicodedata.normalize("NFKC", task)
+    text = _QUOTED_PATTERN.sub("\n", text)
+    phrases: list[str] = []
+    seen: set[str] = set()
+    for chain in _CHAIN_PATTERN.finditer(text):
+        parts = [
+            (chain.start() + part.start(), chain.start() + part.end())
+            for part in _PART_PATTERN.finditer(chain.group(0))
+        ]
+        for first in range(len(parts)):
+            last_limit = min(len(parts), first + MAX_PHRASE_PARTS)
+            for last in range(last_limit - 1, first, -1):
+                phrase = text[parts[first][0] : parts[last][1]]
+                key = _fold(phrase)
+                if len(phrase) >= MIN_PHRASE_CHARS and key not in seen:
+                    seen.add(key)
+                    phrases.append(phrase)
+    return phrases
 
 
 def is_common(documents_with_term: int, documents_checked: int) -> bool:

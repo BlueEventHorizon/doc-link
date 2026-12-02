@@ -1,24 +1,24 @@
 {
-  "applied_hash": "771788c393acbd5b8f1b16569a2ff56ea71560b66f21edd198c0399644738bc3",
-  "content_hash": "771788c393acbd5b8f1b16569a2ff56ea71560b66f21edd198c0399644738bc3",
+  "applied_hash": "fd6b9a06246b351736d6b966b758aebfd7f5c60d1b085802e157a26a10f47d72",
+  "content_hash": "fd6b9a06246b351736d6b966b758aebfd7f5c60d1b085802e157a26a10f47d72",
   "doc_link_id": "DLID-nnbgpzkkm5vq",
   "keywords": [
-    "search",
-    "pre-search check",
-    "rebuild confirmation",
+    "document search",
+    "query-docs",
     "search AI",
-    "body-term matching",
     "relevance yes maybe",
+    "confirmed ToC",
+    "pre-search check",
+    "task term matching",
     "resolve-dlid",
-    "DLID resolution",
-    "ToC",
-    "quoted phrase"
+    "worker assignment",
+    "target file"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-006_search.md",
-  "purpose": "Design of document search: pre-search staleness checks, the search result contract with per-document AI judgment and body-term matching, and DLID resolution.",
+  "purpose": "Design of document search: pre-search checks on the confirmed ToC, the search result contract, semantic relevance judgment by search AI workers, deterministic task-term matching against bodies, and DLID resolution.",
   "references": [
     {
       "check": {
@@ -168,7 +168,7 @@
       },
       "kind": "section",
       "position": 8,
-      "recorded_content_hash": "af29c045fb39",
+      "recorded_content_hash": "29ee4390fc79",
       "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -211,16 +211,16 @@
       "section_id": "DLID-ksmh21dbz9zv"
     },
     {
-      "content_hash": "19e9cf4fd5ffd47d3c238f7811ebbd3cd6ea75a571a994c2fd774c20cfb80a1f",
-      "heading": "DES-006 文書検索設計",
-      "position": 0,
-      "section_id": "DLID-wwna81gbj3jz"
-    },
-    {
-      "content_hash": "69e518b76653c07926f3dc167f6ecd40d53ffbbe65909d555d307a27f005e5ef",
+      "content_hash": "68722dd07096afe0df3145124364aa12f62bbebca29bd86b65252aae44eef993",
       "heading": "2. 検索結果の契約",
       "position": 2,
       "section_id": "DLID-p07g3hc4e4xd"
+    },
+    {
+      "content_hash": "6e2f9d444dc6fc302bddd5911042f79618eeb75f1112e2ea2e8e72a34e790347",
+      "heading": "DES-006 文書検索設計",
+      "position": 0,
+      "section_id": "DLID-wwna81gbj3jz"
     },
     {
       "content_hash": "fb28459057a6c052608e54fb7152ed00f67b4a17ecf4516c677fe642b3c0cf22",
@@ -230,25 +230,25 @@
     }
   ],
   "summary": [
-    "Pre-search check distinguishing rebuild-not-needed, rebuild-needed, and undeterminable states",
-    "Rebuild confirmation flow with change counts, detail file, and target-specification file",
-    "Search result contract: candidate fields, yes/maybe relevance, no scores or ranking",
-    "Partitioning of ToC documents among search AI workers decided by the script",
-    "Content shown to the search AI: document info and headings, without IDs or paths",
-    "Deterministic body-term matching of task words against all document bodies",
-    "Rules for how the search AI uses matching results and quoted phrases",
-    "Answer validation, heading resolution, and failure when answers are missing",
-    "resolve-dlid: resolving document and section DLIDs to recorded paths with content hashes",
-    "Result ordering by worker assignment, not relevance"
+    "Pre-search判定: compares the confirmed ToC against the current target listing and distinguishes rebuild-not-needed, rebuild-needed, and undeterminable",
+    "Rebuild confirmation flow with scale counts, detail files, and a target-specification file passed via --target-file",
+    "Search result contract: candidates with document ID, path, relevance (yes/maybe), reason, section, ToC key, version, freshness",
+    "Search AI workers read every document one by one and judge relevance; recall is prioritized, no scores or ranks",
+    "Script partitions documents among up to 10 workers and fixes assignments; workers never see IDs or paths",
+    "Content shown to workers: document info and section headings, with duplicate headings disambiguated",
+    "Deterministic task-term extraction by character class and matching against document bodies, with rules for how workers use the matches",
+    "Answer validation: JSON form, heading resolution by normalized exact or unique prefix match, no overwriting, failure if any answer is missing",
+    "Result ordering by worker assignment, not relevance; maybe is never promoted to yes",
+    "resolve-dlid: resolves document and section DLIDs from recorded paths and checks against file contents, returning hashes"
   ],
   "tasks": [
-    "Implementing or modifying the query-docs search flow",
-    "Designing the search AI agent prompt and its answer format",
-    "Implementing body-term matching of task words",
+    "Designing or changing document search behavior",
+    "Implementing the query-docs script and search preparation",
+    "Writing or revising the query-worker search AI agent",
+    "Implementing task-term matching against document bodies",
     "Implementing resolve-dlid",
-    "Handling pre-search ToC freshness checks and rebuild confirmation",
-    "Reviewing search design against requirements",
-    "Writing tests for search and DLID resolution"
+    "Reviewing search result contract and freshness handling",
+    "Designing rebuild confirmation before search"
   ],
   "title": "DES-006 文書検索設計"
 }

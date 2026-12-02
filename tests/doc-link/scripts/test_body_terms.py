@@ -118,6 +118,50 @@ class JapaneseTermsTest(unittest.TestCase):
         self.assertEqual(found["原本"]["count"], 1)
 
 
+class ExtractPhrasesTest(unittest.TestCase):
+    def test_parts_joined_by_short_hiragana_are_phrase_candidates(self):
+        self.assertEqual(
+            body_terms.extract_phrases("参照情報の定義"), ["参照情報の定義"]
+        )
+
+    def test_every_run_of_two_or_more_parts_is_a_candidate_longest_first(self):
+        self.assertEqual(
+            body_terms.extract_phrases("書き写しの誤りを防ぐ仕組み"),
+            [
+                "書き写しの誤りを防ぐ仕組",
+                "書き写しの誤りを防",
+                "書き写しの誤",
+                "写しの誤りを防ぐ仕組",
+                "写しの誤りを防",
+                "誤りを防ぐ仕組",
+            ],
+        )
+
+    def test_a_candidate_starts_and_ends_with_a_part(self):
+        for phrase in body_terms.extract_phrases("これは参照先の文書が変わったとき"):
+            self.assertNotRegex(phrase, "^[ぁ-ゖ]")
+            self.assertNotRegex(phrase, "[ぁ-ゖ]$")
+
+    def test_long_hiragana_and_punctuation_break_the_chain(self):
+        # 「かったとき」は 3 文字を超えるひらがな、「、」は区切りである。4 文字の候補（索引が古、古いと分）は短い
+        self.assertEqual(
+            body_terms.extract_phrases("索引が古いと分かったとき、再構築する"),
+            ["索引が古いと分"],
+        )
+
+    def test_short_candidates_and_quoted_phrases_are_not_candidates(self):
+        self.assertEqual(body_terms.extract_phrases("検索の前"), [])
+        self.assertEqual(
+            body_terms.extract_phrases("「書き写しの誤り」を防ぐ仕組み"), []
+        )
+
+    def test_katakana_and_alphanumeric_parts_join_too(self):
+        self.assertEqual(
+            body_terms.extract_phrases("doc-db が失敗、サンドボックスの扱い"),
+            ["サンドボックスの扱"],
+        )
+
+
 class QuotedTermsTest(unittest.TestCase):
     def test_only_the_quoted_phrases_are_returned_in_the_spelling_of_the_terms(self):
         task = "参照情報と「強制スイッチ」と `docdb_failed` の扱い"

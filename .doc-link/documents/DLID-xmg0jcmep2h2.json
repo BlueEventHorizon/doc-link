@@ -1,24 +1,24 @@
 {
-  "applied_hash": "4f73744247d3b50c8b21ba3005b794f818b20f1c3d0a1401379b9c2701414bbc",
-  "content_hash": "4f73744247d3b50c8b21ba3005b794f818b20f1c3d0a1401379b9c2701414bbc",
+  "applied_hash": "06f401decc6f92525a672e8c13cfa7754acc7b2593063cf3a708ba243931f954",
+  "content_hash": "06f401decc6f92525a672e8c13cfa7754acc7b2593063cf3a708ba243931f954",
   "doc_link_id": "DLID-xmg0jcmep2h2",
   "keywords": [
     "verification",
     "test norms",
     "requirement traceability",
-    "state transition",
+    "acceptance criteria",
     "check-impact",
     "check-links",
-    "acceptance criteria",
+    "state transition table",
     "cross-cutting scenarios",
     "detail file",
-    "unit tests"
+    "backend switch"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-009_verification.md",
-  "purpose": "Defines test norms for state transitions and deterministic processing, maps requirements to designs and verification points, and lists cross-cutting scenarios for verifying the design.",
+  "purpose": "Design-level verification spec: test principles, mapping from requirements to designs and acceptance checks, and cross-cutting scenarios for doc-link state machines and checks.",
   "references": [
     {
       "check": {
@@ -84,7 +84,7 @@
       },
       "kind": "document",
       "position": 4,
-      "recorded_content_hash": "771788c393ac",
+      "recorded_content_hash": "fd6b9a06246b",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -378,7 +378,7 @@
       },
       "kind": "section",
       "position": 25,
-      "recorded_content_hash": "1e43e6d62d19",
+      "recorded_content_hash": "a3b1403626c2",
       "recorded_path": "../requirement/REQ-004_search.md#ac-052-タスクの語と本文の照合-dlid-cmd4kkw7c34y",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -392,7 +392,7 @@
       },
       "kind": "section",
       "position": 26,
-      "recorded_content_hash": "af29c045fb39",
+      "recorded_content_hash": "29ee4390fc79",
       "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -567,37 +567,39 @@
       "section_id": "DLID-7ppw4fp92v08"
     },
     {
-      "content_hash": "a6b6a7fa4bb2d3c1c06850abb8a0f9ebfa906fb59205cedcc689a8a0ae036d01",
-      "heading": "DES-009 要件対応と設計検証",
-      "position": 0,
-      "section_id": "DLID-7e6sqa5ehfep"
-    },
-    {
-      "content_hash": "d586739e61936d2022651f003867e3c598bf7714fa5ccc18e854512e076ac9b8",
+      "content_hash": "891aaf201ea2d860148968c29933df87c8e2858ca8088c567c68599c0a6cb7f2",
       "heading": "2. 要件から設計・受け入れ検証への対応",
       "position": 2,
       "section_id": "DLID-m4ccp38zt37g"
+    },
+    {
+      "content_hash": "fd8014220258912fa6c7fcf5af34862398b8132985e10eafa03e7b2e7c958746",
+      "heading": "DES-009 要件対応と設計検証",
+      "position": 0,
+      "section_id": "DLID-7e6sqa5ehfep"
     }
   ],
   "summary": [
-    "Test norms: the state transition table is the only list of allowed transitions",
-    "check-impact test cases covering notification, hash comparison, and no side effects",
-    "check-links test cases for title records, path mismatch, and duplicates",
-    "Checks and pre-search checks: stdout limited to counts with a detail file",
-    "Unit test targets for deterministic non-state processing",
-    "Table mapping requirements to primary designs and verification points",
-    "Verification points for search, body-term matching, and DLID resolution",
-    "Verification points for backend switching and force-switch settings",
-    "Cross-cutting scenarios: first build, move, content change, failure, multiple keys",
-    "Scenarios for out-of-scope references and later-written section references"
+    "Test norms: every transition-table row of the state machines is tested, including rejected guards and unlisted events leaving the confirmed ToC unchanged",
+    "Missing reference targets are recorded as absent and do not block candidate confirmation",
+    "check-impact test cases: read-only, hash mismatch or missing record returns references, no notification chains or loops",
+    "check-links test cases: DLID in link title, recorded-hash word form, moved targets, duplicates",
+    "Inspection and pre-search check output: counts on stdout, full details in a detail file, failure as error",
+    "Deterministic non-state processing gets separate unit tests (parsing, ID handling, path resolution, validation)",
+    "Requirement-to-design-to-verification mapping table covering FR, NFR and AC items",
+    "Search verification includes task-term matching against document bodies (AC-052)",
+    "Backend switch verification: auto, forced switch, doc-db reconnection, failure reporting",
+    "Seven cross-cutting scenarios: initial build, move, content change, failure, multiple keys, out-of-scope references, later references"
   ],
   "tasks": [
-    "Writing tests for state machines and deterministic processing",
+    "Designing or writing tests for state machine transitions",
     "Writing tests for check-impact and check-links",
-    "Verifying that a design satisfies its requirements",
-    "Finding the design and acceptance criteria for a requirement",
-    "Designing end-to-end verification scenarios",
-    "Reviewing test coverage of search and DLID resolution"
+    "Verifying that a requirement is covered by design and acceptance checks",
+    "Reviewing design against requirements for traceability",
+    "Testing search and task-term body matching",
+    "Testing backend switch behavior",
+    "Designing end-to-end scenario tests",
+    "Testing inspection output and detail files"
   ],
   "title": "DES-009 要件対応と設計検証"
 }

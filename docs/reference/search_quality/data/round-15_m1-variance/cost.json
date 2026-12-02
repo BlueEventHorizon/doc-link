@@ -1,0 +1,12 @@
+{
+  "source": "完了通知（task-notification）の usage の値を、そのまま転記した。ファイルから得た値ではない",
+  "launch": "本来の起動（doc-link:query-worker）",
+  "workers": [
+    { "run": 1, "worker": 1, "tokens": 40962, "duration_ms": 40984 },
+    { "run": 1, "worker": 2, "tokens": 47469, "duration_ms": 35974 },
+    { "run": 2, "worker": 1, "tokens": 41171, "duration_ms": 42031 },
+    { "run": 2, "worker": 2, "tokens": 47551, "duration_ms": 40926 },
+    { "run": 3, "worker": 1, "tokens": 41056, "duration_ms": 40994 },
+    { "run": 3, "worker": 2, "tokens": 47847, "duration_ms": 35936 }
+  ]
+}

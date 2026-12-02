@@ -1,0 +1,59 @@
+{
+  "base_documents": 75,
+  "queries": 17,
+  "repeats": 5,
+  "constants": {
+    "MAX_CONCURRENT_WORKERS": 10,
+    "MIN_DOCUMENTS_PER_WORKER": 10
+  },
+  "sizes": [
+    {
+      "documents": 20,
+      "total_chars": 277784,
+      "seconds_per_query_median": 0.09230697300175533,
+      "seconds_per_query_max": 0.09355877205619917,
+      "workers": 2,
+      "documents_per_worker_max": 10
+    },
+    {
+      "documents": 50,
+      "total_chars": 535772,
+      "seconds_per_query_median": 0.1779986961183193,
+      "seconds_per_query_max": 0.17937929411966572,
+      "workers": 5,
+      "documents_per_worker_max": 10
+    },
+    {
+      "documents": 100,
+      "total_chars": 1225402,
+      "seconds_per_query_median": 0.4023346176494242,
+      "seconds_per_query_max": 0.4046491985277766,
+      "workers": 10,
+      "documents_per_worker_max": 10
+    },
+    {
+      "documents": 200,
+      "total_chars": 2384504,
+      "seconds_per_query_median": 0.8122752842917929,
+      "seconds_per_query_max": 1.006035659352646,
+      "workers": 10,
+      "documents_per_worker_max": 20
+    },
+    {
+      "documents": 400,
+      "total_chars": 4922866,
+      "seconds_per_query_median": 1.6023909117656705,
+      "seconds_per_query_max": 1.641838762238074,
+      "workers": 10,
+      "documents_per_worker_max": 40
+    },
+    {
+      "documents": 800,
+      "total_chars": 9779432,
+      "seconds_per_query_median": 3.1839309313526267,
+      "seconds_per_query_max": 3.203664598055184,
+      "workers": 10,
+      "documents_per_worker_max": 80
+    }
+  ]
+}

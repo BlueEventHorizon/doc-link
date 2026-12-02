@@ -1,0 +1,27 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-vzcznbpypja0",
+      "reason": "READ_WF が本文にある（5 回。ほかに READ_WF を持つ文書は無い）。フローチャートで Phase 0 の後に、ワークフローファイルを Read して実行する分岐ノードとして使われ、interactive など各モードへ分岐している。",
+      "recorded_path": "docs/specs/forge/design/DES-017_create_requirements_workflow_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3. フローチャート",
+          "section_id": "DLID-bqpawv5raw0d"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-97ce2382",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

@@ -1,0 +1,71 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dqkf6wa1z2cp",
+      "reason": "VersionDriftError という語は本文に無い（body_terms_absent）。ただしバージョン検出・マイグレーションのエラーハンドリング（FR-04）を扱う文書で、バージョン関連のエラーの仕様が間接的に関係する可能性がある。",
+      "recorded_path": "docs/specs/common/requirements/COMMON-REQ-001_versioned_migration.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-04: エラーハンドリング",
+          "section_id": "DLID-qdg2kesfp4tw"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-4wn8sb8y1f80",
+      "reason": "VersionDriftError という語は本文に無い（body_terms_absent）。ただし例外の扱い・エラー報告・マイグレーションの例外伝播を定める方針の文書で、エラークラスの扱いの一般方針として関連する可能性がある。関連は薄い。",
+      "recorded_path": "docs/specs/common/requirements/COMMON-REQ-002_error_handling_policy.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-03: エラー報告",
+          "section_id": "DLID-bx8nv5ret6re"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-vfdedgq63evv",
+      "reason": "VersionDriftError という語は本文に無い（body_terms_absent）。ただし .doc_structure.yaml のバージョン検出・マイグレーションと、新しい版や検出不能な版のエラーハンドリングを定める文書で、バージョン不一致のエラー扱いとして間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/forge/design/DES-016_doc_structure_version_management_design.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "エラーハンドリング",
+          "section_id": "DLID-n3q514qr4yqb"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-hme4nqx9d5gs",
+      "reason": "VersionDriftError が本文にあり（5 件、この語がある文書は全 47 件中この 1 件だけ）、filter モード・path モードでの発生条件と、5.2 のエラー表で終了種別 drift と呼び出し元 SKILL の警告義務を定めている。タスクが求める扱いの仕様そのものである。",
+      "recorded_path": "docs/specs/forge/design/DES-023_version_management_workflow_design.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "filter モードの動作",
+          "section_id": "DLID-y9y6rnv9h71k"
+        },
+        {
+          "heading": "path モードの動作",
+          "section_id": "DLID-10xrb19aa61n"
+        },
+        {
+          "heading": "5.2 update-version",
+          "section_id": "DLID-0qwcwdnx4bdm"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-0a4c3f60",
+  "startup": null,
+  "toc_key": "large",
+  "toc_version": 1
+}

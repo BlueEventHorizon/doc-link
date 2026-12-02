@@ -66,8 +66,8 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
 
 - `<ID>.fixed.json`: script が固定して持つもの。最後に公開する（作業ファイルを探す印でもある）。`task`・`toc_key`・
   `toc_version`・`freshness`、文書ごとの記録されたパス・タイトル・見せる内容（`purpose`・`summary`・`tasks`・`keywords`）・
-  セクション（`section_id`・`heading`・名前 `name`）、本文の語の照合の結果（`body_checked`・`body_terms`・
-  `body_terms_absent`）、担当ごとの文書の並び（`workers`。文書は[文書 ID]で持つ。並びは
+  セクション（`section_id`・`heading`・名前 `name`）、本文の語の照合の結果（文書ごとの `body_checked`・`body_terms`・
+  `body_terms_absent`・`body_terms_nowhere`、最上位の `quoted_terms`）、担当ごとの文書の並び（`workers`。文書は[文書 ID]で持つ。並びは
   パスの昇順）。名前から[セクション ID]への対応は、ここだけが持つ
 - `<ID>.w<k>.item-<NNNN>.json`: 担当 k の NNNN 件目の依頼。`next` が、その文書の答えが無いときに書いて公開する。
   `task`・`position`・`total`・`title`・`purpose`・`summary`・`tasks`・`keywords`・`sections`（見出しの名前の配列）と、

@@ -1,0 +1,104 @@
+{
+  "documents": 47,
+  "toc_version": 1,
+  "launch": "開発用の起動（general-purpose, sonnet）",
+  "workers_per_query": 4,
+  "queries": {
+    "L1": {
+      "kind": "body-term",
+      "task": "done_task_ids を使う箇所の仕様",
+      "returned": 2,
+      "yes": 1,
+      "yes_without_term": 0,
+      "expected": {
+        "DES-088_start_implement_design.md": "yes"
+      }
+    },
+    "L2": {
+      "kind": "body-term",
+      "task": "evaluator_resolve_inputs の定義",
+      "returned": 7,
+      "yes": 1,
+      "yes_without_term": 0,
+      "expected": {
+        "DES-083_evaluator_perspective_design.md": "yes"
+      }
+    },
+    "L3": {
+      "kind": "body-term",
+      "task": "VersionDriftError を扱う箇所の仕様",
+      "returned": 3,
+      "yes": 1,
+      "yes_without_term": 0,
+      "expected": {
+        "DES-023_version_management_workflow_design.md": "yes"
+      }
+    },
+    "L4": {
+      "kind": "body-term",
+      "task": "QuerySkill の定義",
+      "returned": 5,
+      "yes": 1,
+      "yes_without_term": 0,
+      "expected": {
+        "DES-057_doc_link_search_wrapper_design.md": "yes"
+      }
+    },
+    "L5": {
+      "kind": "body-term",
+      "task": "READ_WF を使う箇所の仕様",
+      "returned": 1,
+      "yes": 1,
+      "yes_without_term": 0,
+      "expected": {
+        "DES-017_create_requirements_workflow_design.md": "yes"
+      }
+    },
+    "E1": {
+      "kind": "semantic",
+      "task": "evaluator が指摘を評価するときの観点を定める仕様",
+      "returned": 14,
+      "yes": 4,
+      "yes_without_term": null,
+      "expected": {
+        "REQ-026_evaluator_perspective.md": "yes",
+        "DES-083_evaluator_perspective_design.md": "yes"
+      }
+    },
+    "E2": {
+      "kind": "semantic",
+      "task": "実装計画書の形式を定める仕様",
+      "returned": 9,
+      "yes": 4,
+      "yes_without_term": null,
+      "expected": {
+        "REQ-024_implementation_plan_spec.md": "yes",
+        "DES-074_plan_format_design.md": "yes"
+      }
+    },
+    "E3": {
+      "kind": "semantic",
+      "task": "agenda を記録する仕様",
+      "returned": 10,
+      "yes": 4,
+      "yes_without_term": null,
+      "expected": {
+        "REQ-019_agenda_record.md": "yes",
+        "DES-075_agenda_mechanism_design.md": "yes"
+      }
+    }
+  },
+  "cost": {
+    "per_worker_seconds": {
+      "min": 43.333,
+      "max": 58.028,
+      "mean": 51.7
+    },
+    "per_worker_tokens": {
+      "min": 81943,
+      "max": 92364,
+      "mean": 85724
+    },
+    "workers": 32
+  }
+}

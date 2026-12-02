@@ -1,0 +1,62 @@
+[
+  {
+    "id": "S2",
+    "kind": "semantic",
+    "toc_version": 70,
+    "total": 20,
+    "returned": 10,
+    "yes": 8,
+    "maybe": 2,
+    "expected": {
+      "REQ-005_references.md": "yes",
+      "DES-007_references-impact.md": "yes"
+    },
+    "yes_documents": [
+      "DES-001_system-overview.md",
+      "DES-002_execution-responsibilities.md",
+      "DES-007_references-impact.md",
+      "DES-009_verification.md",
+      "DES-010_skill-composition.md",
+      "REQ-001_overview.md",
+      "REQ-003_toc.md",
+      "REQ-005_references.md"
+    ]
+  },
+  {
+    "id": "S3",
+    "kind": "semantic",
+    "toc_version": 70,
+    "total": 20,
+    "returned": 9,
+    "yes": 5,
+    "maybe": 4,
+    "expected": {
+      "REQ-002_document-id.md": "yes"
+    },
+    "yes_documents": [
+      "DES-002_execution-responsibilities.md",
+      "DES-004_state-machines.md",
+      "DES-005_indexing.md",
+      "DES-010_skill-composition.md",
+      "REQ-002_document-id.md"
+    ]
+  },
+  {
+    "id": "M2",
+    "kind": "alias",
+    "toc_version": 70,
+    "total": 20,
+    "returned": 7,
+    "yes": 3,
+    "maybe": 4,
+    "expected": {
+      "DES-006_search.md": "yes",
+      "DES-010_skill-composition.md": "yes"
+    },
+    "yes_documents": [
+      "ADR-013_search.md",
+      "DES-006_search.md",
+      "DES-010_skill-composition.md"
+    ]
+  }
+]

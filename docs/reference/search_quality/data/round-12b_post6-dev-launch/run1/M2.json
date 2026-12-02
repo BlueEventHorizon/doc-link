@@ -1,0 +1,110 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "文書情報に、検索の関連判断は読み取り専用の検索 AI が行い、script はタスクの語を本文と照合するが文書を絞り込まない、とある。検索 AI に何を見せるかに関わる可能性がある。ただし query-worker・仕様の語は本文に無く、照合の結果は根拠にならない。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 責務と権限",
+          "section_id": "DLID-zex778vtfhtg"
+        },
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "本文に「見せる内容」の語があり（3 文書のみ）、script が検索 AI に見せる内容の組み立て（文書情報・見出し・本文の語の照合結果）を定めている。文書情報の tasks にも query-worker の改訂がある。タスクが求める仕様そのもの。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "文書情報に、検索の検証として本文の語の照合（AC-052）を扱うとある。見せる内容そのものの仕様ではなく間接的な関連。query-worker・見せる内容・仕様の語は本文の照合に無い。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "本文に「見せる内容」と query-worker が 1 件ずつ文書の情報を見る受け渡しの記述がある（4 節）。ただし見せる内容の中身は DES-006 §2 に委ねられており、この文書は受け渡しの形（依頼・結果のファイル）が中心で、決めている仕様そのものではない。「見せる内容を決」は本文に無かった。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、どの設計書が何を担当するかを示すため、見せる内容を決めている設計書を探す入口になりうる。query-worker・「見せる内容」は本文に無く（body_terms_absent）、内容そのものは書かれていない。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "文書検索の要件（FR-006、AC-052）で、タスクの語と本文の照合など、判定する側に与える材料の要件を含むと文書の情報から読める。ただし query-worker・「見せる内容」は本文に無く（body_terms_absent）、見せる内容を決めている仕様そのものかは判断がつかない。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        },
+        {
+          "heading": "AC-052 タスクの語と本文の照合",
+          "section_id": "DLID-cmd4kkw7c34y"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-wmrn6hrbkay0",
+      "reason": "本文に「query-worker」「見せる内容」「見せる内容を決」の語があり、検索 AI に見せる内容（文書情報・見出し・タスクの語と本文の照合の結果）を決めた決定記録である。仕様の本文は REQ-004 FR-006 と DES-006 §2 が定めると書かれており、この文書は決定の経緯と根拠。",
+      "recorded_path": "docs/specs/search/adr/ADR-013_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1.1 コンテキスト",
+          "section_id": "DLID-wb29t0nes10a"
+        },
+        {
+          "heading": "1.2 決定",
+          "section_id": "DLID-zzwg41hnpap8"
+        },
+        {
+          "heading": "1.3 検討した代替案",
+          "section_id": "DLID-309kw24zyeht"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-e009002a",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 70
+}

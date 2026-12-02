@@ -1,0 +1,39 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "本文に heading_path があり（4 件、この語を持つのはこの文書だけ）、doc-db のチャンク結果の heading_path 末尾の DLID から文書・セクションへ対応づける仕様と、コードブロック内の # による食い違いの扱いが書かれている。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 結果の対応づけ",
+          "section_id": "DLID-4w03dr7n3397"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "本文に heading_path は無い。ただし doc-db のチャンクのパスと見出しを文書 ID とセクションへ対応づける要件（FR-025）があり、heading_path の扱いの上位要件に当たる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-025 [doc-db]を使うときの検索結果",
+          "section_id": "DLID-j457th355zzz"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-f24dfb30",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

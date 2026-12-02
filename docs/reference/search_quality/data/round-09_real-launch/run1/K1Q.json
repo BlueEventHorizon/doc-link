@@ -1,0 +1,103 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "「参照情報」という語句は本文に無い（body_terms_absent）。ただし参照の記述（reference description）と参照チェック結果を論理データモデルとして扱う文書であり、近い概念の定義がある可能性がある。「定義」は13文書にある語で手がかりにならない。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "「参照情報」という語句は本文に無い（body_terms_absent）。ただし正式な参照・逆参照・参照検査を扱い、近い概念の定義がある可能性がある。「定義」は13文書にある語で手がかりにならない。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. [正式な参照]と検査根拠",
+          "section_id": "DLID-pnrn5dyy7z05"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "「参照情報」という語句は本文に無い（body_terms_absent）。ただし Markdown の参照（reference link）の解析と位置の規則を扱い、近い概念に触れる可能性がある。「定義」は13文書にある語で手がかりにならない。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. Markdown 参照と位置",
+          "section_id": "DLID-7d2f9n4a3vry"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "「参照情報」という語句は本文に無い（body_terms_absent）。ただし用語集で用語を定義する文書であり、近い用語の定義がある可能性がある。「定義」は13文書にある語で手がかりにならない。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "「参照情報」は本文にある（4件。この語がある文書は1件のみ）。変更検出で参照情報を比較する記述があり、参照エントリの情報要件（7.3）が参照の保持情報を定義している。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 参照エントリ",
+          "section_id": "DLID-r2n99ygsnvcd"
+        },
+        {
+          "heading": "10.2 変更検出処理",
+          "section_id": "DLID-kv0da6ws6th9"
+        },
+        {
+          "heading": "11.2 情報取得・[ToC]更新処理",
+          "section_id": "DLID-eba00rv8bg66"
+        },
+        {
+          "heading": "AC-027 変更種別に応じた情報更新",
+          "section_id": "DLID-p7c5kwmbknz3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "「参照情報」という語句は本文に無い（body_terms_absent）。ただし正式な参照（FR-007）や参照パス修正情報（FR-010）を定義する文書で、近い概念の定義がある可能性がある。「定義」は13文書にある語で手がかりにならない。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-007 [文書 ID]を使用した参照",
+          "section_id": "DLID-p7t2pht6h17a"
+        },
+        {
+          "heading": "FR-010 参照パス修正情報の通知",
+          "section_id": "DLID-ev07yszprm9m"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-9f4a783d",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

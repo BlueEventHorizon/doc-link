@@ -1,0 +1,27 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "本文の照合で DL04 が 4 件あった（唯一の文書）。行は「DL04[参照を検査 check-links]」などで、システム全体フローの図のノードとして使われている。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.1 システム全体フロー",
+          "section_id": "DLID-5e8mpztyp4me"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-24fc2406",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

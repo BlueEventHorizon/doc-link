@@ -1,0 +1,99 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "本文に query-worker の語は無い（body_terms_absent）。ただし文書の情報に、検索 AI を含む実行主体ごとの責務と、AI が受け取る情報の範囲の規定があり、検索 AI に何を見せるかに間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 責務と権限",
+          "section_id": "DLID-zex778vtfhtg"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索 AI の worker（query-worker 相当）が文書を 1 件ずつ読み、script がタイトル・目的・概要・作業・キーワード・見出しだけを見せるという設計を持つ。文書の情報に基づく。本文に query-worker の語は無い（body_terms_absent）。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "本文に query-worker があり（9 件、2 文書のみ）、責務の表、query-docs のシーケンス、Agent との受け渡しの節で、query-worker の役割と SKILL が渡す内容（検索のタスクと観点に整えて渡す）を定めている。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 構成",
+          "section_id": "DLID-154xfxg7rkzy"
+        },
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        },
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "本文に query-worker は 1 件だけあり、未確認事項の記述（AI の起動は確かめていない）で、見せる内容を決める記述ではない。ただし検索の結果の対応づけと検索結果の契約を持ち、検索 AI の出力と関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "12. 未決事項と未確認",
+          "section_id": "DLID-qjv0z5ns32e2"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "本文に query-worker の語は無い（body_terms_absent）。文書検索フロー（3.2）と用語集（4）は検索 AI の用語や検索の全体像を含むため、間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.2 文書検索フロー",
+          "section_id": "DLID-eeaqehrykrje"
+        },
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "本文に query-worker の語は無い（body_terms_absent）。検索の要件（FR-006、取りこぼし回避を優先する検索と結果の項目）を定めており、検索 AI に何を見せるかの上位の要件として間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-185548c9",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

@@ -1,24 +1,24 @@
 {
-  "applied_hash": "6647ced26a8521d5299967f791c73d93133236329fc80a56510dbd655ff09f50",
-  "content_hash": "80856e58a77df0b3c29324814afb6bca92837d1bc82a64a7854ad6b516fb12d6",
+  "applied_hash": "06f401decc6f92525a672e8c13cfa7754acc7b2593063cf3a708ba243931f954",
+  "content_hash": "06f401decc6f92525a672e8c13cfa7754acc7b2593063cf3a708ba243931f954",
   "doc_link_id": "DLID-xmg0jcmep2h2",
   "keywords": [
-    "design verification",
+    "verification",
     "test norms",
-    "state transition",
+    "requirement traceability",
+    "acceptance criteria",
     "check-impact",
     "check-links",
-    "requirement mapping",
-    "acceptance criteria",
-    "cross-cutting scenario",
+    "state transition table",
+    "cross-cutting scenarios",
     "detail file",
-    "unit tests"
+    "backend switch"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-009_verification.md",
-  "purpose": "Defines how the design is verified: test principles for state machines, check-impact and check-links, detail-file tests, requirement-to-design mapping, and cross-cutting scenarios.",
+  "purpose": "Design-level verification spec: test principles, mapping from requirements to designs and acceptance checks, and cross-cutting scenarios for doc-link state machines and checks.",
   "references": [
     {
       "check": {
@@ -28,7 +28,7 @@
       },
       "kind": "document",
       "position": 7,
-      "recorded_content_hash": "3a9861334737",
+      "recorded_content_hash": "67a1d78590f0",
       "recorded_path": "DES-002_execution-responsibilities.md",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -42,7 +42,7 @@
       },
       "kind": "document",
       "position": 6,
-      "recorded_content_hash": "aebbc925440f",
+      "recorded_content_hash": "a44ff906a48e",
       "recorded_path": "DES-003_data-model.md",
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
@@ -56,7 +56,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "d3b39867775c",
+      "recorded_content_hash": "fbeaee0fc08b",
       "recorded_path": "DES-004_state-machines.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -70,7 +70,7 @@
       },
       "kind": "document",
       "position": 1,
-      "recorded_content_hash": "189c8ffcc88b",
+      "recorded_content_hash": "743315289d36",
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -84,7 +84,7 @@
       },
       "kind": "document",
       "position": 4,
-      "recorded_content_hash": "10973b6b4341",
+      "recorded_content_hash": "fd6b9a06246b",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -126,7 +126,7 @@
       },
       "kind": "document",
       "position": 5,
-      "recorded_content_hash": "e6cd2ff8b7ec",
+      "recorded_content_hash": "e6faaf07a80d",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -140,7 +140,7 @@
       },
       "kind": "document",
       "position": 8,
-      "recorded_content_hash": "4a533053fc58",
+      "recorded_content_hash": "d6d1d71475f2",
       "recorded_path": "DES-011_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -349,7 +349,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 32,
+      "position": 33,
       "recorded_content_hash": "dfb119ed393a",
       "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw",
       "source_section_id": null,
@@ -364,7 +364,7 @@
       },
       "kind": "section",
       "position": 24,
-      "recorded_content_hash": "84ce6a28500d",
+      "recorded_content_hash": "703368d890ba",
       "recorded_path": "../requirement/REQ-004_search.md#ac-019-検索前のtoc再構築確認-dlid-36g5pqvaxrh9",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -378,7 +378,21 @@
       },
       "kind": "section",
       "position": 25,
-      "recorded_content_hash": "5b1ed8d54266",
+      "recorded_content_hash": "a3b1403626c2",
+      "recorded_path": "../requirement/REQ-004_search.md#ac-052-タスクの語と本文の照合-dlid-cmd4kkw7c34y",
+      "source_section_id": null,
+      "target_doc_id": "DLID-h96208rqr773",
+      "target_section_id": "DLID-cmd4kkw7c34y"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-004_search.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 26,
+      "recorded_content_hash": "29ee4390fc79",
       "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -391,7 +405,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 26,
+      "position": 27,
       "recorded_content_hash": "67d4937046c6",
       "recorded_path": "../requirement/REQ-005_references.md#ac-003-参照パス不一致の検出-dlid-4wyyhbdg1we0",
       "source_section_id": null,
@@ -405,7 +419,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 27,
+      "position": 28,
       "recorded_content_hash": "744dbd0f14bc",
       "recorded_path": "../requirement/REQ-005_references.md#ac-006-変更影響候補の列挙-dlid-n874z4gfzc0v",
       "source_section_id": null,
@@ -419,7 +433,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 28,
+      "position": 29,
       "recorded_content_hash": "d2b830d42495",
       "recorded_path": "../requirement/REQ-005_references.md#ac-032-title-に書く値の提示-dlid-nc6z2c2w5wx3",
       "source_section_id": null,
@@ -433,7 +447,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 29,
+      "position": 30,
       "recorded_content_hash": "18e6e981cdbb",
       "recorded_path": "../requirement/REQ-005_references.md#ac-033-書き直しの確認-dlid-p2nyvmexdjg3",
       "source_section_id": null,
@@ -447,7 +461,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 30,
+      "position": 31,
       "recorded_content_hash": "6af5f019bff6",
       "recorded_path": "../requirement/REQ-005_references.md#fr-013-変更影響候補の特定-dlid-cnw6h5pzv3wz",
       "source_section_id": null,
@@ -461,7 +475,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 31,
+      "position": 32,
       "recorded_content_hash": "0cbc9091ee0f",
       "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
       "source_section_id": null,
@@ -475,7 +489,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 33,
+      "position": 34,
       "recorded_content_hash": "2351b357da12",
       "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x",
       "source_section_id": null,
@@ -489,7 +503,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 34,
+      "position": 35,
       "recorded_content_hash": "275305521655",
       "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
       "source_section_id": null,
@@ -503,7 +517,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 35,
+      "position": 36,
       "recorded_content_hash": "dcfc996365ae",
       "recorded_path": "../requirement/REQ-005_references.md#ac-034-検査の結果の件数と明細ファイル-dlid-gm124n5abz9h",
       "source_section_id": null,
@@ -517,7 +531,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 36,
+      "position": 37,
       "recorded_content_hash": "fc3411739362",
       "recorded_path": "../requirement/REQ-005_references.md#ac-035-対象文書の中の移動先の提示-dlid-gk7ss8dm7q0w",
       "source_section_id": null,
@@ -532,7 +546,7 @@
       },
       "kind": "document",
       "position": 9,
-      "recorded_content_hash": "3a6cc3bcee23",
+      "recorded_content_hash": "04627354b665",
       "recorded_path": "../requirement/REQ-006_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
@@ -540,18 +554,6 @@
     }
   ],
   "sections": [
-    {
-      "content_hash": "3cadf9dbb8649865e26c481d71369fa18c87300d1fa51afc4f04ba8ba8612a38",
-      "heading": "DES-009 要件対応と設計検証",
-      "position": 0,
-      "section_id": "DLID-7e6sqa5ehfep"
-    },
-    {
-      "content_hash": "56941fecf901a84215bf6f2bfdd5e22202e96262b490c922084fd6ab63af430d",
-      "heading": "2. 要件から設計・受け入れ検証への対応",
-      "position": 2,
-      "section_id": "DLID-m4ccp38zt37g"
-    },
     {
       "content_hash": "58fc058c459b84fc35f1868dcbcd2e9099389a60affd75f6f0220ae4c777ce95",
       "heading": "1. テストの規範",
@@ -563,25 +565,41 @@
       "heading": "3. 横断シナリオ",
       "position": 3,
       "section_id": "DLID-7ppw4fp92v08"
+    },
+    {
+      "content_hash": "891aaf201ea2d860148968c29933df87c8e2858ca8088c567c68599c0a6cb7f2",
+      "heading": "2. 要件から設計・受け入れ検証への対応",
+      "position": 2,
+      "section_id": "DLID-m4ccp38zt37g"
+    },
+    {
+      "content_hash": "fd8014220258912fa6c7fcf5af34862398b8132985e10eafa03e7b2e7c958746",
+      "heading": "DES-009 要件対応と設計検証",
+      "position": 0,
+      "section_id": "DLID-7e6sqa5ehfep"
     }
   ],
   "summary": [
-    "Test norms: DES-004 transition table is the sole allowed transition list; guard failures and unlisted events are rejected",
-    "Missing reference targets do not block candidate confirmation and are recorded as absent",
-    "check-impact test items: read-only, hash comparison, no notification chaining, repeated return until record rewrite",
-    "check-links test items: DLID titles, recorded-word form, moved targets, duplicates",
-    "Checks and pre-search: stdout holds counts only, full details in a detail file, failure when unwritable",
-    "Unit tests for deterministic processing such as target expansion, parsing, ID handling, hashes, and validation",
-    "Mapping table from requirements to main design documents and verification points",
-    "Cross-cutting scenarios: first build, move, content change, failure, multiple keys, out-of-scope references, later references"
+    "Test norms: every transition-table row of the state machines is tested, including rejected guards and unlisted events leaving the confirmed ToC unchanged",
+    "Missing reference targets are recorded as absent and do not block candidate confirmation",
+    "check-impact test cases: read-only, hash mismatch or missing record returns references, no notification chains or loops",
+    "check-links test cases: DLID in link title, recorded-hash word form, moved targets, duplicates",
+    "Inspection and pre-search check output: counts on stdout, full details in a detail file, failure as error",
+    "Deterministic non-state processing gets separate unit tests (parsing, ID handling, path resolution, validation)",
+    "Requirement-to-design-to-verification mapping table covering FR, NFR and AC items",
+    "Search verification includes task-term matching against document bodies (AC-052)",
+    "Backend switch verification: auto, forced switch, doc-db reconnection, failure reporting",
+    "Seven cross-cutting scenarios: initial build, move, content change, failure, multiple keys, out-of-scope references, later references"
   ],
   "tasks": [
-    "Writing tests for state machines and deterministic processing",
-    "Verifying design coverage against requirements",
-    "Writing acceptance tests for check-impact and check-links",
-    "Reviewing test plans",
-    "Designing cross-cutting scenario tests",
-    "Tracing a requirement to its design and verification"
+    "Designing or writing tests for state machine transitions",
+    "Writing tests for check-impact and check-links",
+    "Verifying that a requirement is covered by design and acceptance checks",
+    "Reviewing design against requirements for traceability",
+    "Testing search and task-term body matching",
+    "Testing backend switch behavior",
+    "Designing end-to-end scenario tests",
+    "Testing inspection output and detail files"
   ],
   "title": "DES-009 要件対応と設計検証"
 }

@@ -1,10 +1,10 @@
 {
-  "applied_hash": "62a87ed2554407c81fa8b677af3b1fbfce6550ee4d7c70a843b62fe9d38e0057",
-  "content_hash": "8c2f79e8daaaa71535a3cd548a162df75742608e67e7520644b181059427f936",
+  "applied_hash": "e6faaf07a80dddee1037c8af9c9fe90022995bbe664b87eb0aef43a0da857d6b",
+  "content_hash": "e6faaf07a80dddee1037c8af9c9fe90022995bbe664b87eb0aef43a0da857d6b",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
-    "SKILL",
-    "custom agent",
+    "SKILL composition",
+    "custom Agent",
     "toc-updater",
     "query-worker",
     "index-docs",
@@ -18,7 +18,7 @@
     "result": "success"
   },
   "path": "docs/specs/design/DES-010_skill-composition.md",
-  "purpose": "Design of the 8 doc-link SKILLs and 2 custom agents: responsibilities, use cases, per-SKILL sequences, the operating flow, and the agent data exchange contract.",
+  "purpose": "Design document defining the composition of doc-link Skills and custom Agents, each Skill responsibility, use cases, per-Skill sequences, the operating flow, and the data exchange with Agents.",
   "references": [
     {
       "check": {
@@ -42,7 +42,7 @@
       },
       "kind": "section",
       "position": 10,
-      "recorded_content_hash": "02a83129fff4",
+      "recorded_content_hash": "313915a7187c",
       "recorded_path": "DES-002_execution-responsibilities.md#3-skill-と-script-の接続規則-dlid-gjwba2n3mq4v",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -56,7 +56,7 @@
       },
       "kind": "section",
       "position": 32,
-      "recorded_content_hash": "e747eae76afc",
+      "recorded_content_hash": "80164ec0350a",
       "recorded_path": "DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -70,7 +70,7 @@
       },
       "kind": "section",
       "position": 21,
-      "recorded_content_hash": "91ae910ea5fe",
+      "recorded_content_hash": "b4acd74a8f14",
       "recorded_path": "DES-004_state-machines.md#3-toc構築再構築の実行-dlid-kz06g0w7tsvs",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -84,7 +84,7 @@
       },
       "kind": "section",
       "position": 22,
-      "recorded_content_hash": "5d6774d493ed",
+      "recorded_content_hash": "295010756de7",
       "recorded_path": "DES-004_state-machines.md#5-dlid-付与操作の実行-dlid-evgp45p8prf7",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -140,7 +140,7 @@
       },
       "kind": "section",
       "position": 18,
-      "recorded_content_hash": "66dfc8d142d0",
+      "recorded_content_hash": "07d50bf40a6a",
       "recorded_path": "DES-005_indexing.md#4-必要情報の取得と候補確定-dlid-dfsegbf7p2q9",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -168,7 +168,7 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_content_hash": "9c1137e525bf",
+      "recorded_content_hash": "68722dd07096",
       "recorded_path": "DES-006_search.md#2-検索結果の契約-dlid-p07g3hc4e4xd",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -196,7 +196,7 @@
       },
       "kind": "section",
       "position": 23,
-      "recorded_content_hash": "d132e95cb3bd",
+      "recorded_content_hash": "0b1aa3827352",
       "recorded_path": "DES-006_search.md#1-検索前の判定-dlid-ksmh21dbz9zv",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -294,7 +294,7 @@
       },
       "kind": "section",
       "position": 27,
-      "recorded_content_hash": "7dbed611aec4",
+      "recorded_content_hash": "23abf8c577f2",
       "recorded_path": "DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -350,7 +350,7 @@
       },
       "kind": "section",
       "position": 52,
-      "recorded_content_hash": "8e2a3ffce7fd",
+      "recorded_content_hash": "62320b5e9c61",
       "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -518,7 +518,7 @@
       },
       "kind": "section",
       "position": 39,
-      "recorded_content_hash": "47be50aa7f05",
+      "recorded_content_hash": "a1933c3964a7",
       "recorded_path": "../requirement/REQ-003_toc.md#fr-005-文書情報の生成-dlid-65nf6n2jax82",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -616,7 +616,7 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_content_hash": "a08a148593ee",
+      "recorded_content_hash": "62e6dda79d8c",
       "recorded_path": "../requirement/REQ-004_search.md#12-文書検索-dlid-r6j09pswcpzg",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -630,7 +630,7 @@
       },
       "kind": "section",
       "position": 42,
-      "recorded_content_hash": "5b1ed8d54266",
+      "recorded_content_hash": "29ee4390fc79",
       "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -756,7 +756,7 @@
       },
       "kind": "document",
       "position": 26,
-      "recorded_content_hash": "75495766ea7c",
+      "recorded_content_hash": "04627354b665",
       "recorded_path": "../requirement/REQ-006_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
@@ -764,12 +764,6 @@
     }
   ],
   "sections": [
-    {
-      "content_hash": "0a759647d76467c370afbf7fb4326f4d7dfbd96add01d0fc921d3bcc3423db96",
-      "heading": "1. 構成",
-      "position": 1,
-      "section_id": "DLID-154xfxg7rkzy"
-    },
     {
       "content_hash": "1163ed673db60a67e3137f015ad55eeb880cd024502c374fa31737256c67eb37",
       "heading": "3.10 config-backend",
@@ -781,12 +775,6 @@
       "heading": "3.4 check-dlid",
       "position": 9,
       "section_id": "DLID-sxtd5pf1atkb"
-    },
-    {
-      "content_hash": "186377411cd2af1a720602d1d5300f63978aec6976addac222e537f9652d203e",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
     },
     {
       "content_hash": "2a340a63448037029dde17d073be55239c608bd9e848e95709c35e12025562e7",
@@ -823,6 +811,12 @@
       "heading": "2. ユースケース",
       "position": 4,
       "section_id": "DLID-6tfvncts0q8x"
+    },
+    {
+      "content_hash": "662e0179148cf51851e519469675d2bf3771aa06e77c6daeef325802c8f76a47",
+      "heading": "1. 構成",
+      "position": 1,
+      "section_id": "DLID-154xfxg7rkzy"
     },
     {
       "content_hash": "6d036267748763d84fca3f32fc2b3f9cc9250e0d81817dfbca2b33f924cecd6e",
@@ -865,25 +859,35 @@
       "heading": "3.7 check-impact",
       "position": 12,
       "section_id": "DLID-1nny3y551m4v"
+    },
+    {
+      "content_hash": "e798d2165f8bf601d041ccfdc1e44bd8f213566b0898d88fdb3d5ad930a1d037",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
     }
   ],
   "summary": [
-    "Composition table of 8 SKILLs (embed-dlid, index-docs, query-docs, resolve-dlid, check-*) with write scope and requirement mapping",
-    "Custom agents toc-updater (info generation) and query-worker (search) with responsibilities and callers",
-    "Responsibilities of operation and query SKILLs, including search backend branching between doc-db and ToC",
-    "Check SKILLs: what each detects, how findings are handled, and the check-impact result contract",
-    "Use case diagram for users, the project management AI, and caller skills",
-    "Per-SKILL sequence diagrams for embed-dlid, index-docs, query-docs, check-dlid, check-links, check-toc, check-impact, resolve-dlid",
-    "Operating flow common to introduction and later changes, starting from check-dlid and ending at check-impact",
-    "Agent data exchange: identifiers, request and result contents, error values, script validation, deletion timing"
+    "Table of nine Skills with their write behavior to target documents and managed state, and the two custom Agents toc-updater and query-worker",
+    "Responsibilities of operation and query Skills: embed-dlid, index-docs, query-docs, resolve-dlid, config-backend",
+    "Responsibilities of inspection Skills check-dlid, check-links, check-toc and check-impact, and how findings are handled",
+    "Use case diagram for users, the project management AI and caller skills",
+    "Sequence diagrams for each Skill, including the search backend decision and rebuild choice",
+    "The overall operating flow from DLID check through embedding, link check, index build and impact check",
+    "check-impact returns changed documents with direct referrers and instructs the project management AI how to confirm and rewrite title hashes",
+    "Procedure for writing references using resolve-dlid and content hashes",
+    "Data exchange with custom Agents via identifiers, request and result files under .temp/doc-link/<skill>/",
+    "Query-worker answers and toc-updater results with the script checks and error values"
   ],
   "tasks": [
-    "Designing or changing SKILL composition",
-    "Implementing a doc-link SKILL.md or its scripts",
-    "Implementing or changing the toc-updater or query-worker agents",
-    "Deciding which SKILL writes to documents or management state",
-    "Designing the operating order of check and index SKILLs",
-    "Reviewing SKILL sequences against requirements"
+    "Implementing or editing a doc-link SKILL.md",
+    "Implementing or editing toc-updater or query-worker agents",
+    "Deciding which Skill may write to documents or managed state",
+    "Designing the inspection Skills and their findings",
+    "Implementing the index-docs build flow",
+    "Implementing query-docs search flow and rebuild choice",
+    "Writing reference links with content hash titles",
+    "Implementing the Agent request and result exchange"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

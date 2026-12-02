@@ -78,6 +78,33 @@ class AgentMdTest(unittest.TestCase):
         self.assertIn("関連するかどうか迷う文書は、`maybe` とする", self.body)
         self.assertIn("明らかに無関係な文書だけを、`no` とする", self.body)
 
+    def test_uses_the_result_of_matching_task_terms_against_the_body(self):
+        # 本文の語の照合の結果を、判断の材料にする（DES-006 §2）。語が無いことは、連想で選ばない根拠にする
+        for needle in (
+            "`body_terms`",
+            "`body_terms_absent`",
+            "`body_terms_nowhere`",
+            "`quoted_terms`",
+            "その語句そのものを探している",
+            "意味が近くても `yes` にしない",
+            "カタカナの語",
+            "漢字の語",
+            "ふつうの語が本文に無いことを、文書を選ばない根拠にしない",
+            "`sections` と `lines` が空になっている",
+            "囲まれた語句",
+            "この語が無いことを、文書を選ばない根拠にしない",
+            "`documents_with_term`",
+            "`documents_total`",
+            "`body_checked`",
+            "その語が本文に書かれている",
+            "その語が本文に書かれていない",
+            "語の名前からの連想",
+            "文書を見分ける手がかりにならない",
+            "照合の結果に無いことを、あったように書かない",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.body)
+
     def test_answers_with_three_words_and_no_scores(self):
         # 関連の強弱は、閉じた 3 つの語。点数・数・真偽値は書かせない
         for needle in (

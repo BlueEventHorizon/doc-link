@@ -1,20 +1,20 @@
 {
-  "applied_hash": "a4fd04123d82a79dc96ddc26e5d7241fbb0c1f9f49848fb738f782d88b560f94",
-  "content_hash": "8a5c97df770d95080c07072fc00756f86910e0e461962198e609a42f365a1df7",
+  "applied_hash": "c72c4de44041d4c39625f49fbd86f34ba32bf7c5c7cfb1fe794b2a9ec4fef10c",
+  "content_hash": "c72c4de44041d4c39625f49fbd86f34ba32bf7c5c7cfb1fe794b2a9ec4fef10c",
   "doc_link_id": "DLID-zvepba87h7zk",
   "keywords": [
     "design documents",
-    "DES-001",
-    "DES-011",
-    "index",
     "doc-link",
-    "source of truth"
+    "DES-001",
+    "document structure",
+    "requirements precedence",
+    "design index"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/README.md",
-  "purpose": "Entry index of the doc-link design documents DES-001 to DES-011, stating what each covers and that requirements prevail over design.",
+  "purpose": "Index of the doc-link design documents DES-001 to DES-011, stating the content each one is responsible for and that requirements take precedence over design.",
   "references": [
     {
       "check": {
@@ -24,7 +24,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "1468229e4b8e",
+      "recorded_content_hash": "4a7657109ab6",
       "recorded_path": "DES-001_system-overview.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3da82gspdp44",
@@ -38,7 +38,7 @@
       },
       "kind": "document",
       "position": 1,
-      "recorded_content_hash": "3a9861334737",
+      "recorded_content_hash": "67a1d78590f0",
       "recorded_path": "DES-002_execution-responsibilities.md",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -52,7 +52,7 @@
       },
       "kind": "document",
       "position": 2,
-      "recorded_content_hash": "aebbc925440f",
+      "recorded_content_hash": "a44ff906a48e",
       "recorded_path": "DES-003_data-model.md",
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
@@ -66,7 +66,7 @@
       },
       "kind": "document",
       "position": 3,
-      "recorded_content_hash": "d3b39867775c",
+      "recorded_content_hash": "fbeaee0fc08b",
       "recorded_path": "DES-004_state-machines.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -80,7 +80,7 @@
       },
       "kind": "document",
       "position": 4,
-      "recorded_content_hash": "189c8ffcc88b",
+      "recorded_content_hash": "743315289d36",
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -94,7 +94,7 @@
       },
       "kind": "document",
       "position": 5,
-      "recorded_content_hash": "10973b6b4341",
+      "recorded_content_hash": "fd6b9a06246b",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -136,7 +136,7 @@
       },
       "kind": "document",
       "position": 8,
-      "recorded_content_hash": "d35ff8247ac2",
+      "recorded_content_hash": "06f401decc6f",
       "recorded_path": "DES-009_verification.md",
       "source_section_id": null,
       "target_doc_id": "DLID-xmg0jcmep2h2",
@@ -150,7 +150,7 @@
       },
       "kind": "document",
       "position": 9,
-      "recorded_content_hash": "e6cd2ff8b7ec",
+      "recorded_content_hash": "e6faaf07a80d",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -164,7 +164,7 @@
       },
       "kind": "document",
       "position": 10,
-      "recorded_content_hash": "4a533053fc58",
+      "recorded_content_hash": "d6d1d71475f2",
       "recorded_path": "DES-011_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -173,23 +173,27 @@
   ],
   "sections": [
     {
-      "content_hash": "07f4d8dc63221fc89898cd52ce10ff3dc0170b3e9082d1f6bcc94a9076d7c0a1",
+      "content_hash": "6aa00977400b097e316778f14ee7d97fa535cb4eef631af6b4ef241e9cb04a14",
       "heading": "doc-link 設計書の構成",
       "position": 0,
       "section_id": "DLID-2f3q114x45q6"
     }
   ],
   "summary": [
-    "Requirements are the source of truth for behavior and constraints; designs for subjects, information, states, processing",
-    "Design must not override requirements when they conflict",
-    "Table mapping DES-001 through DES-011 to their responsibilities",
-    "Diagrams are for understanding; DES-004 transition table is normative",
-    "Process details live in one document and are not duplicated in the overall design"
+    "States that requirements are the source of behavior and constraints and designs the source of how they are realized",
+    "Rule that design alone must not override requirements when they conflict",
+    "Table mapping each design document DES-001 to DES-011 to its responsibility",
+    "DES-001 covers system boundary, main operations and common invariants",
+    "DES-002 and DES-003 cover actor responsibilities and the data model",
+    "DES-004 to DES-007 cover state machines, ToC build, search and references",
+    "DES-008 to DES-011 cover content rules, verification, Skill composition and backend switching",
+    "Diagrams are explanatory and the transition table in DES-004 is normative"
   ],
   "tasks": [
     "Finding which design document covers a topic",
     "Starting design or implementation work on doc-link",
-    "Adding a new design document"
+    "Adding a new design document and updating the index",
+    "Resolving conflicts between requirements and design"
   ],
   "title": "doc-link 設計書の構成"
 }

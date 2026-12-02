@@ -1,0 +1,126 @@
+{
+  "applied_hash": "b7185f248e713cf99e9a9a2b343fcbc770630057c3f34adb28e96e0254f439f5",
+  "content_hash": "b7185f248e713cf99e9a9a2b343fcbc770630057c3f34adb28e96e0254f439f5",
+  "doc_link_id": "DLID-wmrn6hrbkay0",
+  "keywords": [
+    "body term matching",
+    "search AI",
+    "ToC search",
+    "no filtering",
+    "quoted phrase",
+    "hiragana phrase",
+    "false negative",
+    "yes maybe judgment",
+    "REQ-004 FR-006",
+    "DES-006"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/search/adr/ADR-013_search.md",
+  "purpose": "Records the decision to match search-task terms against document bodies by script and give the result to the search AI as evidence, not a filter, with rationale and rejected alternatives.",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/rules/doc-link_implementation_rules.md",
+        "result": "match",
+        "scope": "docs/rules"
+      },
+      "kind": "document",
+      "position": 2,
+      "recorded_content_hash": "de3932695d2c",
+      "recorded_path": "../../../rules/doc-link_implementation_rules.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-tq1tc0r4nnpn",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-006_search.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 1,
+      "recorded_content_hash": "fd6b9a06246b",
+      "recorded_path": "../../design/DES-006_search.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-nnbgpzkkm5vq",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-004_search.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "document",
+      "position": 0,
+      "recorded_content_hash": "d3d87fec53c1",
+      "recorded_path": "../../requirement/REQ-004_search.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-h96208rqr773",
+      "target_section_id": null
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "187aa19498eae4d867f5ee5e0b51aa27c49df857bdbc7ed34a9c29dab8342ffd",
+      "heading": "1.2 決定",
+      "position": 3,
+      "section_id": "DLID-zzwg41hnpap8"
+    },
+    {
+      "content_hash": "26d0b9ab982823e99f761ac9d586905332217a322dd2491d8df1c5cba6daf55f",
+      "heading": "1.1 コンテキスト",
+      "position": 2,
+      "section_id": "DLID-wb29t0nes10a"
+    },
+    {
+      "content_hash": "5facae028d1903992d83ebe4a1e6e53a6df601b84dd6aa6d270ece1fc4979a8f",
+      "heading": "ADR-013 search の決定記録",
+      "position": 0,
+      "section_id": "DLID-3hna1zdysy89"
+    },
+    {
+      "content_hash": "773b094c82d1ff66274cb7fb22d28c872d301fe29036566b0d5db15d28e934f4",
+      "heading": "1.3 検討した代替案",
+      "position": 4,
+      "section_id": "DLID-309kw24zyeht"
+    },
+    {
+      "content_hash": "e0492ace446c23198e0329ec1b3d443e6b2fa9140ebd83c9b7431e0bd5182503",
+      "heading": "1. タスクの語を本文と照合し、結果を検索 AI の判断の材料にする（絞り込みには使わない）",
+      "position": 1,
+      "section_id": "DLID-bd32wh1wd0jd"
+    },
+    {
+      "content_hash": "e60b59a960232d1f69ed773837bc8d3271176c6f04c209eba71f66696ea4c36f",
+      "heading": "1.4 影響",
+      "position": 5,
+      "section_id": "DLID-cqr10wtddhg6"
+    }
+  ],
+  "summary": [
+    "Context: the search AI saw only document info and headings, so terms found only in bodies caused missed documents and false yes judgments",
+    "Decision: a script deterministically matches task terms against all document bodies and shows results as judgment material without filtering documents",
+    "Quoted phrases are treated as exact-phrase searches; unquoted phrases are not",
+    "Hiragana-linked phrases (kanji/katakana/alphanumeric chunk plus short hiragana) are matched only if they appear verbatim in some body, and are not exact-phrase searches",
+    "Measurement evidence: correct documents returned as yes for body-only term searches, and yes limited to documents containing the term",
+    "Rejected alternatives: filtering by match, AI opening documents itself, morphological analysis, quoted-only hiragana matching, longer okurigana cuts, showing all candidates, enriching document info",
+    "Each rejected alternative carries a premise that must still hold for the rejection to stand",
+    "Impact: search requests grow by about 21 percent on average; effects on time, tokens, and larger ToCs are unmeasured",
+    "Impact: task writers must quote terms to search them as exact phrases; semantic searches still return many documents",
+    "Known uncertainties: maybe judgments for some correct documents, such as requirement documents lacking the subject term"
+  ],
+  "tasks": [
+    "Changing how search matches task terms against document bodies",
+    "Designing or revising what the search AI is shown in a ToC search",
+    "Evaluating whether to filter search candidates by body-match results",
+    "Reviewing handling of quoted and hiragana-linked phrases in search tasks",
+    "Proposing alternatives to body matching such as morphological analysis or letting the AI read documents",
+    "Writing search tasks that need exact-phrase matching",
+    "Assessing search request size and quality impact"
+  ],
+  "title": "ADR-013 search の決定記録"
+}

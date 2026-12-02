@@ -1,0 +1,75 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い（body_terms_absent）。ただし文書の情報に、Skill と script の接続規則（実行の引き継ぎ、自己申告の成功を認めない）があり、値を人手や AI が写し直さず script 間で受け渡す仕組みとして間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. Skill と script の接続規則",
+          "section_id": "DLID-gjwba2n3mq4v"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "引用された語句「書き写しの誤り」が本文にある（body_terms、1 件）。検索 AI が文書を名前・ID・番号で書き写さず、script が位置を持つことで書き写しの誤りを防ぐ仕組みを述べている。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い（body_terms_absent）。ただし文書の情報に、カスタム Agent との受け渡しの契約（識別子・依頼・結果の受け渡し）があり、Agent に値を写させない仕組みとして間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "引用された語句「書き写しの誤り」が本文にある（body_terms、1 件）。対象指定ファイルを使い、AI が保存済みの指定を引数へ書き写さないようにして、書き写しの誤りを防ぐ仕組みを述べている。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "引用された語句「書き写しの誤り」は本文に無い（body_terms_absent）。ただし文書の情報に、title に書く値（内容ハッシュ・DLID）や参照パス修正情報を doc-link が提示する要件があり、値の手書きによる誤りを避ける仕組みとして間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "AC-032 title に書く値の提示",
+          "section_id": "DLID-nc6z2c2w5wx3"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-6466a333",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

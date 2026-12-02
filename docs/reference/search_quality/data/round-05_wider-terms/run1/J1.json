@@ -1,0 +1,35 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "タスクの語「サンドボックス」が本文に 11 件あり、この語があるのは 19 文書中この文書だけ。サンドボックスの下で doc-db を起動・使用したときの失敗と、サンドボックスの外で起動する注意、未確認の制限環境の扱いが書かれている。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2.2 [doc-db]への接続と起動",
+          "section_id": "DLID-c065g6m6p3zk"
+        },
+        {
+          "heading": "10. 導入・起動・OpenAI の認証情報",
+          "section_id": "DLID-qw5hyw9agt2s"
+        },
+        {
+          "heading": "12. 未決事項と未確認",
+          "section_id": "DLID-qjv0z5ns32e2"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-1fcf6108",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

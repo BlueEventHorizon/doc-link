@@ -1,0 +1,87 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "heading_path は本文に無い（body_terms_absent）。ただし文書情報にセクション項目と見出し末尾の DLID によるセクション識別の記述があり、見出しの扱いとして周辺的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 情報と識別子",
+          "section_id": "DLID-m8vs7s3gahbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "heading_path は本文に無い（body_terms_absent）。ただしセクション単位の変更（追加・削除・移動・改名）とセクション ID の発行を扱い、見出しの扱いとして周辺的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. 変更集合の確定",
+          "section_id": "DLID-ext9ze054hbx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "heading_path は本文に無い（body_terms_absent）。ただし検索の回答での見出しの引き当て（正規化した完全一致または一意な前方一致）と重複見出しの区別、セクションの DLID の解決を扱い、見出しの扱いとして周辺的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "heading_path は本文に無い（body_terms_absent）。ただし見出しの解析（セクション抽出・見出しアンカー生成）を規則として扱い、見出しの扱いとして周辺的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. Markdown 参照と位置",
+          "section_id": "DLID-7d2f9n4a3vry"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "本文に heading_path があり、doc-db のチャンク結果の heading_path から末尾のDLIDを取り出して文書とセクションへ対応づける仕様と、食い違いの扱いが書かれている。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 結果の対応づけ",
+          "section_id": "DLID-4w03dr7n3397"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "heading_path の語は本文に無い。ただし文書情報に、doc-db の検索結果のチャンクのパスと見出しを文書 ID とセクションへ対応づける要件（FR-025）があり、heading_path を扱う箇所の要件として関連しうる。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-025 [doc-db]を使うときの検索結果",
+          "section_id": "DLID-j457th355zzz"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-a5f0bab1",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 71
+}

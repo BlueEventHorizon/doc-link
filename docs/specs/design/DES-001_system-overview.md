@@ -86,13 +86,13 @@ sequenceDiagram
 
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
-[des-002]: DES-002_execution-responsibilities.md "faeedbfb429a DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "62a87ed25544 DLID-7e90gq3sdncc"
+[des-002]: DES-002_execution-responsibilities.md "67a1d78590f0 DLID-anz9vack2xzt"
+[des-010]: DES-010_skill-composition.md "e6faaf07a80d DLID-7e90gq3sdncc"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-007]: DES-007_references-impact.md "27c0b9daf7fd DLID-pr3jp4hzb8js"
 [des-005]: DES-005_indexing.md "743315289d36 DLID-dgphqw70rkpz"
 [des-003]: DES-003_data-model.md "a44ff906a48e DLID-yqqrwtycr379"
-[des-006]: DES-006_search.md "717e2591d2cd DLID-nnbgpzkkm5vq"
+[des-006]: DES-006_search.md "fd6b9a06246b DLID-nnbgpzkkm5vq"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "23abf8c577f2 DLID-1m0mz21ac6eg"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル-dlid-mrgdxghyajjc "952bb6dac99c DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt "8c1f490d215e DLID-ftcbyr80cezt"

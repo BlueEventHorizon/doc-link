@@ -1,0 +1,27 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-35fhyrzd02he",
+      "reason": "本文の照合で CLAUDE_SESSION_ID が 1 件あった。一時ファイルのパス（.temp/<plugin>/<skill>/<name>_${CLAUDE_SESSION_ID}.md）の一部として使われており、この語を使う箇所の規則を述べる節にある。",
+      "recorded_path": "docs/rules/plugin_implementation_guidelines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "一時ファイルは `.temp/<plugin>/<skill>/` に `Write` ツールで書く [CRITICAL]",
+          "section_id": "DLID-jej8f9m3vz0h"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-8b4db57a",
+  "startup": null,
+  "toc_key": "rules",
+  "toc_version": 4
+}

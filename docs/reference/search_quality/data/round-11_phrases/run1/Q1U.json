@@ -1,0 +1,209 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。ただし文書の情報に、DLID の書き込み境界・参照の検査・共通不変条件があり、DLID の転記ミスを防ぐ仕組みと間接的に関わる可能性があるため、取りこぼさないために maybe とする。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。文書の情報に、AI の入力と検証の境界、script による機械的な処理、Skill と script の接続規則があり、AI が値を書き写す誤りを防ぐ仕組みと間接的に関わる可能性があるため maybe とする。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。文書の情報に、参照の記述と参照の検査結果、内容ハッシュ、セクション ID の扱いがあり、DLID や参照を書き写した誤りを検出する仕組みと間接的に関わる可能性があるため maybe とする。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。文書の情報に、参照の検査結果（一致・パスの不一致・不在）と、script が強制する遷移の保護（guards）があり、書き写しの誤りを検出・防止する仕組みと関連が薄いながらありうるため maybe とする。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。文書の情報に、DLID 付与の書き込みの検証、ID の重複・欠落の確認、原子的な書き込みがあり、DLID の書き込み・転記の誤りを防ぐ仕組みに関連しうるため maybe とする。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2.1 DLID 付与操作",
+          "section_id": "DLID-kxx8fczbwref"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "タスクの語「書き写しの誤」が本文の「2. 検索結果の契約」にあった（3 文書にある語）。検索 AI に文書を 1 件ずつ見せ、文書の名前・ID・番号を書かせない（位置は script が持つ）ことで、書き写しの誤りを防ぐ方式を述べている。「仕組」は本文に無い。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pr3jp4hzb8js",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。文書の情報に、参照の DLID とパスの不一致の検出、記録した内容ハッシュと現在値の比較、不整合検査があり、参照を書いた際の誤りを検出する仕組みと関連しうるため maybe とする。",
+      "recorded_path": "docs/specs/design/DES-007_references-impact.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 不整合検査",
+          "section_id": "DLID-wpjybjaee1df"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。文書の情報に、DLID 書き込み後の再解析による検証、原子的な置換、AI 生成フィールドの検証規則があり、書き写し・書き込みの誤りを防ぐ仕組みに関連しうるため maybe とする。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. [文書 ID]の読取りと書込み",
+          "section_id": "DLID-cf1n0ndmf0fe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "タスクの語「仕組」「書き写しの誤」は本文に無い（body_terms_absent）。文書の情報に、検索・DLID の解決の検証点と、参照検査のテストがあり、書き写しの誤りを防ぐ仕組みの検証に間接的に関わる可能性があるが、関連は薄い。取りこぼさないために maybe とする。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "タスクの語「仕組」「書き写しの誤」はこの文書の本文に無い（body_terms_absent）。ただし文書の情報に、resolve-dlid と内容ハッシュを使って参照を書く手順や、Agent との受け渡しを依頼・結果ファイルと script の検査で行う構成があり、書き写し・受け渡しの誤りを防ぐ仕組みに間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "タスクの語「仕組」「書き写しの誤」はこの文書の本文に無い（body_terms_absent）。ただし総論として、DLID による文書管理の目的・背景、書き込み境界（NFR-004）、決定性・冪等性などを定めており、参照や ID の書き誤りを防ぐ目的の根拠に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 背景",
+          "section_id": "DLID-y8grft64a0qp"
+        },
+        {
+          "heading": "3. 目的",
+          "section_id": "DLID-60kcbxa4yzy6"
+        },
+        {
+          "heading": "5.3 責務境界",
+          "section_id": "DLID-1eq5zz8q9cnd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "タスクの語「仕組」「書き写しの誤」はこの文書の本文に無い（body_terms_absent）。ただし文書 ID をシステムが発行し人が手で書かないこと、ID の検証・重複検出、DLID の解決（FR-018）を定めており、ID の書き写しの誤りを防ぐ仕組みに間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-001 [文書 ID]の発行と読み取り",
+          "section_id": "DLID-z0g4zx0wr0cn"
+        },
+        {
+          "heading": "FR-002 [文書 ID]の検証",
+          "section_id": "DLID-edwjjf150svm"
+        },
+        {
+          "heading": "FR-018 [DLID]の解決",
+          "section_id": "DLID-8vajyevfatkv"
+        },
+        {
+          "heading": "AC-013 [文書 ID]のシステム発行",
+          "section_id": "DLID-dxz2fxfybpqc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "タスクの語「仕組」「書き写しの誤」はこの文書の本文に無い（body_terms_absent）。関連が薄いが、内容ハッシュを参照のリンク title に記録する仕組みや、ToC 候補の検査と確定（11.2.4）など、記録内容の誤りを検出する仕組みを定めており、間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "10.1.2 [内容ハッシュ]",
+          "section_id": "DLID-c3prh9y4nbzw"
+        },
+        {
+          "heading": "11.2.4 [ToC 候補]の検査と確定",
+          "section_id": "DLID-3mhrvbx44c87"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "タスクの語「書き写しの誤」が本文にある（FR-006 文書検索、lines）。保存済みの対象指定を AI が引数へ書き写すと誤りで別の対象を再構築しうるため、検査した対象と再構築する対象が同じであることを doc-link が保証する、という書き写しの誤りを防ぐ仕組みの理由が書かれている。「仕組」は本文に無いが、尋ねている対象は前者の語である。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-pc44gkb54821",
+      "reason": "タスクの語「仕組」「書き写しの誤」はこの文書の本文に無い（body_terms_absent）。ただし title に書く値（内容ハッシュと DLID）を doc-link が提示する（AC-032）、書き直しの前に一覧を利用者が確認する（AC-033）、リンク検査・ハッシュ不一致の検出（FR-009・FR-016）など、参照の記述の誤りを防ぎ検出する仕組みを定めており、間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-005_references.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "AC-032 title に書く値の提示",
+          "section_id": "DLID-nc6z2c2w5wx3"
+        },
+        {
+          "heading": "FR-009 ID 付きリンクの検査",
+          "section_id": "DLID-zacf5tmy6x4x"
+        },
+        {
+          "heading": "FR-016 不整合検査",
+          "section_id": "DLID-jhkngqtfdnhn"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-wmrn6hrbkay0",
+      "reason": "タスクの語「書き写しの誤」が本文にある（1.3 検討した代替案、lines）。検索 AI に文書を指す名前・ID・パスを見せず 1 件ずつ判定させる設計が、書き写しの誤りを構造で防ぐためであり、DES-006 §2 に由来することが書かれている。「仕組」は本文に無い。",
+      "recorded_path": "docs/specs/search/adr/ADR-013_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1.3 検討した代替案",
+          "section_id": "DLID-309kw24zyeht"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-3beff76d",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 67
+}

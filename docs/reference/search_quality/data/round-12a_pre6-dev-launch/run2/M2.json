@@ -1,0 +1,117 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "全体設計で検索の操作と各詳細設計への入口を持つが、worker に見せる内容そのものの記述は文書の情報に無い。本文照合では query-worker と「仕様」は本文に無く、「内容」はありふれた語。周辺・間接的な関連として含める。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "検索 AI（read-only）の契約と、script が語を本文と照合する扱いを定める設計。検索 AI に何を見せるかの規定を含む可能性が高い。本文照合では query-worker と「仕様」は本文に無く、「内容」はありふれた語のため、文書の情報の意味で判断した。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "文書情報に「Content shown to workers: document info and section headings」とあり、worker（search AI）に見せる内容を定める設計である。query-worker agent の改訂も作業に含む。本文照合では query-worker と「仕様」が本文に無いが、意味として直接関連する。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "検索の検証としてタスクの語と本文の照合（AC-052）を扱うが、worker に見せる内容を決める仕様そのものではなく、検証側の周辺的な関連。本文照合では query-worker と「仕様」が本文に無い。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "query-worker の責務、検索フロー、Agent との受け渡し（依頼のファイルで何を見せるか）を定める設計書。本文に query-worker があり（9 件、3 節）、タスクの対象の語に一致する。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 構成",
+          "section_id": "DLID-154xfxg7rkzy"
+        },
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        },
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "query-worker は本文で 1 回、未確認事項の中で触れられるだけ。ただし query-docs の検索フロー（検索前検査、結果の契約）を定める周辺の設計で、worker に見せる内容に間接的に関わる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "7. 検索（`query-docs`）",
+          "section_id": "DLID-2g8yj5b314bg"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "本文に query-worker の語は無い。ただし文書情報から、検索での関連判断の方針（取りこぼし優先）と、タスクの語と本文の照合の要件（FR-006、AC-052）を定めており、worker の判断材料として何を見せるかの要件側の根拠になりうる。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        },
+        {
+          "heading": "AC-052 タスクの語と本文の照合",
+          "section_id": "DLID-cmd4kkw7c34y"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-wmrn6hrbkay0",
+      "reason": "検索 AI（query-worker）にタスクの語と本文の照合の結果を判断材料として見せる決定の記録。本文に query-worker があり、仕様の根拠（REQ-004 FR-006、DES-006 §2）を指している。記録であり仕様本文ではないため、正本は参照先の設計・要件である。",
+      "recorded_path": "docs/specs/search/adr/ADR-013_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1.2 決定",
+          "section_id": "DLID-zzwg41hnpap8"
+        },
+        {
+          "heading": "1.3 検討した代替案",
+          "section_id": "DLID-309kw24zyeht"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-07610d05",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 70
+}

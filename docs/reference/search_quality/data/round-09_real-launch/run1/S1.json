@@ -1,0 +1,195 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "全体設計で検索・ToC 再構築の操作と接続を扱う。本文に「検索」「再構築」「確認」「利用者」はあるが、古い索引での確認仕様かは情報から分からない（「索引」は本文に無い）。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 全体の操作と接続",
+          "section_id": "DLID-xw8rpzytg31z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "検索の script 操作と利用者の権限を扱う。本文に「索引」「確認」「利用者」はあるが、古い索引での確認の記述は照合から分からない（「再構築」は本文に無い）。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "索引の鮮度（内容ハッシュによる古さの判定）を扱うが、利用者への確認は本文に無い（「利用者」「確認」は本文に無く、「索引」「再構築」「検索」はある）。古さの定義として間接的に関連するかもしれない。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 値の意味と鮮度",
+          "section_id": "DLID-61vvsqe67hht"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "ToC 構築・再構築の状態遷移と鮮度を扱い、本文に「検索」「再構築」「利用者」「確認」がある。検索前の古さ確認の遷移があるかは不明（「索引」は本文に無い）。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 検査結果と鮮度",
+          "section_id": "DLID-dq5y0vdrzhbk"
+        },
+        {
+          "heading": "3. [ToC]構築・再構築の実行",
+          "section_id": "DLID-kz06g0w7tsvs"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "ToC 構築・再実行（再構築側）の設計で、索引更新対象の判定を含む。検索前に古い索引を利用者に確認する仕様かは不明で、間接的な関連。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. 変更集合の確定",
+          "section_id": "DLID-ext9ze054hbx"
+        },
+        {
+          "heading": "6. 完了と再実行",
+          "section_id": "DLID-y2hq26s4zws0"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "検索前の判定（再構築要・不要・判定不能）と再構築の確認フローを定める設計。本文に「再構築」18 回、「確認」「検索」「利用者」がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 検索前の判定",
+          "section_id": "DLID-ksmh21dbz9zv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "検索前判定の検証点と要件対応表を持つ。本文に「再構築」10 回、「確認」「検索」「利用者」がある。再構築確認の検証点を含む可能性がある（「索引」は本文に無い）。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "query-docs のシーケンスに再構築の選択（利用者への確認）が含まれる。本文に「検索」42 回、「再構築」16 回、「確認」「利用者」がある。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "query-docs の検索前検査と検索フローを、基盤別に定める。本文に「検索」77 回、「再構築」12 回、「利用者」43 回、「確認」28 回がある。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.1 検索前検査",
+          "section_id": "DLID-h87td10ebpf7"
+        },
+        {
+          "heading": "7. 検索（`query-docs`）",
+          "section_id": "DLID-2g8yj5b314bg"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "文書検索フローに、ToC 再構築の確認と検索方法の利用者選択、鮮度の開示が含まれる。本文に「検索」39 回、「再構築」8 回、「確認」「利用者」がある。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.2 文書検索フロー",
+          "section_id": "DLID-eeaqehrykrje"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "ToC の再構築の要件と、再構築要否の検査結果を扱う。本文に「再構築」30 回、「索引」「検索」「利用者」「確認」がある。検索前の利用者確認の仕様そのものかは情報から分からない。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-004 [ToC]の構築と再構築",
+          "section_id": "DLID-7hjmngynv8sb"
+        },
+        {
+          "heading": "AC-017 [ToC]の再構築",
+          "section_id": "DLID-ewwpxdk5fbg4"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "検索前の再構築要否の検査と、再構築するか既存 ToC を検索するかを利用者が選ぶ確認を要件として定める（FR-006、AC-019）。本文に「再構築」19 回、「確認」「検索」「索引」がある。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        },
+        {
+          "heading": "AC-019 検索前の[ToC]再構築確認",
+          "section_id": "DLID-36g5pqvaxrh9"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "基盤ごとの検索前の再構築の扱いを定める。ToC 切り替え後は二択の確認をしないこと、doc-db では検索前に自動で更新することが要約にある。本文に「再構築」6 回、「利用者」28 回、「確認」がある。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-022 [ToC]への切り替え後の構築",
+          "section_id": "DLID-j3azdgm64pqp"
+        },
+        {
+          "heading": "FR-024 [doc-db]の更新",
+          "section_id": "DLID-z0yzq2wwxee1"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-fdaeec3e",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

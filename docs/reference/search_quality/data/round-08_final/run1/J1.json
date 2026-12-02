@@ -1,0 +1,42 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "「サンドボックス」は本文に無い（body_terms_absent）。ただし文書の情報に、生成 AI の入力の隔離、全ファイルをプロジェクトの内に置く規則、一時ファイルの置き場があり、実行環境の隔離という意味で周辺的に関連しうる。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "「サンドボックス」が本文に 11 回あり、この語がある文書は 1 件だけ。doc-db の起動・接続・通信がサンドボックスの下で失敗しうること、サンドボックスの外で起動し常駐させる注意、原因を断定しない方針、制限環境が未確認であることが書かれており、サンドボックスの扱いを直接求めるタスクに合う。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2.2 [doc-db]への接続と起動",
+          "section_id": "DLID-c065g6m6p3zk"
+        },
+        {
+          "heading": "10. 導入・起動・OpenAI の認証情報",
+          "section_id": "DLID-qw5hyw9agt2s"
+        },
+        {
+          "heading": "12. 未決事項と未確認",
+          "section_id": "DLID-qjv0z5ns32e2"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-7214f92f",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 65
+}

@@ -1,0 +1,129 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "ScopeReady という語は文書情報に現れないが、全体設計の共通不変条件や操作の接続に状態・前提条件として定義が含まれる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "ScopeReady は文書情報に直接現れないが、script の論理的な操作や Skill と script の接続規則（状態・版のガード）に関わる定義が含まれる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        },
+        {
+          "heading": "3. Skill と script の接続規則",
+          "section_id": "DLID-gjwba2n3mq4v"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "ScopeReady は直接現れないが、参照チェック結果が記録された範囲・時点でのみ有効という値の意味と鮮度、範囲の扱いを定義しており、周辺の関連がありうる。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. 多重度と範囲",
+          "section_id": "DLID-1dsp2vtrmj3q"
+        },
+        {
+          "heading": "4. 値の意味と鮮度",
+          "section_id": "DLID-61vvsqe67hht"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "ScopeReady は文書情報に直接現れないが、状態モデルと許可遷移を定める文書であり、ビルド実行などの状態として ScopeReady に相当するものを定義している可能性がある。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3. [ToC]構築・再構築の実行",
+          "section_id": "DLID-kz06g0w7tsvs"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "ScopeReady は文書情報に直接現れないが、索引対象の範囲（スコープ）の確定とその完了状態を扱う設計であり、ScopeReady に相当する概念が含まれる可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 入出力と実行境界",
+          "section_id": "DLID-racs51864j70"
+        },
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "ScopeReady は直接現れないが、検索前の判定（再構築不要・必要・判定不能）という準備完了状態の判定を扱っており、関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 検索前の判定",
+          "section_id": "DLID-ksmh21dbz9zv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、ScopeReady のような用語がどの設計書で定義されているかを探す手がかりになりうる間接的な関連。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "ScopeReady という語は文書情報に現れないが、用語集に用語の定義が集約されており、定義の有無を確かめる場所として関連する可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "4. 用語",
+          "section_id": "DLID-4g10ekjssxdx"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "ScopeReady は直接現れないが、Index 対象範囲の確定と対象指定の受領を定めており、対象範囲（スコープ）が準備できた状態の定義に近い内容が含まれる可能性がある。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "6.1 Index 対象範囲",
+          "section_id": "DLID-aggqjh0wkhe9"
+        },
+        {
+          "heading": "8. [Index 対象リスト]の確定",
+          "section_id": "DLID-ephpayqvh78w"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-42180a91",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

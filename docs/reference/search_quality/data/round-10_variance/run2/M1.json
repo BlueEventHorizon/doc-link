@@ -1,0 +1,221 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-4beh25rg3ar8",
+      "reason": "本文に失敗・再試行・報告・選択の語は無い。ただし doc-db の語は本文にあり、ToC へのフォールバック時に処理が設定を書く案の棄却と、不正な設定で build・search を止める扱いを含むため、doc-db 失敗時の扱いに間接的に関連するかもしれない。",
+      "recorded_path": "docs/specs/adr/ADR-012_backend_switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1.3 検討した代替案",
+          "section_id": "DLID-3dqr0wg95s9p"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-3da82gspdp44",
+      "reason": "検索基盤（doc-db か ToC）を build と search の入口で判定する設計を含み、doc-db の語・失敗・報告・選択の語も本文にある。失敗時の扱いの詳細は不明で、再試行の語は本文に無い。",
+      "recorded_path": "docs/specs/design/DES-001_system-overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 全体の操作と接続",
+          "section_id": "DLID-xw8rpzytg31z"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "doc-db の語は本文に無い。失敗時の扱い（DLID 付与の部分失敗は報告し、再実行で再開）と、再試行・報告・利用者の語が本文にあるが、doc-db の失敗とは別の話題で、周辺的な関連にとどまる。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. script が提供する論理的な操作",
+          "section_id": "DLID-4wf0pqpj2rzc"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-yqqrwtycr379",
+      "reason": "doc-db・失敗・報告の語は本文に各 1 回ある。再試行・利用者・選択の語は本文に無い。論理データモデルの文書で、doc-db のときに AI 生成項目が未生成になりうる点に触れるが、失敗時の扱いは主題でなく、関連は薄い。",
+      "recorded_path": "docs/specs/design/DES-003_data-model.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-3f92k3tz4rew",
+      "reason": "doc-db 同期の状態遷移に、OpenAI 失敗・応答なしの停止、1 回の再試行、切り替えず止まって失敗を報告し、続け方は利用者が選ぶ、という扱いが本文にある（S-05 の行）。doc-db・失敗・再試行・報告・利用者・選択の語がすべて本文にある。",
+      "recorded_path": "docs/specs/design/DES-004_state-machines.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "6. [doc-db]の同期の実行",
+          "section_id": "DLID-qxveh3z6rq85"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "doc-db の語は本文に 2 回あり、失敗・報告・利用者の語も多い。再試行の語は本文に無い。構築の失敗時の報告と再実行を扱い、doc-db の失敗の扱いとの関連は間接的で、周辺的である。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "6. 完了と再実行",
+          "section_id": "DLID-y2hq26s4zws0"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "doc-db の語が本文に 2 回、失敗の語が 5 回ある。再試行・報告・選択の語は本文に無い。検索前の判定（判定できない状態を含む）や回答欠落時の失敗を扱い、doc-db 失敗時の扱いに関連するかもしれない。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. 検索前の判定",
+          "section_id": "DLID-ksmh21dbz9zv"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "要件と設計の対応表に、検索基盤の切り替えと、導入済みでの doc-db 失敗（OpenAI の失敗・応答なし）、期限付きの再接続・再試行の検証点がある。doc-db・失敗・再試行・報告・利用者・選択の語がすべて本文にある。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "本文の 3.3 query-docs に、doc-db が実行中に失敗したとき 1 回だけ再試行し、なお失敗すれば切り替えずに止まって報告し、利用者に続け方を選んでもらう記述があった（語「再試行」が本文にあった）。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "doc-db 失敗の分類、1 回だけの再試行、止まって報告する扱いを定める設計。語「再試行」が 2.2・2.3・7.2・8.1・12 の本文にあった。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2.2 [doc-db]への接続と起動",
+          "section_id": "DLID-c065g6m6p3zk"
+        },
+        {
+          "heading": "2.3 失敗の分類",
+          "section_id": "DLID-2fn0zmfkgx72"
+        },
+        {
+          "heading": "7.2 [doc-db]の検索",
+          "section_id": "DLID-kgetcnfk06tn"
+        },
+        {
+          "heading": "8.1 失敗の報告（止まる）",
+          "section_id": "DLID-fc6kgceyfk8e"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-zvepba87h7zk",
+      "reason": "設計書の索引で、検索基盤の切り替え設計（失敗の扱いを持つ文書）への対応を示す。doc-db・失敗の語は本文にあるが、再試行の語は本文に無く、失敗時の扱いそのものは書かれていない。",
+      "recorded_path": "docs/specs/design/README.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-veg2nsjk8zw1",
+      "reason": "doc-db が本文に 6 回あり、検索フローの利用者の選択やエラー候補に関わる可能性がある。再試行の語は NFR-008 にあるが生成の検証に関する別の使われ方で、doc-db 失敗時の再試行ではない。",
+      "recorded_path": "docs/specs/requirement/REQ-001_overview.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "3.2 文書検索フロー",
+          "section_id": "DLID-eeaqehrykrje"
+        },
+        {
+          "heading": "17.1 エラー候補",
+          "section_id": "DLID-8crwqpf21hbe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-kxe3nxfgk491",
+      "reason": "doc-db が本文に 5 回あるが、どの見出しかは照合結果から分からない。再試行の語は情報生成 AI の再試行メッセージに関する別の使われ方で、doc-db 失敗時の扱いではない。再構築失敗時の扱い（AC-018）が周辺にある。",
+      "recorded_path": "docs/specs/requirement/REQ-003_toc.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "AC-018 再構築失敗時の現在状態確定防止",
+          "section_id": "DLID-fny54ay3xtpe"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "文書検索の要件で、doc-db が本文に 2 回あり、検索時の失敗と利用者の選択を扱う。ただし失敗・再試行・報告・利用者の語は本文に無く、doc-db 失敗時の扱いが書かれているかは確認できない。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "doc-db 失敗時の要件そのもの。1 回の再試行、再試行できない失敗では止まって報告、利用者が ToC で続けるか再試行かを選ぶ扱いを定める。語「再試行」が FR-021・FR-028・AC-040・AC-051 の本文にあった。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "FR-021 [doc-db]が使えないときの扱い",
+          "section_id": "DLID-p310fey990k1"
+        },
+        {
+          "heading": "FR-028 [doc-db]に求める契約",
+          "section_id": "DLID-w17kedmxgr9s"
+        },
+        {
+          "heading": "AC-038 未導入のとき、起動を断ったとき",
+          "section_id": "DLID-x1h8562xa7ta"
+        },
+        {
+          "heading": "AC-039 OpenAI の失敗の報告",
+          "section_id": "DLID-1g954jhz9wwv"
+        },
+        {
+          "heading": "AC-040 再試行できない失敗の扱い",
+          "section_id": "DLID-527hbjx06rxq"
+        },
+        {
+          "heading": "AC-051 応答が得られない失敗の再試行と報告",
+          "section_id": "DLID-sn5s2mrsjhpx"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-c13b36c9",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 67
+}

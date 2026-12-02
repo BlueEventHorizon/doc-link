@@ -1,15 +1,15 @@
 {
   "applied_hash": "743315289d36b8d6911c10a9e832a864f2caad8bd0de77c100ff96f0f4b557de",
-  "content_hash": "14efa6bf536a5a3ff275df915fce179fb3b1f652d432e6c8ff9fb2f6f145be0e",
+  "content_hash": "743315289d36b8d6911c10a9e832a864f2caad8bd0de77c100ff96f0f4b557de",
   "doc_link_id": "DLID-dgphqw70rkpz",
   "keywords": [
     "ToC build",
     "DLID assignment",
-    "Index target",
+    "target resolution",
     "change set",
-    "section ID",
     "content hash",
     "move detection",
+    "section ID",
     "detail file",
     "atomic write",
     "index-docs"
@@ -18,7 +18,7 @@
     "result": "success"
   },
   "path": "docs/specs/design/DES-005_indexing.md",
-  "purpose": "Design for fixing the index target, assigning DLIDs, and building the ToC: argument rules, target expansion, change-set detection, candidate validation, atomic writes, and rerun behavior.",
+  "purpose": "Design for scoping index targets, verifying and issuing DLIDs, detecting changes, and building and committing the ToC, including write units, completion results and re-execution.",
   "references": [
     {
       "check": {
@@ -28,7 +28,7 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_content_hash": "e747eae76afc",
+      "recorded_content_hash": "80164ec0350a",
       "recorded_path": "DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -42,7 +42,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "d3b39867775c",
+      "recorded_content_hash": "fbeaee0fc08b",
       "recorded_path": "DES-004_state-machines.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -408,26 +408,25 @@
     }
   ],
   "summary": [
-    "Inputs, outputs, and execution boundary of a build; the build never rewrites index target documents",
-    "Target resolution: argument combination rules, directory and pattern expansion, exclusion matching, path normalization, symlinks",
-    "ID check: reading doc_link_id, excluding documents with missing or duplicate IDs and reporting them",
-    "DLID assignment operation: explicit start, duplicate origin confirmation, section ID issuance, 60-bit Crockford Base32 IDs, rollback on non-DLID diffs",
-    "Change set: new, departed, moved, content-hash changed, reference changed; section-level add, delete, move, heading and body change",
-    "Move detection records kept per ToC identification key by the script and aggregated for the completion result",
-    "Update plan and candidate validation; AI generation only when the search backend is ToC, doc-db sync after confirmation",
-    "Completion output: counts on stdout, full details in a detail file under .temp/doc-link/index-docs",
-    "Atomic writes via os.replace for document info and the confirmed ToC, no locking",
-    "Failure handling and rerun convergence without notification state"
+    "Inputs, outputs and execution boundary of the build, with stages following the state machine and no intermediate publication",
+    "Target resolution rules: argument combinations, pattern expansion, exclusions, path normalization, symlinks and Markdown detection",
+    "ID check: documents without an ID or with duplicates are excluded from the confirmed target list and reported",
+    "DLID assignment operation: explicit start, duplicate original resolution, issuing document and section IDs, and write verification",
+    "Change set determination: new, departed, moved, content-hash and reference changes, plus section-level add/delete/move/rename/body changes",
+    "Move detection through a per-key record file aggregated by script",
+    "Information acquisition and candidate confirmation: AI generates only where needed, reuse of document info, backend-dependent generation",
+    "Completion result: counts on stdout and a full detail file in the temp directory",
+    "Write units using atomic os.replace, no locking, partial-failure behavior",
+    "Rerun and failure reporting without notification state"
   ],
   "tasks": [
-    "Implementing the index-docs build script",
-    "Implementing the DLID assignment operation",
-    "Designing or reviewing target specification parsing and expansion",
-    "Implementing change-set detection and move recording",
-    "Implementing ToC candidate validation and publication",
-    "Writing tests for build and DLID assignment",
-    "Designing the completion result and detail file",
-    "Investigating build failures and reruns"
+    "Implementing or modifying the index-docs build script",
+    "Implementing target resolution and Index target specification parsing",
+    "Implementing DLID assignment (embed-dlid) behavior",
+    "Implementing change set detection and move recording",
+    "Designing or reviewing ToC candidate confirmation and publishing",
+    "Writing tests for build completion results and detail files",
+    "Diagnosing build failures and reruns"
   ],
   "title": "DES-005 対象確定・DLID 付与・[ToC]構築設計"
 }

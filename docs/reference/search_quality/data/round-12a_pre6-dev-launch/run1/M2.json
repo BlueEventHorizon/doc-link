@@ -1,0 +1,105 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-anz9vack2xzt",
+      "reason": "文書の情報に、検索 AI（読み取り専用）の契約と、script がタスクの語を本文と照合する仕組みがあり、検索 AI に何を渡すかに間接的に関わりうる。ただし query-worker と「仕様」は本文に無い（照合の結果）。",
+      "recorded_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "文書の情報に、検索 AI の worker に見せる内容（文書の情報と見出し、同名見出しの区別）、worker の割り当て、タスクの語と本文の照合の規則、query-worker の定義の設計が書かれている。照合の結果では query-worker という語は本文に無いが、検索 AI の worker という別の書き方で、文書の情報が関連を示している。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "検索の検証（タスクの語と本文の照合、AC-052）を扱う設計検証の文書で、worker に見せる内容を決める仕様そのものではなく、周辺の関連にとどまる。query-worker と「仕様」は本文に無い（照合の結果）。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-7e90gq3sdncc",
+      "reason": "query-worker が本文にあり（9 件、ありふれていない語）、query-worker の構成と SKILL から Agent への受け渡し内容（検索のタスクと観点に整えて渡す）を定めている。タスクが尋ねる『query-worker に見せる内容を決めている仕様』に該当する。『仕様』は本文に無いが、ふつうの語である。",
+      "recorded_path": "docs/specs/design/DES-010_skill-composition.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1. 構成",
+          "section_id": "DLID-154xfxg7rkzy"
+        },
+        {
+          "heading": "3.3 query-docs",
+          "section_id": "DLID-88bfc282eve1"
+        },
+        {
+          "heading": "4. カスタム Agent との受け渡し",
+          "section_id": "DLID-ytajmhsv2p1t"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "query-worker は本文に 1 件だけあり、未確認事項の記述での言及にとどまる。query-worker に見せる内容を決める記述ではない。ただし検索の流れ（7. 検索）は間接的に関連しうるため含める。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "12. 未決事項と未確認",
+          "section_id": "DLID-qjv0z5ns32e2"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-h96208rqr773",
+      "reason": "query-worker は本文に無い。ただし文書の情報に、タスクの語と本文の照合（AC-052）や判断の方針（取りこぼさない、引用符の語句は本文に無ければ yes にしない）があり、検索の判断に渡す内容と間接的に関連しうる。",
+      "recorded_path": "docs/specs/requirement/REQ-004_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-006 文書検索",
+          "section_id": "DLID-481cwc8365a3"
+        },
+        {
+          "heading": "AC-052 タスクの語と本文の照合",
+          "section_id": "DLID-cmd4kkw7c34y"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-wmrn6hrbkay0",
+      "reason": "query-worker（検索 AI）に見せる内容として、タスクの語と本文の照合の結果を判断の材料にする決定を記録している。query-worker は 1.3 の本文にあり（3 文書にのみある語）、タスクと同じ文言の測定にも言及する。ただし ADR は決定の記録であり、仕様の本文は REQ-004 FR-006 と DES-006 にある。",
+      "recorded_path": "docs/specs/search/adr/ADR-013_search.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "1.2 決定",
+          "section_id": "DLID-zzwg41hnpap8"
+        },
+        {
+          "heading": "1.3 検討した代替案",
+          "section_id": "DLID-309kw24zyeht"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-e75286a0",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 70
+}

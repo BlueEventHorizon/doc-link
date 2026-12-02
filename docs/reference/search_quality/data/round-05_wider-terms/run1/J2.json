@@ -1,0 +1,51 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "「ワイルドカード」の語は本文に無い。ただし文書の情報に、対象確定の規則としてパターンの展開と除外がある。パターンの一致の規則が書かれている可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "「ワイルドカード」の語は本文に無い。文書の情報に、展開などの決定的な処理の単体テストがあり、パターン展開の一致の規則を検証する記述がある可能性があるが、関連は薄い。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "1. テストの規範",
+          "section_id": "DLID-13qfqbvamwny"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "「ワイルドカード」の語が本文にあり（1 文書のみ）、6.1.2 でワイルドカード（`*`・`?`・`[`）が 1 階層の名前に一致する規則を定めている。パターンの照合の規則そのものである。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "6.1.2 パターンの照合",
+          "section_id": "DLID-fhfbhsf0svej"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-0c6bf08d",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

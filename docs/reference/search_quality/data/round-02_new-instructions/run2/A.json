@@ -1,0 +1,63 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "heading_path は本文に無い（照合の結果）。ただし文書の情報に、検索 AI の答えの見出しを正規化した完全一致または一意な前方一致で引き当てる記述があり、見出しの扱いとして間接的に関連しうる。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-ywa6htx8vq09",
+      "reason": "heading_path は本文に無い（照合の結果）。ただし文書の情報に、見出しのセクション抽出と見出しのアンカー生成の規則があり、見出しの扱いとして間接的に関連しうる。",
+      "recorded_path": "docs/specs/design/DES-008_content-rules.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. Markdown 参照と位置",
+          "section_id": "DLID-7d2f9n4a3vry"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "heading_path は本文にある（本文の照合で 1 文書だけ、4 件）。doc-db のチャンク結果の heading_path の末尾の DLID を取り出して文書とセクションへ対応づける規則と、コードブロック内の # により heading_path が実際の見出しと食い違いうる点が書かれている。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "7.3 結果の対応づけ",
+          "section_id": "DLID-4w03dr7n3397"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-emxm9mx5a4d2",
+      "reason": "heading_path は本文に無い（照合の結果）。ただし文書の情報に、doc-db を使うときの検索結果の形式（FR-025）と doc-db に求める契約（FR-028）があり、doc-db の結果の見出しの扱いに間接的に関連しうる。",
+      "recorded_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "FR-025 [doc-db]を使うときの検索結果",
+          "section_id": "DLID-j457th355zzz"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-69bb7e4b",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 63
+}

@@ -1,0 +1,57 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "「確認の結果」が本文にあるが、シンボリックリンクの実体を利用者に確認する話での使われ方で、実機での確認結果の記録ではない。「実機」は本文に無い。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "設計上の検証・受け入れ確認の仕様書で、確認の結果の扱いに間接的に関わりうる。「実機」「確認の結果」は本文に無く、「確認」「結果」はありふれた語。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": []
+    },
+    {
+      "doc_link_id": "DLID-dwtbdwda6d0e",
+      "reason": "本文に「実機」「実機での確認」があり、実機で確認済みの内容と実機では未確認の事項（確認結果）が書かれている。この語を持つ文書は 1 件だけ。",
+      "recorded_path": "docs/specs/design/DES-011_backend-switch.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "10. 導入・起動・OpenAI の認証情報",
+          "section_id": "DLID-qw5hyw9agt2s"
+        },
+        {
+          "heading": "12. 未決事項と未確認",
+          "section_id": "DLID-qjv0z5ns32e2"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-wmrn6hrbkay0",
+      "reason": "「実機」の語は本文に無い。ただし測定の結果と未確認の点（原本の起動での確認など）を扱うため、確認結果の周辺として関連するかもしれない。",
+      "recorded_path": "docs/specs/search/adr/ADR-013_search.md",
+      "relevance": "maybe",
+      "sections": []
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-f7655185",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 71
+}

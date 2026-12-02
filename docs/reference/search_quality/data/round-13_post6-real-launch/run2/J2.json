@@ -1,0 +1,63 @@
+{
+  "backend": "toc",
+  "backend_switch": null,
+  "documents": [
+    {
+      "doc_link_id": "DLID-dgphqw70rkpz",
+      "reason": "「ワイルドカード」の語は本文に無いが、文書情報に対象確定規則としてパターン展開（pattern expansion）があり、ワイルドカード的な一致規則を扱う可能性がある。",
+      "recorded_path": "docs/specs/design/DES-005_indexing.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 対象確定・ID 確認と DLID 付与",
+          "section_id": "DLID-6b3d2nqzpw75"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-nnbgpzkkm5vq",
+      "reason": "「ワイルドカード」は本文に無い。ただし語の照合や見出しの前方一致など、一致の規則を扱う文書であり、間接的に関連する可能性がある。",
+      "recorded_path": "docs/specs/design/DES-006_search.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 検索結果の契約",
+          "section_id": "DLID-p07g3hc4e4xd"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-xmg0jcmep2h2",
+      "reason": "「一致の規則」が本文の対応表にあり（タスクの語と本文の照合の検証項目）、一致規則の検証に関わる。「ワイルドカード」は本文に無く、ワイルドカード固有の規則かは不明。",
+      "recorded_path": "docs/specs/design/DES-009_verification.md",
+      "relevance": "maybe",
+      "sections": [
+        {
+          "heading": "2. 要件から設計・受け入れ検証への対応",
+          "section_id": "DLID-m4ccp38zt37g"
+        }
+      ]
+    },
+    {
+      "doc_link_id": "DLID-bk29x4s8tadq",
+      "reason": "「ワイルドカード」が本文にあるのはこの文書だけ（documents_with_term=1）。パターンの照合の節に、ワイルドカード（*・?・[）が1階層の名前に一致するという規則がある。",
+      "recorded_path": "docs/specs/requirement/REQ-002_document-id.md",
+      "relevance": "yes",
+      "sections": [
+        {
+          "heading": "6.1.2 パターンの照合",
+          "section_id": "DLID-fhfbhsf0svej"
+        }
+      ]
+    }
+  ],
+  "forced": true,
+  "freshness": "current",
+  "freshness_notice": null,
+  "order_notice": "documents の並びは、担当の順と担当の中の順（パスの昇順）であり、関連度の順ではない。関連の強弱は relevance が持つ（yes: 関連する、maybe: 判断がつかないが、関連するかもしれない）",
+  "path_notice": "path は[確定 ToC]の版に記録されたパスであり、現在の実体パスとは限らない（文書が移動・削除されている可能性がある）",
+  "search_id": "SEARCH-97a44fa3",
+  "startup": null,
+  "toc_key": "specs",
+  "toc_version": 71
+}

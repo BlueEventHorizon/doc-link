@@ -62,7 +62,7 @@
       "kind": "semantic",
       "task": "同じ DLID が複数の箇所に付いているときに、どれを原本とするかを決める仕様",
       "term": null,
-      "expected": ["REQ-002_document-id.md"]
+      "expected": ["REQ-002_document-id.md", "DES-005_indexing.md"]
     },
     {
       "id": "M1",
@@ -78,7 +78,7 @@
       "kind": "alias",
       "task": "query-worker に見せる内容を決めている仕様",
       "term": null,
-      "expected": ["DES-006_search.md", "DES-010_skill-composition.md"]
+      "expected": ["REQ-004_search.md", "DES-006_search.md", "DES-010_skill-composition.md"]
     },
     {
       "id": "J1",

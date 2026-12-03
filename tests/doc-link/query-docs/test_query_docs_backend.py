@@ -14,9 +14,12 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backend_select  # noqa: E402
+import change_set  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
 import state_store  # noqa: E402
+import toc_candidate  # noqa: E402
+from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
 from test_query_docs import (  # noqa: E402
     A_TEXT,
     ID_A,
@@ -183,6 +186,66 @@ class DocdbSearchTest(Base):
         code, result = self.prepare()
         self.assertEqual((code, result["action"]), (0, "initial_build_required"))
         self.assertEqual(client.synced, [])
+
+    def build_empty(self):
+        """[Index 対象文書]が 0 件の[確定 ToC]を、index-docs が確定した状態として保存する。"""
+        (self.root / "empty").mkdir()
+        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, dirs=("empty",))
+        cs = change_set.build_change_set(self.root, KEY, [])
+        toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, {})
+
+    def prepare_empty(self):
+        return self.run_main("prepare", "--task", TASK, "--key", KEY, "--dirs", "empty")
+
+    def test_zero_documents_are_a_normal_empty_result_without_a_search(self):
+        # [doc-db]は 0 件の同期で KEY を作らず、検索は KEY_NOT_FOUND になる。異常ではなく、関連する文書が 0 件の結果にする
+        self.build_empty()
+        client = FakeDocDb(
+            contract=True,
+            query_error=docdb_client.ToolError(
+                "m", code=-31001, data={"code": "KEY_NOT_FOUND"}
+            ),
+        )
+        self.use_docdb(client)
+        code, result = self.prepare_empty()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "docdb_result")
+        self.assertEqual(result["documents"], [])
+        self.assertEqual(result["unmapped"], 0)
+        self.assertEqual(result["sync"]["listed"], 0)
+        self.assertEqual(result["sync"]["status"], "synced")
+        self.assertEqual(result["warnings"], [])
+        self.assertNotIn("errors", result)
+        # 同期は行う（一覧に無い文書を series から切り離す）。0 件でも一覧を渡し、検索はしない
+        self.assertEqual(len(client.synced), 1)
+        self.assertEqual(client.synced[0][2], [])
+        self.assertEqual(client.queried, [])
+
+    def test_when_every_document_file_is_gone_the_precheck_asks_for_a_rebuild(self):
+        # 現物が無い文書は、検索前検査が「再構築が要る」と先に止める。0 件の特例は、その後の同期の一覧が 0 件のときだけ
+        self.build()
+        (self.root / "a.md").unlink()
+        (self.root / "b.md").unlink()
+        client = FakeDocDb(contract=True)
+        self.use_docdb(client)
+        code, result = self.prepare()
+        self.assertEqual((code, result["action"]), (0, "rebuild_required"))
+        self.assertEqual((client.synced, client.queried), ([], []))
+
+    def test_a_missing_key_with_documents_is_still_a_fault(self):
+        # 文書を同期した直後の KEY_NOT_FOUND は、0 件ではなく障害である（DES-011 §7.2）
+        self.build()
+        client = FakeDocDb(
+            contract=True,
+            query_error=docdb_client.ToolError(
+                "m", code=-31001, data={"code": "KEY_NOT_FOUND"}
+            ),
+        )
+        self.use_docdb(client)
+        code, result = self.prepare()
+        self.assertEqual(code, 1)
+        self.assertEqual(len(client.queried), 1)
+        self.assertTrue(any("KEY_NOT_FOUND" in e for e in result["errors"]))
 
 
 class DocdbAutomaticUpdateTest(Base):

@@ -1,5 +1,6 @@
 """`docdb_client`（[doc-db]の MCP を直接叩くクライアント）のテスト。HTTP の送信は `transport` に注入する。"""
 
+import http.client
 import json
 import sys
 import tempfile
@@ -260,6 +261,77 @@ class ClientTest(unittest.TestCase):
     def test_transport_errors_propagate_as_connection_failures(self):
         client, _ = self.client([docdb_client.TransportError("x")])
         self.assertRaises(docdb_client.TransportError, client.initialize)
+
+
+class TruncatedResponseTest(unittest.TestCase):
+    """応答の本文が途中で切れた（`http.client.IncompleteRead`）のは、操作の途中の接続の断である（AC-051）。
+
+    `urllib` は、この例外を `OSError` にしない。`post_json_rpc` が `TransportError` にしないと、再試行されない。
+    """
+
+    @staticmethod
+    def truncated():
+        response = mock.MagicMock()
+        response.__enter__.return_value = response
+        response.headers.items.return_value = [("Content-Type", "application/json")]
+        response.read.side_effect = http.client.IncompleteRead(b'{"jsonrpc":', 500)
+        return response
+
+    @staticmethod
+    def ok(body):
+        response = mock.MagicMock()
+        response.__enter__.return_value = response
+        response.headers.items.return_value = [("Content-Type", "application/json")]
+        response.read.return_value = json.dumps(body).encode()
+        return response
+
+    def post(self):
+        return docdb_client.post_json_rpc(
+            "http://127.0.0.1:1/mcp", {"jsonrpc": "2.0", "id": 1}, None, 1
+        )
+
+    def test_a_truncated_body_is_a_transport_error(self):
+        with mock.patch("urllib.request.urlopen", return_value=self.truncated()):
+            with self.assertRaises(docdb_client.TransportError) as raised:
+                self.post()
+        self.assertFalse(raised.exception.timed_out)
+        self.assertIn("IncompleteRead", raised.exception.detail)
+
+    def test_a_truncated_error_body_is_still_an_http_error(self):
+        error = urllib.error.HTTPError("http://x", 500, "x", {}, None)
+        error.read = mock.Mock(side_effect=http.client.IncompleteRead(b"", 5))
+        with mock.patch("urllib.request.urlopen", side_effect=error):
+            with self.assertRaises(docdb_client.HttpError) as raised:
+                self.post()
+        self.assertEqual(raised.exception.status, 500)
+
+    def test_a_cut_that_succeeds_on_the_retry_is_not_reported(self):
+        init = {"jsonrpc": "2.0", "id": 1, "result": {}}
+        called = {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {"structuredContent": {"results": []}},
+        }
+        replies = [
+            self.ok(init),
+            self.ok({}),
+            self.truncated(),
+            self.ok(called),
+        ]
+        client = docdb_client.Client(58080, timeout=1)
+        with mock.patch("urllib.request.urlopen", side_effect=replies) as opened:
+            self.assertEqual(client.query("K", "S", "t", "all", 1), {"results": []})
+        self.assertEqual(opened.call_count, 4)
+
+    def test_a_cut_that_repeats_is_reported_after_exactly_one_retry(self):
+        init = {"jsonrpc": "2.0", "id": 1, "result": {}}
+        replies = [self.ok(init), self.ok({}), self.truncated(), self.truncated()]
+        client = docdb_client.Client(58080, timeout=1)
+        with mock.patch("urllib.request.urlopen", side_effect=replies) as opened:
+            with self.assertRaises(docdb_client.TransportError) as raised:
+                client.query("K", "S", "t", "all", 1)
+        self.assertTrue(raised.exception.retried)
+        self.assertEqual(opened.call_count, 4)
 
 
 class RetryTest(unittest.TestCase):

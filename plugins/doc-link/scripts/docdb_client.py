@@ -23,6 +23,7 @@ HTTP の送信は `post_json_rpc` の 1 関数に閉じる。`Client` の `trans
 `config_path` で差し替えられる。
 """
 
+import http.client
 import json
 import re
 import urllib.error
@@ -220,10 +221,12 @@ def post_json_rpc(
     except urllib.error.HTTPError as exc:
         try:
             body = exc.read().decode("utf-8", errors="replace")
-        except OSError:
+        except (OSError, http.client.HTTPException):
             body = ""
         raise HttpError(exc.code, body, url) from exc
-    except (urllib.error.URLError, OSError) as exc:
+    # `http.client.HTTPException`（応答の本文が途中で切れた `IncompleteRead` など）は `OSError` でない。
+    # 操作の途中の接続の断なので、`TransportError` にして再試行の対象にする（AC-051）
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
         reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
         raise TransportError(
             "doc-db に接続できない",

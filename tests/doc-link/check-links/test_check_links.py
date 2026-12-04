@@ -324,6 +324,152 @@ class SuggestedTitleTest(CheckLinksTestBase):
         self.assertEqual(result["summary"]["matched_references"], 1)
 
 
+class AnchorChangedByDlidTest(CheckLinksTestBase):
+    """[セクション ID]の付与で見出しのアンカーが変わったリンクの検出（Issue #39、FR-016）。"""
+
+    BETA_NOW = "beta-dlid-pqrstvwxyz01"
+
+    def setUp(self):
+        super().setUp()
+        self.write("ref/a.md", REF_A)
+
+    def findings_of(self, text, category):
+        self.write("src/m.md", text)
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        self.assertEqual(code, 0)
+        return [f for f in result["findings"] if f["category"] == category], result
+
+    def test_a_link_to_the_anchor_before_the_section_id_gets_the_current_anchor(self):
+        found, _ = self.findings_of(
+            "# M\n\nsee [x](../ref/a.md#beta).\n", "link_without_dlid"
+        )
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["current_anchor"], self.BETA_NOW)
+        self.assertNotIn("suggested_title_unavailable_reason", found[0])
+
+    def test_the_value_for_the_title_is_the_section_value(self):
+        found, _ = self.findings_of(
+            "# M\n\n[r]: ../ref/a.md#beta\n", "link_without_dlid"
+        )
+        expected = f"{title_value(section_content_hashes(REF_A)[1])} {SEC_A2}"
+        self.assertEqual(found[0]["suggested_title"], expected)
+        self.assertEqual(found[0]["kind"], "definition")
+
+    def test_a_fragment_that_matches_no_heading_has_no_current_anchor(self):
+        found, _ = self.findings_of(
+            "# M\n\n[r]: ../ref/a.md#nowhere\n", "link_without_dlid"
+        )
+        self.assertNotIn("current_anchor", found[0])
+        self.assertEqual(
+            found[0]["suggested_title_unavailable_reason"], "fragment_unresolved"
+        )
+
+    def test_a_link_to_the_current_anchor_has_no_current_anchor_field(self):
+        found, _ = self.findings_of(
+            f"# M\n\n[r]: ../ref/a.md#{self.BETA_NOW}\n", "link_without_dlid"
+        )
+        self.assertNotIn("current_anchor", found[0])
+
+    def test_fixing_the_fragment_and_the_title_makes_the_reference_matched(self):
+        found, _ = self.findings_of(
+            "# M\n\n[r]: ../ref/a.md#beta\n", "link_without_dlid"
+        )
+        title = found[0]["suggested_title"]
+        anchor = found[0]["current_anchor"]
+        self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md#{anchor} "{title}"\n')
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["findings"], [])
+        self.assertEqual(result["summary"]["matched_references"], 1)
+
+    def test_a_link_to_the_anchor_before_the_section_id_in_the_same_document(self):
+        text = f"# M DLID-4444444444dd\n\n## Sub DLID-5555555555ee\n\n[s](#sub)\n"
+        found, _ = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual(len(found), 1)
+        finding = found[0]
+        self.assertEqual(finding["target"], "#sub")
+        self.assertEqual(finding["current_anchor"], "sub-dlid-5555555555ee")
+        self.assertEqual(finding["kind"], "inline")
+        self.assertEqual(finding["line"], 5)
+        self.assertEqual(finding["source_path"], "src/m.md")
+        self.assertNotIn("suggested_title", finding)
+
+    def test_a_same_document_definition_is_detected(self):
+        text = "# M DLID-4444444444dd\n\n[s][r]\n\n[r]: #m\n"
+        found, _ = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["kind"], "definition")
+        self.assertEqual(found[0]["current_anchor"], "m-dlid-4444444444dd")
+
+    def test_a_same_document_fragment_that_matches_nothing_has_no_current_anchor(self):
+        found, _ = self.findings_of(
+            "# M\n\n[s](#nowhere)\n", "self_fragment_unresolved"
+        )
+        self.assertEqual(len(found), 1)
+        self.assertNotIn("current_anchor", found[0])
+
+    def test_a_same_document_fragment_that_resolves_is_not_a_finding(self):
+        text = '# M DLID-4444444444dd\n\n<a id="x"></a>\n\n[a](#m-dlid-4444444444dd) [b](#x)\n'
+        found, result = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual(found, [])
+        self.assertEqual(result["findings"], [])
+
+    def test_a_heading_without_a_section_id_keeps_resolving(self):
+        found, _ = self.findings_of(
+            "# M\n\n## Sub\n\n[s](#sub)\n", "self_fragment_unresolved"
+        )
+        self.assertEqual(found, [])
+
+    def test_a_same_document_link_without_a_fragment_is_not_a_finding(self):
+        found, _ = self.findings_of("# M\n\n[s]() [t](#)\n", "self_fragment_unresolved")
+        self.assertEqual(found, [])
+
+    def test_a_same_document_link_with_a_dlid_title_is_not_in_this_category(self):
+        text = '# M\n\n[s](#sub "0123456789ab DLID-5555555555ee")\n'
+        found, result = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual(found, [])
+        self.assertEqual(
+            [f["category"] for f in result["findings"]], ["inline_link_with_dlid"]
+        )
+
+    def test_the_documents_are_not_written(self):
+        self.write("src/m.md", "# M DLID-4444444444dd\n\n[s](#m)\n")
+        before = self.snapshot()
+        code, _ = self.run_main("--key", "k", "--paths", "src/m.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.snapshot(), before)
+
+
+class AnchorGuidanceTest(unittest.TestCase):
+    def lines(self, findings):
+        return check_links._guidance(findings)
+
+    def test_current_anchor_in_a_finding_adds_the_anchor_guidance(self):
+        lines = self.lines([{"category": "link_without_dlid", "current_anchor": "x"}])
+        self.assertTrue(any("current_anchor" in line for line in lines))
+
+    def test_a_self_fragment_finding_asks_for_confirmation_and_gives_the_anchor_guidance(
+        self,
+    ):
+        lines = self.lines([{"category": "self_fragment_unresolved"}])
+        self.assertTrue(any("承認された分だけ" in line for line in lines))
+        self.assertTrue(any("self_fragment_unresolved" in line for line in lines))
+
+    def test_findings_without_an_anchor_do_not_add_the_anchor_guidance(self):
+        lines = self.lines([{"category": "link_without_dlid"}])
+        self.assertFalse(any("self_fragment_unresolved" in line for line in lines))
+
+    def test_the_guidance_does_not_fix_the_format_of_the_dlid(self):
+        # 短縮形式（`dl-` ＋ 6 文字）も発行される。書式を `DLID-` に固定した案内にしない
+        lines = self.lines(
+            [
+                {"category": "link_without_dlid", "current_anchor": "x"},
+                {"category": "self_fragment_unresolved"},
+            ]
+        )
+        self.assertFalse(any("DLID-" in line for line in lines))
+
+
 class RecordWordTest(CheckLinksTestBase):
     def test_only_a_lowercase_hex_word_of_the_record_length_is_read_as_a_record(self):
         words = {

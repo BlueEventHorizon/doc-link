@@ -46,11 +46,16 @@
 
 - `link_without_dlid`: `doc_link_id` を持つ Markdown を指しているが、title に[DLID]の無いリンク（リファレンスリンクの
   定義・インラインリンクのどちらも）。`kind` は `definition`・`inline`。title に書く値 `suggested_title`
-  （`<内容ハッシュ> DLID-…`）を添える。値は検査時点の参照先の現物から決め（管理状態は読まない）、フラグメントが
+  （`<内容ハッシュ> <DLID>`）を添える。値は検査時点の参照先の現物から決め（管理状態は読まない）、フラグメントが
   見出しから生成されるアンカーに解決すればそのセクションの[セクション ID]と内容ハッシュ、フラグメントが無いか明示
-  アンカーに解決すれば参照先文書の[文書 ID]と内容ハッシュである。どちらにも解決しないとき（`fragment_unresolved`）と、
+  アンカーに解決すれば参照先文書の[文書 ID]と内容ハッシュである。フラグメントが現在のアンカーに解決しなくても、
+  [セクション ID]を付ける前のアンカーに一致する見出しがあれば、その見出しの値を添え、現在のアンカー `current_anchor`
+  も添える（付与でアンカーが変わったリンク）。どれにも解決しないとき（`fragment_unresolved`）と、
   解決した見出しに[DLID]が無いとき（`heading_without_dlid`）は、`suggested_title` を添えず
   `suggested_title_unavailable_reason` に理由を添える。値を文書へ書くのは[プロジェクト管理 AI]である
+- `self_fragment_unresolved`: 参照元と同じ文書の中のフラグメント（`[見出し](#…)`・`[ラベル]: #…`）が、現在のアンカーにも
+  明示アンカーにも解決しない。title に書く値は求めない。[セクション ID]を付ける前のアンカーに一致する見出しがあれば、
+  `current_anchor` を添える。`kind` は `definition`・`inline`
 - `inline_link_with_dlid`: [DLID]入りの title を持つが、リファレンスリンクの定義でないリンク（インラインリンク）
 
 検査できなかったもの
@@ -124,9 +129,7 @@
 
 import argparse
 import os
-import posixpath
 import sys
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -134,6 +137,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
+import link_anchor  # noqa: E402
 import reference_check  # noqa: E402
 from clock import utc_now  # noqa: E402
 import script_output  # noqa: E402
@@ -144,13 +148,7 @@ from content_hash import (  # noqa: E402
     section_content_hashes,
     title_value,
 )
-from markdown_reader import (  # noqa: E402
-    MarkdownDocument,
-    has_scheme,
-    is_dlid,
-    read_document,
-    split_destination,
-)
+from markdown_reader import MarkdownDocument, is_dlid, read_document  # noqa: E402
 from references import extract_from_document  # noqa: E402
 
 SKILL = "check-links"
@@ -163,9 +161,9 @@ CATEGORY_DUPLICATE = reference_check.STATUS_DUPLICATE
 CATEGORY_UNRESOLVED = reference_check.STATUS_UNRESOLVED
 CATEGORY_LINK_WITHOUT_DLID = "link_without_dlid"
 CATEGORY_INLINE_LINK_WITH_DLID = "inline_link_with_dlid"
+CATEGORY_SELF_FRAGMENT_UNRESOLVED = "self_fragment_unresolved"
 
-KIND_DEFINITION = "definition"
-KIND_INLINE = "inline"
+KIND_INLINE = link_anchor.KIND_INLINE
 
 _GUIDANCE_DETAIL = (
     "検出事項の明細は、明細ファイル（`detail_path`）の `findings` にある。件数は `summary` にある。"
@@ -183,9 +181,15 @@ _GUIDANCE_FIX_LINKS = (
 )
 _GUIDANCE_RESOLVE = (
     "title に DLID の無いリンク（`link_without_dlid`）には、検出事項の `suggested_title`（参照先の内容ハッシュと"
-    ' DLID）を title に書く（`"<内容ハッシュ> DLID-…"`）。`suggested_title` が無いものは'
+    ' DLID）を title に書く（`"<内容ハッシュ> <DLID>"`）。`suggested_title` が無いものは'
     " `suggested_title_unavailable_reason` に理由がある。インラインリンク（`inline_link_with_dlid`）は、"
     "リファレンスリンクの定義に書き換える"
+)
+_GUIDANCE_ANCHOR = (
+    "検出事項に `current_anchor` があるものは、リンクのフラグメントが、セクション ID を付ける前の見出しのアンカーの"
+    "ままである（付与で見出しのアンカーが変わった）。フラグメントを `current_anchor` に直す。"
+    "`self_fragment_unresolved`（同じ文書の中のリンク）は、`current_anchor` が無ければ、フラグメントがどの見出し・"
+    "明示アンカーにも解決しないので、リンクを直すか削除するかを判断する"
 )
 
 REASON_FRAGMENT_UNRESOLVED = "fragment_unresolved"
@@ -226,13 +230,7 @@ class _Targets:
 
     def resolve(self, source: str, link_path: str) -> str | None:
         """参照元を基準にリンク先を解決する。ルートの外に出るときは `None`。"""
-        link = unicodedata.normalize("NFC", link_path)
-        if link.startswith("/"):
-            return None
-        target = posixpath.normpath(posixpath.join(posixpath.dirname(source), link))
-        if target == ".." or target.startswith("../"):
-            return None
-        return target
+        return link_anchor.resolve_link(source, link_path)
 
     def doc_link_id(self, target: str) -> tuple[str, str | None]:
         """（状態、値）を返す。状態は `skip`（対象外）・`read`（値は `doc_link_id`、無ければ `None`）・
@@ -259,35 +257,31 @@ class _Targets:
 
         フラグメントが見出しから生成されるアンカーに解決すればそのセクションの値、無いか明示アンカーに
         解決すれば文書の値。どちらにも解決しないときと、解決した見出しに DLID が無いときは、値を返さず理由を返す。
+        どちらにも解決しなくても、[セクション ID]を付ける前のアンカーに一致する見出しがあるときは、その見出しの値に、
+        現在のアンカー `current_anchor` を添える（付与でアンカーが変わったリンクである）。
         """
         text = self._texts[target]
         document = read_document(text)
         if fragment is not None:
-            for index, heading in enumerate(document.headings):
-                if heading.anchor != fragment:
-                    continue
+            kind, index = link_anchor.locate_fragment(text, document, fragment)
+            if kind in (link_anchor.LOCATED_HEADING, link_anchor.LOCATED_BEFORE_ID):
+                heading = document.headings[index]
                 if heading.section_id is None:
                     return {
                         "suggested_title_unavailable_reason": REASON_HEADING_WITHOUT_DLID
                     }
                 value = title_value(section_content_hashes(text)[index])
-                return {"suggested_title": f"{value} {heading.section_id}"}
-            if fragment not in reference_check.explicit_anchors(text):
+                result = {"suggested_title": f"{value} {heading.section_id}"}
+                if kind == link_anchor.LOCATED_BEFORE_ID:
+                    result["current_anchor"] = heading.anchor
+                return result
+            if kind == link_anchor.LOCATED_NONE:
                 return {
                     "suggested_title_unavailable_reason": REASON_FRAGMENT_UNRESOLVED
                 }
         return {
             "suggested_title": f"{title_value(document_content_hash(text))} {doc_id}"
         }
-
-
-def _inline_links(document: MarkdownDocument):
-    """リファレンスリンクの定義の行を空行にして読み直し、定義に依存しないリンクだけを得る。"""
-    lines = list(document.lines)
-    for definition in document.references:
-        for index in range(definition.start_line, definition.end_line):
-            lines[index] = "\n"
-    return [link for link in read_document("".join(lines)).links if link.kind == "link"]
 
 
 def _formal_finding(
@@ -366,6 +360,31 @@ def _check_source(
     return matched
 
 
+def _self_fragment_finding(
+    source: str,
+    text: str,
+    document: MarkdownDocument,
+    link: link_anchor.PlainLink,
+) -> dict | None:
+    """同じ文書の中のフラグメントが解決しないとき、検出事項にする。解決する（または見出しに届く）ときは `None`。
+
+    [セクション ID]を付ける前のアンカーに一致する見出しがあるときは、現在のアンカー `current_anchor` を添える。
+    """
+    kind, index = link_anchor.locate_fragment(text, document, link.fragment)
+    if kind not in (link_anchor.LOCATED_NONE, link_anchor.LOCATED_BEFORE_ID):
+        return None
+    finding = {
+        "category": CATEGORY_SELF_FRAGMENT_UNRESOLVED,
+        "source_path": source,
+        "line": link.line + 1,
+        "target": _target("", link.fragment),
+        "kind": link.kind,
+    }
+    if kind == link_anchor.LOCATED_BEFORE_ID:
+        finding["current_anchor"] = document.headings[index].anchor
+    return finding
+
+
 def _check_references(
     source: str,
     document: MarkdownDocument,
@@ -398,57 +417,52 @@ def _check_references(
             if result.status == reference_check.STATUS_ABSENT:
                 absent.append((finding, result))
 
-    candidates = [
-        (KIND_DEFINITION, d.path, d.fragment, d.href, d.title, d.start_line)
-        for d in document.references
-        if d.dlid is None
-    ]
-    for link in _inline_links(document):
-        path, fragment = split_destination(link.href)
-        candidates.append(
-            (KIND_INLINE, path, fragment, link.href, link.title or "", link.line)
-        )
-
-    for kind, path, fragment, href, title, line in candidates:
-        if has_scheme(href):
-            continue
-        words = title.split()
+    source_text = None
+    for link in link_anchor.links_of(document):
+        words = link.title.split()
         if words and is_dlid(words[-1]):
-            if kind == KIND_INLINE:
+            if link.kind == KIND_INLINE:
                 recorded = words[-2] if len(words) >= 2 else None
                 findings.append(
                     {
                         "category": CATEGORY_INLINE_LINK_WITH_DLID,
                         "source_path": source,
-                        "line": line + 1,
-                        "target": _target(path, fragment),
+                        "line": link.line + 1,
+                        "target": _target(link.path, link.fragment),
                         "dlid": words[-1],
                         "recorded_hash": recorded if is_record_word(recorded) else None,
                     }
                 )
             continue
-        if path == "":
+        if link.path == "":
+            # 同じ文書の中のフラグメント。解決しないものだけを検出する（title に書く値は求めない）。
+            if link.fragment:
+                if source_text is None:
+                    source_text = "".join(document.lines)
+                finding = _self_fragment_finding(source, source_text, document, link)
+                if finding is not None:
+                    findings.append(finding)
             continue
-        resolved = targets.resolve(source, path)
+        resolved = targets.resolve(source, link.path)
         if resolved is None:
             continue
         state, value = targets.doc_link_id(resolved)
         entry = {
             "source_path": source,
-            "line": line + 1,
-            "target": _target(path, fragment),
+            "line": link.line + 1,
+            "target": _target(link.path, link.fragment),
             "resolved_path": resolved,
         }
         if state == "unreadable":
-            unverified.append({**entry, "kind": kind, "reason": value})
+            unverified.append({**entry, "kind": link.kind, "reason": value})
         elif state == "read" and value is not None:
             findings.append(
                 {
                     **entry,
                     "category": CATEGORY_LINK_WITHOUT_DLID,
-                    "kind": kind,
+                    "kind": link.kind,
                     "target_doc_link_id": value,
-                    **targets.suggested_title(resolved, fragment, value),
+                    **targets.suggested_title(resolved, link.fragment, value),
                 }
             )
     return matched
@@ -481,6 +495,7 @@ def _guidance(findings: list[dict]) -> list[str]:
     rewrite_categories = _FORMAL_CATEGORIES | {
         CATEGORY_LINK_WITHOUT_DLID,
         CATEGORY_INLINE_LINK_WITH_DLID,
+        CATEGORY_SELF_FRAGMENT_UNRESOLVED,
     }
     if categories & rewrite_categories:
         guidance.append(_GUIDANCE_CONFIRM)
@@ -488,6 +503,10 @@ def _guidance(findings: list[dict]) -> list[str]:
         guidance.append(_GUIDANCE_FIX_LINKS)
     if categories & {CATEGORY_LINK_WITHOUT_DLID, CATEGORY_INLINE_LINK_WITH_DLID}:
         guidance.append(_GUIDANCE_RESOLVE)
+    if any("current_anchor" in finding for finding in findings) or (
+        CATEGORY_SELF_FRAGMENT_UNRESOLVED in categories
+    ):
+        guidance.append(_GUIDANCE_ANCHOR)
     return guidance
 
 

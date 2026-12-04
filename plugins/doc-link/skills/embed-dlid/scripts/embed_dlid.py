@@ -67,6 +67,7 @@ import backend_config  # noqa: E402
 import dlid_writer  # noqa: E402
 import embed_plan  # noqa: E402
 import embed_state_machine as sm  # noqa: E402
+import link_anchor  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
@@ -226,6 +227,51 @@ def _failure_to_dict(failure: dlid_writer.DocumentFailure) -> dict:
     }
 
 
+def _read_texts(root: Path, paths: list[str]) -> dict[str, str]:
+    """文書を読む。読めない文書は含めない。"""
+    texts = {}
+    for path in paths:
+        try:
+            texts[path] = (root / path).read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+    return texts
+
+
+def _broken_link_warnings(
+    root: Path, before: dict[str, str], sources: list[str]
+) -> list[str]:
+    """付与で見出しのアンカーが変わり、解決しなくなったリンクの警告を返す。何も書き込まない（要件 FR-002）。
+
+    `before` は付与前の文書の内容。付与の後の内容は、文書から読み直す。リンクを直すのは[プロジェクト管理 AI]なので、
+    ここでは件数だけを返し、一覧と現在のアンカーは `check-links` に任せる。
+    """
+    after = _read_texts(root, list(before))
+    changed = {
+        path: anchors
+        for path, text in before.items()
+        if path in after and (anchors := link_anchor.anchor_changes(text, after[path]))
+    }
+    if not changed:
+        return []
+    scan = link_anchor.find_broken_links(root, changed, sources)
+    warnings = []
+    if scan.links:
+        documents = len({link.source_path for link in scan.links})
+        warnings.append(
+            "見出しに[セクション ID]を付けたため、見出しのアンカーが変わり、解決しなくなったリンクがある"
+            f"（{len(scan.links)} 件、{documents} 文書）。付与した文書へのリンクは、付与の対象外の文書にもある。"
+            "プロジェクト全体（`--all`）で `check-links` を実行し、一覧と現在のアンカー（`current_anchor`）を確かめて、"
+            "[プロジェクト管理 AI]がリンクを直す"
+        )
+    if scan.unreadable:
+        warnings.append(
+            f"リンクを調べるために読めなかった文書がある（{len(scan.unreadable)} 件）。"
+            "アンカーが変わったことによるリンクの破損を、検査できていない"
+        )
+    return warnings
+
+
 def _emit(payload: dict, code: int) -> int:
     """結果・エラーの JSON を `script_output` の形式で出し、指定の終了コードを返す。
 
@@ -332,7 +378,20 @@ def execute(args: argparse.Namespace) -> int:
             EXIT_AWAITING_ORIGIN,
         )
 
+    section_documents = sorted(
+        {item.path for item in plan.items if item.kind == KIND_SECTION}
+    )
+    texts_before = _read_texts(root, section_documents)
     result = dlid_writer.apply_plan(root, plan)
+    common = {
+        **common,
+        "warnings": [
+            *common["warnings"],
+            *_broken_link_warnings(
+                root, texts_before, sorted({*expansion.files, *reserved.files})
+            ),
+        ],
+    }
     written_counts = _counts(
         [item.kind for item in result.written],
         sum(1 for item in result.written if item.replaced is not None),

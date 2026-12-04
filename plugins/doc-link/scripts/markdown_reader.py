@@ -48,7 +48,14 @@ from urllib.parse import unquote
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
-DLID_PATTERN = re.compile(r"DLID-[0-9a-hjkmnp-tv-z]{12}")
+# [DLID]の書式の定義は、ここだけが持つ。認識・抽出・除去は、下の関数を使う（正規表現を別に組み立てない）。
+DLID_PREFIX = "DLID-"
+CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
+DLID_VALUE_LENGTH = 12
+_DLID_PATTERN = re.compile(
+    re.escape(DLID_PREFIX) + f"[{CROCKFORD_ALPHABET}]{{{DLID_VALUE_LENGTH}}}"
+)
+_DLID_AT_END_PATTERN = re.compile(_DLID_PATTERN.pattern + "$")
 DOC_LINK_ID_KEY = "doc_link_id"
 FRONTMATTER_DELIMITER = "---"
 
@@ -77,7 +84,18 @@ _ALPHABETIC_SYMBOL_RANGES = (
 
 def is_dlid(value: str) -> bool:
     """`DLID-` と小文字の Crockford Base32 の 12 文字の完全一致だけを DLID とする（大文字は不可）。"""
-    return DLID_PATTERN.fullmatch(value) is not None
+    return _DLID_PATTERN.fullmatch(value) is not None
+
+
+def find_dlid_at_end(text: str) -> str | None:
+    """文字列の末尾にある DLID を返す。無ければ `None`（前後の空白は呼び出し側が取り除く）。"""
+    matched = _DLID_AT_END_PATTERN.search(text)
+    return matched.group(0) if matched is not None else None
+
+
+def strip_dlids(text: str) -> str:
+    """文字列に含まれる DLID をすべて取り除く（空白は詰めない）。"""
+    return _DLID_PATTERN.sub("", text)
 
 
 @dataclass(frozen=True)

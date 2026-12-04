@@ -4,21 +4,21 @@
   "doc_link_id": "DLID-kxe3nxfgk491",
   "keywords": [
     "ToC",
-    "document information",
-    "content hash",
-    "change detection",
-    "rebuild",
-    "AI-generated fields",
-    "description limit",
-    "reference entry",
-    "section entry",
-    "change set"
+    "文書情報",
+    "内容ハッシュ",
+    "変更検出",
+    "AI 生成フィールド",
+    "内部許容上限",
+    "ToC 候補",
+    "反映済みハッシュ",
+    "再構築",
+    "変更集合"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-003_toc.md",
-  "purpose": "Defines what a ToC manages for documents, sections and references, AI-field limits, hash-based change detection, and the ToC build, rebuild and commit process.",
+  "purpose": "ToC が管理する情報、AI 生成フィールドの上限、既存 ToC との比較による変更検出、内容ハッシュ、情報取得と ToC の構築・確定に関する要件と受け入れ条件を定める要件定義書。",
   "references": [
     {
       "check": {
@@ -548,24 +548,26 @@
     }
   ],
   "summary": [
-    "Information requirements for document info entries: document ID, path, title, purpose, summary, tasks, keywords, hashes, sections, references, check state",
-    "Section entry and reference entry fields, with acquisition method and whether anything is written to user documents",
-    "Per-field limits for AI-generated fields: description limit L shown to the generating AI, internal tolerance H = floor(L x 1.3) never disclosed",
-    "ToC metadata: ToC identification key and normalized index target specification, with rebuild required when the specification differs",
-    "Change detection (FR-003, FR-011, FR-012): content hash as SHA-256 of raw text, reference link definition lines excluded, 12-digit hash recorded in link titles",
-    "Change classification into new, body change, reference change, move or rename, departure from index target, and unchanged",
-    "ToC build and rebuild (FR-004, FR-005, FR-008): three-stage order, update plan, reference reconstruction, candidate validation, atomic commit",
-    "Completion result returned to the project management AI: counts on stdout and full detail in a work file",
-    "Acceptance conditions AC-001 to AC-027 covering move, rebuild, failure handling, independence from notification, and tolerance margin"
+    "ToC の情報要件: 文書情報、セクションエントリ、参照エントリが持つ情報と取得・生成方法",
+    "AI 生成フィールドの上限: 記述上限 L と内部許容上限 H = floor(L × 1.3)、H を生成側へ提示しない",
+    "ToC のメタデータ: 構築に使った Index 対象指定の保存と、指定が違うときの再構築の判定",
+    "変更検出: 文書の移動・改名、文書全体とセクション単位の変更検出",
+    "内容ハッシュ: 原文の SHA-256、リファレンスリンクの定義の行を除く規則、title に記録する先頭 12 桁",
+    "反映済みハッシュの更新時点と、変更検出処理で識別する変更種別",
+    "FR-004 ToC の構築と再構築: ToC 識別キーごとの独立した ToC、三段階の順序、確定途中の状態を公開しない",
+    "FR-005 文書情報の生成と、FR-008 参照関係の抽出",
+    "情報取得と ToC 更新: 更新計画、参照関係の再構成、ToC 候補の検査と確定、完了結果と明細ファイル",
+    "受け入れ条件 AC-001 から AC-027"
   ],
   "tasks": [
-    "Designing or implementing ToC build and rebuild processing",
-    "Implementing change detection and content hash calculation",
-    "Implementing AI-generated field generation and validation of limits",
-    "Designing the ToC data model and metadata storage",
-    "Implementing the build completion result and detail file output",
-    "Writing or reviewing tests for ToC acceptance conditions",
-    "Reviewing requirements consistency between ToC, references and document ID specifications"
+    "ToC の構築・再構築を設計・実装する作業",
+    "変更検出と変更集合の分類を実装する作業",
+    "内容ハッシュの算出を実装・確認する作業",
+    "AI 生成フィールドの生成と上限の検証を実装する作業",
+    "文書情報、セクションエントリ、参照エントリの項目を確認する作業",
+    "ToC の確定と失敗時の扱いを設計・レビューする作業",
+    "ToC の構築結果と明細ファイルの返し方を実装する作業",
+    "ToC に関する受け入れ条件を確認し、テストを書く作業"
   ],
   "title": "doc-link 要件定義書 — [ToC]管理"
 }

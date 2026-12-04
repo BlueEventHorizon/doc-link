@@ -3,22 +3,22 @@
   "content_hash": "37e69f33e02108a1b24ba63c469886f41ed7bd9ae46fd4235f11e292cd031a9b",
   "doc_link_id": "DLID-nnbgpzkkm5vq",
   "keywords": [
-    "document search",
-    "pre-search inspection",
-    "confirmed ToC",
-    "search AI",
-    "relevance yes maybe no",
-    "word matching",
+    "文書検索",
+    "検索前検査",
+    "検索 AI",
+    "関連の強弱",
+    "本文の語の照合",
     "resolve-dlid",
-    "DLID resolution",
-    "rebuild confirmation",
-    "empty task"
+    "判定不能",
+    "再構築必要",
+    "対象指定ファイル",
+    "DLID の解決"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-006_search.md",
-  "purpose": "Design of document search: pre-search staleness checks, the semantic search result contract using per-document AI judgments, and DLID resolution against recorded paths.",
+  "purpose": "文書検索の設計を定める。検索前の判定、検索 AI による関連判定と結果の契約、本文の語の照合、答えの検査、DLID の解決（resolve-dlid）を扱う。",
   "references": [
     {
       "check": {
@@ -244,25 +244,25 @@
     }
   ],
   "summary": [
-    "Pre-search checks: reject empty tasks before backend judgment, require an initial build if no confirmed ToC exists, compare current listing against the confirmed version",
-    "Three inspection outcomes (no rebuild, rebuild needed, undeterminable); undeterminable stops the search as a fault",
-    "Rebuild-needed handling: automatic update for doc-db, two-choice confirmation for ToC with rebuild scale counts, detail file, and target file",
-    "Search result candidate fields: document ID, recorded path, relevance, reason, section, ToC key, version and freshness",
-    "Script splits the fixed ToC into search AI assignments; AI reads each document one by one and answers yes, maybe or no",
-    "What is shown to the search AI: document info and section headings, no IDs or paths, plus deterministic task-word matching against document bodies",
-    "Word extraction and matching rules by character type, with usage rules for the search AI",
-    "Answer validation: JSON shape, heading resolution within the document, no silent substitution, saved answers never overwritten; search fails if any document lacks an answer",
-    "Result ordering follows assignment order, not relevance; maybe is never read as yes",
-    "resolve-dlid: resolves document and section DLIDs from recorded state and the recorded path file, returning resolved, not at recorded path, or no record"
+    "検索前の判定: 空のタスクの拒否、確定 ToC の有無、再構築不要・再構築必要・判定不能の区別",
+    "再構築が必要なときの扱い: 再構築後に検索か既存版のまま検索かの確認と、規模の件数・明細ファイル・対象指定ファイル",
+    "検索結果の契約: 文書 ID・パス・関連の強弱（yes・maybe）・関連理由・ToC 版・鮮度",
+    "検索 AI への担当の分割と、見せる内容の組み立て（文書情報とセクション見出し）",
+    "本文の語の照合: タスクから語を取り出し、本文と決定論的に照合して結果を見せる",
+    "検索 AI の答えは位置で文書に対応づけ、JSON の形式と見出しを script が検査する",
+    "検索の終了と失敗: 答えが未保存の文書が残るときは失敗、0 件は正常",
+    "結果の並びは担当の順であり、関連度の順ではない",
+    "resolve-dlid: DLID ごとに解決済み・記録されたパスに無い・記録が無いを返す",
+    "検索と解決は ToC、管理状態、Index 対象文書へ書き込まない"
   ],
   "tasks": [
-    "Implementing or modifying the search command and pre-search inspection",
-    "Implementing the search AI agent and its per-document answer validation",
-    "Implementing task-word extraction and body matching for search",
-    "Implementing the resolve-dlid command",
-    "Reviewing search design against requirements",
-    "Writing tests for search and DLID resolution",
-    "Designing the rebuild confirmation flow for stale ToC"
+    "query-docs の検索前検査を実装・変更する作業",
+    "検索 AI の判定規則と結果の契約を実装・確認する作業",
+    "本文の語の照合を実装・調整する作業",
+    "検索 AI の答えの検査と保存を実装する作業",
+    "resolve-dlid の実装・確認",
+    "再構築が必要なときの確認と対象指定ファイルの扱いを確認する作業",
+    "検索の失敗・0 件の扱いを確認する作業"
   ],
   "title": "DES-006 文書検索設計"
 }

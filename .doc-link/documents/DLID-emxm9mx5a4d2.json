@@ -3,22 +3,22 @@
   "content_hash": "aa516af60fffd749dde340432a304e8de0dd6db0d67d73a40c44932e32f4e041",
   "doc_link_id": "DLID-emxm9mx5a4d2",
   "keywords": [
+    "検索基盤",
     "doc-db",
-    "search backend",
-    "force switch",
-    "ToC",
-    "fallback",
-    "settings file",
-    "AI-generated fields",
-    "Embedding",
-    "error identifier",
-    "config-backend"
+    "強制スイッチ",
+    "AI 生成フィールド",
+    "EMBEDDING_FAILED",
+    "INTERNAL_ERROR",
+    "short",
+    "long",
+    "FR-021",
+    "認証情報"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-006_backend-switch.md",
-  "purpose": "Requirements for switching the search backend between doc-db and ToC: defaults, force switch, failure handling, doc-db startup, doc-db contract, settings entry point, and acceptance conditions.",
+  "purpose": "ToC の構築と文書検索の裏側である検索基盤を、doc-db と ToC で切り替える要件を定める。既定、強制スイッチ、失敗時の扱い、起動、doc-db に求める契約、設定の入口を規定する。",
   "references": [
     {
       "check": {
@@ -348,24 +348,25 @@
     }
   ],
   "summary": [
-    "Search backend scope: doc-db versus ToC, and AI-generated fields only for ToC",
-    "FR-019 default backend and FR-020 force switch via settings file, including DLID issuance format",
-    "FR-021 handling when doc-db is unavailable or fails, with no automatic fallback",
-    "FR-022 and FR-023 building after switching to ToC, and notification",
-    "FR-024 and FR-025 doc-db update from the confirmed ToC and search result format",
-    "FR-026 independence of DLIDs and management state from the backend",
-    "FR-027 doc-db startup with user permission",
-    "FR-028 contract required of doc-db, including error identifiers",
-    "FR-029 settings read and write entry point, and NFR-009 credential handling",
-    "Relation to existing requirements and acceptance conditions AC-036 to AC-051"
+    "検索基盤は doc-db と ToC の 2 つで、切り替えは構築と検索の両方に及ぶ",
+    "FR-019 から FR-021 doc-db を既定とし、設定ファイルの強制スイッチで ToC を指定し、失敗時は自動で切り替えない",
+    "FR-022・FR-023 ToC への切り替え後の AI 生成フィールドの構築と、ToC で続けるときの通知",
+    "FR-024・FR-025 doc-db の更新と、doc-db を使うときの検索結果（上位に限り maybe）",
+    "FR-026 DLID と管理状態は検索基盤によらず独立して保つ",
+    "FR-027 doc-db に接続できないとき、利用者の許可を得て起動する",
+    "FR-028 doc-db に求めるエラーの識別子と Embedding 欠落の扱いの契約",
+    "FR-029 強制スイッチと DLID の発行形式（short か long）の設定の読み書きの入口",
+    "NFR-009 OpenAI の認証情報を扱わない",
+    "18.9 既存要件との関係と、受け入れ条件 AC-036 から AC-051"
   ],
   "tasks": [
-    "Implementing backend selection between doc-db and ToC",
-    "Implementing the config-backend skill and settings file handling",
-    "Handling doc-db failures, retries, and startup",
-    "Implementing doc-db synchronization and search result mapping",
-    "Reviewing credential handling",
-    "Setting the DLID issuance format in settings"
+    "検索基盤の切り替えの設計・実装",
+    "doc-db の接続・起動・更新の実装",
+    "doc-db の失敗時の報告の実装",
+    "強制スイッチの設定の読み書きの実装",
+    "doc-db に求める契約の確認",
+    "ToC へ切り替えたときの構築の実装",
+    "検索基盤の受け入れテストの作成"
   ],
   "title": "doc-link 要件定義書 — 検索基盤の切り替え"
 }

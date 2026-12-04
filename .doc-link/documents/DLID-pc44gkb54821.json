@@ -3,22 +3,22 @@
   "content_hash": "b7e33fc16168b5742f3c60bc50f1b8cb11ca0acbeb0ff37b7b587e8a363e95f0",
   "doc_link_id": "DLID-pc44gkb54821",
   "keywords": [
-    "DLID",
-    "formal reference",
-    "reference link definition",
-    "content hash",
+    "正式な参照",
+    "リファレンスリンク",
+    "内容ハッシュ",
+    "セクション ID",
     "check-links",
-    "change impact",
-    "section ID",
-    "anchor fragment",
-    "path mismatch",
-    "inconsistency check"
+    "check-impact",
+    "変更影響候補",
+    "不整合検査",
+    "パス不一致",
+    "明細ファイル"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-005_references.md",
-  "purpose": "Requirements for formal document references via DLID, link inspection, path-fix notification, change-impact candidate listing, section references, and inconsistency checks in doc-link.",
+  "purpose": "文書 ID による正式な参照の記法、リンク検査、パス修正情報の通知、変更影響候補の列挙と通知、セクション参照、不整合検査の要件を定める。",
   "references": [
     {
       "check": {
@@ -272,25 +272,26 @@
     }
   ],
   "summary": [
-    "FR-007: formal references use reference-link definitions whose title holds a content hash and a DLID",
-    "FR-009: link inspection searches the target directory and checks DLID, path, relative resolution, and fragment anchors",
-    "Fragment anchors are judged by github-slugger v2.0.0 rules, including the trailing section ID in the heading text",
-    "FR-010: path-fix information is notified only when confirmed by a real directory search or the current Index target list; doc-link never rewrites links",
-    "Section references (13.1): every heading gets a section ID DLID issued only by the DLID embedding operation",
-    "FR-013 to FR-015: change-impact candidates are listed by reverse lookup of direct references when the recorded hash differs from the current hash; no notification state is stored",
-    "FR-016: inconsistency checks list missing or duplicate IDs, broken references, path and fragment mismatches, ToC mismatches, and hash differences",
-    "Check results return counts on stdout and full details in a work file under .temp/doc-link; the project management AI must get user approval before rewriting",
-    "Acceptance conditions AC-003 to AC-055 covering path mismatch, impact listing, moved documents, title values, and anchors changed by section ID assignment"
+    "FR-007 リファレンスリンクの title に内容ハッシュと DLID を書く正式な参照の記法",
+    "FR-009 リンク先ディレクトリを実際に検索する ID 付きリンクの検査",
+    "FR-010 パス不一致時の現在パスの通知。doc-link はリンク定義を更新しない",
+    "13.1 すべての見出しにセクション ID を付けるセクション参照",
+    "FR-013 参照先の現在ハッシュが記録と異なる参照元の特定",
+    "FR-014 変更影響候補の通知。修正要否は判断しない",
+    "FR-015 通知の状態を保存せず、title の内容ハッシュが書き換わるまで返し続ける",
+    "FR-016 不整合検査の一覧化と、書き直す前の利用者への確認",
+    "検査結果は件数を標準出力に返し、全件の明細は作業ファイルへ書く（D-061）",
+    "受け入れ条件 AC-003 から AC-055"
   ],
   "tasks": [
-    "Writing or revising reference links between documents using DLIDs",
-    "Implementing or modifying the check-links skill and link inspection logic",
-    "Implementing change-impact detection such as check-impact",
-    "Implementing section ID assignment in the DLID embedding operation",
-    "Designing the output format and detail files of check skills",
-    "Fixing stale link paths after moving or renaming documents",
-    "Reviewing design documents or tests against reference and impact requirements",
-    "Handling heading anchor and fragment resolution issues"
+    "文書間の参照記法の設計・実装",
+    "check-links の実装・検証",
+    "check-impact の実装・検証",
+    "check-dlid・check-toc の検査の実装",
+    "文書移動後のリンク修正",
+    "セクション ID の付与の設計",
+    "変更影響の通知の受け取りと内容ハッシュの書き換え",
+    "参照検査の受け入れテストの作成"
   ],
   "title": "doc-link 要件定義書 — 参照と変更通知"
 }

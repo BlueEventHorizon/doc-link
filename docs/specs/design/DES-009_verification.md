@@ -76,7 +76,7 @@ doc_link_id: DLID-xmg0jcmep2h2
 
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "0e907cd201fe DLID-dgphqw70rkpz"
-[des-008]: DES-008_content-rules.md "fae6a3a53624 DLID-ywa6htx8vq09"
+[des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
 [des-007]: DES-007_references-impact.md "8a1630eb63b4 DLID-pr3jp4hzb8js"
 [des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
 [des-010]: DES-010_skill-composition.md "193059aa42df DLID-7e90gq3sdncc"

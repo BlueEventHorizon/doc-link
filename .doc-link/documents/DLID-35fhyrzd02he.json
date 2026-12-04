@@ -3,22 +3,21 @@
   "content_hash": "b1dd82402098505b779d6cb15ee25dfd5e8ae0c778735f3ff21052ad8f01b208",
   "doc_link_id": "DLID-35fhyrzd02he",
   "keywords": [
-    "plugin implementation",
+    "プラグイン実装",
     "SKILL.md",
-    "Python script",
-    "testing",
-    "temp files",
-    "distribution",
-    "fallback",
-    "version files",
-    "script placement",
-    "inline script"
+    "スクリプト言語",
+    "テスト",
+    "一時ファイル",
+    "配布物",
+    "フォールバック",
+    "バージョン関連ファイル",
+    "インラインスクリプト"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/rules/plugin_implementation_guidelines.md",
-  "purpose": "General rules for implementing Claude Code plugin scripts and SKILL.md: language, testing, placement, temp files, distribution references, fallbacks, and version-file handling.",
+  "purpose": "Claude Code プラグインのスクリプト（Python / Bash）と SKILL.md を実装するときの、プラグインに依らず使えるルールを定める。",
   "references": [],
   "sections": [
     {
@@ -131,26 +130,24 @@
     }
   ],
   "summary": [
-    "Choose Python or Bash by task; Python uses the standard library by default",
-    "Distributed Python scripts must have tests named test_{module}.py, with directories matching skill names",
-    "SKILL.md must not contain inline logic; call independent scripts instead",
-    "Placement of scripts and docs: per-skill versus plugin-wide, no direct references to other skills",
-    "Temp files go under .temp/<plugin>/<skill>/ written with the Write tool, not shell",
-    "Distributed artifacts must not reference development-only docs",
-    "Other components are accessed only through SKILL contracts",
-    "Delete unused code; do not parse AI-interpreted input in scripts",
-    "Fallbacks must be explainable recoveries, otherwise report errors explicitly",
-    "Version files are not edited in ordinary work; release procedure owns them"
+    "スクリプト言語の選択と、標準ライブラリを基本とする依存の方針",
+    "配布する Python スクリプトのテストの要否と、命名・配置の規則",
+    "SKILL.md にインラインスクリプトを書かず、独立スクリプトを呼ぶこと",
+    "スクリプトと文書の配置（skills/{skill}/ とプラグイン直下の使い分け）",
+    "一時ファイルを `.temp/<plugin>/<skill>/` に `Write` ツールで書く手順",
+    "配布物から開発用の文書を参照しない規則",
+    "他のコンポーネントへの窓口は SKILL だけとする規則",
+    "使わないコードの削除、フォールバックを反射的に書かない判断の手順",
+    "バージョン関連ファイルを通常の作業で編集しない規則"
   ],
   "tasks": [
-    "Implementing plugin scripts in Python or Bash",
-    "Writing or editing SKILL.md",
-    "Adding tests for distributed scripts",
-    "Deciding where scripts and docs are placed",
-    "Handling temporary files in a SKILL procedure",
-    "Reviewing plugin code for distribution constraints",
-    "Deciding whether to add a fallback",
-    "Handling version or changelog updates"
+    "プラグインの Python / Bash スクリプトの実装",
+    "SKILL.md の作成・修正",
+    "スクリプトのテストの追加",
+    "一時ファイルを使う SKILL の手順の作成",
+    "他のコンポーネントに依存する実装",
+    "フォールバックの設計・レビュー",
+    "バージョン更新が絡む作業の判断"
   ],
   "title": "プラグイン実装ガイドライン"
 }

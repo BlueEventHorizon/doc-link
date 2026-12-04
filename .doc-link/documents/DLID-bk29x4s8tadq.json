@@ -3,22 +3,22 @@
   "content_hash": "f9f224df9a76c07575b2962e77b996d84a2d7044ae80577be87481bbac72dd1d",
   "doc_link_id": "DLID-bk29x4s8tadq",
   "keywords": [
+    "文書 ID",
     "DLID",
-    "document ID",
     "doc_link_id",
-    "ToC identification key",
-    "Index target",
-    "desired state",
-    "duplicate detection",
-    "section ID",
-    "collision avoidance",
-    "DLID resolution"
+    "セクション ID",
+    "Index 対象指定",
+    "ToC 識別キー",
+    "DLID 付与操作",
+    "check-dlid",
+    "ID 重複",
+    "DLID の解決"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-002_document-id.md",
-  "purpose": "Requirements for index target selection, document ID (DLID) format, issuance, validation, duplicate detection, collision avoidance, and DLID resolution in doc-link.",
+  "purpose": "Index 対象文書と ToC 識別キーの扱い、DLID の書式・発行・検証・解決、DLID 付与操作と文書 ID 確認処理に関する要件と受け入れ条件を定める要件定義書。",
   "references": [
     {
       "check": {
@@ -428,25 +428,26 @@
     }
   ],
   "summary": [
-    "ToC identification key and Index target specification as a complete desired state",
-    "Pattern matching, fixed exclusions, and symbolic link handling",
-    "Independence of document IDs from ToC identification keys",
-    "Frontmatter placement of doc_link_id and blank line rule",
-    "DLID short and long formats, random issuance, immutability, and non-semantic values",
-    "Validation: missing IDs, duplicates, section IDs, collision avoidance on issuance",
-    "DLID resolution to current path with recorded content hash",
-    "Document ID confirmation step before ToC building",
-    "DLID assignment operation writing only DLIDs and warning on broken anchors",
-    "Acceptance criteria AC-005 to AC-056"
+    "Index 対象範囲: ToC 識別キーと Index 対象指定、パターンの照合、固定の除外、シンボリックリンク",
+    "完全な desired state と Index 対象からの離脱、単体モード --all と --key を省いた指定の拒否",
+    "Forge との連携と、文書 ID と ToC 識別キーの独立",
+    "Markdown への文書 ID 記載: frontmatter の doc_link_id と、frontmatter を新設するときの空行",
+    "Index 対象リストの確定と FR-017 の対象指定の受領（--target-file を含む）",
+    "FR-001 文書 ID の発行と読み取り: 短形式 dl- と長形式 DLID- の書式、発行形式の設定、衝突回避",
+    "FR-002 文書 ID の検証: 欠落・重複の検出、原本の確定、一意性の範囲、check-dlid の clean",
+    "FR-018 DLID の解決: 記録されたパスと内容ハッシュを返し、記録の外を探索しない",
+    "文書 ID 確認処理（9.1）と DLID 付与操作（9.2）、アンカー変化によるリンク切れの警告",
+    "受け入れ条件 AC-005 から AC-056"
   ],
   "tasks": [
-    "Designing or implementing DLID assignment",
-    "Implementing DLID resolution",
-    "Defining Index target specification arguments",
-    "Implementing duplicate detection and collision avoidance",
-    "Writing tests for acceptance criteria on document IDs",
-    "Reviewing ToC build ID confirmation",
-    "Configuring DLID issuance format"
+    "DLID 付与操作を設計・実装する作業",
+    "文書 ID の書式・発行・検証を実装する作業",
+    "check-dlid の検査を実装・確認する作業",
+    "Index 対象指定と対象リストの確定を実装する作業",
+    "DLID の解決を実装・確認する作業",
+    "ID 重複の検出と原本の確定を扱う作業",
+    "Forge との連携や ToC 識別キーの扱いを確認する作業",
+    "Index 対象に関する受け入れ条件を確認し、テストを書く作業"
   ],
   "title": "doc-link 要件定義書 — Index 対象と[文書 ID]"
 }

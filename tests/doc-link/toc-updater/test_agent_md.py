@@ -71,8 +71,18 @@ class AgentMdTest(unittest.TestCase):
     def test_describes_exit_values_and_language(self):
         self.assertIn("source_unreadable", self.body)
         self.assertIn("--exit-value 0", self.body)
-        self.assertIn("英語", self.body)
+        self.assertIn("本文の主な言語で書く", self.body)
+        self.assertNotIn("英語で書く", self.body)
         self.assertIn("H1", self.body)
+
+    def test_reviews_values_against_the_body_before_delivering(self):
+        # 渡す前に、本文から写した名前の綴りと、本文に無い名前・内容を見直す
+        self.assertIn("渡す前に見直す", self.body)
+        self.assertIn("本文の綴りと一字ずつ一致するか", self.body)
+        self.assertLess(
+            self.body.index("### 3. 渡す前に見直す"),
+            self.body.index("### 4. 文書ごとに script へ渡す"),
+        )
 
     def test_commands_call_only_the_entry_script_subcommands(self):
         commands = re.findall(r"^uv run .*$", self.body, flags=re.MULTILINE)

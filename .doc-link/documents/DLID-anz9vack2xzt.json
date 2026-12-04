@@ -3,22 +3,22 @@
   "content_hash": "67a1d78590f0104f027808d37d45c1887a4c371aa81c5dbe616f4da09f3465a2",
   "doc_link_id": "DLID-anz9vack2xzt",
   "keywords": [
-    "responsibilities",
-    "write permissions",
-    "script operations",
-    "Skill connection rules",
-    "information generation AI",
-    "search AI",
-    "managed state",
+    "実行主体",
+    "処理責務",
+    "書き込み権限",
+    "script",
+    "情報生成 AI",
+    "検索 AI",
+    "Skill",
+    "管理状態",
     ".doc-link",
-    "DLID assignment",
-    "temporary files"
+    "一時ファイル"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-002_execution-responsibilities.md",
-  "purpose": "Design document defining the responsibilities and write permissions of each actor in doc-link, the logical script operations, Skill-script connection rules, and where managed state is stored.",
+  "purpose": "実行主体ごとの責務と書き込み権限、script が提供する論理的な操作、Skill と script の接続規則、管理状態の保存方法と一時ファイルの置き場を定める。",
   "references": [
     {
       "check": {
@@ -250,25 +250,24 @@
     }
   ],
   "summary": [
-    "Responsibility and permission table for the caller, Skill, scripts, information-generation AI, search AI and user",
-    "Logical script operations with inputs, results, side effects and failure promises",
-    "Search relevance is judged by the read-only search AI; scripts match task terms against document bodies but do not filter documents",
-    "Skill-script connection rules: inherited-context Skills, state-checked transitions, isolation of the generation AI",
-    "Generation AI receives only the description limit L and never the internal tolerance limit H",
-    "Change-impact candidates are enumerated mechanically by scripts, with no AI judgement",
-    "Failure handling when DLID assignment partially fails: no rollback, report per document, rerun resumes",
-    "All files stay inside the project; temporary files go under .temp/doc-link/<skill>/",
-    "Managed state in .doc-link/ as JSON split into per-document information files and per-ToC key files, with deterministic byte output"
+    "主体ごとの責務と権限の表：呼び出し元、doc-link Skill、script 群、情報生成 AI、検索 AI、ユーザー",
+    "script が提供する論理的な操作の表：入力・成功結果・副作用と失敗時の約束",
+    "検索の意味的な関連度は読み取り専用の検索 AI が 1 件ずつ判定し、script は絞り込まない",
+    "Skill は継承型で、情報生成 AI だけを別のコンテキストに分ける",
+    "Skill と script の接続規則 5 項目（自己申告で進めない、内部許容上限 H を渡さない、通知は機械的列挙など）",
+    "DLID 付与が途中で失敗した場合の扱い：書き込み済みの DLID はロールバックせず、再実行で残りを処理する",
+    "Python の script は uv run で実行し、doc-link が作るファイルはすべてプロジェクト内に置く",
+    "一時ファイルは .temp/doc-link/<skill>/ に置く",
+    "管理状態は .doc-link/ の JSON で、文書情報と確定 ToC の 2 種類に分け、同じ内容から常に同じバイト列を出力する"
   ],
   "tasks": [
-    "Designing or reviewing which actor may write what",
-    "Implementing doc-link scripts and their logical operations",
-    "Writing or changing SKILL.md files and Skill-script connections",
-    "Implementing the information-generation AI input and validation boundary",
-    "Implementing search behavior and the search AI contract",
-    "Changing the layout or serialization of the .doc-link managed state",
-    "Handling partial failure in DLID assignment",
-    "Deciding where temporary files are placed"
+    "実行主体ごとの責務・権限の確認",
+    "script の操作や入出力の設計・実装",
+    "SKILL と script の接続の設計",
+    "情報生成 AI や検索 AI への入力の設計",
+    "管理状態ファイルの保存形式の確認",
+    "一時ファイルの配置の確認",
+    "DLID 付与の失敗時の振る舞いの確認"
   ],
   "title": "DES-002 実行主体と処理責務"
 }

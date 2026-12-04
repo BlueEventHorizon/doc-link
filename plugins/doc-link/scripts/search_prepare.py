@@ -803,7 +803,8 @@ def prepare(
     """
     if choice is not None and choice not in CHOICES:
         raise SearchError([f"二択の選択結果が正しくない: {choice!r}"])
-    if task == "":
+    # 空白（全角空白・改行を含む）だけのタスクも、検索の語が無いので空とする（Issue #42）
+    if task.strip() == "":
         raise SearchError(["検索のタスクが空である"])
 
     result = toc_check.check_toc(root, toc_key, spec)

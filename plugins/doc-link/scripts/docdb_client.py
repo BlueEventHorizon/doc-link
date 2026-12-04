@@ -61,7 +61,7 @@ class PortUnavailable(DocDbClientError):
 
 
 class TransportError(DocDbClientError):
-    """応答が得られなかった（未起動・接続の拒否・接続の断・待ち時間の超過）。
+    """応答が得られなかった（未起動・接続の拒否・接続の断・応答の本文の途中切れ・待ち時間の超過）。
 
     `timed_out` は、待ち時間を超過したか。`retried` は、1 回の再試行の後も失敗したか（要件 FR-021）。
     """

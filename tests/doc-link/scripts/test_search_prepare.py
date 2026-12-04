@@ -1259,6 +1259,25 @@ class PrepareTest(SearchTestBase):
         with self.assertRaises(sp.SearchError):
             sp.prepare(self.root, KEY, None, "")
 
+    def test_whitespace_only_task_is_rejected_as_empty(self):
+        # 空白だけのタスクも空として拒否し、検索前検査へ進まない（Issue #42）
+        self.build()
+        before = self.snapshot()
+        for task in (" ", "　", " \t\n "):
+            with self.subTest(task=task):
+                with self.assertRaises(sp.SearchError) as caught:
+                    sp.prepare(self.root, KEY, None, task)
+                self.assertEqual(caught.exception.errors, ["検索のタスクが空である"])
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.work_files(), [])
+
+    def test_task_with_surrounding_whitespace_is_kept_as_is(self):
+        # 空白を除いて語が残るタスクは拒否せず、値も書き換えない
+        self.build()
+        payload = sp.prepare(self.root, KEY, None, f"  {TASK}  ")
+        self.assertEqual(payload["action"], sp.ACTION_INVOKE_WORKER)
+        self.assertEqual(self.fixed_state(payload["search_id"])["task"], f"  {TASK}  ")
+
     def test_stale_search_is_marked_possibly_stale_and_does_not_update_state(self):
         self.build()
         self.write("a.md", A_TEXT + "more\n")

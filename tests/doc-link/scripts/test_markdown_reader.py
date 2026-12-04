@@ -597,5 +597,45 @@ class AnchorTest(unittest.TestCase):
         )
 
 
+class AnchorBeforeIdTest(unittest.TestCase):
+    """`Heading.anchor_before_id`: [セクション ID]を付ける前の見出しが持っていたアンカー（Issue #39）。"""
+
+    def pairs(self, text):
+        return [(h.anchor, h.anchor_before_id) for h in read_document(text).headings]
+
+    def test_equals_the_anchor_without_a_section_id(self):
+        self.assertEqual(self.pairs("# Foo Bar\n"), [("foo-bar", "foo-bar")])
+
+    def test_is_the_anchor_the_heading_had_before_the_section_id(self):
+        for section_id in ("dl-3n8q2v", "DLID-0123456789ab"):
+            with self.subTest(section_id=section_id):
+                with_id = read_document(f"# Foo Bar {section_id}\n").headings[0]
+                without_id = read_document("# Foo Bar\n").headings[0]
+                self.assertNotEqual(with_id.anchor, with_id.anchor_before_id)
+                self.assertEqual(with_id.anchor_before_id, without_id.anchor)
+
+    def test_markup_and_punctuation_follow_the_same_rule_as_the_anchor(self):
+        text = "# **Bold** `code` (x)! dl-3n8q2v\n"
+        self.assertEqual(
+            read_document(text).headings[0].anchor_before_id,
+            read_document("# **Bold** `code` (x)!\n").headings[0].anchor,
+        )
+
+    def test_duplicates_are_numbered_without_the_section_ids(self):
+        # 付与前は `foo`・`foo-1`・`foo-2`。付与後の `anchor` は見出しごとに異なる（番号は付かない）
+        text = "# Foo dl-aaaaaa\n# Foo dl-bbbbbb\n# Foo dl-cccccc\n"
+        self.assertEqual(
+            [h.anchor_before_id for h in read_document(text).headings],
+            ["foo", "foo-1", "foo-2"],
+        )
+
+    def test_headings_with_and_without_a_section_id_share_one_numbering(self):
+        text = "# Foo\n# Foo dl-aaaaaa\n"
+        self.assertEqual(
+            [h.anchor_before_id for h in read_document(text).headings],
+            ["foo", "foo-1"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

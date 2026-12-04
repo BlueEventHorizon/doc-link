@@ -7,18 +7,17 @@
     "PEP 723",
     "PyYAML",
     "markdown-it-py",
-    "Node.js prohibited",
-    "inheriting SKILL",
-    "context fork",
+    "Node.js",
+    "継承型",
+    "テスト",
     "unittest",
-    "test placement",
-    "implementation rules"
+    "実装ルール"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/rules/doc-link_implementation_rules.md",
-  "purpose": "Implementation rules specific to doc-link that take precedence over the generic plugin_ norm documents for the listed items only.",
+  "purpose": "doc-link の実装に固有のルールを定め、汎用の規範文書と食い違う点で優先する範囲（実行と依存・SKILL の実行モデル・テストなど）を示す。",
   "references": [],
   "sections": [
     {
@@ -59,24 +58,23 @@
     }
   ],
   "summary": [
-    "Defines which items override the generic norm documents; others follow the generic ones",
-    "Python scripts run via uv run with PEP 723 inline dependency metadata",
-    "Only PyYAML and markdown-it-py are allowed as external dependencies",
-    "External commands are invoked through Bash",
-    "Node.js and Node.js-based tools or packages are prohibited; GitHub Actions excluded",
-    "All SKILLs are inheriting type; context: fork and agent are not written",
-    "Isolated-context processing is implemented as a custom Agent",
-    "Every .py under plugins/ must have tests placed under tests/{plugin}/{skill}/ as test_{module}.py",
-    "Shared scripts are tested under tests/{plugin}/scripts/; no skill named scripts",
-    "Test command uses uv run with unittest discover"
+    "優先する範囲は表の 5 項目だけで、ここに無い項目は汎用の規範文書に従う",
+    "Python script は uv run で実行し、依存は PEP 723 のインラインメタデータで宣言する",
+    "外部依存は PyYAML と markdown-it-py だけで、ほかを足すときは利用者の許諾を得る",
+    "外部コマンドの呼び出しは Bash で行う",
+    "Node.js を使わず、Node.js で動くツール・パッケージに依存しない。GitHub Actions のアクションは対象外",
+    "SKILL はすべて継承型で書き、context: fork / agent を書かない",
+    "隔離 context が要る処理はカスタム Agent にする",
+    "plugins/ 配下の .py にテストを付ける",
+    "テストは tests/{plugin}/{skill}/ に test_{module}.py の名で置き、共通 script は tests/{plugin}/scripts/ に置く",
+    "scripts という名前のスキルは作らず、テストは unittest discover のコマンドで実行する"
   ],
   "tasks": [
-    "Writing or modifying Python scripts under plugins/",
-    "Adding or changing script dependencies",
-    "Writing a SKILL.md or deciding its execution model",
-    "Adding tests for plugin scripts",
-    "Deciding where a test file goes and how to run tests",
-    "Reviewing implementation against doc-link specific rules"
+    "doc-link の script の実装",
+    "SKILL.md の作成・レビュー",
+    "script の依存の追加",
+    "テストの作成と配置",
+    "カスタム Agent を設ける判断"
   ],
   "title": "doc-link 実装ルール"
 }

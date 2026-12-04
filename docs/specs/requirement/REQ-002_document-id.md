@@ -283,6 +283,8 @@ DLID 付与操作は[ToC]の構築とは別に、ユーザーまたは[プロジ
 
 書き込みは [D-031][req-001-nfr-004] の範囲と検証に従う。書き込んだ件数（文書の ID・セクションの ID・置き換えた[DLID]の件数）と、書き込めなかった文書を結果として返す。書き込んだ文書・位置・[DLID]の明細は返さない。`git` の差分で確かめられるためである（D-040）。
 
+見出しの行の末尾へ[セクション ID]を書き込むと、見出しから生成されるアンカー（[D-048][req-005-fr-009]）が変わり、書き込み前のアンカーを指していたリンクは解決しなくなる。DLID 付与操作は、書き込んだ後に、解決しなくなったリンクの件数を警告として返す。リンクは書き換えない（[D-042][req-005-fr-016]）。直すのは[プロジェクト管理 AI]であり、不整合検査（FR-016）が、リンクごとに現在のアンカーを示す。
+
 ## 受け入れ条件 DLID-7esw884a1c3p
 
 ### AC-005 ID 重複 DLID-zwwxj8ctqkn6
@@ -362,8 +364,12 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 
 新規候補が、対象文書・プロジェクトルート配下の全 Markdown（未索引の文書と別の[ToC 識別キー]の対象を含む）・同じ発行で採用済みの[DLID]のいずれかと一致したとき、既存の[DLID]を変えず、候補だけを同じ形式で引き直すこと。引き直しが続いて発行できないとき、何も書き込まずに失敗すること。照合のためにだけ読む文書が読めないとき、付与を止めず、読めなかった文書を報告すること（[D-076][req-002-fr-002]）。
 
-[req-005]: REQ-005_references.md "af6e940609a3 DLID-pc44gkb54821"
-[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決-dlid-dbs4rjzstadr "2da80e12858c DLID-dbs4rjzstadr"
+### AC-056 アンカーの変化によるリンク切れの警告 dl-5pvbdj
+
+見出しに[セクション ID]を付けて、見出しのアンカーが変わったとき、DLID 付与操作が、付与前のアンカーを指したままのリンクの件数と文書数を、書き込んだ後に警告として返すこと。リンクは、付与の対象外の文書にあるものと、同じ文書の中にあるものを含む。リンクを書き換えないこと。付与前から[セクション ID]があった見出し、現在のアンカーに解決するリンク、別の文書へのリンクは数えないこと。リンクの有無を調べるために文書を読めなかったときは、検査できていないことを報告すること（[D-042][req-005-fr-016]）。
+
+[req-005]: REQ-005_references.md "b7e33fc16168 DLID-pc44gkb54821"
+[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決-dlid-dbs4rjzstadr "a8a8b839a4fc DLID-dbs4rjzstadr"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定-dlid-ephpayqvh78w "f461017b2e2b DLID-ephpayqvh78w"
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
@@ -371,7 +377,7 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
 [req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
 [req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
-[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "72f09c754e09 DLID-mkcvqte59nvc"
-[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "cebfeb0e3b60 DLID-p7t2pht6h17a"
-[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "0cbc9091ee0f DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "275305521655 DLID-5p5ms6a74w73"
+[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
+[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
+[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "86d22bc9583d DLID-5p5ms6a74w73"

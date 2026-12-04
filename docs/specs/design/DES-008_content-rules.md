@@ -14,7 +14,7 @@ frontmatter の `doc_link_id` から、[DLID]の書式（要件 [D-075][req-002-
 
 見出しの行の末尾の語と、title の最後の語は、語全体が[DLID]の書式に一致するときだけ[DLID]とする。語の途中に含まれる文字列と、末尾の空白は、語の判定に影響しない（要件 [D-078][req-002-fr-001]）。本文から[DLID]を除くときは、前後が英数字でない位置の[DLID]だけを除く。書式の定義は、読取りの module の 1 か所に置く。認識・末尾の語の取り出し・本文からの除去は、その module の関数を使い、書式を別に組み立てない。見出しから末尾の[セクション ID]を除いたテキストも、同じ module が返す。
 
-既存 frontmatter と本文を保ち、書き込むのは[DLID]だけとする。ただし、frontmatter を新設するときは、`---`・`doc_link_id: <DLID>`・`---` の 3 行の後に、文書の先頭の行が空行でなければ空行を 1 行足す（要件 [D-051][req-002-sec-6-2]）。位置は frontmatter の `doc_link_id` と、見出しの行の末尾に限る（要件 [D-031][req-001-nfr-004]・[D-033][req-005-sec-13-1]）。見出しには、見出しのテキストの末尾に空白 1 つで区切って[DLID]を置く（例: `## 見出し DLID-…`）。ATX 見出しに閉じの `#` の列があればその前に置き、setext 見出しはテキストの最後の行の末尾に置く。どちらも CommonMark で見出しのテキストに含まれる位置である。HTML、リンク、リンクの title、本文には書き込まない。コードブロック・HTML ブロック内には書き込まない。書き込み後に markdown-it-py で再解析し、差分が指定した位置の[DLID]だけであることを検証し、それ以外の差分があれば書き込みを取り消して報告する（要件 [D-031][req-001-nfr-004]）。閉じる行が無い文書には書き込まず、報告する。原本への書き込みは、一時ファイルに書いてから `os.replace` で置き換え、元のファイルの権限を保つ。利用者の編集を消さないために、置き換えの直前に原本を読み直し、読み取り時と違えば書かずに失敗として報告する。検証に失敗した後の取り消しは、原本が書き込んだ内容のままのときだけ行い、違えば（書いた後に利用者が編集した）取り消さずに利用者の版を残して報告する。読み直しと置き換えの間は、ロックを設けないので塞げない。書き込み先がシンボリックリンクのときは、リンクを通常のファイルで置き換えず、リンクの実体を置き換える。実体がプロジェクトの外にあってもよい（要件 [D-049][req-002-sec-6-1-4]）。
+既存 frontmatter と本文を保ち、書き込むのは[DLID]だけとする。ただし、frontmatter を新設するときは、`---`・`doc_link_id: <DLID>`・`---` の 3 行の後に、文書の先頭の行が空行でなければ空行を 1 行足す（要件 [D-051][req-002-sec-6-2]）。位置は frontmatter の `doc_link_id` と、見出しの行の末尾に限る（要件 [D-031][req-001-nfr-004]・[D-033][req-005-sec-13-1]）。見出しには、見出しのテキストの末尾に空白 1 つで区切って[DLID]を置く（例: `## 見出し <DLID>`）。ATX 見出しに閉じの `#` の列があればその前に置き、setext 見出しはテキストの最後の行の末尾に置く。どちらも CommonMark で見出しのテキストに含まれる位置である。HTML、リンク、リンクの title、本文には書き込まない。コードブロック・HTML ブロック内には書き込まない。書き込み後に markdown-it-py で再解析し、差分が指定した位置の[DLID]だけであることを検証し、それ以外の差分があれば書き込みを取り消して報告する（要件 [D-031][req-001-nfr-004]）。閉じる行が無い文書には書き込まず、報告する。原本への書き込みは、一時ファイルに書いてから `os.replace` で置き換え、元のファイルの権限を保つ。利用者の編集を消さないために、置き換えの直前に原本を読み直し、読み取り時と違えば書かずに失敗として報告する。検証に失敗した後の取り消しは、原本が書き込んだ内容のままのときだけ行い、違えば（書いた後に利用者が編集した）取り消さずに利用者の版を残して報告する。読み直しと置き換えの間は、ロックを設けないので塞げない。書き込み先がシンボリックリンクのときは、リンクを通常のファイルで置き換えず、リンクの実体を置き換える。実体がプロジェクトの外にあってもよい（要件 [D-049][req-002-sec-6-1-4]）。
 
 <a id="sec-2"></a>
 
@@ -66,6 +66,12 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 
 このアンカーは、`check-links` がフラグメントの到達先を確かめるとき（[DES-007 §1][des-007-sec-1]）と、[DLID]の解決がセクションへ届くアンカーを返すときに使う。doc-link はこのアンカーを文書に書き込まず、リンクの特定や書き換えにも使わない（要件 [D-034][req-002-sec-9-2]、[D-042][req-005-fr-016]）。
 
+見出しの行の末尾へ[セクション ID]を付けると、アンカーを作る見出しのテキストが変わるので、見出しのアンカーも変わる。[セクション ID]を付ける前のアンカーを指していたリンクは、解決しなくなる。そこで、[セクション ID]を除いた見出しのテキストから同じ規則でアンカー（付与前のアンカー）を作る。重複の連番は、[セクション ID]を除いた見出しの並びで付ける。
+
+- `check-links` は、付与の後の文書だけから、フラグメントが付与前のアンカーに一致する見出しと、その見出しの現在のアンカーを得る（[DES-007 §1][des-007-sec-1]）。
+- `embed-dlid` は、付与の前後の文書の見出しの対応から、変わったアンカーを正確に求める。
+- どちらも、解決しなくなったリンクを知らせるためだけに使う。リンクの特定や書き換えには使わない。
+
 <a id="sec-3"></a>
 
 ## 3. 比較値とハッシュ DLID-2f452e4mna91
@@ -99,19 +105,19 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 
 ## 4. [AI 生成フィールド] DLID-7et3ryybpbag
 
-タイトルは文書の最初の H1 見出しのテキストから、行末の[セクション ID]を除いたものとする。H1 が無い文書のタイトルは `toc-updater` が生成する。目的・内容概要・適用作業・キーワード、および生成するタイトルは、`toc-updater` が対象文書の本文を読んで生成する（[DES-010 §4][des-010-sec-4]）。[情報生成 AI]に渡す上限はフィールド別の `L` のみとする。script の検証器は `H = floor(L × 1.3)` を用い、`L` 超・`H` 以下を受理し、`H` 超を拒否する。[情報生成 AI]が参照するプロンプト・ルール・再試行メッセージに `H` や余白の存在を含めない。`L` の値と文字数の数え方は要件 [D-044][req-003-sec-7-4] に従う。配列のフィールドは要素数を `L`・`H` で検証する。要素数の下限は、内容概要 5、適用作業 1、キーワード 5 とし、下回れば拒否する。生成する値は、文書の言語にかかわらず英語で書く。検証器のエラーを[情報生成 AI]へ戻す場合も実際の拒否境界を開示しない。
+タイトルは文書の最初の H1 見出しのテキストから、行末の[セクション ID]を除いたものとする。H1 が無い文書のタイトルは `toc-updater` が生成する。目的・内容概要・適用作業・キーワード、および生成するタイトルは、`toc-updater` が対象文書の本文を読んで生成する（[DES-010 §4][des-010-sec-4]）。[情報生成 AI]に渡す上限はフィールド別の `L` のみとする。script の検証器は `H = floor(L × 1.3)` を用い、`L` 超・`H` 以下を受理し、`H` 超を拒否する。[情報生成 AI]が参照するプロンプト・ルール・再試行メッセージに `H` や余白の存在を含めない。`L` の値と文字数の数え方は要件 [D-044][req-003-sec-7-4] に従う。配列のフィールドは要素数を `L`・`H` で検証する。要素数の下限は、内容概要 5、適用作業 1、キーワード 5 とし、下回れば拒否する。生成する値は、本文の主な言語で書く。`toc-updater` は、生成した値を script へ渡す前に本文と照らして見直し、本文から写した名前（識別子・skill 名・コマンド・パス・ファイル名）の綴りの違いや、本文に無い名前・内容があれば、直してから渡す。検証器のエラーを[情報生成 AI]へ戻す場合も実際の拒否境界を開示しない。
 
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定-dlid-ext9ze054hbx "e029f74cd706 DLID-ext9ze054hbx"
-[des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠-dlid-pnrn5dyy7z05 "d84f6c33a9b5 DLID-pnrn5dyy7z05"
+[des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠-dlid-pnrn5dyy7z05 "c85f29918e04 DLID-pnrn5dyy7z05"
 [des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-dlid-ytajmhsv2p1t "2a340a634480 DLID-ytajmhsv2p1t"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
 [req-002-sec-6-2]: ../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載-dlid-5h2et5v540gs "4e38dc02fb36 DLID-5h2et5v540gs"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "72f09c754e09 DLID-mkcvqte59nvc"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
 [req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限-dlid-afs68x15mq0n "2cdcc9befbb7 DLID-afs68x15mq0n"
-[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "cebfeb0e3b60 DLID-p7t2pht6h17a"
+[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "0cbc9091ee0f DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "275305521655 DLID-5p5ms6a74w73"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "86d22bc9583d DLID-5p5ms6a74w73"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz "96d41fc90490 DLID-99p6p9nf7npz"

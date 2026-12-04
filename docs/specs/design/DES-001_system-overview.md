@@ -87,12 +87,12 @@ sequenceDiagram
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
 [des-002]: DES-002_execution-responsibilities.md "67a1d78590f0 DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "476903c88a77 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "193059aa42df DLID-7e90gq3sdncc"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
-[des-007]: DES-007_references-impact.md "27c0b9daf7fd DLID-pr3jp4hzb8js"
-[des-005]: DES-005_indexing.md "fd963af6ff95 DLID-dgphqw70rkpz"
+[des-007]: DES-007_references-impact.md "8a1630eb63b4 DLID-pr3jp4hzb8js"
+[des-005]: DES-005_indexing.md "0e907cd201fe DLID-dgphqw70rkpz"
 [des-003]: DES-003_data-model.md "70e4aa9721b5 DLID-yqqrwtycr379"
-[des-006]: DES-006_search.md "fd6b9a06246b DLID-nnbgpzkkm5vq"
+[des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "77ef3767f7be DLID-1m0mz21ac6eg"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル-dlid-mrgdxghyajjc "50c743074ed0 DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt "22099dddc950 DLID-ftcbyr80cezt"
@@ -102,4 +102,4 @@ sequenceDiagram
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "0cbc9091ee0f DLID-jhkngqtfdnhn"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"

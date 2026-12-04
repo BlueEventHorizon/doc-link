@@ -3,22 +3,21 @@
   "content_hash": "f284eb1a1a80b548ba9be4ec82c262408f7e3afa22d2b885e9cdd555a0b04e74",
   "doc_link_id": "DLID-2g3cgnnry3bm",
   "keywords": [
-    "agent data exchange",
-    "transient data",
-    "identifier",
-    "request and result",
-    "exit value",
-    "stdin JSON",
-    "heredoc",
-    "custom agent",
-    "script writes",
-    "absolute path"
+    "agent",
+    "データ受け渡し",
+    "識別値",
+    "終了の値",
+    "script",
+    "標準入力",
+    "一過性データ",
+    "絶対パス",
+    "MANDATORY"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/rules/agent_data_exchange_rules.md",
-  "purpose": "Defines the rules for passing per-process transient data (requests and results) between a calling SKILL and a custom Agent using identifiers, script-written files, and exit values.",
+  "purpose": "SKILL とカスタム Agent の間で、1 回の処理の間だけ存在するデータ（依頼・結果）を受け渡すときの規範を定め、データの大きさに関係なく受け渡しが壊れないようにする。",
   "references": [],
   "sections": [
     {
@@ -113,23 +112,23 @@
     }
   ],
   "summary": [
-    "Scope: only data that exists during a single process, not permanent documents",
-    "Rationale: passing full content via prompt or return value breaks at scale, adds AI relay corruption, and leaves format undefined",
-    "Only identifiers are carried to the agent; scripts generate them and decide storage locations",
-    "Scripts write data; the AI passes values by arguments or JSON via stdin using a quoted heredoc",
-    "Readers get an absolute path from a script and read the file directly; JSON bodies are never printed to stdout",
-    "Values must arrive unchanged, including newlines, quotes, backticks, and non-ASCII characters",
-    "Field meaning lives in the SKILL.md or agent definition of the reading and writing party, not carried with values",
-    "Finalize decisions before writing, with no overwrite operation",
-    "Exit value is a string, \"0\" for success; failure is detected by absence, with a closed set of error values",
-    "Format validation is avoided except for AI-supplied JSON via stdin; data is deleted after processing"
+    "適用範囲は処理の間だけ存在し終われば消えるデータで、恒久的な文書への到達経路は対象外",
+    "prompt と return value で全文を運ぶと、大きくなると破綻し、AI の中継で要約・欠落が入り、形が決まらない",
+    "運ぶのは識別値だけで、識別値は script が生成し、置き場も script が決める",
+    "データは script が書く。値は引数か、標準入力の JSON（ヒアドキュメント）で渡す",
+    "読む側は識別値を script へ渡し、返された絶対パスのファイルを直接読む",
+    "値は改行・引用符・非 ASCII を含んでも変形せずに届く",
+    "script の呼び方とフィールドの意味は、読み書きする主体自身の定義（SKILL.md / agent 定義）が持つ",
+    "判断を確定させてから書き、上書きしない。終了の値は文字列で、正常は \"0\"",
+    "標準入力で JSON を渡す場合だけ、script が形式を検査する。パスは絶対パスでよく、終わったら削除する",
+    "識別値の構成・置き場・フィールド・エラー値の集合は各機能の要件定義書・設計書が決める"
   ],
   "tasks": [
-    "Designing a SKILL that delegates work to a custom Agent",
-    "Writing or reviewing a custom Agent definition",
-    "Implementing a script that writes request or result data for an Agent",
-    "Defining request and result fields and error values in a feature design",
-    "Reviewing data exchange between SKILL and Agent"
+    "SKILL とカスタム Agent の間のデータ受け渡しの設計",
+    "依頼・結果を受け渡す script の実装",
+    "agent 定義や SKILL.md の受け渡し手順の作成・レビュー",
+    "終了の値とエラー値の集合の設計",
+    "一過性データの置き場と削除の設計"
   ],
   "title": "agent とのデータ受け渡し"
 }

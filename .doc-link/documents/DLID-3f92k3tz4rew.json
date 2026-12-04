@@ -3,22 +3,22 @@
   "content_hash": "fbeaee0fc08b8379f119b9ce7d9ccf199ba2634d120d2d888c9fe45899c1477a",
   "doc_link_id": "DLID-3f92k3tz4rew",
   "keywords": [
-    "state machine",
-    "transitions",
-    "confirmed ToC",
-    "build execution",
-    "DLID assignment",
-    "doc-db sync",
-    "failure and rerun",
-    "guards",
-    "reference check result",
-    "embed-dlid"
+    "状態遷移",
+    "確定 ToC",
+    "構築",
+    "再構築",
+    "DLID 付与操作",
+    "embed-dlid",
+    "doc-db 同期",
+    "失敗・再実行",
+    "候補検査済み",
+    "原本確認待ち"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-004_state-machines.md",
-  "purpose": "Defines the state models and permitted transitions for ToC publication, build execution, DLID assignment and doc-db synchronization, as the normative table that scripts enforce.",
+  "purpose": "ToC の公開状態、ToC 構築・再構築、DLID 付与操作、doc-db の同期の各処理について、許可される状態遷移を規範として定める。表にない遷移は script が拒否する。",
   "references": [
     {
       "check": {
@@ -28,7 +28,7 @@
       },
       "kind": "document",
       "position": 1,
-      "recorded_content_hash": "f28039845959",
+      "recorded_content_hash": "691560b0e3c2",
       "recorded_path": "DES-008_content-rules.md",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
@@ -42,7 +42,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "06f401decc6f",
+      "recorded_content_hash": "1927693a067e",
       "recorded_path": "DES-009_verification.md",
       "source_section_id": null,
       "target_doc_id": "DLID-xmg0jcmep2h2",
@@ -70,7 +70,7 @@
       },
       "kind": "section",
       "position": 15,
-      "recorded_content_hash": "ff2404aedda3",
+      "recorded_content_hash": "8a46404e2b3d",
       "recorded_path": "DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -126,7 +126,7 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_content_hash": "6de27aa96e79",
+      "recorded_content_hash": "9c44c73116ba",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -140,7 +140,7 @@
       },
       "kind": "section",
       "position": 7,
-      "recorded_content_hash": "594d2964b515",
+      "recorded_content_hash": "549c63eb36ab",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -168,7 +168,7 @@
       },
       "kind": "section",
       "position": 9,
-      "recorded_content_hash": "72f09c754e09",
+      "recorded_content_hash": "bd863379537c",
       "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -290,23 +290,25 @@
     }
   ],
   "summary": [
-    "Separation of publication state, build progress and derived judgments; transition tables are normative",
-    "Confirmed ToC publication states (unbuilt, published) and transitions P-01 to P-03",
-    "Build execution states and transitions B-01 to B-09 with failure and rerun",
-    "Information generation by AI happens only for the ToC backend, not doc-db",
-    "Reference check results (match, path mismatch, absent) and freshness",
-    "Testing of state transitions, referring to the verification design",
-    "DLID assignment states and transitions E-01 to E-07 including duplicate origin confirmation",
-    "doc-db synchronization states and transitions S-01 to S-07 including OpenAI failure and no-response stops",
-    "Mermaid state diagrams visualizing the tables"
+    "状態の分離: ToC の公開状態、構築実行の進捗、判定結果・検査結果は別のものとして扱う",
+    "確定 ToC の遷移 P-01〜P-03（未構築と確定 ToC あり）と状態図",
+    "ToC 構築・再構築の実行の遷移 B-01〜B-09（開始から完了・失敗・再実行まで）",
+    "AI への生成依頼は変更確定以降、検索基盤が ToC のときだけ行う",
+    "参照の検査結果（一致・パス不一致・指定ディレクトリ内不在）と鮮度",
+    "DLID 付与操作 embed-dlid の遷移 E-01〜E-07（原本確認待ちを含む）",
+    "doc-db の同期の遷移 S-01〜S-07（OpenAI の失敗・応答なしでの停止を含む）",
+    "検索・DLID の解決・検査は管理状態を変えないので状態を持たない",
+    "遷移表にない状態・イベント・ガードの組合せは拒否し、新しい確定 ToC を作らない",
+    "状態遷移のテストは DES-009 に定める"
   ],
   "tasks": [
-    "Implementing state transition guards in scripts",
-    "Writing state transition tests",
-    "Implementing ToC build or rebuild",
-    "Implementing DLID assignment",
-    "Implementing doc-db synchronization",
-    "Designing failure and rerun handling"
+    "ToC 構築・再構築の処理段階と失敗時の扱いを実装・確認する作業",
+    "確定 ToC の公開・切り替えの条件を確認する作業",
+    "DLID 付与操作 embed-dlid の実装・確認",
+    "doc-db の同期の遷移と停止条件の実装・確認",
+    "状態遷移のテストケースを設計する作業",
+    "失敗・再実行時の振る舞いを確認する作業",
+    "設計書や script を状態遷移の規範に照らしてレビューする作業"
   ],
   "title": "DES-004 状態モデルと許可遷移"
 }

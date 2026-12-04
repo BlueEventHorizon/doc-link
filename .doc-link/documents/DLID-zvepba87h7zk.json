@@ -3,18 +3,19 @@
   "content_hash": "c72c4de44041d4c39625f49fbd86f34ba32bf7c5c7cfb1fe794b2a9ec4fef10c",
   "doc_link_id": "DLID-zvepba87h7zk",
   "keywords": [
-    "design documents",
-    "doc-link",
+    "設計書",
     "DES-001",
-    "document structure",
-    "requirements precedence",
-    "design index"
+    "DES-011",
+    "構成",
+    "対応表",
+    "状態モデル",
+    "ToC 構築"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/README.md",
-  "purpose": "Index of the doc-link design documents DES-001 to DES-011, stating the content each one is responsible for and that requirements take precedence over design.",
+  "purpose": "doc-link の設計書 DES-001 から DES-011 の構成と、各設計書が担当する内容を示す対応表。",
   "references": [
     {
       "check": {
@@ -24,7 +25,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "4a7657109ab6",
+      "recorded_content_hash": "49158f9d6f81",
       "recorded_path": "DES-001_system-overview.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3da82gspdp44",
@@ -52,7 +53,7 @@
       },
       "kind": "document",
       "position": 2,
-      "recorded_content_hash": "a44ff906a48e",
+      "recorded_content_hash": "70e4aa9721b5",
       "recorded_path": "DES-003_data-model.md",
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
@@ -80,7 +81,7 @@
       },
       "kind": "document",
       "position": 4,
-      "recorded_content_hash": "743315289d36",
+      "recorded_content_hash": "0e907cd201fe",
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -94,7 +95,7 @@
       },
       "kind": "document",
       "position": 5,
-      "recorded_content_hash": "fd6b9a06246b",
+      "recorded_content_hash": "37e69f33e021",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -108,7 +109,7 @@
       },
       "kind": "document",
       "position": 6,
-      "recorded_content_hash": "27c0b9daf7fd",
+      "recorded_content_hash": "8a1630eb63b4",
       "recorded_path": "DES-007_references-impact.md",
       "source_section_id": null,
       "target_doc_id": "DLID-pr3jp4hzb8js",
@@ -122,7 +123,7 @@
       },
       "kind": "document",
       "position": 7,
-      "recorded_content_hash": "f28039845959",
+      "recorded_content_hash": "691560b0e3c2",
       "recorded_path": "DES-008_content-rules.md",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
@@ -136,7 +137,7 @@
       },
       "kind": "document",
       "position": 8,
-      "recorded_content_hash": "06f401decc6f",
+      "recorded_content_hash": "1927693a067e",
       "recorded_path": "DES-009_verification.md",
       "source_section_id": null,
       "target_doc_id": "DLID-xmg0jcmep2h2",
@@ -150,7 +151,7 @@
       },
       "kind": "document",
       "position": 9,
-      "recorded_content_hash": "e6faaf07a80d",
+      "recorded_content_hash": "193059aa42df",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -164,7 +165,7 @@
       },
       "kind": "document",
       "position": 10,
-      "recorded_content_hash": "d6d1d71475f2",
+      "recorded_content_hash": "8cb11705596c",
       "recorded_path": "DES-011_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -180,20 +181,19 @@
     }
   ],
   "summary": [
-    "States that requirements are the source of behavior and constraints and designs the source of how they are realized",
-    "Rule that design alone must not override requirements when they conflict",
-    "Table mapping each design document DES-001 to DES-011 to its responsibility",
-    "DES-001 covers system boundary, main operations and common invariants",
-    "DES-002 and DES-003 cover actor responsibilities and the data model",
-    "DES-004 to DES-007 cover state machines, ToC build, search and references",
-    "DES-008 to DES-011 cover content rules, verification, Skill composition and backend switching",
-    "Diagrams are explanatory and the transition table in DES-004 is normative"
+    "要件定義書は振る舞いと制約の正本、設計書は実現方法の正本とする位置づけ",
+    "DES-001 から DES-011 までの設計書の一覧と担当する内容",
+    "状態モデル、ToC 構築、文書検索、参照と変更通知、内容規則、検証設計の分担",
+    "SKILL・カスタム Agent の構成を DES-010 が担当すること",
+    "検索基盤の切り替えを DES-011 が担当すること",
+    "図は理解用の表示で、許可遷移の規範は DES-004 の遷移表であること"
   ],
   "tasks": [
-    "Finding which design document covers a topic",
-    "Starting design or implementation work on doc-link",
-    "Adding a new design document and updating the index",
-    "Resolving conflicts between requirements and design"
+    "設計書の所在の確認",
+    "設計書の追加・分割",
+    "要件と設計の整合の確認",
+    "設計レビュー",
+    "実装前の必読文書の特定"
   ],
   "title": "doc-link 設計書の構成"
 }

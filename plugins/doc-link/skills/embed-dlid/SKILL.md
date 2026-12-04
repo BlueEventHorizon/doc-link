@@ -57,3 +57,4 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/embed_dlid.py" apply --project-root
 - 書き込んだ件数（`written_counts` の `document_ids`・`section_ids`・`replaced`）。文書・位置・DLID の明細は返らない。確かめるときは、`git` の差分を見る
 - 書き込めなかった文書ごとの、パス・問題箇所・原因（`failed`。取り消したかは `reverted`）。1 件でもあれば、この操作は失敗である。書き込めなかった文書は、原因を直してから、同じ指定でもう一度実行する。書き込み済みの DLID は既存の DLID として照合し直され、残りの文書だけが処理される
 - 書き込めなかった文書が残るときは、その文書に DLID が無く、ToC に入らないことも伝える
+- 見出しのアンカーが変わって解決しなくなったリンクの警告（`warnings`）があるときは、そのまま伝える。リンクは書き換えられていない。プロジェクト全体（`--all`）で `check-links` を実行すると、リンクごとの現在のアンカー（`current_anchor`）が分かる。直すのは、利用者の承認を得たプロジェクト管理 AI である

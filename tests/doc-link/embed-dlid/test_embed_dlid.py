@@ -415,6 +415,76 @@ class EntryScriptWithUvTest(EntryTestBase):
         self.assertEqual(completed.returncode, 2)
 
 
+class BrokenLinkWarningTest(EntryTestBase):
+    """見出しにセクション ID を付けて、アンカーが変わった結果、解決しなくなったリンクを警告する（Issue #39）。"""
+
+    def link_warnings(self, result):
+        return [w for w in result["warnings"] if "アンカーが変わり" in w]
+
+    def apply(self, path="a.md"):
+        return self.run_main("apply", "--key", "k", "--paths", path)
+
+    def test_a_link_from_a_document_outside_the_target_is_counted(self):
+        self.write("a.md", "# A\n\n## Example\n")
+        self.write("b.md", "# B\n\n[x](a.md#example)\n")
+        code, result = self.apply()
+        self.assertEqual(code, 0)
+        warnings = self.link_warnings(result)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("1 件、1 文書", warnings[0])
+        self.assertIn("check-links", warnings[0])
+
+    def test_a_link_inside_the_document_is_counted(self):
+        self.write("a.md", "# A\n\n## Example\n\n[self](#example)\n")
+        _, result = self.apply()
+        self.assertIn("1 件、1 文書", self.link_warnings(result)[0])
+
+    def test_links_are_counted_by_link_and_by_document(self):
+        self.write("a.md", "# A\n\n## Example\n\n[self](#example)\n")
+        self.write("b.md", "[x](a.md#example) and [y](a.md#a)\n")
+        _, result = self.apply()
+        self.assertIn("3 件、2 文書", self.link_warnings(result)[0])
+
+    def test_the_other_documents_are_not_written(self):
+        self.write("a.md", "# A\n\n## Example\n")
+        self.write("b.md", "# B\n\n[x](a.md#example)\n")
+        other = self.read("b.md")
+        self.apply()
+        self.assertEqual(self.read("b.md"), other)
+
+    def test_no_warning_when_nothing_links_to_a_changed_anchor(self):
+        self.write("a.md", "# A\n\n## Example\n")
+        self.write("b.md", "# B\n\n[x](a.md) [y](a.md#nothing) [z](c.md#example)\n")
+        _, result = self.apply()
+        self.assertEqual(self.link_warnings(result), [])
+
+    def test_no_warning_when_the_headings_already_had_section_ids(self):
+        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# A {ID_B}\n")
+        self.write("b.md", "[x](a.md#a)\n")
+        _, result = self.apply()
+        self.assertEqual(self.link_warnings(result), [])
+
+    def test_no_warning_for_a_document_whose_links_resolve_after_the_write(self):
+        self.write("a.md", "# A\n\n## Example\n")
+        self.write("b.md", "[x](a.md#example-dl-aaaaaa)\n")
+        _, result = self.apply()
+        self.assertEqual(self.link_warnings(result), [])
+
+    def test_a_source_that_cannot_be_read_is_reported_as_not_inspected(self):
+        self.write("a.md", "# A\n\n## Example\n")
+        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
+        _, result = self.apply()
+        self.assertTrue(
+            any("リンクを調べるために読めなかった" in w for w in result["warnings"])
+        )
+
+    def test_plan_does_not_scan_for_links(self):
+        self.write("a.md", "# A\n\n## Example\n")
+        self.write("b.md", "[x](a.md#example)\n")
+        _, result = self.run_main("plan", "--key", "k", "--paths", "a.md")
+        self.assertEqual(self.link_warnings(result), [])
+
+
 class IssuanceFormatTest(EntryTestBase):
     """発行する形式は設定ファイルが決め（既定は短縮形式）、照合はプロジェクト全体で行う（D-076・D-077）。"""
 

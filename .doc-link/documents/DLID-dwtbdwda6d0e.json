@@ -3,22 +3,22 @@
   "content_hash": "8cb11705596cfe130aba7de624eb719c6a9e96073bddb6b4d0767c1773468858",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
-    "backend switch",
     "doc-db",
     "ToC",
+    "検索基盤",
+    "強制スイッチ",
     "config-backend",
     ".doc-link/config.json",
-    "dlid_format",
-    "failure classification",
-    "sync",
-    "query-docs",
-    "index-docs"
+    "基盤判定",
+    "同期",
+    "AI 生成フィールド",
+    "docdb_failed"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-011_backend-switch.md",
-  "purpose": "Design for switching the search backend between doc-db and ToC: backend determination, doc-db startup and sync, failure classification, reporting, notification, and the config-backend setting.",
+  "purpose": "検索基盤を doc-db と ToC で切り替える設計。基盤判定、強制スイッチの設定ファイル、doc-db の起動・同期・検索、失敗の報告と通知を定める。",
   "references": [
     {
       "check": {
@@ -28,7 +28,7 @@
       },
       "kind": "document",
       "position": 2,
-      "recorded_content_hash": "4a7657109ab6",
+      "recorded_content_hash": "49158f9d6f81",
       "recorded_path": "DES-001_system-overview.md",
       "source_section_id": null,
       "target_doc_id": "DLID-3da82gspdp44",
@@ -56,7 +56,7 @@
       },
       "kind": "document",
       "position": 4,
-      "recorded_content_hash": "a44ff906a48e",
+      "recorded_content_hash": "70e4aa9721b5",
       "recorded_path": "DES-003_data-model.md",
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
@@ -98,7 +98,7 @@
       },
       "kind": "document",
       "position": 6,
-      "recorded_content_hash": "743315289d36",
+      "recorded_content_hash": "0e907cd201fe",
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -112,7 +112,7 @@
       },
       "kind": "document",
       "position": 7,
-      "recorded_content_hash": "fd6b9a06246b",
+      "recorded_content_hash": "37e69f33e021",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -126,7 +126,7 @@
       },
       "kind": "document",
       "position": 8,
-      "recorded_content_hash": "e6faaf07a80d",
+      "recorded_content_hash": "193059aa42df",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -154,7 +154,7 @@
       },
       "kind": "document",
       "position": 1,
-      "recorded_content_hash": "04627354b665",
+      "recorded_content_hash": "aa516af60fff",
       "recorded_path": "../requirement/REQ-006_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
@@ -326,23 +326,26 @@
     }
   ],
   "summary": [
-    "Backend determination: .doc-link/config.json with backend (auto/toc) and dlid_format (short/long), invalid values fail",
-    "doc-db connection via MCP initialize, user-permitted startup, bounded reconnection, and startup failure handling",
-    "Failure classification table: not installed, no response with one retry, OpenAI failure, fault; contract detection via document_errors",
-    "config-backend skill: reading and writing settings atomically, rejecting undefined values, no overwrite of unreadable config",
-    "Management state: AI-generated fields may be ungenerated under doc-db; no sync record kept",
-    "doc-db identification: KEY from repository origin and ToC key, series per worktree, paths and local_path",
-    "Sync of document list from confirmed ToC, completion judgment, and index-docs build flow with doc-db",
-    "query-docs flow: pre-search check, automatic update without choice, search, mapping results to document and section IDs, result contract",
-    "Failure reports and ToC-continuation notices, unaffected check/resolve skills, install notes, relation to existing designs, open items"
+    "境界と構成: 基盤によらないものと基盤に依存するものの区分",
+    "基盤判定: 設定ファイル .doc-link/config.json、doc-db への接続と起動、失敗の分類",
+    "設定の読み書き（config-backend）の引数・書く内容・終了コード",
+    "管理状態: AI 生成フィールドの未生成の状態と、同期の記録を持たない理由",
+    "doc-db での識別（KEY・series・パス・本文の取得元）",
+    "doc-db の同期: 一覧の作成、実行、完了の判定",
+    "構築（index-docs）と検索（query-docs）の手順、検索前検査、結果の対応づけと契約",
+    "失敗の報告（止まる）と、ToC で続けるときの通知",
+    "検査・解決の SKILL は基盤によらないこと、導入・起動・OpenAI の認証情報",
+    "既存の設計との関係、未決事項と未確認"
   ],
   "tasks": [
-    "Implementing backend switching between doc-db and ToC",
-    "Implementing config-backend or reading .doc-link/config.json",
-    "Implementing doc-db sync, search, and result mapping",
-    "Handling doc-db failures, startup and reporting",
-    "Modifying index-docs or query-docs behavior by backend",
-    "Reviewing DES-011 against REQ-006"
+    "検索基盤の切り替えの実装・修正",
+    "doc-db への接続・起動の実装",
+    "doc-db の同期の実装",
+    "doc-db の検索結果の対応づけの実装",
+    "config-backend と設定ファイルの変更",
+    "失敗の報告・通知の文面の変更",
+    "index-docs・query-docs の基盤対応の確認",
+    "設計レビュー"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

@@ -601,6 +601,21 @@ class StartupPermissionTest(Base):
         self.assertEqual(self.allowed, [False])
         self.assertEqual(before, sorted(p for p in self.root.rglob("*") if p.is_file()))
 
+    def test_an_empty_task_is_refused_before_asking_to_start_doc_db(self):
+        # 空のタスクは、基盤判定より前に拒否する。起動を求めず、接続も確かめない（Issue #42）
+        self.build()
+        self.use_real_decide(self.required())
+        before = sorted(p for p in self.root.rglob("*") if p.is_file())
+        for task in ("", " ", "　"):
+            with self.subTest(task=task):
+                code, result = self.run_main(
+                    "prepare", f"--task={task}", "--key", KEY, "--paths", "a.md", "b.md"
+                )
+                self.assertEqual(code, 1, result)
+                self.assertEqual(result["errors"], ["検索のタスクが空である"])
+        self.assertEqual(self.allowed, [])
+        self.assertEqual(before, sorted(p for p in self.root.rglob("*") if p.is_file()))
+
     def test_the_permission_is_passed_on_and_a_started_doc_db_is_used(self):
         self.build()
         client = FakeDocDb(query={"results": [hit("a.md")]})

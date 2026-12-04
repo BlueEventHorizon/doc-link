@@ -1,23 +1,24 @@
 {
-  "applied_hash": "fd963af6ff953c08f3a75694974c147fa75568584acc331c901aebd0b74e6bc0",
-  "content_hash": "fd963af6ff953c08f3a75694974c147fa75568584acc331c901aebd0b74e6bc0",
+  "applied_hash": "0e907cd201fec523db8bc213dae4a907ddb76a71e98a194acd289d77629c61c7",
+  "content_hash": "0e907cd201fec523db8bc213dae4a907ddb76a71e98a194acd289d77629c61c7",
   "doc_link_id": "DLID-dgphqw70rkpz",
   "keywords": [
-    "ToC build",
-    "DLID issuance",
-    "target resolution",
-    "change set",
-    "section ID",
-    "duplicate detection",
-    "move detection",
-    "atomic write",
-    "detail file"
+    "対象確定",
+    "DLID 付与",
+    "ToC 構築",
+    "変更集合",
+    "セクション ID",
+    "Index 対象指定",
+    "明細ファイル",
+    "文書情報",
+    "os.replace",
+    "除外"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-005_indexing.md",
-  "purpose": "Specifies the design of target resolution, DLID issuance and ToC build: argument rules, target expansion, change set detection, candidate validation, atomic publishing and rerun behavior.",
+  "purpose": "対象確定、DLID 付与操作、ToC 構築の設計を定める。入出力、対象指定の検証・展開、ID 確認、変更集合の確定、必要情報の取得と候補確定、書き込みの単位、完了と再実行を扱う。",
   "references": [
     {
       "check": {
@@ -55,7 +56,7 @@
       },
       "kind": "section",
       "position": 5,
-      "recorded_content_hash": "77f12128e9ca",
+      "recorded_content_hash": "89f7bbc99e64",
       "recorded_path": "DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
@@ -125,7 +126,7 @@
       },
       "kind": "section",
       "position": 10,
-      "recorded_content_hash": "594d2964b515",
+      "recorded_content_hash": "549c63eb36ab",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -153,7 +154,7 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_content_hash": "72f09c754e09",
+      "recorded_content_hash": "bd863379537c",
       "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -223,7 +224,7 @@
       },
       "kind": "section",
       "position": 7,
-      "recorded_content_hash": "6de27aa96e79",
+      "recorded_content_hash": "9c44c73116ba",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -335,7 +336,7 @@
       },
       "kind": "section",
       "position": 18,
-      "recorded_content_hash": "0cbc9091ee0f",
+      "recorded_content_hash": "3c284012cbae",
       "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -349,7 +350,7 @@
       },
       "kind": "section",
       "position": 19,
-      "recorded_content_hash": "275305521655",
+      "recorded_content_hash": "86d22bc9583d",
       "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -364,16 +365,16 @@
       "section_id": "DLID-dfsegbf7p2q9"
     },
     {
-      "content_hash": "12d96e35189fcf372017c2e9a5b97976e26330479c2cbcea8b6727fb51dc1307",
-      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
-      "position": 0,
-      "section_id": "DLID-yhb7552z92k6"
-    },
-    {
-      "content_hash": "20c546bee151a69188a2374f8a97b30996f4132a192bcd222bdec23c9c84ad3b",
+      "content_hash": "28a5ad3f565c3cf1f2ac4818f097ff0c797d038471490cc3532f66887d76e5b0",
       "heading": "2. 対象確定・ID 確認と DLID 付与",
       "position": 2,
       "section_id": "DLID-6b3d2nqzpw75"
+    },
+    {
+      "content_hash": "3bec754b171ba6e7f3234acb08b81bf8ea51a8600d097239a466b8d304b53ec8",
+      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
+      "position": 0,
+      "section_id": "DLID-yhb7552z92k6"
     },
     {
       "content_hash": "4603909aaf60a8bf4bdc2bd2a972ff9df89ee34da3ce672c290fdd001406911c",
@@ -388,7 +389,7 @@
       "section_id": "DLID-racs51864j70"
     },
     {
-      "content_hash": "a8d46d70d69bcc1b359941cf55341d7db61a1770da5c16d266d7bf529f13626a",
+      "content_hash": "4f3e6b8e2e1a6b1d93470cd85dd3e83197b548ee9c0129b9e8ce34559975e951",
       "heading": "2.1 DLID 付与操作",
       "position": 3,
       "section_id": "DLID-kxx8fczbwref"
@@ -407,23 +408,25 @@
     }
   ],
   "summary": [
-    "Inputs, outputs and execution boundary of a build, which never rewrites index target documents",
-    "Target resolution rules: arguments, directory patterns, exclusions, path normalization, symlinks and missing paths",
-    "Document ID check excludes documents lacking or duplicating IDs while the build continues",
-    "DLID issuance operation: duplicate detection, original selection, section ID writing, verification and rollback",
-    "Collision avoidance for new DLID candidates using a used-ID set with bounded retries",
-    "Change set determination for documents and sections, including move detection records",
-    "Information acquisition: AI generation only for ToC backend, reuse of unchanged info, candidate validation",
-    "Completion result with counts on standard output and full details in a detail file",
-    "Write units using atomic replace, no locking, and convergence on rerun"
+    "入出力と実行境界: 構築は Index 対象文書を書き換えず、途中候補を公開しない",
+    "対象確定の引数の組合せ、ディレクトリ・パターンの展開、除外、パス正規化、シンボリックリンクの扱い",
+    "ID 確認: ID 未付与・重複の文書を確定 Index 対象リストから除外して報告し、構築は続ける",
+    "DLID 付与操作: 重複の原本確認、新規発行、セクション ID の書き込み、衝突回避、アンカー変更の警告",
+    "変更集合の確定: 新規・対象離脱・パス変更・内容ハッシュ変更と、セクション単位の追加・削除・移動・見出し変更・本文変更",
+    "移動の検出記録を script が .temp 配下の記録ファイルへ足し、完了結果に合わせる",
+    "必要情報の取得と候補確定: AI 生成は検索基盤が ToC のときだけ、候補の検査と公開の手順",
+    "完了結果は件数と報告事項だけを標準出力へ返し、全件は明細ファイルへ書く",
+    "書き込みの単位は一時ファイルから os.replace で置き換え、同時実行にロックを設けない",
+    "失敗時の診断と再実行時の再判定"
   ],
   "tasks": [
-    "Implementing the index build script",
-    "Implementing DLID issuance and section ID writing",
-    "Implementing target expansion and exclusion rules",
-    "Implementing change set and move detection",
-    "Designing build completion output and detail files",
-    "Reviewing build failure and rerun behavior"
+    "index-docs の対象指定の検証・展開を実装・変更する作業",
+    "DLID 付与操作の実装・変更",
+    "ToC 構築・再構築の変更検出を実装する作業",
+    "セクション単位の変更検出を実装・確認する作業",
+    "完了結果と明細ファイルの出力を設計・実装する作業",
+    "文書情報と確定 ToC の書き込み手順を確認する作業",
+    "構築の失敗・再実行の振る舞いを確認する作業"
   ],
   "title": "DES-005 対象確定・DLID 付与・[ToC]構築設計"
 }

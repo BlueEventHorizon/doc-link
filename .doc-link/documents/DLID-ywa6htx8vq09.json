@@ -1,23 +1,24 @@
 {
-  "applied_hash": "ff3bb54fe30b7becef8564912e18ee7ecc9e3624eba0caad240c8faac60a9e1b",
-  "content_hash": "ff3bb54fe30b7becef8564912e18ee7ecc9e3624eba0caad240c8faac60a9e1b",
+  "applied_hash": "691560b0e3c20db86a067a38d998d9242e9664d8e67c7732d0769f9befc92970",
+  "content_hash": "691560b0e3c20db86a067a38d998d9242e9664d8e67c7732d0769f9befc92970",
   "doc_link_id": "DLID-ywa6htx8vq09",
   "keywords": [
+    "DLID",
     "frontmatter",
-    "DLID format",
     "markdown-it-py",
-    "formal reference",
-    "content hash",
-    "heading anchor",
-    "section range",
-    "AI-generated fields",
-    "CommonMark"
+    "セクション ID",
+    "アンカー",
+    "内容ハッシュ",
+    "SHA-256",
+    "AI 生成フィールド",
+    "toc-updater",
+    "リファレンスリンク"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-008_content-rules.md",
-  "purpose": "Defines Markdown parsing, comparison value and generated-information rules: reading and writing document IDs, reference and heading parsing, anchors, content hashes and AI-generated field limits.",
+  "purpose": "文書 ID の読取りと書込み、Markdown 参照の解析、内容ハッシュの算出、AI 生成フィールドの上限と生成規則を定める設計書。",
   "references": [
     {
       "check": {
@@ -41,7 +42,7 @@
       },
       "kind": "section",
       "position": 1,
-      "recorded_content_hash": "d84f6c33a9b5",
+      "recorded_content_hash": "c85f29918e04",
       "recorded_path": "DES-007_references-impact.md#1-正式な参照と検査根拠-dlid-pnrn5dyy7z05",
       "source_section_id": null,
       "target_doc_id": "DLID-pr3jp4hzb8js",
@@ -97,7 +98,7 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_content_hash": "594d2964b515",
+      "recorded_content_hash": "549c63eb36ab",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -111,7 +112,7 @@
       },
       "kind": "section",
       "position": 5,
-      "recorded_content_hash": "5c219073abcb",
+      "recorded_content_hash": "4e38dc02fb36",
       "recorded_path": "../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載-dlid-5h2et5v540gs",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -125,7 +126,7 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_content_hash": "72f09c754e09",
+      "recorded_content_hash": "bd863379537c",
       "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -181,7 +182,7 @@
       },
       "kind": "section",
       "position": 11,
-      "recorded_content_hash": "0cbc9091ee0f",
+      "recorded_content_hash": "3c284012cbae",
       "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -195,7 +196,7 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_content_hash": "275305521655",
+      "recorded_content_hash": "86d22bc9583d",
       "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -209,7 +210,7 @@
       },
       "kind": "section",
       "position": 9,
-      "recorded_content_hash": "cebfeb0e3b60",
+      "recorded_content_hash": "075a79a3e35a",
       "recorded_path": "../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -218,16 +219,22 @@
   ],
   "sections": [
     {
-      "content_hash": "656bdfb8995bc2278630b7ced88832974c1d7c4b6933315078a83abc9a5f63ba",
+      "content_hash": "1d8ede342e29eb8a33b1da5f7831d57900641d6ae029a70acca73fb3fe32e532",
+      "heading": "4. [AI 生成フィールド]",
+      "position": 4,
+      "section_id": "DLID-7et3ryybpbag"
+    },
+    {
+      "content_hash": "69d001926d6d89e9dc94ca63086af4f8fc212af7e6615d2bef43f9741b7ddd7d",
       "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
       "position": 0,
       "section_id": "DLID-mmbyse75p9rr"
     },
     {
-      "content_hash": "77f12128e9ca3292a5290c76be4ea3d5584b770319854a1dba942f505154a061",
-      "heading": "2. Markdown 参照と位置",
-      "position": 2,
-      "section_id": "DLID-7d2f9n4a3vry"
+      "content_hash": "7779d9f40e0f1885c7ffb562f2b35ceca463ddfec216326d680dfe27dbbf4d0e",
+      "heading": "1. [文書 ID]の読取りと書込み",
+      "position": 1,
+      "section_id": "DLID-cf1n0ndmf0fe"
     },
     {
       "content_hash": "80f6735d096d84780bb0769e2e995bb724029294da7bea62d1eb6c54e53dd43e",
@@ -236,36 +243,33 @@
       "section_id": "DLID-2f452e4mna91"
     },
     {
-      "content_hash": "9ef31d39352eebbd7a881fc0dcdd8407e95872b431a0737e565469bbaad12f4b",
-      "heading": "1. [文書 ID]の読取りと書込み",
-      "position": 1,
-      "section_id": "DLID-cf1n0ndmf0fe"
-    },
-    {
-      "content_hash": "f67ca1c840f3055e97f697cc8cf7e08f85a2014f82d66ca09a3a09cf721e5c61",
-      "heading": "4. [AI 生成フィールド]",
-      "position": 4,
-      "section_id": "DLID-7et3ryybpbag"
+      "content_hash": "89f7bbc99e64e998fa285171309b4dd6cccdf2ccae2c928b4567c3cdec2b1991",
+      "heading": "2. Markdown 参照と位置",
+      "position": 2,
+      "section_id": "DLID-7d2f9n4a3vry"
     }
   ],
   "summary": [
-    "Frontmatter detection and reading of document ID, with unrecognized values treated as missing",
-    "DLID format recognition for heading tails and link titles, with a single format definition in one module",
-    "Write rules: only DLIDs are written, verified by re-parsing, with atomic replace and rollback",
-    "Parsing with markdown-it-py: formal references from reference link definitions, section ranges, relative path resolution",
-    "Ten link parsing rules following CommonMark, including schemes, images, autolinks and percent decoding",
-    "Heading anchor generation matching github-slugger rules, used for fragment checks and section resolution",
-    "Content hash as SHA-256 of original text, excluding reference link definition lines",
-    "Section content hash and test vectors for hash stability",
-    "AI-generated fields: title from H1, English output, limits L and hidden validation bound H"
+    "frontmatter の doc_link_id と見出し末尾から DLID を読み取り、書き込みは DLID だけに限る",
+    "書き込みは一時ファイルと os.replace で行い、markdown-it-py での再解析により差分を検証する",
+    "Markdown の構造解析は markdown-it-py で行い、リンクの解析規則を CommonMark に従って定める",
+    "見出しから生成するアンカーの規則と、セクション ID を付ける前後のアンカーの扱いを定める",
+    "内容ハッシュは原文の UTF-8 のバイト列の SHA-256 とし、title に記録する値は先頭 12 文字とする",
+    "リファレンスリンクの定義の行はハッシュの計算から除く",
+    "セクションの範囲は見出しから同じ階層以上の次の見出しの直前までとする",
+    "ハッシュ規則を確かめるテストベクトルの観点を示す",
+    "AI 生成フィールドの上限 L と検証器の拒否境界 H、要素数の下限を定める",
+    "toc-updater は生成した値を渡す前に本文と照らして見直す"
   ],
   "tasks": [
-    "Implementing Markdown reading and DLID writing",
-    "Implementing reference and heading parsing",
-    "Implementing content hash calculation and tests",
-    "Implementing heading anchor generation",
-    "Designing AI-generated field validation",
-    "Reviewing write safety of index target documents"
+    "DLID の読取り・付与の実装",
+    "Markdown 参照の解析の実装",
+    "見出しアンカー生成の実装",
+    "内容ハッシュの算出の実装",
+    "AI 生成フィールドの検証器の実装",
+    "toc-updater の生成規則の確認",
+    "embed-dlid の実装・修正",
+    "ハッシュのテストベクトルの作成"
   ],
   "title": "DES-008 Markdown 解析・比較値・生成情報の規則"
 }

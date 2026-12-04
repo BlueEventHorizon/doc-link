@@ -42,7 +42,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/resolve_dlid.py" --project-root "${
 
 1. 参照先を含む ToC 識別キーで `check-toc` を実行する。古ければ `index-docs` を実行する
 2. `resolve-dlid` で、参照先の DLID のパスと内容ハッシュを得る
-3. リファレンスリンクの定義の title に、`"<内容ハッシュ> DLID-…"` を書く
+3. リファレンスリンクの定義の title に、`"<内容ハッシュ> <DLID>"` を書く
 4. 参照の行を足したときは、参照元の本文が変わるので、`index-docs` を実行する
 5. title の内容ハッシュだけを書き換えたときは、参照元の内容ハッシュが変わらないので、`index-docs` は要らない
 

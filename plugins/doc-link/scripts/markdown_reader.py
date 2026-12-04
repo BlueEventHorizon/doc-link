@@ -138,6 +138,9 @@ class Heading:
     section_end_line: int
     section_id: str | None
     anchor: str
+    # 末尾の[セクション ID]を除いた見出しから作ったアンカー。[セクション ID]を付ける前の見出しが持っていた
+    # アンカーを、付与後の文書だけから復元するために使う。[セクション ID]が無ければ `anchor` と同じ。
+    anchor_before_id: str
 
     @property
     def text_without_id(self) -> str:
@@ -347,6 +350,7 @@ def _read_headings(
         )
 
     anchors = AnchorGenerator()
+    anchors_before_id = AnchorGenerator()
     headings = []
     for position, (level, content, start, end, display) in enumerate(raw):
         section_end = line_count
@@ -355,6 +359,9 @@ def _read_headings(
                 section_end = later_start
                 break
         section_id = find_dlid_at_end(content)
+        shown = display.rstrip()
+        if section_id is not None and shown.endswith(section_id):
+            shown = shown[: len(shown) - len(section_id)].rstrip()
         headings.append(
             Heading(
                 level=level,
@@ -364,6 +371,7 @@ def _read_headings(
                 section_end_line=section_end,
                 section_id=section_id,
                 anchor=anchors.slug(display),
+                anchor_before_id=anchors_before_id.slug(shown),
             )
         )
     return tuple(headings)

@@ -1,24 +1,24 @@
 {
-  "applied_hash": "27c0b9daf7fd327661d4adb147bb4e790fc224ab31fa97adbf77eb5b52123cd3",
-  "content_hash": "27c0b9daf7fd327661d4adb147bb4e790fc224ab31fa97adbf77eb5b52123cd3",
+  "applied_hash": "8a1630eb63b48a8d4e76f6ff5f06e063c8e5531b48f7087c36bc954f4d377a05",
+  "content_hash": "8a1630eb63b48a8d4e76f6ff5f06e063c8e5531b48f7087c36bc954f4d377a05",
   "doc_link_id": "DLID-pr3jp4hzb8js",
   "keywords": [
     "formal reference",
-    "reference link",
-    "change impact",
-    "check-links",
-    "check-impact",
+    "reference link definition",
     "content hash",
+    "change impact candidates",
+    "link inspection",
     "path mismatch",
+    "fragment anchor",
     "reverse reference",
-    "detail file",
-    "inconsistency check"
+    "check-links",
+    "check-impact"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-007_references-impact.md",
-  "purpose": "Design of reference checking and change-impact notification: formal references, path scanning, reverse references, hash comparison, and inconsistency checks with detail files.",
+  "purpose": "Defines how doc-link extracts formal references, verifies link targets by scanning directories, lists change-impact candidates by hash comparison, and reports inspection results.",
   "references": [
     {
       "check": {
@@ -42,7 +42,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_content_hash": "77f12128e9ca",
+      "recorded_content_hash": "89f7bbc99e64",
       "recorded_path": "DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
@@ -70,7 +70,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "e6faaf07a80d",
+      "recorded_content_hash": "51427fa27cf3",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -84,7 +84,7 @@
       },
       "kind": "section",
       "position": 1,
-      "recorded_content_hash": "ca66de9e8025",
+      "recorded_content_hash": "fc0c66d112e6",
       "recorded_path": "DES-010_skill-composition.md#12-検査の-skill-の責務-dlid-h9bg56gdypm5",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -126,7 +126,7 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_content_hash": "594d2964b515",
+      "recorded_content_hash": "549c63eb36ab",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -182,7 +182,7 @@
       },
       "kind": "section",
       "position": 10,
-      "recorded_content_hash": "0cbc9091ee0f",
+      "recorded_content_hash": "3c284012cbae",
       "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -196,7 +196,7 @@
       },
       "kind": "section",
       "position": 15,
-      "recorded_content_hash": "cebfeb0e3b60",
+      "recorded_content_hash": "075a79a3e35a",
       "recorded_path": "../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -224,7 +224,7 @@
       },
       "kind": "section",
       "position": 17,
-      "recorded_content_hash": "275305521655",
+      "recorded_content_hash": "86d22bc9583d",
       "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -303,12 +303,6 @@
   ],
   "sections": [
     {
-      "content_hash": "533439ed66e5ef8dabdf5a24adb95af4d3db925571c1d67b74e575c0f495e53f",
-      "heading": "DES-007 参照検査と[変更影響候補の通知]",
-      "position": 0,
-      "section_id": "DLID-37c14e215jqb"
-    },
-    {
       "content_hash": "7c3252c49e87eae9707ae577198ebbbd183f3271c4eab8c99a3303513514eac5",
       "heading": "4. 不整合検査",
       "position": 4,
@@ -321,37 +315,41 @@
       "section_id": "DLID-mjeyc85ak4w3"
     },
     {
+      "content_hash": "c7ecc2271f431d2534e904324365f3c95e5ff1c3f1abfaa5fe2a5c7195e006f1",
+      "heading": "DES-007 参照検査と[変更影響候補の通知]",
+      "position": 0,
+      "section_id": "DLID-37c14e215jqb"
+    },
+    {
+      "content_hash": "c85f29918e040377746633a4ec49ac9c43cb9b97cc4a18a7fd71a49e158d0d22",
+      "heading": "1. [正式な参照]と検査根拠",
+      "position": 1,
+      "section_id": "DLID-pnrn5dyy7z05"
+    },
+    {
       "content_hash": "d3a292622d952056ab64508e58e4f5d8d6e0df7240b8c971358e4f17c46c8e7e",
       "heading": "2. 逆参照と影響候補",
       "position": 2,
       "section_id": "DLID-9chw5bzdm8zm"
-    },
-    {
-      "content_hash": "d84f6c33a9b5ad22969814ef19635a87a81f5e3cf0aa19d8d3e698afe8bcd0b8",
-      "heading": "1. [正式な参照]と検査根拠",
-      "position": 1,
-      "section_id": "DLID-pnrn5dyy7z05"
     }
   ],
   "summary": [
-    "Formal references extracted from reference-link definitions whose title ends with a DLID",
-    "Recorded content hash in the title is read when it matches the recorded-word form",
-    "Real directory scan classifies references as match, path mismatch, or absent",
-    "Moved targets are looked up within the current index target list only",
-    "Title value shown for links lacking a DLID, computed from the current files",
-    "Reverse references and comparison of recorded hash with current hash",
-    "Change-impact notification returned to the project management AI, with no state kept by doc-link",
-    "Same references are returned until the project management AI rewrites the recorded hash",
-    "Inconsistency checks split across check-dlid, check-links, check-toc, check-impact",
-    "Checks print counts only and write full details to detail files under .temp/doc-link"
+    "Formal references are taken from reference-link definitions whose title ends with a DLID",
+    "Link targets are verified by real directory scans, with match, path mismatch, or absent results",
+    "Path mismatch fixes are reported only when the same ID is confirmed uniquely",
+    "Values to write into titles of links lacking a DLID are derived from current target content",
+    "Fragment mismatches report the current anchor, including pre-section-ID anchors",
+    "Reverse references are compared by recorded content hash against current hash from the confirmed ToC",
+    "Change-impact candidates are notified only when the ToC is up to date; doc-link keeps no notification state",
+    "Inspection SKILLs return counts on stdout and write full details to a work file"
   ],
   "tasks": [
-    "Designing or changing reference checking",
-    "Implementing check-links or check-impact",
-    "Implementing change-impact candidate detection",
-    "Handling path mismatch and fragment mismatch detection",
-    "Writing detail files for inspection results",
-    "Reviewing reference design against requirements"
+    "Implementing or modifying check-links",
+    "Implementing or modifying check-impact",
+    "Writing reference links with content hash titles",
+    "Fixing broken links or path mismatches reported by inspection",
+    "Designing inspection output and detail files",
+    "Reviewing change-impact notification behavior"
   ],
   "title": "DES-007 参照検査と[変更影響候補の通知]"
 }

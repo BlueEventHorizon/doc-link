@@ -40,6 +40,15 @@ dprint fmt
 uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python -m unittest discover -s tests -p 'test_*.py'
 ```
 
+## 変更した SKILL・script を実際に検証する
+
+単体テストだけで「検証した」としない。
+
+- 利用者に「`claude --plugin-dir plugins/doc-link` で起動して `/reload-plugins` してください」と依頼する
+- `Skill` で SKILL を起動し、`Base directory` が作業ツリーなら変更後が読み込まれている。SKILL.md の手順どおり実行する
+- 確認に `cache/` や `installed_plugins.json` を見ない（インストール版の情報）
+- 検証用の文書は `.temp/` に作り、後で削除する
+
 ## ドキュメント構成
 
 | ディレクトリ                         | 内容                                                                                                         |

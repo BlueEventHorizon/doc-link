@@ -21,12 +21,15 @@ script は参照元からリンク定義の相対パスを解決し、指定さ�
 
 パス不一致の修正先は、実走査で同じ ID の実体を一意に確認した場合にだけ通知する。指定ディレクトリの外へ移動した文書は、そのディレクトリの検索では発見できない。そこで、指定ディレクトリに無い参照先（指定ディレクトリ自体が無い・読めない場合を含む）は、今回の[Index 対象リスト]の文書の中から、同じ[DLID]を持つ文書・見出しを探す。一意に見つかれば、そのパスを現在パスとして、パス不一致にする。複数見つかれば重複にし、見つからなければ不在のままにする。[Index 対象リスト]の外へ移動した文書は探さない（要件 [D-062][req-005-fr-010]）。探すのに使うのは、今回の検査で読んだ現物から作った、[DLID]と現在のパスの対応だけである。`check-links` は参照元を読みながらこの対応を作り、すべての参照元を読み終えてから、不在だった参照を引き直す。[ToC]の構築は、不在の参照があるときだけ、[Index 対象リスト]の文書を読んで対応を作る。保存済みパスや別キーの情報から「現在パス」を推測して確定値として返さない（要件 [FR-010][req-005-fr-010]）。指定ディレクトリ内不在とパス不一致は[ToC]確定を妨げない（要件 [D-025][req-005-fr-009]）。
 
-title に[DLID]の無いリンク（`link_without_dlid`）には、title に書く値を添える（要件 [FR-016][req-005-fr-016]・[AC-032][req-005-ac-032]）。値は `<内容ハッシュ> DLID-…` の形で、実走査で読んだ参照先の現物から決める。保存済みの[ToC]・管理状態の記録は使わない（`resolve-dlid` が返す記録とは異なり、検査時点の現物の値である）。リンクの種別ごとの値は次のとおり。
+title に[DLID]の無いリンク（`link_without_dlid`）には、title に書く値を添える（要件 [FR-016][req-005-fr-016]・[AC-032][req-005-ac-032]）。値は `<内容ハッシュ> <DLID>` の形で、実走査で読んだ参照先の現物から決める。保存済みの[ToC]・管理状態の記録は使わない（`resolve-dlid` が返す記録とは異なり、検査時点の現物の値である）。リンクの種別ごとの値は次のとおり。
 
 - フラグメントが無いリンク、またはフラグメントが明示アンカーに解決するリンク: 参照先文書の[文書 ID]と、文書全体の[内容ハッシュ]
 - フラグメントが見出しから生成されるアンカーに解決するリンク: その見出しの[セクション ID]と、そのセクションの[内容ハッシュ]
-- フラグメントがどちらにも解決しないリンク、または参照先の文書を読めないリンク: 値を添えず、添えない理由を添える
+- フラグメントが現在のアンカーにも明示アンカーにも解決しないが、[セクション ID]を付ける前の見出しのアンカー（[DES-008 §2][des-008-sec-2]）に一致する見出しがあるリンク: その見出しの[セクション ID]と[内容ハッシュ]を添え、その見出しの現在のアンカー（`current_anchor`）も添える。見出しに[セクション ID]を付けて、アンカーが変わったために解決しなくなったリンクである。フラグメントを `current_anchor` に直すのは[プロジェクト管理 AI]である
+- フラグメントがどれにも解決しないリンク、または参照先の文書を読めないリンク: 値を添えず、添えない理由を添える
 - インラインリンク: 同じ規則で値を添える。リファレンスリンクの定義への書き換えと参照ラベルは、[プロジェクト管理 AI]が決める
+
+リンク先のパスが空の、同じ文書の中のフラグメントだけのリンクは、title に書く値を求めないので `link_without_dlid` にしない。ただし、フラグメントが現在のアンカーにも明示アンカーにも解決しないものは、`self_fragment_unresolved` として検出する（要件 [FR-016][req-005-fr-016]）。[セクション ID]を付ける前のアンカーに一致する見出しがあれば、`current_anchor` を添える。
 
 [内容ハッシュ]の算出は[DES-008 §3][des-008-sec-3]の規則に従い、`check-impact` と同じ部品を使う。値を文書へ書くのは[プロジェクト管理 AI]であり、doc-link は書かない（要件 [D-031][req-001-nfr-004]・[D-042][req-005-fr-016]）。
 
@@ -97,23 +100,23 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 標準出力に載せないのは、検出事項（`check-dlid`・`check-links`）、検査できなかったリンクと参照元の文書（`check-links`）、変更のある文書とセクション・除外した文書（`check-toc`・検索前検査）、変更影響候補と走査した参照元の文書（`check-impact`）である。件数は標準出力に持つ。
 - 検査は、[Index 対象文書]と管理状態を書き換えない。書くのは、この明細ファイルだけである。
 
-[des-010]: DES-010_skill-composition.md "476903c88a77 DLID-7e90gq3sdncc"
-[des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務-dlid-h9bg56gdypm5 "ca66de9e8025 DLID-h9bg56gdypm5"
+[des-010]: DES-010_skill-composition.md "193059aa42df DLID-7e90gq3sdncc"
+[des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務-dlid-h9bg56gdypm5 "67a1e82292de DLID-h9bg56gdypm5"
 [des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact-dlid-1nny3y551m4v "dd9a5fefa574 DLID-1nny3y551m4v"
-[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry "77f12128e9ca DLID-7d2f9n4a3vry"
+[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry "89f7bbc99e64 DLID-7d2f9n4a3vry"
 [des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ-dlid-2f452e4mna91 "80f6735d096d DLID-2f452e4mna91"
 [req-005-ac-032]: ../requirement/REQ-005_references.md#ac-032-title-に書く値の提示-dlid-nc6z2c2w5wx3 "d2b830d42495 DLID-nc6z2c2w5wx3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知-dlid-ev07yszprm9m "52b105d38cac DLID-ev07yszprm9m"
 [req-005-fr-014]: ../requirement/REQ-005_references.md#fr-014-変更影響候補の通知-dlid-j0z4w1wm0g4p "6a036ff75fc1 DLID-j0z4w1wm0g4p"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "0cbc9091ee0f DLID-jhkngqtfdnhn"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
-[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "cebfeb0e3b60 DLID-p7t2pht6h17a"
+[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
 [req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定-dlid-cnw6h5pzv3wz "6af5f019bff6 DLID-cnw6h5pzv3wz"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "275305521655 DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "86d22bc9583d DLID-5p5ms6a74w73"
 [req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外-dlid-ag3rwsh3paj1 "d6cab5ccfaa7 DLID-ag3rwsh3paj1"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定-dlid-dfsegbf7p2q9 "07d50bf40a6a DLID-dfsegbf7p2q9"

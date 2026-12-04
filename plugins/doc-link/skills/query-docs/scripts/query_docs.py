@@ -16,7 +16,8 @@
 
 ## 検索基盤（DES-011、REQ-006）
 
-`prepare` は、検索前検査の前に、[検索基盤]を決める（`backend_select`。設定ファイル `.doc-link/config.json` の `backend` と、
+`prepare` は、検索のタスクが空（前後の空白を除くと何も残らない）なら、[検索基盤]を決めずに、終了コード 1 で止まる
+（[doc-db]の起動を利用者に求めない）。タスクがあれば、検索前検査の前に、[検索基盤]を決める（`backend_select`。設定ファイル `.doc-link/config.json` の `backend` と、
 [doc-db]への接続の可否）。[強制スイッチ]の呼び出しごとの指定（引数）は無い。設定ファイルを受理できないときは、検索せず、
 終了コード 1 で原因を返す。[doc-db]に接続できないとき（実行ファイルはある）は、[doc-db]を起動せずに止まり、`action` が
 `confirm_docdb_startup`（利用者に、起動してよいかを聞く）の結果を返す（終了コード 0。何も書き込まない）。利用者の回答は
@@ -175,6 +176,8 @@ def _parse_search_target(args: argparse.Namespace, root: Path):
 
 def _prepare(args: argparse.Namespace, root: Path) -> int:
     toc_key, spec = _parse_search_target(args, root)
+    # 空のタスクは、基盤判定（[doc-db]の接続・起動の確認）より前に拒否する
+    search_prepare.check_task(args.task)
     try:
         decision = backend_select.decide(root, startup=args.docdb_startup)
     except backend_config.BackendConfigError as exc:

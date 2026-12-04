@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -236,7 +237,7 @@ class ApplyCommandTest(EntryTestBase):
         self.assertNotIn("written", result)
         self.assertRegex(
             self.read("a.md"),
-            r"\A---\ndoc_link_id: DLID-[0-9a-z]{12}\n---\n\n# T DLID-[0-9a-z]{12}\n\Z",
+            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T dl-[0-9a-z]{6}\n\Z",
         )
 
     def test_apply_does_not_touch_management_state(self):
@@ -314,7 +315,7 @@ class ApplyCommandTest(EntryTestBase):
         copy = self.read("copy.md")
         self.assertNotIn(ID_A, copy)
         self.assertNotIn(ID_B, copy)
-        self.assertEqual(copy.count("DLID-"), 2)
+        self.assertEqual(len(re.findall(r"dl-[0-9a-z]{6}", copy)), 2)
 
     @unittest.skipIf(
         hasattr(os, "geteuid") and os.geteuid() == 0, "root は読み取り専用を迂回する"
@@ -333,7 +334,7 @@ class ApplyCommandTest(EntryTestBase):
         self.assertEqual(result["written_counts"], counts(1, 1))
         self.assertTrue(result["errors"][0].startswith("a.md: "))
         self.assertEqual(self.read("a.md"), "# A\n")
-        self.assertTrue(self.read("b.md").startswith("---\ndoc_link_id: DLID-"))
+        self.assertTrue(self.read("b.md").startswith("---\ndoc_link_id: dl-"))
 
         # 再実行は、書き込み済みの[DLID]を既存の[DLID]として照合し直し、残りの文書だけを処理する
         (self.root / "a.md").chmod(0o644)
@@ -383,7 +384,7 @@ class EntryScriptWithUvTest(EntryTestBase):
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertEqual(json.loads(completed.stdout)["state"], "完了")
-        self.assertTrue(self.read("a.md").startswith("---\ndoc_link_id: DLID-"))
+        self.assertTrue(self.read("a.md").startswith("---\ndoc_link_id: dl-"))
 
     def test_apply_exits_3_when_origin_is_needed(self):
         self.write("orig.md", DOC)
@@ -412,6 +413,91 @@ class EntryScriptWithUvTest(EntryTestBase):
     def test_invalid_argument_exits_2(self):
         completed = self.uv_run("plan", "--unknown")
         self.assertEqual(completed.returncode, 2)
+
+
+class IssuanceFormatTest(EntryTestBase):
+    """発行する形式は設定ファイルが決め（既定は短縮形式）、照合はプロジェクト全体で行う（D-076・D-077）。"""
+
+    SHORT = re.compile(r"dl-[0-9a-z]{6}")
+    LONG = re.compile(r"DLID-[0-9a-z]{12}")
+
+    def config(self, text):
+        self.write(".doc-link/config.json", text)
+
+    def test_default_issues_the_short_format(self):
+        self.write("a.md", "# T\n")
+        code, _ = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertRegex(
+            self.read("a.md"),
+            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T dl-[0-9a-z]{6}\n\Z",
+        )
+
+    def test_long_format_setting_issues_the_long_format(self):
+        self.config('{"dlid_format": "long"}')
+        self.write("a.md", "# T\n")
+        code, _ = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertRegex(
+            self.read("a.md"),
+            r"\A---\ndoc_link_id: DLID-[0-9a-z]{12}\n---\n\n# T DLID-[0-9a-z]{12}\n\Z",
+        )
+
+    def test_existing_dlids_are_kept_when_formats_are_mixed(self):
+        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T\n\n## U\n")
+        code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["written_counts"], counts(0, 2))
+        text = self.read("a.md")
+        self.assertTrue(text.startswith(f"---\ndoc_link_id: {ID_A}\n---\n"))
+        self.assertEqual(len(self.SHORT.findall(text)), 2)
+
+    def test_plan_reports_counts_only_and_does_not_write(self):
+        self.write("a.md", "# T\n")
+        before = self.snapshot()
+        code, result = self.run_main("plan", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["planned_counts"], counts(1, 1))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_an_unacceptable_config_stops_before_writing(self):
+        self.config('{"dlid_format": "d~"}')
+        self.write("a.md", "# T\n")
+        before = self.snapshot()
+        code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 1)
+        self.assertIn("dlid_format", result["errors"][0])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_candidate_equal_to_an_id_outside_the_target_is_redrawn(self):
+        self.write("a.md", "# T\n")
+        self.write("other.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
+        with mock.patch.object(
+            embed_dlid, "issue_dlid", side_effect=[ID_A, ID_B, "DLID-zzzzzzzzzzzy"]
+        ):
+            code, _ = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertIn(ID_B, self.read("a.md"))
+        self.assertNotIn(ID_A, self.read("a.md"))
+        self.assertIn(ID_A, self.read("other.md"))
+
+    def test_an_unreadable_document_only_used_for_checking_is_a_warning(self):
+        self.write("a.md", "# T\n")
+        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
+        code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertTrue(any(w.startswith("bad.md:") for w in result["warnings"]))
+        self.assertEqual(self.root.joinpath("bad.md").read_bytes(), b"\xff\xfe\x00")
+
+    def test_failing_to_issue_writes_nothing(self):
+        self.write("a.md", "# T\n")
+        self.write("other.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
+        before = self.snapshot()
+        with mock.patch.object(embed_dlid, "issue_dlid", return_value=ID_A):
+            code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 1)
+        self.assertIn("100", result["errors"][0])
+        self.assertEqual(self.snapshot(), before)
 
 
 if __name__ == "__main__":

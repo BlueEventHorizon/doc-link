@@ -12,6 +12,8 @@ from markdown_reader import is_dlid, read_document, read_frontmatter, split_line
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
 ID_C = "DLID-pqrstvwxyz01"
+SHORT_A = "dl-7k3m2x"
+SHORT_B = "dl-0123ab"
 
 
 def frontmatter_of(text):
@@ -39,6 +41,95 @@ class DlidFormatTest(unittest.TestCase):
         ):
             with self.subTest(value=value):
                 self.assertFalse(is_dlid(value))
+
+
+class DlidFindAndStripTest(unittest.TestCase):
+    def test_find_at_end(self):
+        self.assertEqual(markdown_reader.find_dlid_at_end(f"見出し {ID_A}"), ID_A)
+        self.assertEqual(markdown_reader.find_dlid_at_end(ID_B), ID_B)
+
+    def test_find_at_end_none_when_not_at_end_or_absent(self):
+        for text in (f"{ID_A} の見出し", "見出し", "", "見出し DLID-0123456789AB"):
+            with self.subTest(text=text):
+                self.assertIsNone(markdown_reader.find_dlid_at_end(text))
+
+    def test_strip_removes_every_dlid_and_keeps_the_rest(self):
+        self.assertEqual(markdown_reader.strip_dlids(f"a {ID_A} b {ID_B}"), "a  b ")
+        self.assertEqual(
+            markdown_reader.strip_dlids("DLID-0123456789AB"), "DLID-0123456789AB"
+        )
+
+    def test_find_and_strip_agree_with_is_dlid(self):
+        # 書式の定義が 1 か所であること: 認識・抽出・除去が同じ値を DLID とみなす
+        for value in (ID_A, ID_B, ID_C):
+            self.assertTrue(is_dlid(value))
+            self.assertEqual(markdown_reader.find_dlid_at_end(value), value)
+            self.assertEqual(markdown_reader.strip_dlids(value), "")
+
+
+class ShortFormatTest(unittest.TestCase):
+    """短縮形式（`dl-` + 6 文字）と長い形式を、どちらも認識する（REQ-002 FR-001・D-075・D-078）。"""
+
+    def test_both_formats_are_recognized(self):
+        for value in (SHORT_A, SHORT_B, ID_A):
+            with self.subTest(value=value):
+                self.assertTrue(is_dlid(value))
+
+    def test_unrecognized_short_values(self):
+        for value in (
+            "dl-7K3M2X",  # 大文字
+            "DL-7k3m2x",  # プレフィックスの大文字
+            "dl-7k3m2",  # 短い
+            "dl-7k3m2xa",  # 長い
+            "dl-7k3m2i",  # 文字集合の外（i）
+            "dl-7k3m2l",  # 文字集合の外（l）
+            "dl-7k3m2o",  # 文字集合の外（o）
+            "dl-7k3m2u",  # 文字集合の外（u）
+            "dl-7k3m2x ",
+            "d~7k3m2x",
+            "dl_7k3m2x",
+        ):
+            with self.subTest(value=value):
+                self.assertFalse(is_dlid(value))
+
+    def test_value_length_of_each_format_is_not_interchangeable(self):
+        self.assertFalse(is_dlid("DLID-7k3m2x"))
+        self.assertFalse(is_dlid("dl-0123456789ab"))
+
+    def test_find_at_end_takes_the_last_word_only(self):
+        self.assertEqual(markdown_reader.find_dlid_at_end(f"見出し {SHORT_A}"), SHORT_A)
+        self.assertEqual(
+            markdown_reader.find_dlid_at_end(f"見出し {SHORT_A}  \t"), SHORT_A
+        )
+        for text in (
+            f"{SHORT_A} の見出し",
+            f"見出しdl-7k3m2x",  # 語の途中
+            "見出し xdl-7k3m2x",
+            "見出し dl-7k3m2xx",
+            "見出し dl-7k3m2X",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(markdown_reader.find_dlid_at_end(text))
+
+    def test_strip_removes_only_whole_words(self):
+        self.assertEqual(
+            markdown_reader.strip_dlids(f"a {SHORT_A} b {ID_A} c"), "a  b  c"
+        )
+        for text in ("adl-7k3m2x", "dl-7k3m2xa", "dl-7k3m2x9", "x-dl-7k3m2xz"):
+            with self.subTest(text=text):
+                self.assertEqual(markdown_reader.strip_dlids(text), text)
+
+    def test_strip_keeps_a_value_inside_a_longer_dlid_untouched(self):
+        # 長い形式の中に短縮形式の語は現れない（先頭が `DLID-` であり `dl-` を含まない）
+        self.assertEqual(markdown_reader.strip_dlids(ID_A), "")
+
+    def test_mixed_formats_in_one_document(self):
+        document = read_document(
+            f"---\ndoc_link_id: {SHORT_A}\n---\n# T {ID_A}\n\n## U {SHORT_B}\n"
+        )
+        self.assertEqual(document.frontmatter.doc_link_id, SHORT_A)
+        self.assertEqual([h.section_id for h in document.headings], [ID_A, SHORT_B])
+        self.assertEqual([h.text_without_id for h in document.headings], ["T", "U"])
 
 
 class FrontmatterTest(unittest.TestCase):
@@ -222,6 +313,23 @@ class HeadingTest(unittest.TestCase):
         headings = self.headings(f"## Title {ID_A} ###\n")
         self.assertEqual(headings[0].text, f"Title {ID_A}")
         self.assertEqual(headings[0].section_id, ID_A)
+
+    def test_text_without_id_removes_the_trailing_section_id(self):
+        headings = self.headings(
+            f"# One  two  {ID_A}\n\n## Three {ID_B} ##\n\nFour {ID_C}\n====\n"
+        )
+        self.assertEqual(
+            [h.text_without_id for h in headings], ["One  two", "Three", "Four"]
+        )
+
+    def test_text_without_id_keeps_the_text_when_there_is_no_section_id(self):
+        headings = self.headings(f"#  Plain title  \n\n# {ID_A} tail\n")
+        self.assertEqual(
+            [h.text_without_id for h in headings], ["Plain title", f"{ID_A} tail"]
+        )
+
+    def test_text_without_id_is_empty_for_a_heading_of_only_the_id(self):
+        self.assertEqual(self.headings(f"# {ID_A}\n")[0].text_without_id, "")
 
 
 class ReferenceDefinitionTest(unittest.TestCase):

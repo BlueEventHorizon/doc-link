@@ -20,7 +20,7 @@ JSON-RPC のエラーの `error.data.code`（`ToolError.identifier`）と、同�
 | ------------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
 | `EMBEDDING_FAILED` | OpenAI から Embedding を得られなかった（再試行を尽くした後）           | `openai`                                    |
 | `INTERNAL_ERROR`   | 上記以外のサーバー内部の失敗                                           | `fault`                                     |
-| `KEY_NOT_FOUND`    | KEY が存在しない（既存）                                               | `fault`（同期の直後に起きないはずのため）   |
+| `KEY_NOT_FOUND`    | KEY が存在しない（既存）                                               | `fault`（1 件以上の同期後は起きないはず） |
 | `KEY_TRASHED`      | KEY がゴミ箱にある（既存）                                             | `fault`                                     |
 | 上記に無い識別子   | 契約に無い                                                             | `fault`                                     |
 

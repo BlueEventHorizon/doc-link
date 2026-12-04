@@ -1,24 +1,23 @@
 {
-  "applied_hash": "a44ff906a48e3c409fb5243bf507bb7eb219c252660e4ee0f54afc0d9c95bb2f",
-  "content_hash": "a44ff906a48e3c409fb5243bf507bb7eb219c252660e4ee0f54afc0d9c95bb2f",
+  "applied_hash": "70e4aa9721b5ec299f6ebf7360310abab2989b0ea60c94f7224449b7ffd3f094",
+  "content_hash": "70e4aa9721b5ec299f6ebf7360310abab2989b0ea60c94f7224449b7ffd3f094",
   "doc_link_id": "DLID-yqqrwtycr379",
   "keywords": [
     "data model",
     "document info",
-    "doc_link_id",
     "confirmed ToC",
+    "ToC key",
     "content hash",
-    "reference description",
     "section entry",
-    "back reference",
-    "ToC identification key",
+    "reference description",
+    "cardinality",
     "freshness"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-003_data-model.md",
-  "purpose": "Defines the logical data model of doc-link: identity, relations, versions and primary sources of information such as document info, references, section entries and confirmed ToC.",
+  "purpose": "Defines the logical data model: information entities, identifiers, relations, versions and sources of truth for document info and confirmed ToC, without fixing a physical schema.",
   "references": [
     {
       "check": {
@@ -167,13 +166,13 @@
       "section_id": "DLID-m8vs7s3gahbx"
     },
     {
-      "content_hash": "74e3dd3d00601bc95e7d92289621362326c0be7934fdcd8290b1ed492bfe0ca6",
+      "content_hash": "90b41cb0bfdc13a0d1cdfd1bfeb7faffe3ca5ba3b3531a3a3f11b6bee2f40a58",
       "heading": "5. 未決の関係",
       "position": 5,
       "section_id": "DLID-yakr636h28ce"
     },
     {
-      "content_hash": "7fd93c6b678d48d00f64b14e63804eb74b7eb004515a9c563823e50d7c6e7d1e",
+      "content_hash": "92fa2d4f4471776d85dea7591f9e16af8c65bfb4c63609732ceb8ac65cb0f3b4",
       "heading": "DES-003 論理データモデル",
       "position": 0,
       "section_id": "DLID-r0cbjnptm8qv"
@@ -186,25 +185,22 @@
     }
   ],
   "summary": [
-    "Model boundary: logical definition only, JSON file storage, current files versus last confirmed index are distinct, no notification state",
-    "Table of logical information with identifiers, attributes, primary sources and relations",
-    "Document info is stored once per doc_link_id and shared by all ToC identification keys",
-    "Confirmed ToC holds only per-key data: version, target spec, member document IDs, back references",
-    "AI-generated fields may be ungenerated when the search backend is doc-db; staleness judged by content hash",
-    "Cardinality: one key has many document IDs, one document ID belongs to many keys, at most one confirmed ToC per key",
-    "Section identification by trailing DLID on headings; sections without DLID have no stable identity",
-    "Meaning and freshness of values: document ID versus content hash, reference check results valid only for recorded scope and time",
+    "Model boundary: identity, relations, versions and primary sources; no physical schema or notification state",
+    "Table of logical entities: document identity, index target spec, observation, document info, reference description, section entry, confirmed ToC, build run",
+    "Document info is stored once per document ID and shared by all ToC keys, never copied per key",
+    "AI-generated fields may be ungenerated when the search backend is doc-db",
+    "Cardinality: one key has many documents, one document belongs to many keys, at most one confirmed ToC per key",
+    "Section identity relies on a DLID at the end of the heading line",
+    "Value semantics and freshness: document ID versus content hash, reference check results valid only at check time",
     "Documents leaving the index target are removed from the confirmed ToC without searching outside scope",
-    "No unresolved relations at present"
+    "No unresolved relations remain"
   ],
   "tasks": [
     "Designing or changing the logical data model",
     "Implementing document info and confirmed ToC storage",
-    "Implementing reference description and reference check results",
-    "Implementing section entries and section ID handling",
-    "Reviewing consistency between requirements and data model design",
-    "Deciding content hash and reflected hash semantics",
-    "Designing ToC build and rebuild behavior across multiple keys"
+    "Implementing section entries and section change detection",
+    "Reviewing consistency of document info across ToC keys",
+    "Designing reference records and reverse references"
   ],
   "title": "DES-003 論理データモデル"
 }

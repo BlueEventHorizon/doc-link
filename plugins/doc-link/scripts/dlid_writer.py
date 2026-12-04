@@ -17,8 +17,12 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
   （取消し）、`WriteResult.failed` に入れる。ある文書の失敗は、ほかの文書の書き込みを止めない
 - `WriteResult.failed` が 1 件でもあれば、操作は失敗である（`succeeded` が偽）。文書ごとに、パス・問題箇所・
   原因を持つ
-- `write` は文書へ書き込む関数（`write(project_root, target, data)`、失敗は `OSError`）。既定は原子的な置き換え
-  `_atomic_write`。テストが、検証前の書き込みを差し替えるためにある。取消しは常に `_atomic_write` で行う
+- `write` は文書へ書き込む関数（`write(project_root, target, data)`、失敗は `OSError`）。既定は、置き換えの直前に
+  原本を読み直して読み取り時と同じときだけ、原子的な置き換え `_atomic_write` を行う。テストが、検証前の書き込みを
+  差し替えるためにある。取消しは常に `_atomic_write` で行う
+- 利用者の編集を消さない（要件 NFR-004）。置き換えの直前に原本が読み取り時と違えば、書かずに失敗として報告する。
+  検証に失敗した後の取消しは、文書が書き込んだ内容のままのときだけ行う。違えば（書いた後に利用者が編集した）、取り消さず
+  そのまま残して報告する。読み直しと置き換えの間（数ミリ秒）は、ロックを設けないので塞げない
 
 ## 書き込む位置（DES-008 §1、D-031）
 
@@ -148,7 +152,6 @@ def apply_plan(
             + ", ".join(report.dlid for report in plan.unresolved)
         )
     root = Path(project_root)
-    writer = write if write is not None else _atomic_write
     by_path: OrderedDict[str, list[IssueItem]] = OrderedDict()
     for item in plan.items:
         by_path.setdefault(item.path, []).append(item)
@@ -157,7 +160,7 @@ def apply_plan(
     failed: list[DocumentFailure] = []
     for path, items in by_path.items():
         try:
-            written.extend(_write_document(root, path, items, writer))
+            written.extend(_write_document(root, path, items, write))
         except _Refused as refusal:
             failed.append(DocumentFailure(path, refusal.location, refusal.cause))
         except _VerificationFailed as failure:
@@ -178,7 +181,7 @@ class _VerificationFailed(Exception):
 
 
 def _write_document(
-    root: Path, path: str, items: list[IssueItem], writer: Writer
+    root: Path, path: str, items: list[IssueItem], write: Writer | None
 ) -> list[WrittenItem]:
     target = Path(os.path.realpath(root / path))
     try:
@@ -194,8 +197,15 @@ def _write_document(
     before = read_document(before_text)
     after_text = _render(before_text, before, items)
 
+    after_bytes = after_text.encode("utf-8")
     try:
-        writer(root, target, after_text.encode("utf-8"))
+        if write is not None:
+            write(root, target, after_bytes)
+            # 注入された writer（テスト）が書いた内容は、書いた直後の実体で決める
+            written_bytes = target.read_bytes()
+        else:
+            _write_unless_changed(root, target, after_bytes, original)
+            written_bytes = after_bytes
     except OSError as exc:
         # 原子的な置き換えなので、書き込めなかったときは元のバイト列のまま残る
         raise _Refused("文書全体", f"書き込めない: {exc}") from exc
@@ -205,7 +215,9 @@ def _write_document(
     except OSError as exc:
         problems = [f"書き込み後の文書を読み直せない: {exc}"]
     if problems:
-        raise _revert(root, target, original, "書き込み後の検証", problems)
+        raise _revert(
+            root, target, original, written_bytes, "書き込み後の検証", problems
+        )
 
     after = read_document(after_text)
     return _written_items(before, after, items)
@@ -230,11 +242,39 @@ def _verify_file(target: Path, before_text: str, items: list[IssueItem]) -> list
     return verify_written(before_text, after_text, items)
 
 
+def _write_unless_changed(
+    root: Path, target: Path, data: bytes, original: bytes
+) -> None:
+    """置き換えの直前に原本を読み直し、読み取り時と違えば書かない（利用者の編集を上書きしない）。
+
+    読み直しと置き換えの間は塞げない（ロックは、エディタが見ないので設けない）。
+    """
+    if target.read_bytes() != original:
+        raise _Refused(
+            "文書全体",
+            "読み取った後に文書が変更された（利用者の編集を上書きしないので書かない）",
+        )
+    _atomic_write(root, target, data)
+
+
 def _revert(
-    root: Path, target: Path, original: bytes, location: str, problems: list[str]
+    root: Path,
+    target: Path,
+    original: bytes,
+    written: bytes,
+    location: str,
+    problems: list[str],
 ) -> _VerificationFailed:
     cause = "; ".join(problems)
     try:
+        if target.read_bytes() != written:
+            # 書いた内容と違う。書いた後に、利用者が文書を編集した。元のバイト列へ戻すと、その編集が消える
+            return _VerificationFailed(
+                location,
+                f"{cause}。文書が書き込んだ内容と違う（利用者の編集と思われる）ので、取り消さずそのまま残した"
+                "（文書を確認すること）",
+                reverted=False,
+            )
         _atomic_write(root, target, original)
         if target.read_bytes() != original:
             return _VerificationFailed(

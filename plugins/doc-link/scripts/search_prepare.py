@@ -750,21 +750,26 @@ def _prepare_docdb(
         raise SearchError(outcome.errors)
     if outcome.status == docdb_sync.STATUS_STOP:
         return _docdb_failure(outcome).to_dict()
-    try:
-        found = docdb_search.search(
-            decision.client,
-            root,
-            result.toc_key,
-            task,
-            listed.path_to_doc,
-            paths,
-            sections,
-            met=outcome.contract_met,
-        )
-    except docdb_search.DocdbSearchError as exc:
-        if not exc.stop:
-            raise SearchError(exc.errors) from exc
-        return _docdb_failure(exc).to_dict()
+    if listed.listed == 0:
+        # 一覧が 0 件のとき、[doc-db]は KEY を作らず、検索は必ず `KEY_NOT_FOUND` になる（文書の紐づきが無い KEY は、
+        # 存在しない）。検索せず、関連する文書が 0 件の正常な結果として返す。同期は行った（一覧に無い文書の切り離し）
+        found = docdb_search.SearchResult()
+    else:
+        try:
+            found = docdb_search.search(
+                decision.client,
+                root,
+                result.toc_key,
+                task,
+                listed.path_to_doc,
+                paths,
+                sections,
+                met=outcome.contract_met,
+            )
+        except docdb_search.DocdbSearchError as exc:
+            if not exc.stop:
+                raise SearchError(exc.errors) from exc
+            return _docdb_failure(exc).to_dict()
     warnings = [] if outcome.contract_met else [docdb_contract.WARNING_CONTRACT_UNMET]
     return {
         **info,

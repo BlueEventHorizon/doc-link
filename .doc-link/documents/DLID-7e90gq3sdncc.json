@@ -1,6 +1,6 @@
 {
-  "applied_hash": "e6faaf07a80dddee1037c8af9c9fe90022995bbe664b87eb0aef43a0da857d6b",
-  "content_hash": "e6faaf07a80dddee1037c8af9c9fe90022995bbe664b87eb0aef43a0da857d6b",
+  "applied_hash": "476903c88a779f8c937682bda670e794813a27222b4c0cf10e29dec1a1d0b2e7",
+  "content_hash": "476903c88a779f8c937682bda670e794813a27222b4c0cf10e29dec1a1d0b2e7",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
     "SKILL composition",
@@ -8,17 +8,17 @@
     "toc-updater",
     "query-worker",
     "index-docs",
-    "query-docs",
-    "check-impact",
     "embed-dlid",
-    "sequence diagram",
+    "check-impact",
+    "config-backend",
+    "operating flow",
     "data exchange"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-010_skill-composition.md",
-  "purpose": "Design document defining the composition of doc-link Skills and custom Agents, each Skill responsibility, use cases, per-Skill sequences, the operating flow, and the data exchange with Agents.",
+  "purpose": "Defines the composition of the nine doc-link SKILLs and two custom Agents, their responsibilities, per-SKILL sequences, the operating flow, and the Agent data exchange.",
   "references": [
     {
       "check": {
@@ -765,6 +765,12 @@
   ],
   "sections": [
     {
+      "content_hash": "0aa1cc0b84bd984c74dd736df557022c895dca9e06a98e92a403aa9a9ce7532d",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
+    },
+    {
       "content_hash": "1163ed673db60a67e3137f015ad55eeb880cd024502c374fa31737256c67eb37",
       "heading": "3.10 config-backend",
       "position": 15,
@@ -789,12 +795,6 @@
       "section_id": "DLID-av4127n5ws5j"
     },
     {
-      "content_hash": "327ea9072010f040e837d981acc8b5f0ddc6d1157cf74b2c67d5ede712c498cd",
-      "heading": "1.1 操作と照会の SKILL の責務",
-      "position": 2,
-      "section_id": "DLID-qd4t2gvpvqfw"
-    },
-    {
       "content_hash": "3c33f06a03d8648dc7fc82f2fc6e70d7c9c6c2eb67eda41451fa3e6126eb2542",
       "heading": "3.6 check-toc",
       "position": 11,
@@ -813,12 +813,6 @@
       "section_id": "DLID-6tfvncts0q8x"
     },
     {
-      "content_hash": "662e0179148cf51851e519469675d2bf3771aa06e77c6daeef325802c8f76a47",
-      "heading": "1. 構成",
-      "position": 1,
-      "section_id": "DLID-154xfxg7rkzy"
-    },
-    {
       "content_hash": "6d036267748763d84fca3f32fc2b3f9cc9250e0d81817dfbca2b33f924cecd6e",
       "heading": "3.8 resolve-dlid",
       "position": 13,
@@ -829,6 +823,12 @@
       "heading": "3.2 index-docs",
       "position": 7,
       "section_id": "DLID-ryhengxjsv39"
+    },
+    {
+      "content_hash": "9c2559bc575c4e9e817f7d7503f3739358b628d4c65ba0c52066a91db0d971d5",
+      "heading": "1.1 操作と照会の SKILL の責務",
+      "position": 2,
+      "section_id": "DLID-qd4t2gvpvqfw"
     },
     {
       "content_hash": "b4cf02fdb47d70e87e4c81150d9087d4047a5d898f5aa6c4a06802d78997b26f",
@@ -855,39 +855,38 @@
       "section_id": "DLID-7abvxracbbba"
     },
     {
+      "content_hash": "dcd8d9b5c7c46fd3ae1c5c6ac01854c9a1f913fbfecf801ffafb4e4882d2c541",
+      "heading": "1. 構成",
+      "position": 1,
+      "section_id": "DLID-154xfxg7rkzy"
+    },
+    {
       "content_hash": "dd9a5fefa574280d8b18f79205d7183de91dcd7163861b61e1bb72210181a6e7",
       "heading": "3.7 check-impact",
       "position": 12,
       "section_id": "DLID-1nny3y551m4v"
-    },
-    {
-      "content_hash": "e798d2165f8bf601d041ccfdc1e44bd8f213566b0898d88fdb3d5ad930a1d037",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
     }
   ],
   "summary": [
-    "Table of nine Skills with their write behavior to target documents and managed state, and the two custom Agents toc-updater and query-worker",
-    "Responsibilities of operation and query Skills: embed-dlid, index-docs, query-docs, resolve-dlid, config-backend",
-    "Responsibilities of inspection Skills check-dlid, check-links, check-toc and check-impact, and how findings are handled",
-    "Use case diagram for users, the project management AI and caller skills",
-    "Sequence diagrams for each Skill, including the search backend decision and rebuild choice",
-    "The overall operating flow from DLID check through embedding, link check, index build and impact check",
-    "check-impact returns changed documents with direct referrers and instructs the project management AI how to confirm and rewrite title hashes",
-    "Procedure for writing references using resolve-dlid and content hashes",
-    "Data exchange with custom Agents via identifiers, request and result files under .temp/doc-link/<skill>/",
-    "Query-worker answers and toc-updater results with the script checks and error values"
+    "SKILL table: embed-dlid, index-docs, query-docs, resolve-dlid, config-backend, check-dlid, check-links, check-toc, check-impact with write permissions and requirement links",
+    "Custom Agents: toc-updater generates purpose, summary, tasks, and keywords for up to 3 documents; query-worker judges document relevance for search",
+    "Responsibilities of operation and query SKILLs, including config-backend reading and writing the force switch and DLID issue format",
+    "Check SKILL responsibilities: what each detects, who handles findings, and counts on stdout with full details in a work file",
+    "check-impact returns changed documents with direct referrers, recorded and current hashes, and no indirect referrers",
+    "Use case diagram for the user, project management AI, and calling skills",
+    "Sequence diagrams for each SKILL (3.1 to 3.10), including index-docs with up to 10 concurrent toc-updater runs",
+    "Operating flow: check-dlid, embed-dlid, check-links, index-docs, check-impact, repeated after body changes",
+    "Procedure for writing a reference with resolve-dlid and a content hash in the link title",
+    "Agent data exchange: identifier-only handoff, script-written requests and results, exit values, deletion timing"
   ],
   "tasks": [
-    "Implementing or editing a doc-link SKILL.md",
-    "Implementing or editing toc-updater or query-worker agents",
-    "Deciding which Skill may write to documents or managed state",
-    "Designing the inspection Skills and their findings",
-    "Implementing the index-docs build flow",
-    "Implementing query-docs search flow and rebuild choice",
-    "Writing reference links with content hash titles",
-    "Implementing the Agent request and result exchange"
+    "Implementing or changing a SKILL or its script",
+    "Implementing or changing toc-updater or query-worker",
+    "Deciding the order of SKILL invocations",
+    "Writing a reference link with a content hash",
+    "Handling check-impact results and rewriting title hashes",
+    "Designing Agent request and result exchange",
+    "Adding or changing config-backend behavior"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

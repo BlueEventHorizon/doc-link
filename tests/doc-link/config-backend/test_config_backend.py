@@ -240,7 +240,9 @@ class OnlyTheEntryWritesTest(unittest.TestCase):
                 self.assertEqual(self.uses_of_the_writing_api(path), set())
 
     def test_the_entry_script_does_use_it(self):
-        self.assertEqual(self.uses_of_the_writing_api(SCRIPT), {"save", "config_path"})
+        self.assertEqual(
+            self.uses_of_the_writing_api(SCRIPT), {"save", "SaveResult", "config_path"}
+        )
 
     def test_only_the_module_names_the_config_file(self):
         for path in self.plugin_files():
@@ -283,6 +285,68 @@ class ArgumentTest(ConfigBackendTestBase):
         completed = self.run_script()
         self.assertEqual(completed.returncode, 1)
         self.assertIsInstance(json.loads(completed.stdout)["errors"], list)
+
+
+class DlidFormatEntryTest(ConfigBackendTestBase):
+    """`--dlid-format` で、新規に発行する DLID の形式を読み・書く（D-077）。"""
+
+    def test_show_reports_the_default_and_the_stored_format(self):
+        code, result = self.run_main()
+        self.assertEqual((code, result["dlid_format"]), (0, "short"))
+        self.put(b'{"dlid_format": "long"}')
+        code, result = self.run_main()
+        self.assertEqual(
+            (code, result["dlid_format"], result["backend"]), (0, "long", "auto")
+        )
+
+    def test_set_writes_the_format_and_keeps_backend(self):
+        self.put(b'{"backend": "toc"}')
+        code, result = self.run_main("--dlid-format", "long")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["operation"], "set")
+        self.assertTrue(result["changed"])
+        self.assertEqual(
+            (result["dlid_format"], result["previous_dlid_format"]), ("long", "short")
+        )
+        self.assertIsNone(result["previous"])
+        self.assertEqual(result["backend"], "toc")
+        self.assertIn("dlid_format", result["notice"])
+        self.assertEqual(
+            json.loads(self.config.read_text("utf-8")),
+            {"backend": "toc", "dlid_format": "long"},
+        )
+
+    def test_set_with_the_same_format_changes_nothing(self):
+        code, result = self.run_main("--dlid-format", "short")
+        self.assertEqual((code, result["changed"]), (0, False))
+        self.assertIsNone(result["previous_dlid_format"])
+        self.assertFalse(self.config.exists())
+
+    def test_both_options_can_be_given_together(self):
+        code, result = self.run_main("--backend", "toc", "--dlid-format", "long")
+        self.assertEqual(code, 0)
+        self.assertEqual((result["backend"], result["dlid_format"]), ("toc", "long"))
+        self.assertEqual(
+            (result["previous"], result["previous_dlid_format"]), ("auto", "short")
+        )
+
+    def test_a_value_outside_the_definition_exits_2_and_writes_nothing(self):
+        for value in ("d~", "SHORT", "DLID", ""):
+            with self.subTest(value=value):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as raised:
+                        self.run_main("--dlid-format", value)
+                self.assertEqual(raised.exception.code, 2)
+                self.assertFalse(self.config.exists())
+
+    def test_an_unacceptable_format_in_the_file_is_reported_and_kept(self):
+        self.put(b'{"dlid_format": "d~"}')
+        for args in ((), ("--dlid-format", "long")):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("dlid_format", result["errors"][0])
+                self.assertEqual(self.config.read_bytes(), b'{"dlid_format": "d~"}')
 
 
 if __name__ == "__main__":

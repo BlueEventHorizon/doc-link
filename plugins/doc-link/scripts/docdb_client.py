@@ -23,6 +23,7 @@ HTTP の送信は `post_json_rpc` の 1 関数に閉じる。`Client` の `trans
 `config_path` で差し替えられる。
 """
 
+import http.client
 import json
 import re
 import urllib.error
@@ -60,7 +61,7 @@ class PortUnavailable(DocDbClientError):
 
 
 class TransportError(DocDbClientError):
-    """応答が得られなかった（未起動・接続の拒否・接続の断・待ち時間の超過）。
+    """応答が得られなかった（未起動・接続の拒否・接続の断・応答の本文の途中切れ・待ち時間の超過）。
 
     `timed_out` は、待ち時間を超過したか。`retried` は、1 回の再試行の後も失敗したか（要件 FR-021）。
     """
@@ -220,10 +221,12 @@ def post_json_rpc(
     except urllib.error.HTTPError as exc:
         try:
             body = exc.read().decode("utf-8", errors="replace")
-        except OSError:
+        except (OSError, http.client.HTTPException):
             body = ""
         raise HttpError(exc.code, body, url) from exc
-    except (urllib.error.URLError, OSError) as exc:
+    # `http.client.HTTPException`（応答の本文が途中で切れた `IncompleteRead` など）は `OSError` でない。
+    # 操作の途中の接続の断なので、`TransportError` にして再試行の対象にする（AC-051）
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
         reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
         raise TransportError(
             "doc-db に接続できない",

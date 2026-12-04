@@ -48,7 +48,23 @@ from urllib.parse import unquote
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
-DLID_PATTERN = re.compile(r"DLID-[0-9a-hjkmnp-tv-z]{12}")
+# [DLID]の書式の定義は、ここだけが持つ（要件 REQ-002 FR-001）。認識・末尾の語の取り出し・本文からの除去は、
+# 下の関数を使う。呼び出し側が、書式の正規表現を別に組み立てない。
+CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
+DLID_FORMAT_SHORT = "short"
+DLID_FORMAT_LONG = "long"
+#: 形式の名前から（固定プレフィックス, 値部分の文字数）への対応。値部分の乱数のビット数は、文字数 × 5 である
+DLID_FORMATS = {DLID_FORMAT_SHORT: ("dl-", 6), DLID_FORMAT_LONG: ("DLID-", 12)}
+DEFAULT_DLID_FORMAT = DLID_FORMAT_SHORT
+_DLID_ALTERNATIVES = "|".join(
+    re.escape(prefix) + f"[{CROCKFORD_ALPHABET}]{{{length}}}"
+    for prefix, length in DLID_FORMATS.values()
+)
+_DLID_PATTERN = re.compile(f"(?:{_DLID_ALTERNATIVES})")
+# 本文から除くときは、前後が英数字でない位置の DLID だけを対象にする（語の一部を除かない）
+_DLID_STRIP_PATTERN = re.compile(
+    f"(?<![0-9A-Za-z])(?:{_DLID_ALTERNATIVES})(?![0-9A-Za-z])"
+)
 DOC_LINK_ID_KEY = "doc_link_id"
 FRONTMATTER_DELIMITER = "---"
 
@@ -76,8 +92,22 @@ _ALPHABETIC_SYMBOL_RANGES = (
 
 
 def is_dlid(value: str) -> bool:
-    """`DLID-` と小文字の Crockford Base32 の 12 文字の完全一致だけを DLID とする（大文字は不可）。"""
-    return DLID_PATTERN.fullmatch(value) is not None
+    """`DLID_FORMATS` のいずれかの形式（固定プレフィックスと、小文字の Crockford Base32 の固定長）の完全一致だけを DLID とする（大文字は不可）。"""
+    return _DLID_PATTERN.fullmatch(value) is not None
+
+
+def find_dlid_at_end(text: str) -> str | None:
+    """文字列の末尾の語（空白で区切った最後の語）が DLID ならその語を返す。無ければ `None`。
+
+    語の途中に含まれる文字列は DLID としない。末尾の空白は、語の判定に影響しない。
+    """
+    words = text.rsplit(maxsplit=1)
+    return words[-1] if words and is_dlid(words[-1]) else None
+
+
+def strip_dlids(text: str) -> str:
+    """文字列に含まれる DLID をすべて取り除く（空白は詰めない）。前後が英数字の位置のものは、語の一部なので除かない。"""
+    return _DLID_STRIP_PATTERN.sub("", text)
 
 
 @dataclass(frozen=True)
@@ -108,6 +138,14 @@ class Heading:
     section_end_line: int
     section_id: str | None
     anchor: str
+
+    @property
+    def text_without_id(self) -> str:
+        """見出しのテキストから、末尾の[セクション ID]と前後の空白を除いたもの。[セクション ID]が無ければ前後の空白だけを除く。"""
+        text = self.text.rstrip()
+        if self.section_id is not None:
+            text = text[: len(text) - len(self.section_id)]
+        return text.strip()
 
 
 @dataclass(frozen=True)
@@ -316,8 +354,7 @@ def _read_headings(
             if later_level <= level:
                 section_end = later_start
                 break
-        words = content.split()
-        section_id = words[-1] if words and is_dlid(words[-1]) else None
+        section_id = find_dlid_at_end(content)
         headings.append(
             Heading(
                 level=level,

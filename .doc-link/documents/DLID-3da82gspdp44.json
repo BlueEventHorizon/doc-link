@@ -1,24 +1,24 @@
 {
-  "applied_hash": "4a7657109ab62d568fd3799b6e29a57321194e25844a1c12b2c4df0de61428e4",
-  "content_hash": "4a7657109ab62d568fd3799b6e29a57321194e25844a1c12b2c4df0de61428e4",
+  "applied_hash": "49158f9d6f81b4b2a1339a7b0ab4df41acc1a7e7c9baa198d1c2ff36ae2f097b",
+  "content_hash": "49158f9d6f81b4b2a1339a7b0ab4df41acc1a7e7c9baa198d1c2ff36ae2f097b",
   "doc_link_id": "DLID-3da82gspdp44",
   "keywords": [
+    "doc-link",
     "system overview",
     "system boundary",
     "DLID",
-    "ToC",
-    "operations",
-    "sequence diagram",
-    "invariants",
-    "change impact notification",
+    "ToC build",
     "write boundary",
-    "search backend"
+    "change impact notification",
+    "invariants",
+    "search backend",
+    "operation table"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-001_system-overview.md",
-  "purpose": "Defines the overall system design of doc-link: system boundary, top-level operations and their connections, the overall sequence, and common invariants that all detailed designs must keep.",
+  "purpose": "Top-level design of doc-link: system boundary, overall operations and their connections, the end-to-end sequence, and the common invariants shared by all processing.",
   "references": [
     {
       "check": {
@@ -267,6 +267,18 @@
       "section_id": "DLID-mzr6cep22ym1"
     },
     {
+      "content_hash": "33a01bad464b5f1619be5478cdb98a57222a13b70c11a4e871e5d902e5bda7c1",
+      "heading": "2. 全体の操作と接続",
+      "position": 2,
+      "section_id": "DLID-xw8rpzytg31z"
+    },
+    {
+      "content_hash": "40f105a0cd31865c2f09be9ff7ed8acbd16d0a7f31a2303cb3a9c1b949b5b8ac",
+      "heading": "DES-001 システム全体設計",
+      "position": 0,
+      "section_id": "DLID-he599f4215xq"
+    },
+    {
       "content_hash": "725bec31eb1f0386dbaeda378fa012153c2a3f0f7c02de808505c5818f057ba0",
       "heading": "4. 共通不変条件",
       "position": 4,
@@ -283,38 +295,26 @@
       "heading": "1. システム境界",
       "position": 1,
       "section_id": "DLID-gzrbkxrazr3s"
-    },
-    {
-      "content_hash": "dd8423d55669eb8a03ef84d4ebc991df65e5019bd0cbba30f48841787e51932c",
-      "heading": "2. 全体の操作と接続",
-      "position": 2,
-      "section_id": "DLID-xw8rpzytg31z"
-    },
-    {
-      "content_hash": "f7803019a55535cb4b7c41a3b36edfe9f102dc7d1686ba4dace7881bd99cb2ab",
-      "heading": "DES-001 システム全体設計",
-      "position": 0,
-      "section_id": "DLID-he599f4215xq"
     }
   ],
   "summary": [
-    "System boundary: doc-link handles document IDs, ToC, search, DLID resolution, reference checks and change-impact notification",
-    "Write boundary: only DLIDs may be written into indexed documents, at frontmatter and heading ends",
-    "Table of operations with inputs, results and write boundaries (DLID assignment, ToC build, search, resolution, checks, notification, config)",
-    "Search backend (doc-db or ToC) is judged at entry of build and search; machine-derived info is always built",
-    "ToC build flow order and handling of documents lacking IDs or duplicated",
-    "Overall sequence diagram of index-docs followed by separate check-impact",
-    "Notification is read-only and based on content hashes recorded in referrer titles",
-    "Common invariants such as ID independence, no partial ToC publication, key isolation",
-    "Pointers to detailed designs DES-002 through DES-011"
+    "System boundary: doc-link replaces DocAdvisor and handles document IDs, ToC, search, DLID resolution, link checks, and change-impact notification",
+    "Write boundary: only DLIDs (frontmatter doc_link_id and heading-end section IDs) are written to indexed documents; links and titles are never written",
+    "Only the explicit DLID embedding operation writes; ToC build, search, and resolution never modify indexed documents",
+    "Operation table: inputs, results handed on, and write boundary for embedding, ToC build, search, DLID resolution, link check, impact notification, consistency check, and config read/write",
+    "Search backend (doc-db or ToC) is decided at the entry of build and search; machine-derived info is always built, AI-generated fields depend on the backend",
+    "ToC build order: target fixing, ID check, change detection, info acquisition, link check, candidate check, commit; documents without IDs or with duplicates are excluded and reported",
+    "Overall sequence diagram of index-docs followed by check-impact as a separate operation",
+    "Unreadable reference directories are recorded as absent and do not block commit",
+    "Common invariants: ID independence from path and content, no assertion without real scan, no partial candidate publication, no stored notification state, per-key isolation"
   ],
   "tasks": [
-    "Understanding the overall doc-link architecture",
-    "Designing or revising a doc-link detailed design",
+    "Designing or changing doc-link system-level behavior",
     "Checking the write boundary for indexed documents",
-    "Implementing ToC build or rebuild",
-    "Implementing change-impact notification",
-    "Reviewing design consistency against invariants"
+    "Understanding how ToC build, search, DLID resolution, and impact notification connect",
+    "Reviewing whether a change violates common invariants",
+    "Writing or reviewing other detailed design documents that refer to the overall design",
+    "Implementing config reading and writing for backend and DLID format"
   ],
   "title": "DES-001 システム全体設計"
 }

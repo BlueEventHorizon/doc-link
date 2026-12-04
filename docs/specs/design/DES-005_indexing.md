@@ -49,7 +49,14 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 3. 認識できる `doc_link_id` がない文書に新しい値を発行・保存する。利用者や[情報生成 AI]に採番させない。
 4. [セクション ID]を持たないすべての見出しに[セクション ID]を発行し、見出しの行の末尾に書き込む（要件 [D-033][req-005-sec-13-1]）。初回の移行に限らず、DLID 付与操作が起動されるたびに指定された対象文書について行う。書き込むのは指定された対象文書だけである。リンクとその title は書き換えない（要件 [D-034][req-002-sec-9-2]、[D-042][req-005-fr-016]）。
 
-[DLID]の書き込みだけが[Index 対象文書]への書き込みである（要件 [D-031][req-001-nfr-004]）。途中で失敗した場合に既に保存された ID は「発行済み」の件数として報告し、次回に内容から再計算しない。発行仕様は 60 ビット乱数の Crockford Base32 12 文字とし、一意性は確率的な一意性とする（要件 [D-028][req-002-fr-001]、[D-030][req-002-fr-002]）。重複の照合の範囲は、今回走査した[DLID]とする。走査した範囲に 1 つしかない[DLID]は、移動か複製かによらず正しいとみなし、重複としない（要件 [D-050][req-002-fr-002]）。検証を通って書き込んだ[DLID]はロールバックしない。検証で[DLID]以外の差分が見つかった文書は、その文書への書き込みを取り消す（要件 [D-031][req-001-nfr-004]）。
+[DLID]の書き込みだけが[Index 対象文書]への書き込みである（要件 [D-031][req-001-nfr-004]）。途中で失敗した場合に既に保存された ID は「発行済み」の件数として報告し、次回に内容から再計算しない。発行する[DLID]の書式は要件 [D-075][req-002-fr-001]、発行時の衝突回避は [D-076][req-002-fr-002]、重複の検出は [D-030][req-002-fr-002] に従う。重複の照合の範囲は、今回走査した[DLID]とする。走査した範囲に 1 つしかない[DLID]は、移動か複製かによらず正しいとみなし、重複としない（要件 [D-050][req-002-fr-002]）。検証を通って書き込んだ[DLID]はロールバックしない。検証で[DLID]以外の差分が見つかった文書は、その文書への書き込みを取り消す（要件 [D-031][req-001-nfr-004]）。
+
+新規候補の照合（要件 [D-076][req-002-fr-002]）は、候補を 1 つ作る関数と、使用済みの[DLID]の集合で行う。
+
+- 使用済みの[DLID]は、最初の候補を作る直前に 1 度だけ作る。対象文書の `doc_link_id` と見出し末尾の[セクション ID]、および照合専用の文書（`--all` と同じ走査で得た Markdown のうち対象でないもの。固定の除外を適用する）の同じ位置の[DLID]を集める。候補を採用するたびに、集合へ加える。発行が要らない実行では、照合専用の文書を読まない。
+- 候補が集合にあれば捨て、同じ形式で引き直す。引き直しは 100 回までとし、超えたときは、何も書き込まずに `issuance_failed` の失敗とする。
+- 照合専用の文書は、書き込み・重複の報告・原本の候補の対象に加えない。読めない（UTF-8 でない、権限がない）ときは、失敗とせず、読めた文書だけで照合し、その文書と原因を結果の `warnings` に載せる。対象文書が読めないときは、これまでどおり失敗とする。
+- 発行する形式は、設定ファイルの `dlid_format`（DES-011 §2.1）を、書き込みの入口の script が読んで、候補を作る関数へ渡す。設定が読めない・値が不正なときは、何も書き込まずに失敗とする。
 
 <a id="sec-3"></a>
 
@@ -114,10 +121,10 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 [req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補-dlid-8crwqpf21hbe "f6477b46e7bf DLID-8crwqpf21hbe"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry "77f12128e9ca DLID-7d2f9n4a3vry"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m "3e5b0619aa70 DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "6de27aa96e79 DLID-edwjjf150svm"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
 [req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出-dlid-8kfhte6q4ywd "d342c3bdcb5c DLID-8kfhte6q4ywd"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "594d2964b515 DLID-z0g4zx0wr0cn"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "72f09c754e09 DLID-mkcvqte59nvc"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"

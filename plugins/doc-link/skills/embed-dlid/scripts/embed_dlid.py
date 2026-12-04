@@ -57,17 +57,19 @@ ID の件数）・`replaced`（置き換えた[DLID]の件数。`document_ids`�
 import argparse
 import os
 import sys
+from functools import partial
 from pathlib import Path
 
 # 共通モジュールは、プラグイン直下の scripts/（このファイルの 3 つ上の scripts/）にある。
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
+import backend_config  # noqa: E402
 import dlid_writer  # noqa: E402
 import embed_plan  # noqa: E402
 import embed_state_machine as sm  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
-from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation  # noqa: E402
+from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
 from markdown_reader import is_dlid  # noqa: E402
 
 EXIT_AWAITING_ORIGIN = 3
@@ -251,14 +253,29 @@ def execute(args: argparse.Namespace) -> int:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
         return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
 
+    try:
+        config = backend_config.load(root)
+    except backend_config.BackendConfigError as exc:
+        run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
+        return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
+
     expansion = target_spec.expand(spec, root)
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
+    # 新しく発行する値は、対象の外も含むプロジェクトの全 Markdown と照合する（D-076）。
+    reserved = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
+    issue = partial(issue_dlid, config.dlid_format)
 
     try:
-        plan = embed_plan.build_plan(root, expansion.files)
+        plan = embed_plan.build_plan(
+            root, expansion.files, issue=issue, reserved_files=reserved.files
+        )
         if origins:
             plan = embed_plan.build_plan(
-                root, expansion.files, origins=_resolve_origins(plan, origins)
+                root,
+                expansion.files,
+                origins=_resolve_origins(plan, origins),
+                issue=issue,
+                reserved_files=reserved.files,
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -283,7 +300,7 @@ def execute(args: argparse.Namespace) -> int:
 
     common = {
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": list(expansion.warnings),
+        "warnings": [*expansion.warnings, *plan.warnings],
         "duplicates": [_duplicate_to_dict(report) for report in plan.duplicates],
     }
 

@@ -43,7 +43,7 @@
 
 ### AC-013
 
-- DLID 付与操作が、[文書 ID]の無い文書へ `DLID-` 付きの[文書 ID]を frontmatter へ保存する → `scripts/test_embed_plan.py::MissingIdsTest::test_frontmatter_positions`、`scripts/test_dlid_writer.py::ExactBytesTest::test_without_frontmatter_creates_one_at_the_top`、`scripts/test_dlid.py::IssueTest::test_issued_passes_format_check`
+- DLID 付与操作が、[文書 ID]の無い文書へ[DLID]の形式の[文書 ID]を frontmatter へ保存する → `scripts/test_embed_plan.py::MissingIdsTest::test_frontmatter_positions`、`scripts/test_dlid_writer.py::ExactBytesTest::test_without_frontmatter_creates_one_at_the_top`、`scripts/test_dlid.py::IssueTest::test_issued_passes_format_check_in_every_format`
 - 構築・再構築が[文書 ID]を発行・保存せず、[文書 ID]の無い文書を[ToC]に入れずに報告する → `scripts/test_change_set.py::NoWriteTest::test_build_does_not_change_documents_or_state`、`index-docs/test_index_docs.py::ExcludedDocumentsTest::test_missing_and_duplicate_ids_are_reported_and_others_enter_the_toc`
 
 ### AC-014
@@ -52,7 +52,21 @@
 
 ### AC-016
 
-- [文書 ID]の値部分が、本文・ファイル名・パス・タイトル・要約から導出されず、再計算もされない → `scripts/test_dlid.py::IssueTest::test_value_is_not_derived_from_document_attributes`、`scripts/test_dlid.py::IssueTest::test_ten_thousand_are_unique`
+- [文書 ID]の値部分が、本文・ファイル名・パス・タイトル・要約から導出されず、再計算もされない → `scripts/test_dlid.py::IssueTest::test_value_is_not_derived_from_document_attributes`、`scripts/test_dlid.py::IssueTest::test_ten_thousand_are_unique_in_the_long_format`
+
+### AC-053
+
+- 短形式と長形式が、どちらも[文書 ID]・[セクション ID]として認識される。大文字を含む値、値部分の長さが違う値、語の途中に含まれる文字列は認識されない → `scripts/test_markdown_reader.py::ShortFormatTest::test_both_formats_are_recognized`、`scripts/test_markdown_reader.py::ShortFormatTest::test_unrecognized_short_values`、`scripts/test_markdown_reader.py::ShortFormatTest::test_value_length_of_each_format_is_not_interchangeable`、`scripts/test_markdown_reader.py::ShortFormatTest::test_find_at_end_takes_the_last_word_only`、`scripts/test_markdown_reader.py::ShortFormatTest::test_strip_removes_only_whole_words`
+- 形式が混在しても同じ動作をし、既存の[DLID]を書き換えない → `scripts/test_markdown_reader.py::ShortFormatTest::test_mixed_formats_in_one_document`、`embed-dlid/test_embed_dlid.py::IssuanceFormatTest::test_existing_dlids_are_kept_when_formats_are_mixed`
+- 設定が未指定のとき短形式で、設定で長形式を指定したとき長形式で発行する。受理できない設定は書き込み前に止まる → `scripts/test_dlid.py::IssueTest::test_default_format_is_short`、`scripts/test_dlid.py::IssueTest::test_long_format`、`scripts/test_dlid.py::IssueTest::test_undefined_format_is_rejected`、`embed-dlid/test_embed_dlid.py::IssuanceFormatTest::test_default_issues_the_short_format`、`embed-dlid/test_embed_dlid.py::IssuanceFormatTest::test_long_format_setting_issues_the_long_format`、`embed-dlid/test_embed_dlid.py::IssuanceFormatTest::test_an_unacceptable_config_stops_before_writing`
+- 発行形式の設定が、読み取りと衝突回避に影響しない → `scripts/test_embed_plan.py::UniqueIssuanceTest::test_a_long_format_candidate_is_compared_with_long_ids`、`scripts/test_markdown_reader.py::ShortFormatTest::test_mixed_formats_in_one_document`
+- 発行形式の設定を読み書きできる（`dlid_format`。既定は短形式、他のキーを保つ、定義外の値は拒否する） → `scripts/test_backend_config.py::DlidFormatTest::test_the_default_is_short_without_a_file_or_a_key`、`scripts/test_backend_config.py::DlidFormatTest::test_short_and_long_are_accepted`、`scripts/test_backend_config.py::DlidFormatTest::test_invalid_values_are_rejected`、`scripts/test_backend_config.py::DlidFormatTest::test_saving_one_key_keeps_the_other`、`config-backend/test_config_backend.py::DlidFormatEntryTest::test_set_writes_the_format_and_keeps_backend`、`config-backend/test_config_backend.py::DlidFormatEntryTest::test_a_value_outside_the_definition_exits_2_and_writes_nothing`
+
+### AC-054
+
+- 新規候補が、対象文書・プロジェクトルート配下の全 Markdown・同じ発行で採用済みの[DLID]のいずれかと一致したとき、候補だけを同じ形式で引き直す → `scripts/test_embed_plan.py::UniqueIssuanceTest::test_a_colliding_candidate_is_redrawn_in_the_same_format`、`scripts/test_embed_plan.py::UniqueIssuanceTest::test_collision_with_a_document_outside_the_target`、`scripts/test_embed_plan.py::UniqueIssuanceTest::test_values_adopted_in_the_same_plan_are_not_issued_again`、`embed-dlid/test_embed_dlid.py::IssuanceFormatTest::test_a_candidate_equal_to_an_id_outside_the_target_is_redrawn`
+- 引き直しが続いて発行できないとき、何も書き込まずに失敗する → `scripts/test_embed_plan.py::UniqueIssuanceTest::test_failure_after_the_attempt_limit_writes_nothing_and_names_the_kind`、`scripts/test_embed_plan.py::UniqueIssuanceTest::test_the_last_attempt_may_succeed`、`embed-dlid/test_embed_dlid.py::IssuanceFormatTest::test_failing_to_issue_writes_nothing`
+- 照合のためにだけ読む文書が読めないとき、付与を止めず報告する。対象文書が読めないときは従来どおり失敗する。照合だけの文書は、重複の検出にも書き込みにも加わらない → `scripts/test_embed_plan.py::UniqueIssuanceTest::test_an_unreadable_reserved_document_is_a_warning_not_a_failure`、`scripts/test_embed_plan.py::UniqueIssuanceTest::test_an_unreadable_target_document_still_fails`、`scripts/test_embed_plan.py::UniqueIssuanceTest::test_reserved_documents_do_not_become_duplicates`、`embed-dlid/test_embed_dlid.py::IssuanceFormatTest::test_an_unreadable_document_only_used_for_checking_is_a_warning`
 
 ### AC-023
 
@@ -361,7 +375,7 @@
 - 値が現在の値と同じなら、書き換えず、変わらないことを返す（設定ファイルが無い、またはキーが無くて `auto` のときを含む） → `config-backend/test_config_backend.py::SetTest::test_the_same_value_is_not_rewritten_and_says_so`、`config-backend/test_config_backend.py::SetTest::test_auto_without_a_file_does_not_create_one`、`scripts/test_backend_config.py::SaveTest::test_the_same_value_does_not_rewrite_the_file`、`scripts/test_backend_config.py::SaveTest::test_auto_without_a_file_or_a_key_does_not_create_or_rewrite_it`
 - 書くのは設定ファイルだけである（[Index 対象文書]と管理状態に書き込まない。一時ファイルを残さない）。現行設定の表示は、何も書かない → `config-backend/test_config_backend.py::WriteScopeTest::test_only_the_config_file_is_written`、`config-backend/test_config_backend.py::WriteScopeTest::test_the_temporary_file_is_not_left_behind`、`config-backend/test_config_backend.py::ShowTest::test_showing_writes_nothing`、`scripts/test_backend_config.py::SaveTest::test_writes_only_the_config_file_and_leaves_no_temporary_file`、`scripts/test_backend_config.py::SaveTest::test_does_not_touch_the_state_directories`
 - 構築・検索が設定を書かない。書く API の呼び出し元は、入口だけである → `scripts/test_backend_select.py::NeverWritesConfigTest::test_no_decision_path_creates_or_changes_the_config_file`、`config-backend/test_config_backend.py::OnlyTheEntryWritesTest::test_only_the_module_and_the_entry_script_use_the_writing_api`、`config-backend/test_config_backend.py::OnlyTheEntryWritesTest::test_the_entry_script_does_use_it`、`config-backend/test_config_backend.py::OnlyTheEntryWritesTest::test_only_the_module_names_the_config_file`
-- 設定を変えてよいかの確認は呼ぶ側が行い、SKILL は利用者に確認せず、渡された値を書き込みの指示として扱う。SKILL は入口の script だけを呼ぶ → `config-backend/test_skill_md.py::SkillMdTest::test_does_not_ask_the_user_and_leaves_the_confirmation_to_the_caller`、`config-backend/test_skill_md.py::SkillMdTest::test_code_blocks_only_call_the_entry_script`、`config-backend/test_skill_md.py::SkillMdTest::test_passes_the_project_root_and_only_the_backend_argument`
+- 設定を変えてよいかの確認は呼ぶ側が行い、SKILL は利用者に確認せず、渡された値を書き込みの指示として扱う。SKILL は入口の script だけを呼ぶ → `config-backend/test_skill_md.py::SkillMdTest::test_does_not_ask_the_user_and_leaves_the_confirmation_to_the_caller`、`config-backend/test_skill_md.py::SkillMdTest::test_code_blocks_only_call_the_entry_script`、`config-backend/test_skill_md.py::SkillMdTest::test_passes_the_project_root_and_only_the_setting_arguments`
 
 ## NFR-001〜003 一貫性・決定性・冪等性
 

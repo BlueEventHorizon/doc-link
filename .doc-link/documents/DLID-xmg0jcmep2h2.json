@@ -1,24 +1,24 @@
 {
-  "applied_hash": "06f401decc6f92525a672e8c13cfa7754acc7b2593063cf3a708ba243931f954",
-  "content_hash": "06f401decc6f92525a672e8c13cfa7754acc7b2593063cf3a708ba243931f954",
+  "applied_hash": "3ed2e2eeffb60cea10103e01047c94b80fec85ef14441ccc1a6e64da77e4e634",
+  "content_hash": "3ed2e2eeffb60cea10103e01047c94b80fec85ef14441ccc1a6e64da77e4e634",
   "doc_link_id": "DLID-xmg0jcmep2h2",
   "keywords": [
     "verification",
     "test norms",
-    "requirement traceability",
+    "traceability",
     "acceptance criteria",
+    "state transitions",
     "check-impact",
     "check-links",
-    "state transition table",
-    "cross-cutting scenarios",
     "detail file",
-    "backend switch"
+    "scenarios",
+    "requirements mapping"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-009_verification.md",
-  "purpose": "Design-level verification spec: test principles, mapping from requirements to designs and acceptance checks, and cross-cutting scenarios for doc-link state machines and checks.",
+  "purpose": "Defines the test principles and the traceability from requirements to designs and verification points, plus cross-cutting scenarios, to verify the doc-link design.",
   "references": [
     {
       "check": {
@@ -567,39 +567,36 @@
       "section_id": "DLID-7ppw4fp92v08"
     },
     {
-      "content_hash": "891aaf201ea2d860148968c29933df87c8e2858ca8088c567c68599c0a6cb7f2",
+      "content_hash": "95688086b00a690e770fa0973eb17f92986856ff0e1cd96a1ba2d6e189744632",
       "heading": "2. 要件から設計・受け入れ検証への対応",
       "position": 2,
       "section_id": "DLID-m4ccp38zt37g"
     },
     {
-      "content_hash": "fd8014220258912fa6c7fcf5af34862398b8132985e10eafa03e7b2e7c958746",
+      "content_hash": "c07c3cab56fe634f5b30209579058ba054aca6046deef13c55695e6c19bc457d",
       "heading": "DES-009 要件対応と設計検証",
       "position": 0,
       "section_id": "DLID-7e6sqa5ehfep"
     }
   ],
   "summary": [
-    "Test norms: every transition-table row of the state machines is tested, including rejected guards and unlisted events leaving the confirmed ToC unchanged",
-    "Missing reference targets are recorded as absent and do not block candidate confirmation",
-    "check-impact test cases: read-only, hash mismatch or missing record returns references, no notification chains or loops",
-    "check-links test cases: DLID in link title, recorded-hash word form, moved targets, duplicates",
-    "Inspection and pre-search check output: counts on stdout, full details in a detail file, failure as error",
-    "Deterministic non-state processing gets separate unit tests (parsing, ID handling, path resolution, validation)",
-    "Requirement-to-design-to-verification mapping table covering FR, NFR and AC items",
-    "Search verification includes task-term matching against document bodies (AC-052)",
-    "Backend switch verification: auto, forced switch, doc-db reconnection, failure reporting",
-    "Seven cross-cutting scenarios: initial build, move, content change, failure, multiple keys, out-of-scope references, later references"
+    "Test norms: state-machine transition tables are the sole allowed transitions; guard failures and unlisted events must be rejected without changing the confirmed ToC",
+    "Absent reference targets do not block candidate commit; interruption, rerun, old ToC retention, and multi-key isolation are tested",
+    "check-impact tests: no writes, hash mismatch and missing records returned, notifications repeat until the record is rewritten, no chain or endless loop",
+    "check-links tests: DLID-bearing titles, record-word form reading, moved targets within the target set, duplicate DLIDs",
+    "Check and pre-search tests: count-only stdout, full details in a detail file, file written even at zero findings, error if unwritable, no changes to documents or state",
+    "Deterministic non-state processing has separate unit tests (target expansion, Markdown parsing, ID issue, DLID resolution, path resolution, validation, detail file writing)",
+    "Traceability table mapping requirements (FR, NFR, AC) to main designs and verification points",
+    "Covers DLID issuance with short and long formats and collision avoidance, backend switching, and config read/write",
+    "Cross-cutting scenarios: first build, move, content change, failure, multiple keys, out-of-scope references, later section references"
   ],
   "tasks": [
-    "Designing or writing tests for state machine transitions",
-    "Writing tests for check-impact and check-links",
-    "Verifying that a requirement is covered by design and acceptance checks",
-    "Reviewing design against requirements for traceability",
-    "Testing search and task-term body matching",
-    "Testing backend switch behavior",
-    "Designing end-to-end scenario tests",
-    "Testing inspection output and detail files"
+    "Writing or reviewing tests for doc-link",
+    "Checking that requirements are covered by design and verification",
+    "Implementing state transition tests against the transition tables",
+    "Testing check-impact and check-links behavior",
+    "Designing acceptance or scenario tests",
+    "Reviewing verification coverage after requirement or design changes"
   ],
   "title": "DES-009 要件対応と設計検証"
 }

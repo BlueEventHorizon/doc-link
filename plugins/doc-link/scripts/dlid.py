@@ -1,15 +1,17 @@
 """DLID の発行と、複数の文書にまたがる DLID の重複の検出を持つ共通モジュール。
 
-DES-008 §1 と REQ-001 D-028・D-029 の、発行と重複検出の部分を実装する。入口 script ではないので、PEP 723 と
-ロックは持たない。DLID の形式の認識は `markdown_reader.is_dlid` を使い、ここでは再実装しない。
+DES-008 §1 と REQ-002 D-075・D-029 の、発行と重複検出の部分を実装する。入口 script ではないので、PEP 723 と
+ロックは持たない。DLID の書式（形式・固定プレフィックス・文字集合・長さ）と認識は `markdown_reader` が持ち、
+ここでは再実装しない。
 
 このモジュールが持たないもの（別タスクの範囲）: 管理状態の全キーとの照合、原本の候補の判定・提示、再発行、
-原本への書き込み。重複は報告するだけである。
+原本への書き込み、発行時の衝突回避（`embed_plan`）。重複は報告するだけである。
 
 仕様の解釈（設計書が値や形式を定めていない点）
 
-- 発行は `secrets.randbits(60)` を、小文字の Crockford Base32（`i`・`l`・`o`・`u` を除く 32 文字）の 12 文字に
-  表し、`DLID-` を前置する。発行時に既存の ID と照合せず、文書の内容・パス・タイトルから計算しない（D-030）
+- 発行は、指定された形式の値部分の文字数 × 5 ビットの `secrets.randbits` を、`markdown_reader` が定める文字集合で
+  表し、その形式の固定プレフィックスを前置する。このモジュールは既存の ID と照合せず、文書の内容・パス・
+  タイトルから計算しない（D-030）
 - [DLID]として扱う箇所は、frontmatter の `doc_link_id` と、見出しの行の末尾の語（`Heading.section_id`）だけである。
   リンクの title の[DLID]は含めない
 - [文書 ID]と[セクション ID]は同じ[DLID]の空間にあるものとして扱う（D-029 は「同じ[DLID]（文書の ID または
@@ -26,27 +28,30 @@ from dataclasses import dataclass
 
 from markdown_reader import (
     CROCKFORD_ALPHABET,
-    DLID_PREFIX,
-    DLID_VALUE_LENGTH,
+    DEFAULT_DLID_FORMAT,
+    DLID_FORMATS,
     is_dlid,
     read_document,
 )
 
-#: 値部分は Crockford Base32 の 1 文字が 5 ビットなので、乱数のビット数は文字数から決まる
-DLID_BITS = DLID_VALUE_LENGTH * 5
+#: Crockford Base32 の 1 文字が表すビット数
+BITS_PER_CHAR = 5
 
 KIND_DOCUMENT = "document"
 KIND_SECTION = "section"
 
 
-def issue_dlid() -> str:
-    """60 ビットの暗号論的乱数から DLID を 1 つ発行する。"""
-    number = secrets.randbits(DLID_BITS)
+def issue_dlid(dlid_format: str = DEFAULT_DLID_FORMAT) -> str:
+    """指定した形式（`markdown_reader.DLID_FORMATS` の名前）の DLID を、暗号論的乱数から 1 つ発行する。"""
+    if dlid_format not in DLID_FORMATS:
+        raise ValueError(f"DLID の形式として定義されていない: {dlid_format}")
+    prefix, length = DLID_FORMATS[dlid_format]
+    number = secrets.randbits(length * BITS_PER_CHAR)
     chars = []
-    for _ in range(DLID_VALUE_LENGTH):
+    for _ in range(length):
         chars.append(CROCKFORD_ALPHABET[number & 0x1F])
-        number >>= 5
-    value = DLID_PREFIX + "".join(reversed(chars))
+        number >>= BITS_PER_CHAR
+    value = prefix + "".join(reversed(chars))
     if not is_dlid(value):
         raise RuntimeError(f"発行した値が DLID の形式を満たさない: {value}")
     return value

@@ -48,7 +48,7 @@ class FirstTimeScenarioTest(ScenarioBase):
         self.assertEqual(embedded["state"], "完了")
         self.assertEqual(strip_dlids(self.read("docs/a.md")), A_ORIGINAL)
         self.assertEqual(strip_dlids(self.read("docs/b.md")), B_ORIGINAL)
-        self.assertTrue(self.read("docs/a.md").startswith("---\ndoc_link_id: DLID-"))
+        self.assertTrue(self.read("docs/a.md").startswith("---\ndoc_link_id: dl-"))
         self.assertEqual(self.state_snapshot(), {})
         # a.md は H1 と H2、b.md は H1 だけである（文書の ID 2 件、セクション ID 3 件）
         self.assertEqual(

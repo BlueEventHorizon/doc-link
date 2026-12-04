@@ -1,13 +1,16 @@
 # /// script
 # requires-python = ">=3.15"
-# dependencies = []
+# dependencies = [
+#     "markdown-it-py>=4.2.0",
+# ]
 #
 # [tool.uv]
 # exclude-newer = "3 days"
 # ///
-"""[強制スイッチ]の設定（`.doc-link/config.json`）を、書式を知らずに読み・書く（config-backend の入口 script）。
+"""[強制スイッチ]と DLID の発行形式の設定（`.doc-link/config.json`）を、書式を知らずに読み・書く（config-backend の入口 script）。
 
-`--backend` が無いときは、現行設定の表示だけを行い、何も書かない。`--backend auto|toc` があるときは、設定を書く。
+`--backend` も `--dlid-format` も無いときは、現行設定の表示だけを行い、何も書かない。`--backend auto|toc` か
+`--dlid-format short|long`（両方でもよい）があるときは、設定を書く。指定しなかった項目は、変えない。
 設定ファイルの書式は、共通モジュール `backend_config` だけが知る。この script は、書式を知らない。
 
 書くのは設定ファイル（`.doc-link/config.json`）だけである。[Index 対象文書]と管理状態（`.doc-link/documents/`・
@@ -16,18 +19,22 @@
 
 ## 呼び出し方
 
-`config_backend.py [--project-root DIR] [--backend auto|toc]`。`--project-root` の既定は現在のディレクトリである。
-`--backend` の値が `auto` と `toc` 以外のときは、`argparse` が拒否し（終了コード 2）、設定ファイルを書かない。
+`config_backend.py [--project-root DIR] [--backend auto|toc] [--dlid-format short|long]`。`--project-root` の
+既定は現在のディレクトリである。`--backend` の値が `auto` と `toc` 以外、`--dlid-format` の値が `short` と
+`long` 以外のときは、`argparse` が拒否し（終了コード 2）、設定ファイルを書かない。
 
 ## 標準出力
 
 終了コード 0 のとき結果の JSON、1 のときエラーの JSON（`errors` は自然文の配列）を返す。
 
-- `operation`: `show`（現行設定の表示。`--backend` が無い）か `set`（設定の書き込み。`--backend` がある）
+- `operation`: `show`（現行設定の表示。`--backend` も `--dlid-format` も無い）か `set`（設定の書き込み。どちらかがある）
 - `backend`: 処理のあとの値（`auto` か `toc`）。設定ファイルが無いとき、またはキーが無いときは `auto`
+- `dlid_format`: 処理のあとの、新規に発行する DLID の形式（`short` か `long`）。設定ファイルが無いとき、または
+  キーが無いときは `short`
 - `present`: 処理のあとに、設定ファイルがあるか
 - `changed`: 設定ファイルを書いたか。`show` では常に偽。`set` で、指定した値が現在の値と同じなら、書き換えず、偽
-- `previous`: 書いたときだけ、変更の前の値。書いていないときは `null`
+- `previous`: `backend` を書き換えたときだけ、変更の前の値。書き換えていないときは `null`
+- `previous_dlid_format`: `dlid_format` を書き換えたときだけ、変更の前の値。書き換えていないときは `null`
 - `config_path`: 設定ファイルの置き場（絶対パス）
 - `notice`: 書いたときだけ、利用者へ伝える通知の文。書いていないときは `null`
 
@@ -66,13 +73,27 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     parser.add_argument("--backend", choices=backend_config.BACKENDS, default=None)
+    parser.add_argument(
+        "--dlid-format", choices=tuple(backend_config.DLID_FORMATS), default=None
+    )
     return parser
 
 
-def written_notice(previous: str, current: str) -> str:
+def written_notice(saved: backend_config.SaveResult) -> str:
+    changes = []
+    if saved.backend != saved.previous:
+        changes.append(
+            f"強制スイッチの設定（`backend`）を、`{saved.previous}` から `{saved.backend}` に"
+        )
+    if saved.dlid_format != saved.previous_dlid_format:
+        changes.append(
+            f"新規に発行する DLID の形式（`dlid_format`）を、`{saved.previous_dlid_format}` から "
+            f"`{saved.dlid_format}` に"
+        )
     return (
-        f"設定ファイル（`.doc-link/config.json`）の強制スイッチの設定（`backend`）を、"
-        f"`{previous}` から `{current}` に書き換えた。この設定は、そのプロジェクトを使うすべての利用者に作用しうる。"
+        "設定ファイル（`.doc-link/config.json`）の"
+        + "、".join(changes)
+        + "書き換えた。この設定は、そのプロジェクトを使うすべての利用者に作用しうる。"
         "設定ファイルは、git で追跡されうる"
     )
 
@@ -81,31 +102,35 @@ def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     path = str(backend_config.config_path(root))
     try:
-        if args.backend is None:
+        if args.backend is None and args.dlid_format is None:
             config = backend_config.load(root)
             result = {
                 "operation": OPERATION_SHOW,
                 "backend": config.backend,
+                "dlid_format": config.dlid_format,
                 "present": config.present,
                 "changed": False,
                 "previous": None,
+                "previous_dlid_format": None,
                 "config_path": path,
                 "notice": None,
             }
         else:
-            saved = backend_config.save(root, args.backend)
+            saved = backend_config.save(root, args.backend, args.dlid_format)
             result = {
                 "operation": OPERATION_SET,
                 "backend": saved.backend,
+                "dlid_format": saved.dlid_format,
                 "present": saved.present_before or saved.changed,
                 "changed": saved.changed,
-                "previous": saved.previous if saved.changed else None,
-                "config_path": path,
-                "notice": (
-                    written_notice(saved.previous, saved.backend)
-                    if saved.changed
+                "previous": saved.previous if saved.backend != saved.previous else None,
+                "previous_dlid_format": (
+                    saved.previous_dlid_format
+                    if saved.dlid_format != saved.previous_dlid_format
                     else None
                 ),
+                "config_path": path,
+                "notice": written_notice(saved) if saved.changed else None,
             }
     except backend_config.BackendConfigError as exc:
         return script_output.emit_error(exc.errors)

@@ -57,13 +57,13 @@ Index 対象から離脱した文書は、指定キーの[確定 ToC]から除�
 
 ## 5. 未決の関係 DLID-yakr636h28ce
 
-現時点で未決の関係はない。[文書 ID]の発行方式と一意性は要件 [D-028][req-002-fr-001]／[D-030][req-002-fr-002] で決定した。
+現時点で未決の関係はない。[文書 ID]の発行方式と一意性は要件 [D-075][req-002-fr-001]／[D-076][req-002-fr-002]／[D-030][req-002-fr-002] で決定した。
 
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd "80164ec0350a DLID-8ck587eq1qnd"
 [des-011-sec-3]: DES-011_backend-switch.md#3-管理状態-dlid-k163mb7mp4bt "c91e484e5c60 DLID-k163mb7mp4bt"
 [des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-dlid-ytajmhsv2p1t "2a340a634480 DLID-ytajmhsv2p1t"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "594d2964b515 DLID-z0g4zx0wr0cn"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "6de27aa96e79 DLID-edwjjf150svm"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"

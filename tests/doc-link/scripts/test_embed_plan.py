@@ -364,6 +364,110 @@ class DuplicateTest(PlanTestBase):
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_INVALID_ORIGIN)
 
 
+class UniqueIssuanceTest(PlanTestBase):
+    """発行する値は、既存の[DLID]と衝突させない（D-076）。"""
+
+    def sequence(self, values):
+        iterator = iter(values)
+        calls = []
+
+        def issue():
+            value = next(iterator)
+            calls.append(value)
+            return value
+
+        issue.calls = calls
+        return issue
+
+    def test_a_colliding_candidate_is_redrawn_in_the_same_format(self):
+        self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
+        issue = self.sequence(["dl-aaaaaa", "dl-bbbbbb"])
+        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+        self.assertEqual([i.dlid for i in plan.items], ["dl-bbbbbb"])
+        self.assertEqual(issue.calls, ["dl-aaaaaa", "dl-bbbbbb"])
+
+    def test_collision_with_a_document_outside_the_target(self):
+        self.write("a.md", "# T\n")
+        self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
+        issue = self.sequence(["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"])
+        plan = embed_plan.build_plan(
+            self.root, ["a.md"], issue=issue, reserved_files=["a.md", "other/b.md"]
+        )
+        self.assertEqual([i.dlid for i in plan.items], ["dl-dddddd", "dl-eeeeee"])
+        self.assertEqual(plan.warnings, ())
+
+    def test_values_adopted_in_the_same_plan_are_not_issued_again(self):
+        self.write("a.md", "# T\n\n## S\n")
+        issue = self.sequence(
+            ["dl-aaaaaa", "dl-aaaaaa", "dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
+        )
+        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+        self.assertEqual(
+            [i.dlid for i in plan.items], ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
+        )
+
+    def test_a_long_format_candidate_is_compared_with_long_ids(self):
+        self.write("a.md", f"# T {ID_A}\n\n## S\n")
+        issue = self.sequence([ID_A, "DLID-zzzzzzzzzzzy", "DLID-zzzzzzzzzzzx"])
+        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+        self.assertEqual(
+            [i.dlid for i in plan.items], ["DLID-zzzzzzzzzzzy", "DLID-zzzzzzzzzzzx"]
+        )
+
+    def test_failure_after_the_attempt_limit_writes_nothing_and_names_the_kind(self):
+        self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
+        issue = self.sequence(["dl-aaaaaa"] * embed_plan.MAX_ISSUE_ATTEMPTS)
+        with self.assertRaises(embed_plan.PlanFailure) as caught:
+            embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+        self.assertEqual(caught.exception.kind, embed_plan.FAILURE_ISSUANCE)
+        self.assertEqual(len(issue.calls), embed_plan.MAX_ISSUE_ATTEMPTS)
+        self.assertEqual(embed_plan.MAX_ISSUE_ATTEMPTS, 100)
+
+    def test_the_last_attempt_may_succeed(self):
+        self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
+        values = ["dl-aaaaaa"] * (embed_plan.MAX_ISSUE_ATTEMPTS - 1) + ["dl-bbbbbb"]
+        plan = embed_plan.build_plan(self.root, ["a.md"], issue=self.sequence(values))
+        self.assertEqual([i.dlid for i in plan.items], ["dl-bbbbbb"])
+
+    def test_an_unreadable_reserved_document_is_a_warning_not_a_failure(self):
+        self.write("a.md", "# T\n")
+        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
+        plan = embed_plan.build_plan(
+            self.root,
+            ["a.md"],
+            issue=fixed_issuer(),
+            reserved_files=["bad.md", "missing.md"],
+        )
+        self.assertEqual(len(plan.items), 2)
+        self.assertEqual(len(plan.warnings), 2)
+        self.assertTrue(plan.warnings[0].startswith("bad.md:"))
+        self.assertTrue(plan.warnings[1].startswith("missing.md:"))
+
+    def test_reserved_documents_are_not_read_when_nothing_is_issued(self):
+        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")
+        plan = embed_plan.build_plan(
+            self.root, ["a.md"], issue=fixed_issuer(), reserved_files=["missing.md"]
+        )
+        self.assertEqual(plan.items, ())
+        self.assertEqual(plan.warnings, ())
+
+    def test_an_unreadable_target_document_still_fails(self):
+        with self.assertRaises(embed_plan.PlanFailure) as caught:
+            embed_plan.build_plan(
+                self.root, ["missing.md"], issue=fixed_issuer(), reserved_files=[]
+            )
+        self.assertEqual(caught.exception.kind, embed_plan.FAILURE_DOCUMENT_UNREADABLE)
+
+    def test_reserved_documents_do_not_become_duplicates(self):
+        # 照合だけに読む文書の[DLID]は、重複の検出にも書き込みにも加わらない
+        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T\n")
+        self.write("b.md", f"---\ndoc_link_id: {ID_A}\n---\n# T\n")
+        plan = embed_plan.build_plan(
+            self.root, ["a.md"], issue=fixed_issuer(), reserved_files=["b.md"]
+        )
+        self.assertEqual(plan.duplicates, ())
+
+
 class FailureTest(PlanTestBase):
     def test_unreadable_documents_are_all_reported(self):
         self.write("a.md", "# T\n")

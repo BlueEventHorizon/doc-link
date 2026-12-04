@@ -10,7 +10,9 @@ doc_link_id: DLID-ywa6htx8vq09
 
 frontmatter の区切りは次のように判定する。文書の先頭の空行を読み飛ばし、前後の空白を除くと `---` になる最初の行で始まり、次の同じ行で閉じる。閉じる行が無い文書は、frontmatter が無いものとして読む。frontmatter の中身は、最上位のキーだけを読む最小限の解析で読み、YAML の構文の誤りで frontmatter 全体を読めなくすることはしない。
 
-frontmatter の `doc_link_id` から、システム発行の `DLID-` 付き固定長 ID として認識できる単一文字列を読む。欠落・空・null・スカラでない値・認識不能はいずれも「[文書 ID]が存在しない」と分類し、形式不正という別分類を作らない。「[文書 ID]が存在しない」と判定した文書には DLID 付与操作が発行・保存し（要件 [D-035][req-002-fr-001]）、認識済みの発行済み ID を本文やパスから再計算しない。発行値は `secrets` による 60 ビット乱数を小文字の Crockford Base32 で 12 文字に表したものとする（要件 [D-028][req-002-fr-001]）。認識は大文字小文字を区別し、`DLID-` と小文字 12 文字の完全一致だけを ID とする。大文字に変えた値は認識できない値として「[文書 ID]が存在しない」に分類する。この区別は[DLID]の照合に限る。リファレンスリンクのラベルの照合は CommonMark の規則（大文字小文字を区別しない）に従い、解決したリンクの title の最後の語の[DLID]を [D-028][req-002-fr-001] に従って照合する。
+frontmatter の `doc_link_id` から、[DLID]の書式（要件 [D-075][req-002-fr-001]）として認識できる単一文字列を読む。欠落・空・null・スカラでない値・認識不能はいずれも「[文書 ID]が存在しない」と分類し、形式不正という別分類を作らない。「[文書 ID]が存在しない」と判定した文書には DLID 付与操作が発行・保存し（要件 [D-035][req-002-fr-001]）、認識済みの発行済み ID を本文やパスから再計算しない。発行値は `secrets` による乱数（値部分の文字数 × 5 ビット）を小文字の Crockford Base32 で表したものとし、発行する形式は設定で決める（要件 [D-077][req-002-fr-001]）。認識は大文字小文字を区別し、形式ごとの固定長の完全一致だけを ID とする。大文字に変えた値は認識できない値として「[文書 ID]が存在しない」に分類する。この区別は[DLID]の照合に限る。リファレンスリンクのラベルの照合は CommonMark の規則（大文字小文字を区別しない）に従い、解決したリンクの title の最後の語の[DLID]を [D-075][req-002-fr-001] に従って照合する。
+
+見出しの行の末尾の語と、title の最後の語は、語全体が[DLID]の書式に一致するときだけ[DLID]とする。語の途中に含まれる文字列と、末尾の空白は、語の判定に影響しない（要件 [D-078][req-002-fr-001]）。本文から[DLID]を除くときは、前後が英数字でない位置の[DLID]だけを除く。書式の定義は、読取りの module の 1 か所に置く。認識・末尾の語の取り出し・本文からの除去は、その module の関数を使い、書式を別に組み立てない。見出しから末尾の[セクション ID]を除いたテキストも、同じ module が返す。
 
 既存 frontmatter と本文を保ち、書き込むのは[DLID]だけとする。ただし、frontmatter を新設するときは、`---`・`doc_link_id: <DLID>`・`---` の 3 行の後に、文書の先頭の行が空行でなければ空行を 1 行足す（要件 [D-051][req-002-sec-6-2]）。位置は frontmatter の `doc_link_id` と、見出しの行の末尾に限る（要件 [D-031][req-001-nfr-004]・[D-033][req-005-sec-13-1]）。見出しには、見出しのテキストの末尾に空白 1 つで区切って[DLID]を置く（例: `## 見出し DLID-…`）。ATX 見出しに閉じの `#` の列があればその前に置き、setext 見出しはテキストの最後の行の末尾に置く。どちらも CommonMark で見出しのテキストに含まれる位置である。HTML、リンク、リンクの title、本文には書き込まない。コードブロック・HTML ブロック内には書き込まない。書き込み後に markdown-it-py で再解析し、差分が指定した位置の[DLID]だけであることを検証し、それ以外の差分があれば書き込みを取り消して報告する（要件 [D-031][req-001-nfr-004]）。閉じる行が無い文書には書き込まず、報告する。原本への書き込みは、一時ファイルに書いてから `os.replace` で置き換え、元のファイルの権限を保つ。利用者の編集を消さないために、置き換えの直前に原本を読み直し、読み取り時と違えば書かずに失敗として報告する。検証に失敗した後の取り消しは、原本が書き込んだ内容のままのときだけ行い、違えば（書いた後に利用者が編集した）取り消さずに利用者の版を残して報告する。読み直しと置き換えの間は、ロックを設けないので塞げない。書き込み先がシンボリックリンクのときは、リンクを通常のファイルで置き換えず、リンクの実体を置き換える。実体がプロジェクトの外にあってもよい（要件 [D-049][req-002-sec-6-1-4]）。
 
@@ -103,8 +105,8 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 [des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠-dlid-pnrn5dyy7z05 "d84f6c33a9b5 DLID-pnrn5dyy7z05"
 [des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-dlid-ytajmhsv2p1t "2a340a634480 DLID-ytajmhsv2p1t"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "594d2964b515 DLID-z0g4zx0wr0cn"
-[req-002-sec-6-2]: ../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載-dlid-5h2et5v540gs "5c219073abcb DLID-5h2et5v540gs"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
+[req-002-sec-6-2]: ../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載-dlid-5h2et5v540gs "4e38dc02fb36 DLID-5h2et5v540gs"
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "72f09c754e09 DLID-mkcvqte59nvc"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
 [req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限-dlid-afs68x15mq0n "2cdcc9befbb7 DLID-afs68x15mq0n"

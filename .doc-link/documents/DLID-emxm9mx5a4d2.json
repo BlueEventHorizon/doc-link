@@ -1,24 +1,24 @@
 {
-  "applied_hash": "b0abd744f43a7e350001997adad5f8caf2ffb24ff0de37ca4d037e07fed438c3",
-  "content_hash": "b0abd744f43a7e350001997adad5f8caf2ffb24ff0de37ca4d037e07fed438c3",
+  "applied_hash": "aa516af60fffd749dde340432a304e8de0dd6db0d67d73a40c44932e32f4e041",
+  "content_hash": "aa516af60fffd749dde340432a304e8de0dd6db0d67d73a40c44932e32f4e041",
   "doc_link_id": "DLID-emxm9mx5a4d2",
   "keywords": [
     "doc-db",
-    "ToC",
     "search backend",
     "force switch",
+    "ToC",
     "fallback",
-    "retry",
-    "EMBEDDING_FAILED",
-    "document_errors",
+    "settings file",
     "AI-generated fields",
-    "doc-db startup"
+    "Embedding",
+    "error identifier",
+    "config-backend"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-006_backend-switch.md",
-  "purpose": "Defines requirements for switching the search backend between doc-db and ToC: defaults, force switch, failure handling, fallback build, doc-db sync, startup, contract, and acceptance criteria.",
+  "purpose": "Requirements for switching the search backend between doc-db and ToC: defaults, force switch, failure handling, doc-db startup, doc-db contract, settings entry point, and acceptance conditions.",
   "references": [
     {
       "check": {
@@ -155,6 +155,12 @@
       "section_id": "DLID-4ym355hx2w8b"
     },
     {
+      "content_hash": "117080c7660da79ed286b20d0574b37da28c2b16263bd6cd164f647f2b3021d1",
+      "heading": "受け入れ条件",
+      "position": 16,
+      "section_id": "DLID-qtt85m1q17zf"
+    },
+    {
       "content_hash": "1ee742ef395376352daaee0567bdbacc35c7c6183e416bdd4ab424a46a8bea97",
       "heading": "AC-041 切り替え後の構築",
       "position": 22,
@@ -197,22 +203,10 @@
       "section_id": "DLID-rdjxpkgzdx06"
     },
     {
-      "content_hash": "48010f11dd300e234517cb971797e675eaa066f39bf5862ce7c37f9c08c311d7",
-      "heading": "AC-050 [強制スイッチ]の設定の読み書き",
-      "position": 31,
-      "section_id": "DLID-w5by9qqq3a04"
-    },
-    {
       "content_hash": "547135ae57655312dca077602041147e6d1beacadab79d0f5a46d68c018edc89",
       "heading": "FR-028 [doc-db]に求める契約",
       "position": 12,
       "section_id": "DLID-w17kedmxgr9s"
-    },
-    {
-      "content_hash": "6d61ec022b431e4ae7b10eb4a5bc9ef20fc3baacfff17471f7666afd859af58a",
-      "heading": "FR-020 強制スイッチ",
-      "position": 4,
-      "section_id": "DLID-5xay6r1be1c5"
     },
     {
       "content_hash": "760a181cc3be223eb05d495d595b685fee47223323d13d32363b9c0833055cc1",
@@ -227,16 +221,10 @@
       "section_id": "DLID-sfmhp1b5d8nv"
     },
     {
-      "content_hash": "8330f8033379ed8932de752bb56d2557efc85d63b03ca316027d83e068693851",
-      "heading": "受け入れ条件",
-      "position": 16,
-      "section_id": "DLID-qtt85m1q17zf"
-    },
-    {
-      "content_hash": "8d4712f20fb482d4e1a5b039f3faf39799bfa70220a5032756dedcd40c44819c",
-      "heading": "18. 検索基盤の切り替え",
-      "position": 1,
-      "section_id": "DLID-06wcf22rjcdy"
+      "content_hash": "828229d416ef7ee0b4b4b3ba3d3b3a3bac0b99c9eceda37d4573e061ba28f6c7",
+      "heading": "FR-029 [強制スイッチ]の設定の読み書き",
+      "position": 13,
+      "section_id": "DLID-xynjbv7vfa57"
     },
     {
       "content_hash": "962b5ea58f5999c500c5feaf80fc488d7e3fd3f98f7eeda9ded1570b8bdfcaf0",
@@ -263,12 +251,6 @@
       "section_id": "DLID-sn5s2mrsjhpx"
     },
     {
-      "content_hash": "a70598c070f192d6e9e91956cb77ae5c74c45ec46e009fdacec7b542e9a363f1",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
-    },
-    {
       "content_hash": "a7bb1ef9b263a55eba64c1e8a55eb0c0073aee43592c7851d83fe1a2f9c267a3",
       "heading": "FR-025 [doc-db]を使うときの検索結果",
       "position": 9,
@@ -287,6 +269,12 @@
       "section_id": "DLID-tmyfwg26n6ss"
     },
     {
+      "content_hash": "b38a25cd570905bf29174b0a8dbabc5f1937105d9e73ad445ac091bbca6454ba",
+      "heading": "18. 検索基盤の切り替え",
+      "position": 1,
+      "section_id": "DLID-06wcf22rjcdy"
+    },
+    {
       "content_hash": "b8162d74055393b65139180e7a74e2efe366d43737b5b593e2a19f079f0d8ae2",
       "heading": "FR-022 [ToC]への切り替え後の構築",
       "position": 6,
@@ -299,12 +287,6 @@
       "section_id": "DLID-p310fey990k1"
     },
     {
-      "content_hash": "cafb2beb44453e58f6e672a1a6608f8e41188b2a4014f72d8243c1e41d114ea8",
-      "heading": "FR-029 [強制スイッチ]の設定の読み書き",
-      "position": 13,
-      "section_id": "DLID-xynjbv7vfa57"
-    },
-    {
       "content_hash": "cb1831b4fcf50300e4869073c0874c76cfc336abdec1f3da0b1520ce6d2cbd58",
       "heading": "FR-019 検索基盤の既定",
       "position": 3,
@@ -315,6 +297,12 @@
       "heading": "AC-043 [doc-db]の更新",
       "position": 24,
       "section_id": "DLID-72q4mf9scrp3"
+    },
+    {
+      "content_hash": "e24867066756db3a52526649a70e541c93707c1ec2c46fa810eb2758e37d0acd",
+      "heading": "FR-020 強制スイッチ",
+      "position": 4,
+      "section_id": "DLID-5xay6r1be1c5"
     },
     {
       "content_hash": "e618fa6a43f6f4436755e51e5a96ee493b354a00e1e4c9bd0843bd1f20a01675",
@@ -335,10 +323,22 @@
       "section_id": "DLID-1njz3jgag0k6"
     },
     {
+      "content_hash": "ec2303c8161ce7a423e88bf5b73f078d2d4eb02d6409c140ee9cc8c4bdbf3ea1",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
+    },
+    {
       "content_hash": "ecad8371d4b79380f563c26a3c2ec214f7fbe01aed0cb534cde9064c7deb43b1",
       "heading": "18.9 既存の要件との関係",
       "position": 15,
       "section_id": "DLID-cxeygdg5k5f5"
+    },
+    {
+      "content_hash": "eda08693832555c58afdaf01de2106d37baf29aac2ade88d62cc3b352cadc700",
+      "heading": "AC-050 [強制スイッチ]の設定の読み書き",
+      "position": 31,
+      "section_id": "DLID-w5by9qqq3a04"
     },
     {
       "content_hash": "fa49f64cd8d82713342f308c495cd4e0a73271ba3dcab28c830bbb85ef0c0146",
@@ -348,27 +348,24 @@
     }
   ],
   "summary": [
-    "Scope and terms: doc-db versus ToC backends; machine-extracted ToC info is always built, AI-generated fields depend on the backend",
-    "Default backend and force switch: doc-db is tried first; a config-file force switch selects ToC without connecting or starting doc-db",
-    "Handling of doc-db unavailability: not installed falls back silently, failures stop and report with a choice, no automatic switching, one retry for timeouts and disconnects",
-    "Build after switching to ToC and the notification shown when the user chooses to continue with ToC",
-    "doc-db update from the managed state, KEY per repository, automatic machine-extraction rebuild before search, zero-document searches return a normal empty result",
-    "Search result format when using doc-db: mapping chunks to document IDs and sections, maybe relevance, top-results limitation, unmapped count",
-    "Independence of DLID management from the backend, and permission-based doc-db startup with deadline and no daemonization",
-    "Contract required of doc-db: error identifiers, document_errors, re-embedding of missing chunks, handling of non-conforming versions",
-    "Force switch settings read/write entry point and non-handling of OpenAI credentials",
-    "Relationship to existing requirements table and acceptance criteria AC-036 to AC-051"
+    "Search backend scope: doc-db versus ToC, and AI-generated fields only for ToC",
+    "FR-019 default backend and FR-020 force switch via settings file, including DLID issuance format",
+    "FR-021 handling when doc-db is unavailable or fails, with no automatic fallback",
+    "FR-022 and FR-023 building after switching to ToC, and notification",
+    "FR-024 and FR-025 doc-db update from the confirmed ToC and search result format",
+    "FR-026 independence of DLIDs and management state from the backend",
+    "FR-027 doc-db startup with user permission",
+    "FR-028 contract required of doc-db, including error identifiers",
+    "FR-029 settings read and write entry point, and NFR-009 credential handling",
+    "Relation to existing requirements and acceptance conditions AC-036 to AC-051"
   ],
   "tasks": [
     "Implementing backend selection between doc-db and ToC",
-    "Implementing or reviewing the force switch settings file and its read/write entry",
-    "Implementing doc-db failure handling, retry, and stop-and-report behavior",
-    "Implementing doc-db startup with user permission and reconnection",
-    "Implementing doc-db synchronization from the confirmed ToC document list",
-    "Implementing search result mapping from doc-db chunks to document IDs",
-    "Designing the fallback ToC build and AI-generated field regeneration",
-    "Writing tests against acceptance criteria AC-036 to AC-051",
-    "Reviewing designs for consistency with backend-switch requirements"
+    "Implementing the config-backend skill and settings file handling",
+    "Handling doc-db failures, retries, and startup",
+    "Implementing doc-db synchronization and search result mapping",
+    "Reviewing credential handling",
+    "Setting the DLID issuance format in settings"
   ],
   "title": "doc-link 要件定義書 — 検索基盤の切り替え"
 }

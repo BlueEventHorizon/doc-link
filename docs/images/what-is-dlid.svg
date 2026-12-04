@@ -19,11 +19,11 @@
 
   <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">
     <text x="44" y="108" fill="#94a3b8">---</text>
-    <text x="44" y="134" fill="#e2e8f0">doc_link_id: <tspan fill="#fbbf24" font-weight="700">DLID-7k3m9q2x4p8r</tspan></text>
+    <text x="44" y="134" fill="#e2e8f0">doc_link_id: <tspan fill="#fbbf24" font-weight="700">dl-7k3m2x</tspan></text>
     <text x="44" y="160" fill="#94a3b8">---</text>
-    <text x="44" y="212" fill="#e2e8f0"># 設計方針 <tspan fill="#fbbf24" font-weight="700">DLID-3n8q2v5x7c9d</tspan></text>
+    <text x="44" y="212" fill="#e2e8f0"># 設計方針 <tspan fill="#fbbf24" font-weight="700">dl-3n8q2v</tspan></text>
     <text x="44" y="238" fill="#64748b">本文…</text>
-    <text x="44" y="264" fill="#e2e8f0">## 手順 <tspan fill="#fbbf24" font-weight="700">DLID-9f4h6j1k8m0p</tspan></text>
+    <text x="44" y="264" fill="#e2e8f0">## 手順 <tspan fill="#fbbf24" font-weight="700">dl-9f4h6j</tspan></text>
     <text x="44" y="290" fill="#64748b">本文…</text>
   </g>
 
@@ -42,5 +42,5 @@
   <line x1="586" y1="259" x2="550" y2="259" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
 
   <rect x="24" y="332" width="852" height="38" rx="10" fill="#fffbeb" stroke="#fde68a"/>
-  <text x="450" y="357" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">DLID- ＋ 12 文字。パスやファイル名と無関係で、移動・改名しても変わらない</text>
+  <text x="450" y="357" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">dl- ＋ 6 文字。パスやファイル名と無関係で、移動・改名しても変わらない</text>
 </svg>

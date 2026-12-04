@@ -1,24 +1,24 @@
 {
-  "applied_hash": "d6d1d71475f2036f0d395cc18ded5eca169528006b261c641c17e13402d2feef",
-  "content_hash": "d6d1d71475f2036f0d395cc18ded5eca169528006b261c641c17e13402d2feef",
+  "applied_hash": "a3937728f52229c69f74ab923b417581bf8292beb056c3d0a72a36bd4665ebdd",
+  "content_hash": "a3937728f52229c69f74ab923b417581bf8292beb056c3d0a72a36bd4665ebdd",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
-    "backend switch",
     "doc-db",
+    "backend switch",
     "ToC",
     "config-backend",
-    "force switch",
+    ".doc-link/config.json",
     "sync",
     "failure classification",
-    "result mapping",
-    "startup permission",
-    "query-docs"
+    "query-docs",
+    "index-docs",
+    "startup confirmation"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-011_backend-switch.md",
-  "purpose": "Design for switching the search backend between doc-db and ToC: backend decision, doc-db startup, sync, result mapping, failure reporting and notices.",
+  "purpose": "Design for switching the search backend between doc-db and ToC, covering backend determination, startup, sync, search, failure reporting, and the config file.",
   "references": [
     {
       "check": {
@@ -169,16 +169,16 @@
       "section_id": "DLID-4ejebw3d2t3m"
     },
     {
+      "content_hash": "1b6c3adcd01b78ca3c616946e668bdb37f0db86b7d37e037170049c3e6450b92",
+      "heading": "7.2 [doc-db]の検索",
+      "position": 17,
+      "section_id": "DLID-kgetcnfk06tn"
+    },
+    {
       "content_hash": "1c559c37eb7bb9994233506be2aab92696d1e7ce3c6d0faac8aab5e40c272328",
       "heading": "6. 構築（`index-docs`）",
       "position": 14,
       "section_id": "DLID-bxb28mdy9mv6"
-    },
-    {
-      "content_hash": "23abf8c577f2be09aa104c7f7cc9998f5fd380e4a713416e575eb7a748d7cdda",
-      "heading": "2. 基盤判定",
-      "position": 2,
-      "section_id": "DLID-1m0mz21ac6eg"
     },
     {
       "content_hash": "35ea6455edc352c45cd79a141c9a59f4f4d1e1ddbb97c6bccdc791dea0406dad",
@@ -211,12 +211,6 @@
       "section_id": "DLID-xr38wnx30z05"
     },
     {
-      "content_hash": "5ebcfa18a760653f7da87dce0c073465298338cc0501dfc100d74758d12cd4f9",
-      "heading": "7. 検索（`query-docs`）",
-      "position": 15,
-      "section_id": "DLID-2g8yj5b314bg"
-    },
-    {
       "content_hash": "62320b5e9c61dfa77a42994800be7511b9eca6dca875564ac1c0ce44b314561f",
       "heading": "8. 失敗の報告と通知",
       "position": 20,
@@ -235,10 +229,10 @@
       "section_id": "DLID-tg62wwpqbmsy"
     },
     {
-      "content_hash": "7aec69a125865b02423d7f5d9c796d645c3ef6fa6dd734af3bd7e47a80dc7376",
-      "heading": "4. [doc-db]での識別",
-      "position": 8,
-      "section_id": "DLID-h0y83t7mgczc"
+      "content_hash": "785ca44471823ec5883002425ad46f9afacc487497da4bdef93d6f63f12b74ca",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "8811746172ac14b0d696a111df7f0550e15ec22c60e0f1765acd7133d6467fd8",
@@ -253,6 +247,12 @@
       "section_id": "DLID-h87td10ebpf7"
     },
     {
+      "content_hash": "8a46404e2b3d9110cc032180857429d4c4afb4863afe922f91a65602448b110a",
+      "heading": "2.3 失敗の分類",
+      "position": 5,
+      "section_id": "DLID-2fn0zmfkgx72"
+    },
+    {
       "content_hash": "8c1f490d215e4e23ba241f2f8f8110d657c94fe7545a6e1133f6236de8cee917",
       "heading": "2.4 設定の読み書き（`config-backend`）",
       "position": 6,
@@ -265,10 +265,22 @@
       "section_id": "DLID-mrgdxghyajjc"
     },
     {
+      "content_hash": "a4d79088d75c887e90545f2ca9489587f1d0977af7641911217a09d3734a7cbe",
+      "heading": "4. [doc-db]での識別",
+      "position": 8,
+      "section_id": "DLID-h0y83t7mgczc"
+    },
+    {
       "content_hash": "a8e068a335b88330e7502935dac13983a9b24dfcc53bb7cf174de2750b25d4df",
       "heading": "11. 既存の設計との関係",
       "position": 25,
       "section_id": "DLID-6j0cdp7b5cs4"
+    },
+    {
+      "content_hash": "c18f5b88b806693fe9eda6f40733b7a38eef81c6c43fed4ccaae8ed38c9f0cb2",
+      "heading": "2. 基盤判定",
+      "position": 2,
+      "section_id": "DLID-1m0mz21ac6eg"
     },
     {
       "content_hash": "c4114d164d5e614978d831c04a34b0c1999592ff2bbd2fd543efa7c2cca24476",
@@ -283,10 +295,10 @@
       "section_id": "DLID-k163mb7mp4bt"
     },
     {
-      "content_hash": "d2ec0733801e0330d8043f1a28e0bfedbaf18172c5d11ec070ed92a29aac3c66",
-      "heading": "7.2 [doc-db]の検索",
-      "position": 17,
-      "section_id": "DLID-kgetcnfk06tn"
+      "content_hash": "cab4c09b6d11b01771359f0b87c4febce24ff38fb86f30b75b504a12fd52239c",
+      "heading": "7. 検索（`query-docs`）",
+      "position": 15,
+      "section_id": "DLID-2g8yj5b314bg"
     },
     {
       "content_hash": "d3900467da6b3f9b716602d88ccb47b8e62b2d5de4ed147e9a47e28e2a9d3d46",
@@ -301,50 +313,38 @@
       "section_id": "DLID-d7rhtwt0669r"
     },
     {
-      "content_hash": "d9dace4845449c13c91744cba024e63a1c5daafafbea7be45802573d74adde17",
-      "heading": "12. 未決事項と未確認",
-      "position": 26,
-      "section_id": "DLID-qjv0z5ns32e2"
-    },
-    {
-      "content_hash": "e1728baa7104b6db46a7f4d6513416b734bed437c3f4dfe3fd5974d5bee2fb1b",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "e58bb78800bc289ef863bfdc2c466da382edd132507e5b61d76c5adb424f0b85",
       "heading": "10. 導入・起動・OpenAI の認証情報",
       "position": 24,
       "section_id": "DLID-qw5hyw9agt2s"
     },
     {
-      "content_hash": "ff2404aedda3d10d890f41a9653cef95548236eddf91471f19ad5d5ad724b021",
-      "heading": "2.3 失敗の分類",
-      "position": 5,
-      "section_id": "DLID-2fn0zmfkgx72"
+      "content_hash": "ef88183a4de70e17f2a94f2a43b004006430d331c0c04a356ed7d3c902848d49",
+      "heading": "12. 未決事項と未確認",
+      "position": 26,
+      "section_id": "DLID-qjv0z5ns32e2"
     }
   ],
   "summary": [
-    "Boundary between backend-independent and backend-dependent parts",
-    "Backend decision and the .doc-link/config.json force switch, including config-backend read/write",
-    "doc-db connection check, user-permitted startup, and reconnect with deadlines",
-    "Failure classification: not installed, no response, startup failure, OpenAI failure, fault",
-    "Managed state and AI-generated fields that may be ungenerated",
-    "doc-db identification: KEY, series, path, local_path",
-    "doc-db sync: list building, execution, completion judgment",
-    "index-docs build flow and query-docs search flow with pre-search check",
-    "Mapping doc-db chunk results to document IDs and sections, and the result contract",
-    "Failure reports, ToC fallback notices, relation to existing designs, open items"
+    "Boundary between backend-independent and backend-dependent parts of doc-link",
+    "Backend determination: config switch, connection check via initialize, startup with user permission, reconnection",
+    "Config file .doc-link/config.json with the backend key, and the config-backend entry point",
+    "Failure classification table: not installed, no response, startup failure, OpenAI failure, fault",
+    "doc-db identification: KEY, series, path, and local_path derived from repository and worktree",
+    "Sync of doc-db from the confirmed ToC: list creation, execution, completion judgment",
+    "Index build and query-docs flows for doc-db, including pre-search check and automatic update",
+    "Mapping doc-db results to document IDs and sections, and the search result contract",
+    "Failure reports and notifications when continuing with ToC; unchanged check and resolve skills",
+    "Setup notes, relation to existing designs, and open or unconfirmed items"
   ],
   "tasks": [
-    "Implementing backend determination and doc-db connection or startup",
-    "Implementing doc-db sync and search result mapping",
-    "Implementing or changing config-backend and the config file",
-    "Changing index-docs or query-docs behavior by backend",
-    "Designing or reviewing failure reports and fallback notices",
-    "Writing tests for backend switching and failure handling",
-    "Reviewing consistency with REQ-006 and existing designs"
+    "Implementing backend determination or doc-db startup",
+    "Implementing doc-db sync and search scripts",
+    "Implementing config-backend or the config file",
+    "Implementing failure classification and retry handling",
+    "Mapping doc-db search results to DLIDs",
+    "Writing index-docs and query-docs SKILL procedures",
+    "Reviewing backend switching design"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

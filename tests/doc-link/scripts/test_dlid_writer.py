@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
@@ -366,6 +367,53 @@ class RevertTest(WriterTestBase):
             dlid_writer._atomic_write = real
         self.assertFalse(result.failed[0].reverted)
         self.assertIn("取り消しにも失敗", result.failed[0].cause)
+
+
+class UserEditDuringWriteTest(WriterTestBase):
+    """書き込み中の利用者の編集を消さない（NFR-004）。既定の writer で、2 つの保存のタイミングを試す。"""
+
+    USER_EDIT = "\n利用者の追記\n"
+
+    def append_user_edit(self, target):
+        target.write_bytes(target.read_bytes() + self.USER_EDIT.encode())
+
+    def test_an_edit_between_the_read_and_the_replace_is_not_overwritten(self):
+        self.write("a.md", "# T\n\nbody\n")
+        real_render = dlid_writer._render
+
+        def render_then_edit(text, document, items):
+            result = real_render(text, document, items)
+            self.append_user_edit(self.root / "a.md")  # 読み取りの後、置き換えの前
+            return result
+
+        with mock.patch.object(dlid_writer, "_render", render_then_edit):
+            result = dlid_writer.apply_plan(self.root, self.plan(["a.md"]))
+        self.assertEqual([f.path for f in result.failed], ["a.md"])
+        self.assertEqual(result.written, ())
+        self.assertIn("変更された", result.failed[0].cause)
+        self.assertEqual(self.read("a.md"), "# T\n\nbody\n" + self.USER_EDIT)
+        self.assertEqual(self.temp_files(), [])
+
+    def test_an_edit_after_the_replace_is_kept_when_the_verification_fails(self):
+        self.write("a.md", "# T\n\nbody\n")
+        real_verify = dlid_writer._verify_file
+
+        def edit_then_verify(target, before_text, items):
+            self.append_user_edit(target)  # 置き換えの後、検証の前
+            return real_verify(target, before_text, items)
+
+        with mock.patch.object(dlid_writer, "_verify_file", edit_then_verify):
+            result = dlid_writer.apply_plan(self.root, self.plan(["a.md"]))
+        self.assertEqual([f.path for f in result.failed], ["a.md"])
+        self.assertFalse(result.failed[0].reverted)
+        self.assertIn("利用者の編集", result.failed[0].cause)
+        self.assertIn(self.USER_EDIT, self.read("a.md"))
+        self.assertEqual(self.temp_files(), [])
+
+    def test_an_unedited_document_is_written_as_before(self):
+        self.write("a.md", "# T\n")
+        result = dlid_writer.apply_plan(self.root, self.plan(["a.md"]))
+        self.assertTrue(result.succeeded, result.failed)
 
 
 class PartialFailureTest(WriterTestBase):

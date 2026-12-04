@@ -1,24 +1,24 @@
 {
-  "applied_hash": "f28039845959c73ab3192ba1f8b9ac006ef935343a70dff67e54ded8901f71c5",
-  "content_hash": "f28039845959c73ab3192ba1f8b9ac006ef935343a70dff67e54ded8901f71c5",
+  "applied_hash": "8bb5c483a98c2ee0a85b0420557cf99b742ff48d4033dea6c943c2c6a7f84ee2",
+  "content_hash": "8bb5c483a98c2ee0a85b0420557cf99b742ff48d4033dea6c943c2c6a7f84ee2",
   "doc_link_id": "DLID-ywa6htx8vq09",
   "keywords": [
     "DLID",
     "frontmatter",
-    "markdown-it-py",
     "content hash",
     "SHA-256",
+    "markdown-it-py",
     "reference link",
-    "heading anchor",
     "section ID",
+    "heading anchor",
     "AI-generated fields",
-    "write boundary"
+    "toc-updater"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-008_content-rules.md",
-  "purpose": "Design rules for reading and writing document IDs, parsing Markdown references and positions, computing content hashes, and generating AI-filled ToC fields.",
+  "purpose": "Design rules for Markdown parsing, DLID reading and writing, content hash computation, and generation of AI-generated document information fields.",
   "references": [
     {
       "check": {
@@ -231,16 +231,16 @@
       "section_id": "DLID-2f452e4mna91"
     },
     {
-      "content_hash": "ad9ea6acff20734a3d2ac705c16f2c41371db853e070febbd3eaae1ca4ef602d",
-      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
-      "position": 0,
-      "section_id": "DLID-mmbyse75p9rr"
-    },
-    {
-      "content_hash": "e07d05aa8a87dae2766b2a9bd549a124d6e48a766f6b82df6005f91db528030b",
+      "content_hash": "a1191f5cb1596142fd776b9377565001cccd37bfcf62dcf59a37a55a25f30ea0",
       "heading": "1. [文書 ID]の読取りと書込み",
       "position": 1,
       "section_id": "DLID-cf1n0ndmf0fe"
+    },
+    {
+      "content_hash": "eccc17e40636d7e5de84e8b5aa064106bacde4cb8057ee82dcd6f3cf8d8b71be",
+      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
+      "position": 0,
+      "section_id": "DLID-mmbyse75p9rr"
     },
     {
       "content_hash": "f67ca1c840f3055e97f697cc8cf7e08f85a2014f82d66ca09a3a09cf721e5c61",
@@ -250,24 +250,24 @@
     }
   ],
   "summary": [
-    "Reading document IDs from frontmatter and classifying missing or unrecognized values",
-    "Write boundary: only DLIDs at frontmatter and heading ends, with re-parse verification and atomic replace",
-    "Markdown parsing via markdown-it-py with reference link and heading section extraction",
-    "Ten link parsing rules following CommonMark behavior, including scheme, image, and autolink handling",
-    "Heading anchor generation rules matching github-slugger, used only for fragment checks",
-    "Content hash as SHA-256 of raw UTF-8 bytes, truncated to 12 characters in link titles",
-    "Reference link definition lines excluded from hash computation",
-    "Test vectors for content hash invariance and sensitivity",
-    "AI-generated field rules: title, purpose, summary, tasks, keywords, with limits and minimum counts"
+    "DLID read and write rules: frontmatter detection, ID recognition, allowed write positions, and safe atomic replacement",
+    "Markdown parsing with markdown-it-py: reference link definitions, formal references, headings, and section ranges",
+    "Ten link parsing rules based on CommonMark behavior, including schemes, images, autolinks, and percent decoding",
+    "Heading anchor generation rules matching github-slugger, including character removal and duplicate numbering",
+    "Content hash definition: SHA-256 of raw UTF-8 bytes, truncated to 12 characters in link titles",
+    "Exclusion of reference link definition lines from hash computation, and what stays unchanged",
+    "Reproducible test vectors for content hash behavior",
+    "AI-generated fields produced by toc-updater, with limits L, hidden validator bound H, and minimum element counts",
+    "Verification after writing: re-parse and roll back if any unintended difference appears"
   ],
   "tasks": [
-    "Implementing DLID reading and writing scripts",
+    "Implementing DLID embedding or frontmatter writing",
     "Implementing Markdown reference and heading parsing",
-    "Implementing content hash computation",
-    "Writing tests for hash test vectors and CommonMark link rules",
-    "Implementing heading anchor generation and fragment checks",
-    "Implementing validation of AI-generated fields",
-    "Reviewing document write safety and verification"
+    "Implementing content hash computation or comparison",
+    "Implementing heading anchor generation for link checks",
+    "Implementing validators for AI-generated fields",
+    "Writing tests for hash and link parsing rules",
+    "Reviewing design consistency of write boundaries"
   ],
   "title": "DES-008 Markdown 解析・比較値・生成情報の規則"
 }

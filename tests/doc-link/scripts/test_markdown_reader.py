@@ -41,6 +41,30 @@ class DlidFormatTest(unittest.TestCase):
                 self.assertFalse(is_dlid(value))
 
 
+class DlidFindAndStripTest(unittest.TestCase):
+    def test_find_at_end(self):
+        self.assertEqual(markdown_reader.find_dlid_at_end(f"見出し {ID_A}"), ID_A)
+        self.assertEqual(markdown_reader.find_dlid_at_end(ID_B), ID_B)
+
+    def test_find_at_end_none_when_not_at_end_or_absent(self):
+        for text in (f"{ID_A} の見出し", "見出し", "", "見出し DLID-0123456789AB"):
+            with self.subTest(text=text):
+                self.assertIsNone(markdown_reader.find_dlid_at_end(text))
+
+    def test_strip_removes_every_dlid_and_keeps_the_rest(self):
+        self.assertEqual(markdown_reader.strip_dlids(f"a {ID_A} b {ID_B}"), "a  b ")
+        self.assertEqual(
+            markdown_reader.strip_dlids("DLID-0123456789AB"), "DLID-0123456789AB"
+        )
+
+    def test_find_and_strip_agree_with_is_dlid(self):
+        # 書式の定義が 1 か所であること: 認識・抽出・除去が同じ値を DLID とみなす
+        for value in (ID_A, ID_B, ID_C):
+            self.assertTrue(is_dlid(value))
+            self.assertEqual(markdown_reader.find_dlid_at_end(value), value)
+            self.assertEqual(markdown_reader.strip_dlids(value), "")
+
+
 class FrontmatterTest(unittest.TestCase):
     def test_with_doc_link_id(self):
         fm = frontmatter_of(f"---\ntitle: T\ndoc_link_id: {ID_A}\n---\n\n# H\n")

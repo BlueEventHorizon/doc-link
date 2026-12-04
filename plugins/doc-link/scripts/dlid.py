@@ -24,12 +24,16 @@ import secrets
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from markdown_reader import is_dlid, read_document
+from markdown_reader import (
+    CROCKFORD_ALPHABET,
+    DLID_PREFIX,
+    DLID_VALUE_LENGTH,
+    is_dlid,
+    read_document,
+)
 
-DLID_PREFIX = "DLID-"
-CROCKFORD_ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz"
-DLID_VALUE_LENGTH = 12
-DLID_BITS = 60
+#: 値部分は Crockford Base32 の 1 文字が 5 ビットなので、乱数のビット数は文字数から決まる
+DLID_BITS = DLID_VALUE_LENGTH * 5
 
 KIND_DOCUMENT = "document"
 KIND_SECTION = "section"

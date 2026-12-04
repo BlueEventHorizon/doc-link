@@ -1,24 +1,24 @@
 {
-  "applied_hash": "2ae9b844534f0e1e0be7259725c2ab9944b33f3535a6cd7ae3531fed56a22f78",
-  "content_hash": "2ae9b844534f0e1e0be7259725c2ab9944b33f3535a6cd7ae3531fed56a22f78",
+  "applied_hash": "e66357d6b62ed74d19998ae5364b22d4950c196db5f96605bb4e81d186c38a22",
+  "content_hash": "e66357d6b62ed74d19998ae5364b22d4950c196db5f96605bb4e81d186c38a22",
   "doc_link_id": "DLID-bk29x4s8tadq",
   "keywords": [
-    "document ID",
     "DLID",
-    "doc_link_id",
-    "index target",
-    "ToC key",
-    "duplicate detection",
-    "DLID assignment",
+    "document ID",
     "section ID",
-    "DLID resolution",
+    "short format",
+    "long format",
+    "duplicate detection",
+    "Index target",
+    "ToC identification key",
+    "resolve",
     "frontmatter"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-002_document-id.md",
-  "purpose": "Requirements for index target specification (ToC key and desired state), index target list resolution, document ID issuance, verification, duplicate handling, DLID assignment operation and DLID resolution.",
+  "purpose": "Requirements for determining Index target documents and for issuing, verifying, and resolving DLIDs: ID formats, duplicate detection, collision avoidance, and the DLID embedding operation.",
   "references": [
     {
       "check": {
@@ -211,6 +211,24 @@
       "section_id": "DLID-3wc02prwb6x7"
     },
     {
+      "content_hash": "068066f2eb97ee3ac5990c760b45580fe1b409cd2a4d3e4a2e5fbe2195581b68",
+      "heading": "AC-054 発行時の衝突回避",
+      "position": 35,
+      "section_id": "DLID-wbhn4w2y4sw8"
+    },
+    {
+      "content_hash": "0795dc85688e9f8952927ca923586d725f77d4da180cbb36ab89f58b033a10ce",
+      "heading": "6. [Index 対象文書]",
+      "position": 1,
+      "section_id": "DLID-pwtjzpywnyjt"
+    },
+    {
+      "content_hash": "176c4b8db9f20585bd95d8b76d07759c0b47751f92c408557393bca95f32b03d",
+      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
+      "position": 0,
+      "section_id": "DLID-rqcgktp23k3p"
+    },
+    {
       "content_hash": "1bff7a3fbf431a89944d6acacd06159565a3a4beb4924ff0756c5e60262efe87",
       "heading": "AC-021 [ToC 識別キー]ごとの desired state",
       "position": 26,
@@ -223,16 +241,34 @@
       "section_id": "DLID-kttjht05n1yv"
     },
     {
+      "content_hash": "2da80e12858c04d4db8fe427b0624908da5c4a987dc7548f9db2770fd641d449",
+      "heading": "9. [文書 ID]の付与・確認・解決",
+      "position": 14,
+      "section_id": "DLID-dbs4rjzstadr"
+    },
+    {
+      "content_hash": "394e31fe8ec7d6f8c47eaa432465dd8f61e8f3790ef5722ed26d08cd394433fc",
+      "heading": "AC-053 [DLID]の書式と発行形式",
+      "position": 34,
+      "section_id": "DLID-k8ddtfw22qpv"
+    },
+    {
+      "content_hash": "4728b3124e9c17c57f8a3346b27929e54bda7695bf9e28f5088cb492e4955182",
+      "heading": "AC-013 [文書 ID]のシステム発行",
+      "position": 23,
+      "section_id": "DLID-dxz2fxfybpqc"
+    },
+    {
       "content_hash": "4c8e83ebe8d572366f303ea5a6ceed38822aaa48bcc1755164555a5c9ea77d45",
       "heading": "AC-024 外部設定との責務境界",
       "position": 29,
       "section_id": "DLID-cj6pye1ntfkh"
     },
     {
-      "content_hash": "4fcba4cbc64c91b2ae5e862ce6d44ac7833092175630f800279292b40f97e26f",
-      "heading": "9. [文書 ID]の付与・確認・解決",
-      "position": 14,
-      "section_id": "DLID-dbs4rjzstadr"
+      "content_hash": "4e38dc02fb36f886ecf6932195744e0395f4a93782b39c9043e579eace363508",
+      "heading": "6.2 Markdown への[文書 ID]記載",
+      "position": 11,
+      "section_id": "DLID-5h2et5v540gs"
     },
     {
       "content_hash": "51302ff5597c5a67c60b224cd0cc7423530fa9a4c0b2e5a207ab6838bc0ab124",
@@ -241,40 +277,22 @@
       "section_id": "DLID-kkb6ga09dz1g"
     },
     {
+      "content_hash": "549c63eb36ab0c7a0413eeb640df033bb468b522b6e2ac26c9f4028c1bbfe025",
+      "heading": "FR-001 [文書 ID]の発行と読み取り",
+      "position": 15,
+      "section_id": "DLID-z0g4zx0wr0cn"
+    },
+    {
       "content_hash": "57a8aee62390135f2bf27314bec8be0fe7ab5ae1e0e372e16c3eeb12b3dfdb18",
       "heading": "AC-029 同一文書の複数キー所属",
       "position": 31,
       "section_id": "DLID-e8a6v5b9qwnw"
     },
     {
-      "content_hash": "594d2964b5155fc4b6b93f62d4fa0de62fd9e59d6c522ff0e6da720370ccf200",
-      "heading": "FR-001 [文書 ID]の発行と読み取り",
-      "position": 15,
-      "section_id": "DLID-z0g4zx0wr0cn"
-    },
-    {
-      "content_hash": "5c219073abcbff6aafa79feac45189acd905d1b0c35ceefcf7e2de4f8c0d98a9",
-      "heading": "6.2 Markdown への[文書 ID]記載",
-      "position": 11,
-      "section_id": "DLID-5h2et5v540gs"
-    },
-    {
       "content_hash": "5dc755092ef528210774e1ec882c159602aba652993efb40426b0d62e82447ab",
       "heading": "6.1.8 [文書 ID]と[ToC 識別キー]の独立",
       "position": 10,
       "section_id": "DLID-9wsts3wcmvxs"
-    },
-    {
-      "content_hash": "6219101d7b050e510cf7a1a36d688a2b2ff7e415f6dc285da90f2cbceba3170f",
-      "heading": "6. [Index 対象文書]",
-      "position": 1,
-      "section_id": "DLID-pwtjzpywnyjt"
-    },
-    {
-      "content_hash": "6de27aa96e7999ed81caafce6b36b0b4fc74fcf506608564a977cb583430d072",
-      "heading": "FR-002 [文書 ID]の検証",
-      "position": 16,
-      "section_id": "DLID-edwjjf150svm"
     },
     {
       "content_hash": "711fdb7203f8ca9b46a5d6a93503e272813c5160b76acaaa6b4c8a7d2b888363",
@@ -287,6 +305,12 @@
       "heading": "9.2 DLID 付与操作",
       "position": 19,
       "section_id": "DLID-mkcvqte59nvc"
+    },
+    {
+      "content_hash": "77f67a15d9e1ab37f4c19e5d843094f8872ae5114cf0a2a4543878d71690c9e8",
+      "heading": "受け入れ条件",
+      "position": 20,
+      "section_id": "DLID-7esw884a1c3p"
     },
     {
       "content_hash": "880c2fce7026d8e74231196f91729518c5c33cd514b453056862883a30583efa",
@@ -325,6 +349,12 @@
       "section_id": "DLID-h3jskvbkf79h"
     },
     {
+      "content_hash": "9c44c73116babe3b10def88c68963fd5e53b5dee96702c1b12a9f57304ef882e",
+      "heading": "FR-002 [文書 ID]の検証",
+      "position": 16,
+      "section_id": "DLID-edwjjf150svm"
+    },
+    {
       "content_hash": "ac6985b3990a803ca12ca0722ba8faba395a6f2975e10796521e57d0ea3ae770",
       "heading": "6.1.2 パターンの照合",
       "position": 4,
@@ -353,24 +383,6 @@
       "heading": "6.1.1 [ToC 識別キー]と[Index 対象指定]",
       "position": 3,
       "section_id": "DLID-pa6dtbgxa7hf"
-    },
-    {
-      "content_hash": "c0a89245198d52c8ae12c116af290a127d7e2e633e3791a1238bed3ab72f6db1",
-      "heading": "AC-013 [文書 ID]のシステム発行",
-      "position": 23,
-      "section_id": "DLID-dxz2fxfybpqc"
-    },
-    {
-      "content_hash": "c3826ed1db7f3fb6819461f4961e8f050a5e52d512c369cc20a21ca46121d818",
-      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
-      "position": 0,
-      "section_id": "DLID-rqcgktp23k3p"
-    },
-    {
-      "content_hash": "c6aad5a8fe783f1ee7afac3bc1383e94da1cf42ff04c88bf7d844ebd187eb5cb",
-      "heading": "受け入れ条件",
-      "position": 20,
-      "section_id": "DLID-7esw884a1c3p"
     },
     {
       "content_hash": "cf5307ccef85159f447dc37cb02b532884cd9a2a618438a2ebd5c9174e52b874",
@@ -410,24 +422,23 @@
     }
   ],
   "summary": [
-    "ToC identification key and index target specification: arguments, full desired-state semantics, pattern matching, fixed exclusions, symlinks",
-    "Independence of document IDs from ToC keys and departure from index targets",
-    "Document ID format (DLID- prefix plus 12-character Crockford Base32), immutability and non-semantic value",
-    "Document ID verification: missing ID handling, duplicate detection scope, original selection by the user",
-    "check-dlid behavior when targets could not be inspected",
-    "DLID resolution (FR-018): path lookup from recorded state with content hash attached",
-    "Document ID confirmation stage in ToC build: excluding documents without ID or with duplicate IDs",
-    "DLID assignment operation: explicit invocation, writes only DLIDs including section IDs, frontmatter creation rule",
-    "Acceptance criteria AC-005 to AC-031"
+    "ToC identification key and Index target specification, with the complete desired state model",
+    "Pattern matching, fixed exclusions, and symbolic link handling",
+    "Where DLIDs are written in Markdown: frontmatter doc_link_id and heading line ends",
+    "FR-017 receiving the key and target specification, including target files",
+    "FR-001 DLID issuance and the short and long formats",
+    "FR-002 validation: missing IDs, duplicates, and collision avoidance at issuance",
+    "FR-018 DLID resolution to current paths with content hashes",
+    "Document ID confirmation step and the DLID embedding operation",
+    "Acceptance conditions AC-005 to AC-054"
   ],
   "tasks": [
-    "Implementing DLID assignment and check-dlid",
-    "Implementing index target argument parsing and validation",
-    "Implementing DLID resolution",
-    "Handling duplicate document IDs after copying documents",
-    "Designing frontmatter doc_link_id writing",
-    "Writing tests for document ID acceptance criteria",
-    "Integrating with Forge target specifications"
+    "Implementing or changing DLID issuance and embedding",
+    "Implementing check-dlid and duplicate detection",
+    "Implementing resolve-dlid",
+    "Defining target specification arguments such as paths, dirs, exclude, and target-file",
+    "Changing DLID formats or issuance settings",
+    "Reviewing acceptance conditions for IDs"
   ],
   "title": "doc-link 要件定義書 — Index 対象と[文書 ID]"
 }

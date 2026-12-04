@@ -8,7 +8,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import dlid  # noqa: E402
-from markdown_reader import is_dlid, read_document  # noqa: E402
+from markdown_reader import (  # noqa: E402
+    CROCKFORD_ALPHABET,
+    DLID_FORMATS,
+    is_dlid,
+    read_document,
+)
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -16,31 +21,52 @@ ID_C = "DLID-pqrstvwxyz01"
 
 
 class IssueTest(unittest.TestCase):
-    def test_issued_passes_format_check(self):
-        for _ in range(100):
-            self.assertTrue(is_dlid(dlid.issue_dlid()))
+    def test_issued_passes_format_check_in_every_format(self):
+        for name in DLID_FORMATS:
+            for _ in range(100):
+                with self.subTest(format=name):
+                    self.assertTrue(is_dlid(dlid.issue_dlid(name)))
 
-    def test_ten_thousand_are_unique(self):
-        issued = {dlid.issue_dlid() for _ in range(10000)}
+    def test_default_format_is_short(self):
+        self.assertRegex(dlid.issue_dlid(), r"\Adl-[0-9a-hjkmnp-tv-z]{6}\Z")
+
+    def test_long_format(self):
+        self.assertRegex(dlid.issue_dlid("long"), r"\ADLID-[0-9a-hjkmnp-tv-z]{12}\Z")
+
+    def test_undefined_format_is_rejected(self):
+        for name in ("d~", "SHORT", "", "dl-"):
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError):
+                    dlid.issue_dlid(name)
+
+    def test_ten_thousand_are_unique_in_the_long_format(self):
+        issued = {dlid.issue_dlid("long") for _ in range(10000)}
         self.assertEqual(len(issued), 10000)
 
     def test_value_is_not_derived_from_document_attributes(self):
-        # 発行は文書の属性（本文・ファイル名・パス・タイトル・要約）を入力に持たず、値は乱数だけで決まる
-        self.assertEqual(inspect.signature(dlid.issue_dlid).parameters, {})
-        for number in (0, 1, (1 << dlid.DLID_BITS) - 1):
-            with self.subTest(number=number):
-                with mock.patch.object(dlid.secrets, "randbits", return_value=number):
-                    first = dlid.issue_dlid()
-                    second = dlid.issue_dlid()
-                self.assertEqual(first, second)
-                self.assertEqual(
-                    first,
-                    dlid.DLID_PREFIX
-                    + "".join(
-                        dlid.CROCKFORD_ALPHABET[(number >> (5 * i)) & 0x1F]
-                        for i in reversed(range(dlid.DLID_VALUE_LENGTH))
-                    ),
-                )
+        # 発行は文書の属性（本文・ファイル名・パス・タイトル・要約）を入力に持たない。入力は形式の名前だけで、
+        # 値は乱数だけで決まる
+        self.assertEqual(
+            list(inspect.signature(dlid.issue_dlid).parameters), ["dlid_format"]
+        )
+        for name, (prefix, length) in DLID_FORMATS.items():
+            for number in (0, 1, (1 << (dlid.BITS_PER_CHAR * length)) - 1):
+                with self.subTest(format=name, number=number):
+                    with mock.patch.object(
+                        dlid.secrets, "randbits", return_value=number
+                    ) as randbits:
+                        first = dlid.issue_dlid(name)
+                        second = dlid.issue_dlid(name)
+                    randbits.assert_called_with(dlid.BITS_PER_CHAR * length)
+                    self.assertEqual(first, second)
+                    self.assertEqual(
+                        first,
+                        prefix
+                        + "".join(
+                            CROCKFORD_ALPHABET[(number >> (5 * i)) & 0x1F]
+                            for i in reversed(range(length))
+                        ),
+                    )
 
 
 class RecognitionTest(unittest.TestCase):

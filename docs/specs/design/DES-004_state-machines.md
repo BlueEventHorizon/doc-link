@@ -130,14 +130,14 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | S-06 | 開始／一覧確定／完了待ち | S-04・S-05 以外の失敗、完了待ちの超過                                        | 失敗                  | 切り替えず、止まって、原因を返す                                                                          |
 | S-07 | 開始                     | [確定 ToC]が無い                                                             | 失敗                  | 初回の構築が必要と返す（[REQ-004][req-004]。同期しない）                                                  |
 
-[des-009]: DES-009_verification.md "06f401decc6f DLID-xmg0jcmep2h2"
-[des-008]: DES-008_content-rules.md "f28039845959 DLID-ywa6htx8vq09"
+[des-009]: DES-009_verification.md "3ed2e2eeffb6 DLID-xmg0jcmep2h2"
+[des-008]: DES-008_content-rules.md "ff3bb54fe30b DLID-ywa6htx8vq09"
 [req-004]: ../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期-dlid-d7rhtwt0669r "d758ec647e5d DLID-d7rhtwt0669r"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m "3e5b0619aa70 DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "6de27aa96e79 DLID-edwjjf150svm"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "594d2964b515 DLID-z0g4zx0wr0cn"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "72f09c754e09 DLID-mkcvqte59nvc"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
@@ -145,4 +145,4 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
 [des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn "62320b5e9c61 DLID-dgcb7xq6remn"
-[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72 "ff2404aedda3 DLID-2fn0zmfkgx72"
+[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72 "8a46404e2b3d DLID-2fn0zmfkgx72"

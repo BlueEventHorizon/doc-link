@@ -22,7 +22,7 @@ doc-link は次の 9 つの SKILL と 2 つのカスタム Agent で構成する
 | `check-toc`      | 検査 | なし                                              | なし                                                                           | [FR-016][req-005-fr-016]、[FR-011][req-003-fr-011]                                                                                                                                                                    |
 | `check-impact`   | 検査 | なし                                              | なし                                                                           | [FR-013][req-005-fr-013]〜[FR-015][req-005-fr-015]、[FR-016][req-005-fr-016]                                                                                                                                          |
 
-`index-docs` と `query-docs` は、入口で[検索基盤]（[doc-db]か[ToC]）を判定し、[doc-db]へ接続できないときは、利用者の許可を得てから起動する（[DES-011 §2][des-011-sec-2]）。検査・解決の SKILL は、[検索基盤]によらず変わらない（[DES-011 §9][des-011-sec-9]）。`config-backend` は、[強制スイッチ]の設定を読み書きする入口であり、[検索基盤]の判定には関わらない（[DES-011 §2][des-011-sec-2]）。
+`index-docs` と `query-docs` は、入口で[検索基盤]（[doc-db]か[ToC]）を判定し、[doc-db]へ接続できないときは、利用者の許可を得てから起動する（[DES-011 §2][des-011-sec-2]）。検査・解決の SKILL は、[検索基盤]によらず変わらない（[DES-011 §9][des-011-sec-9]）。`config-backend` は、[強制スイッチ]と新規に発行する[DLID]の形式の設定を読み書きする入口であり、[検索基盤]の判定には関わらない（[DES-011 §2][des-011-sec-2]）。
 
 検査の SKILL は検出して返し、管理状態を書き換える SKILL はない。`check-impact` も書き換えない（要件 [D-038][req-005-fr-015]、[DES-007 §3][des-007-sec-3]）。
 
@@ -63,7 +63,7 @@ doc-link は次の 9 つの SKILL と 2 つのカスタム Agent で構成する
 
 `config-backend`
 
-- `--backend` を渡されないときは、[強制スイッチ]の現在の設定（値と、設定ファイルの有無）を返す。`--backend` に `auto` か `toc` を渡されたときは、設定を書く。書くのは、設定ファイルだけである。設定ファイルの書式は、script だけが知る（要件: [REQ-006 の FR-029][req-006]／設計: [DES-011 §2][des-011-sec-2]）
+- `--backend` も `--dlid-format` も渡されないときは、現在の設定（[強制スイッチ]と発行形式の値と、設定ファイルの有無）を返す。`--backend` に `auto` か `toc`、`--dlid-format` に `short` か `long` を渡されたときは、渡された項目だけ設定を書く。書くのは、設定ファイルだけである。設定ファイルの書式は、script だけが知る（要件: [REQ-006 の FR-029][req-006]／設計: [DES-011 §2][des-011-sec-2]）
 - 設定を変えてよいかの確認は、呼ぶ側が行う。SKILL は、利用者に確認せず、渡された値をそのまま script へ渡す
 
 <a id="sec-1-2"></a>
@@ -524,9 +524,9 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-008-sec-4]: DES-008_content-rules.md#4-ai-生成フィールド-dlid-7et3ryybpbag "f67ca1c840f3 DLID-7et3ryybpbag"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約-dlid-p07g3hc4e4xd "68722dd07096 DLID-p07g3hc4e4xd"
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決-dlid-m0xegzfyhc3k "fb28459057a6 DLID-m0xegzfyhc3k"
-[des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作-dlid-kxx8fczbwref "ece4ef428c71 DLID-kxx8fczbwref"
-[des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe "e07d05aa8a87 DLID-cf1n0ndmf0fe"
-[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与-dlid-6b3d2nqzpw75 "2ff63793a51e DLID-6b3d2nqzpw75"
+[des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作-dlid-kxx8fczbwref "a8d46d70d69b DLID-kxx8fczbwref"
+[des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe "9ef31d39352e DLID-cf1n0ndmf0fe"
+[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与-dlid-6b3d2nqzpw75 "20c546bee151 DLID-6b3d2nqzpw75"
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定-dlid-ext9ze054hbx "e029f74cd706 DLID-ext9ze054hbx"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定-dlid-dfsegbf7p2q9 "07d50bf40a6a DLID-dfsegbf7p2q9"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位-dlid-hs82xgzwkpyz "4603909aaf60 DLID-hs82xgzwkpyz"
@@ -536,16 +536,16 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-006-sec-1]: DES-006_search.md#1-検索前の判定-dlid-ksmh21dbz9zv "0b1aa3827352 DLID-ksmh21dbz9zv"
 [des-007-sec-2]: DES-007_references-impact.md#2-逆参照と影響候補-dlid-9chw5bzdm8zm "d3a292622d95 DLID-9chw5bzdm8zm"
 [des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知-dlid-mjeyc85ak4w3 "c3fe2a03c6cb DLID-mjeyc85ak4w3"
-[req-006]: ../requirement/REQ-006_backend-switch.md "04627354b665 DLID-emxm9mx5a4d2"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "23abf8c577f2 DLID-1m0mz21ac6eg"
+[req-006]: ../requirement/REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "77ef3767f7be DLID-1m0mz21ac6eg"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"
-[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs-dlid-2g8yj5b314bg "5ebcfa18a760 DLID-2g8yj5b314bg"
+[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs-dlid-2g8yj5b314bg "cab4c09b6d11 DLID-2g8yj5b314bg"
 [des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill-dlid-fa8b68px7c38 "637b235dda18 DLID-fa8b68px7c38"
 [exchange-rules]: ../../rules/agent_data_exchange_rules.md "f284eb1a1a80 DLID-2g3cgnnry3bm"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd "80164ec0350a DLID-8ck587eq1qnd"
 [req-001-nfr-008]: ../requirement/REQ-001_overview.md#nfr-008-生成指示と検証基準の分離-dlid-fc5e4s6nctp9 "7c7778285762 DLID-fc5e4s6nctp9"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "594d2964b515 DLID-z0g4zx0wr0cn"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "6de27aa96e79 DLID-edwjjf150svm"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
 [req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-dlid-3wc02prwb6x7 "0292868ab4b5 DLID-3wc02prwb6x7"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
 [req-003-fr-003]: ../requirement/REQ-003_toc.md#fr-003-文書の移動改名の認識-dlid-grzqdx81bakh "5e0072a4ce7a DLID-grzqdx81bakh"

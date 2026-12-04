@@ -12,6 +12,8 @@ from markdown_reader import is_dlid, read_document, read_frontmatter, split_line
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
 ID_C = "DLID-pqrstvwxyz01"
+SHORT_A = "dl-7k3m2x"
+SHORT_B = "dl-0123ab"
 
 
 def frontmatter_of(text):
@@ -63,6 +65,71 @@ class DlidFindAndStripTest(unittest.TestCase):
             self.assertTrue(is_dlid(value))
             self.assertEqual(markdown_reader.find_dlid_at_end(value), value)
             self.assertEqual(markdown_reader.strip_dlids(value), "")
+
+
+class ShortFormatTest(unittest.TestCase):
+    """短縮形式（`dl-` + 6 文字）と長い形式を、どちらも認識する（REQ-002 FR-001・D-075・D-078）。"""
+
+    def test_both_formats_are_recognized(self):
+        for value in (SHORT_A, SHORT_B, ID_A):
+            with self.subTest(value=value):
+                self.assertTrue(is_dlid(value))
+
+    def test_unrecognized_short_values(self):
+        for value in (
+            "dl-7K3M2X",  # 大文字
+            "DL-7k3m2x",  # プレフィックスの大文字
+            "dl-7k3m2",  # 短い
+            "dl-7k3m2xa",  # 長い
+            "dl-7k3m2i",  # 文字集合の外（i）
+            "dl-7k3m2l",  # 文字集合の外（l）
+            "dl-7k3m2o",  # 文字集合の外（o）
+            "dl-7k3m2u",  # 文字集合の外（u）
+            "dl-7k3m2x ",
+            "d~7k3m2x",
+            "dl_7k3m2x",
+        ):
+            with self.subTest(value=value):
+                self.assertFalse(is_dlid(value))
+
+    def test_value_length_of_each_format_is_not_interchangeable(self):
+        self.assertFalse(is_dlid("DLID-7k3m2x"))
+        self.assertFalse(is_dlid("dl-0123456789ab"))
+
+    def test_find_at_end_takes_the_last_word_only(self):
+        self.assertEqual(markdown_reader.find_dlid_at_end(f"見出し {SHORT_A}"), SHORT_A)
+        self.assertEqual(
+            markdown_reader.find_dlid_at_end(f"見出し {SHORT_A}  \t"), SHORT_A
+        )
+        for text in (
+            f"{SHORT_A} の見出し",
+            f"見出しdl-7k3m2x",  # 語の途中
+            "見出し xdl-7k3m2x",
+            "見出し dl-7k3m2xx",
+            "見出し dl-7k3m2X",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(markdown_reader.find_dlid_at_end(text))
+
+    def test_strip_removes_only_whole_words(self):
+        self.assertEqual(
+            markdown_reader.strip_dlids(f"a {SHORT_A} b {ID_A} c"), "a  b  c"
+        )
+        for text in ("adl-7k3m2x", "dl-7k3m2xa", "dl-7k3m2x9", "x-dl-7k3m2xz"):
+            with self.subTest(text=text):
+                self.assertEqual(markdown_reader.strip_dlids(text), text)
+
+    def test_strip_keeps_a_value_inside_a_longer_dlid_untouched(self):
+        # 長い形式の中に短縮形式の語は現れない（先頭が `DLID-` であり `dl-` を含まない）
+        self.assertEqual(markdown_reader.strip_dlids(ID_A), "")
+
+    def test_mixed_formats_in_one_document(self):
+        document = read_document(
+            f"---\ndoc_link_id: {SHORT_A}\n---\n# T {ID_A}\n\n## U {SHORT_B}\n"
+        )
+        self.assertEqual(document.frontmatter.doc_link_id, SHORT_A)
+        self.assertEqual([h.section_id for h in document.headings], [ID_A, SHORT_B])
+        self.assertEqual([h.text_without_id for h in document.headings], ["T", "U"])
 
 
 class FrontmatterTest(unittest.TestCase):

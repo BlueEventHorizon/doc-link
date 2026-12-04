@@ -194,5 +194,86 @@ class SaveTest(unittest.TestCase):
         self.assertEqual(list((self.root / ".doc-link" / "tocs").iterdir()), [])
 
 
+class DlidFormatTest(unittest.TestCase):
+    """新規に発行する DLID の形式（`dlid_format`）の読み書き（D-077）。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def put(self, data: bytes):
+        path = backend_config.config_path(self.root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def stored(self):
+        return json.loads(backend_config.config_path(self.root).read_text("utf-8"))
+
+    def test_the_default_is_short_without_a_file_or_a_key(self):
+        self.assertEqual(backend_config.load(self.root).dlid_format, "short")
+        self.put(b"{}")
+        self.assertEqual(backend_config.load(self.root).dlid_format, "short")
+        self.put(b'{"backend": "toc"}')
+        self.assertEqual(backend_config.load(self.root).dlid_format, "short")
+
+    def test_short_and_long_are_accepted(self):
+        for value in ("short", "long"):
+            with self.subTest(value=value):
+                self.put(f'{{"dlid_format": "{value}"}}'.encode())
+                config = backend_config.load(self.root)
+                self.assertEqual((config.dlid_format, config.backend), (value, "auto"))
+
+    def test_invalid_values_are_rejected(self):
+        for raw in ('"d~"', '"SHORT"', '"DLID"', "true", "1", "null", '""'):
+            with self.subTest(raw=raw):
+                self.put(f'{{"dlid_format": {raw}}}'.encode())
+                with self.assertRaises(backend_config.BackendConfigError) as raised:
+                    backend_config.load(self.root)
+                self.assertIn("dlid_format", raised.exception.errors[0])
+
+    def test_saving_one_key_keeps_the_other(self):
+        self.put(b'{"backend": "toc"}')
+        result = backend_config.save(self.root, dlid_format="long")
+        self.assertTrue(result.changed)
+        self.assertEqual(
+            (result.previous_dlid_format, result.dlid_format), ("short", "long")
+        )
+        self.assertEqual(self.stored(), {"backend": "toc", "dlid_format": "long"})
+        backend_config.save(self.root, backend="auto")
+        self.assertEqual(self.stored(), {"backend": "auto", "dlid_format": "long"})
+
+    def test_saving_the_default_without_a_file_does_not_create_one(self):
+        result = backend_config.save(self.root, dlid_format="short")
+        self.assertFalse(result.changed)
+        self.assertFalse(backend_config.config_path(self.root).exists())
+
+    def test_the_same_value_does_not_rewrite_the_file(self):
+        self.put(b'{"dlid_format":"long"}')
+        before = backend_config.config_path(self.root).read_bytes()
+        result = backend_config.save(self.root, dlid_format="long")
+        self.assertFalse(result.changed)
+        self.assertEqual(backend_config.config_path(self.root).read_bytes(), before)
+
+    def test_both_keys_can_be_written_at_once(self):
+        result = backend_config.save(self.root, "toc", "long")
+        self.assertTrue(result.changed)
+        self.assertEqual(self.stored(), {"backend": "toc", "dlid_format": "long"})
+
+    def test_invalid_arguments_write_nothing(self):
+        for kwargs in ({}, {"dlid_format": "d~"}, {"backend": "toc", "dlid_format": 1}):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    backend_config.save(self.root, **kwargs)
+                self.assertFalse(backend_config.config_path(self.root).exists())
+
+    def test_an_unacceptable_file_is_never_overwritten_by_a_format_change(self):
+        self.put(b'{"dlid_format": "d~"}')
+        before = backend_config.config_path(self.root).read_bytes()
+        with self.assertRaises(backend_config.BackendConfigError):
+            backend_config.save(self.root, dlid_format="long")
+        self.assertEqual(backend_config.config_path(self.root).read_bytes(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

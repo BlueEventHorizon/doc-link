@@ -65,6 +65,6 @@ doc_link_id: DLID-h96208rqr773
 [検索基盤]が[ToC]のとき、タスクに書かれた語（英数字の語、カタカナの語、漢字の語、引用符で囲まれた語句、本文にそのまま書かれている、ひらがなでつながった語句）が、[ToC]に所属するすべての文書の本文と照合され、その結果（本文にあった語と、その語がある箇所、本文に無かった語）が、関連の判断の材料として使われること。語が本文に無い文書が、検索の対象から外されないこと。[文書情報]に現れず、1 つの文書の本文にだけある語でタスクを書いたとき、その文書が、関連する文書として返ること。引用符で囲まれた語句が本文に無い文書が、関連する（`yes`）として返らないこと。本文を読めない文書があっても、検索が止まらないこと。
 
 [req-002-fr-017]: REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-dlid-3wc02prwb6x7 "0292868ab4b5 DLID-3wc02prwb6x7"
-[req-006]: REQ-006_backend-switch.md "04627354b665 DLID-emxm9mx5a4d2"
+[req-006]: REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
 [req-003-fr-004]: REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "0cbc9091ee0f DLID-jhkngqtfdnhn"

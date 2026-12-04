@@ -1,24 +1,24 @@
 {
-  "applied_hash": "fd6b9a06246b351736d6b966b758aebfd7f5c60d1b085802e157a26a10f47d72",
-  "content_hash": "fd6b9a06246b351736d6b966b758aebfd7f5c60d1b085802e157a26a10f47d72",
+  "applied_hash": "37e69f33e02108a1b24ba63c469886f41ed7bd9ae46fd4235f11e292cd031a9b",
+  "content_hash": "37e69f33e02108a1b24ba63c469886f41ed7bd9ae46fd4235f11e292cd031a9b",
   "doc_link_id": "DLID-nnbgpzkkm5vq",
   "keywords": [
     "document search",
-    "query-docs",
-    "search AI",
-    "relevance yes maybe",
+    "pre-search inspection",
     "confirmed ToC",
-    "pre-search check",
-    "task term matching",
+    "search AI",
+    "relevance yes maybe no",
+    "word matching",
     "resolve-dlid",
-    "worker assignment",
-    "target file"
+    "DLID resolution",
+    "rebuild confirmation",
+    "empty task"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-006_search.md",
-  "purpose": "Design of document search: pre-search checks on the confirmed ToC, the search result contract, semantic relevance judgment by search AI workers, deterministic task-term matching against bodies, and DLID resolution.",
+  "purpose": "Design of document search: pre-search staleness checks, the semantic search result contract using per-document AI judgments, and DLID resolution against recorded paths.",
   "references": [
     {
       "check": {
@@ -41,7 +41,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "document",
-      "position": 4,
+      "position": 5,
       "recorded_content_hash": "0e907cd201fe",
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
@@ -55,7 +55,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 3,
+      "position": 4,
       "recorded_content_hash": "7779d9f40e0f",
       "recorded_path": "DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe",
       "source_section_id": null,
@@ -70,6 +70,20 @@
       },
       "kind": "section",
       "position": 1,
+      "recorded_content_hash": "77ef3767f7be",
+      "recorded_path": "DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dwtbdwda6d0e",
+      "target_section_id": "DLID-1m0mz21ac6eg"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-011_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 2,
       "recorded_content_hash": "8930eb6263ee",
       "recorded_path": "DES-011_backend-switch.md#71-検索前検査-dlid-h87td10ebpf7",
       "source_section_id": null,
@@ -83,7 +97,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 2,
+      "position": 3,
       "recorded_content_hash": "6d3fc3fcf257",
       "recorded_path": "DES-011_backend-switch.md#74-検索結果の契約-dlid-tg62wwpqbmsy",
       "source_section_id": null,
@@ -97,7 +111,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 10,
+      "position": 11,
       "recorded_content_hash": "96d41fc90490",
       "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz",
       "source_section_id": null,
@@ -111,7 +125,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 5,
+      "position": 6,
       "recorded_content_hash": "cf5307ccef85",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv",
       "source_section_id": null,
@@ -125,7 +139,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 6,
+      "position": 7,
       "recorded_content_hash": "b6c21c9348ef",
       "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3",
       "source_section_id": null,
@@ -139,7 +153,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 11,
+      "position": 12,
       "recorded_content_hash": "4b38b784fc3e",
       "recorded_path": "../requirement/REQ-003_toc.md#75-tocのメタデータ-dlid-ef9szvy6w2cj",
       "source_section_id": null,
@@ -153,7 +167,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 7,
+      "position": 8,
       "recorded_content_hash": "f55cd670bc00",
       "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb",
       "source_section_id": null,
@@ -167,7 +181,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 8,
+      "position": 9,
       "recorded_content_hash": "29ee4390fc79",
       "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3",
       "source_section_id": null,
@@ -181,12 +195,12 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 12,
-      "recorded_content_hash": "3c284012cbae",
-      "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
+      "position": 10,
+      "recorded_content_hash": "2351b357da12",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-jhkngqtfdnhn"
+      "target_section_id": "DLID-zacf5tmy6x4x"
     },
     {
       "check": {
@@ -195,21 +209,15 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 9,
-      "recorded_content_hash": "2351b357da12",
-      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x",
+      "position": 13,
+      "recorded_content_hash": "3c284012cbae",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-zacf5tmy6x4x"
+      "target_section_id": "DLID-jhkngqtfdnhn"
     }
   ],
   "sections": [
-    {
-      "content_hash": "0b1aa38273527761624d1d75de9d7227ffd617cd1107999a017df5a54e171293",
-      "heading": "1. 検索前の判定",
-      "position": 1,
-      "section_id": "DLID-ksmh21dbz9zv"
-    },
     {
       "content_hash": "68722dd07096afe0df3145124364aa12f62bbebca29bd86b65252aae44eef993",
       "heading": "2. 検索結果の契約",
@@ -217,7 +225,13 @@
       "section_id": "DLID-p07g3hc4e4xd"
     },
     {
-      "content_hash": "6e2f9d444dc6fc302bddd5911042f79618eeb75f1112e2ea2e8e72a34e790347",
+      "content_hash": "6deb13422765d75938b511e41e529872056a13fe7bcbc13e6082fef14469142e",
+      "heading": "1. 検索前の判定",
+      "position": 1,
+      "section_id": "DLID-ksmh21dbz9zv"
+    },
+    {
+      "content_hash": "9f714fbe8ed9751be79e345d4ee245c052cea86253b4ce12262e5b5c91e797e3",
       "heading": "DES-006 文書検索設計",
       "position": 0,
       "section_id": "DLID-wwna81gbj3jz"
@@ -230,25 +244,25 @@
     }
   ],
   "summary": [
-    "Pre-search判定: compares the confirmed ToC against the current target listing and distinguishes rebuild-not-needed, rebuild-needed, and undeterminable",
-    "Rebuild confirmation flow with scale counts, detail files, and a target-specification file passed via --target-file",
-    "Search result contract: candidates with document ID, path, relevance (yes/maybe), reason, section, ToC key, version, freshness",
-    "Search AI workers read every document one by one and judge relevance; recall is prioritized, no scores or ranks",
-    "Script partitions documents among up to 10 workers and fixes assignments; workers never see IDs or paths",
-    "Content shown to workers: document info and section headings, with duplicate headings disambiguated",
-    "Deterministic task-term extraction by character class and matching against document bodies, with rules for how workers use the matches",
-    "Answer validation: JSON form, heading resolution by normalized exact or unique prefix match, no overwriting, failure if any answer is missing",
-    "Result ordering by worker assignment, not relevance; maybe is never promoted to yes",
-    "resolve-dlid: resolves document and section DLIDs from recorded paths and checks against file contents, returning hashes"
+    "Pre-search checks: reject empty tasks before backend judgment, require an initial build if no confirmed ToC exists, compare current listing against the confirmed version",
+    "Three inspection outcomes (no rebuild, rebuild needed, undeterminable); undeterminable stops the search as a fault",
+    "Rebuild-needed handling: automatic update for doc-db, two-choice confirmation for ToC with rebuild scale counts, detail file, and target file",
+    "Search result candidate fields: document ID, recorded path, relevance, reason, section, ToC key, version and freshness",
+    "Script splits the fixed ToC into search AI assignments; AI reads each document one by one and answers yes, maybe or no",
+    "What is shown to the search AI: document info and section headings, no IDs or paths, plus deterministic task-word matching against document bodies",
+    "Word extraction and matching rules by character type, with usage rules for the search AI",
+    "Answer validation: JSON shape, heading resolution within the document, no silent substitution, saved answers never overwritten; search fails if any document lacks an answer",
+    "Result ordering follows assignment order, not relevance; maybe is never read as yes",
+    "resolve-dlid: resolves document and section DLIDs from recorded state and the recorded path file, returning resolved, not at recorded path, or no record"
   ],
   "tasks": [
-    "Designing or changing document search behavior",
-    "Implementing the query-docs script and search preparation",
-    "Writing or revising the query-worker search AI agent",
-    "Implementing task-term matching against document bodies",
-    "Implementing resolve-dlid",
-    "Reviewing search result contract and freshness handling",
-    "Designing rebuild confirmation before search"
+    "Implementing or modifying the search command and pre-search inspection",
+    "Implementing the search AI agent and its per-document answer validation",
+    "Implementing task-word extraction and body matching for search",
+    "Implementing the resolve-dlid command",
+    "Reviewing search design against requirements",
+    "Writing tests for search and DLID resolution",
+    "Designing the rebuild confirmation flow for stale ToC"
   ],
   "title": "DES-006 文書検索設計"
 }

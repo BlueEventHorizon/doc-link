@@ -53,6 +53,6 @@ ToC を使う検索で、script が、検索のタスクの語を、対象のす
 - 検索 AI は本文を読まず、文書情報と照合の結果だけを見る。探している主体の語（例: query-worker）を本文に持たない要件定義書は、探している振る舞いを規定している文書であっても、`maybe` で返ることがある（返ってはいる）。測定では、検索「query-worker に見せる内容を決めている仕様」で、[REQ-004][req-004] は、測った 15 回のすべてで返り、`yes` は 4 回、`maybe` は 11 回だった。`maybe` の関連理由は、「query-worker の語は本文に無く、見せる内容を直接決める文書かは不明」という内容だった。検索 AI が本文を読む案は採っていない。script が本文そのものを見せる内容に入れる方式は、検討しておらず、確かめていない（[検索の品質の測定記録][search-quality-record] §3.15・§3.16）
 
 [req-004]: ../../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
-[des-006]: ../../design/DES-006_search.md "fd6b9a06246b DLID-nnbgpzkkm5vq"
+[des-006]: ../../design/DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
 [search-quality-record]: ../../../reference/search_quality/search_quality_record.md
 [doc-link-implementation-rules]: ../../../rules/doc-link_implementation_rules.md "de3932695d2c DLID-tq1tc0r4nnpn"

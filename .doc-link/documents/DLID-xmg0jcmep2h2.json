@@ -3,22 +3,22 @@
   "content_hash": "1927693a067edc32a24001d250a629a375f3c509ecbbeac2b6f0dc87a88065bc",
   "doc_link_id": "DLID-xmg0jcmep2h2",
   "keywords": [
-    "verification",
-    "test norms",
-    "state transitions",
+    "テストの規範",
+    "遷移表",
     "check-impact",
     "check-links",
-    "requirement mapping",
-    "acceptance criteria",
-    "scenarios",
-    "detail file",
-    "DLID"
+    "明細ファイル",
+    "要件対応",
+    "受け入れ検証",
+    "横断シナリオ",
+    "確定 ToC",
+    "検索前検査"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-009_verification.md",
-  "purpose": "Defines test norms for state transitions, check-impact, check-links and inspections, maps requirements to designs and verification points, and lists cross-cutting scenarios.",
+  "purpose": "テストの規範、要件から設計・受け入れ検証への対応表、および横断シナリオを定め、設計を検証する観点を示す設計書。",
   "references": [
     {
       "check": {
@@ -84,7 +84,7 @@
       },
       "kind": "document",
       "position": 4,
-      "recorded_content_hash": "fd6b9a06246b",
+      "recorded_content_hash": "37e69f33e021",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
@@ -112,7 +112,7 @@
       },
       "kind": "document",
       "position": 2,
-      "recorded_content_hash": "fae6a3a53624",
+      "recorded_content_hash": "691560b0e3c2",
       "recorded_path": "DES-008_content-rules.md",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
@@ -580,23 +580,23 @@
     }
   ],
   "summary": [
-    "Test norms: the DES-004 transition table is the only allowed transition list, with rejection tests",
-    "check-impact tests: read-only, hash comparison against title records, repeated notification until rewritten",
-    "check-links tests: DLID-bearing titles, record-word form, moved-target path mismatch and duplicates",
-    "Inspection tests: counts-only stdout, detail file always written, error on write failure",
-    "Deterministic non-state processing gets separate unit tests",
-    "Requirement-to-design-to-verification mapping table (FR, NFR)",
-    "Cross-cutting scenarios: first build, move, content change, failure, multiple keys",
-    "Scenarios for out-of-scope references and later-written section references"
+    "状態を持つ処理は DES-004 の遷移表を唯一の許可遷移一覧としてテストする",
+    "参照先の不在は候補確定ガードを不成立にしないことを試す",
+    "check-impact が試す観点を列挙する",
+    "check-links が試す観点を列挙する",
+    "検査と検索前検査の標準出力が件数までで、全件が明細ファイルにあることを試す",
+    "状態遷移でない決定論的処理は別に単体テストを持つ",
+    "要件ごとに主設計と主な検証観点を対応づける表を持つ",
+    "初回・移動・内容変更・失敗・複数キー・範囲外参照・後からの参照の横断シナリオを定める"
   ],
   "tasks": [
-    "Writing tests for state transitions",
-    "Verifying check-impact behavior",
-    "Verifying check-links behavior",
-    "Checking requirement coverage by design",
-    "Designing acceptance verification",
-    "Reviewing design against requirements",
-    "Planning end-to-end scenario tests"
+    "テストの設計・作成",
+    "check-impact のテスト作成",
+    "check-links のテスト作成",
+    "要件と設計の対応の確認",
+    "受け入れ検証の計画",
+    "状態遷移のテスト作成",
+    "横断シナリオの確認"
   ],
   "title": "DES-009 要件対応と設計検証"
 }

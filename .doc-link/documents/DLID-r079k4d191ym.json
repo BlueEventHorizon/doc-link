@@ -3,22 +3,21 @@
   "content_hash": "73f3b09e6fbfdf1df290df2b886d2a1b1aa568bed4e92473e820053ac002b050",
   "doc_link_id": "DLID-r079k4d191ym",
   "keywords": [
-    "custom Agent",
-    "SKILL",
-    "launch route",
-    "fork SKILL",
-    "subagent_type",
-    "defense in depth",
+    "カスタム Agent",
+    "継承型 SKILL",
+    "fork 型 SKILL",
+    "起動経路",
+    "多重防御",
     "allowlist",
     "ScheduleWakeup",
-    "Bash subprocess",
-    "self-invocation"
+    "subagent_type",
+    "Bash subprocess"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/rules/plugin_claude_code_authoring_guide.md",
-  "purpose": "Convention for composing plugins from SKILLs and custom Agents: naming, launch routes, selection order, defense layers, skill invocation, and waiting for Agent completion, independent of any project.",
+  "purpose": "SKILL とカスタム Agent を組み合わせてプラグインを組むときの、特定のプロジェクトに依らない規約を示す。",
   "references": [
     {
       "check": {
@@ -92,23 +91,22 @@
     }
   ],
   "summary": [
-    "Naming rules: use short route names, never bare \"subagent\", valid subagent_type values only",
-    "Launch routes: isolated-context work goes to custom Agents; fork-type SKILLs are avoided by default",
-    "Selection order: Bash subprocess, general-purpose Agent, custom Agent, then inherited SKILL",
-    "Inherited SKILL rule: do not paste parent context into $ARGUMENTS or Agent prompts",
-    "Custom Agent requirements: frontmatter fields, negative-form prohibitions, write restrictions, allowlist",
-    "Defense in depth table: Agent boundary, role constraint, allowlist, physical deny",
-    "Invoking other skills via the Skill tool; no self-invocation to avoid infinite loops",
-    "Do not wait for Agent completion with ScheduleWakeup; end the turn and await notification"
+    "起動経路は短縮名称で書き、「subagent」を単独で使わず、subagent_type には組み込み Agent 名か定義済みのカスタム Agent 名だけを書く",
+    "隔離 context が要る処理はカスタム Agent にし、fork 型 SKILL は既定で避ける",
+    "起動経路は上から順に判定する。Bash subprocess、汎用 Agent、カスタム Agent、継承型 SKILL の順",
+    "継承型 SKILL の $ARGUMENTS には親 context を貼らず、最小限のパラメータだけにする",
+    "カスタム Agent は frontmatter に name / description / tools / model を書き、禁止事項を否定形で書く",
+    "書き込む Agent には、対象の限定・無関係な refactor の禁止・修正後の構文検証を課す",
+    "多重防御は Agent 境界・Role 制約・allowlist・物理 deny の 4 層で示される",
+    "別スキルの呼び出しは Skill ツールで起動させ、自身を Skill ツールで呼ばない",
+    "Agent の完了を ScheduleWakeup で待たず、ターンを終えて完了通知を待つ"
   ],
   "tasks": [
-    "Writing a custom Agent definition",
-    "Writing or reviewing a SKILL.md that launches Agents",
-    "Choosing a launch route for delegated processing",
-    "Designing a plugin composed of SKILLs and Agents",
-    "Writing an Agent prompt or SKILL arguments",
-    "Defining write boundaries and allowlists for Agents",
-    "Waiting for background Agent completion"
+    "カスタム Agent の定義の作成・レビュー",
+    "SKILL の起動経路の選択",
+    "継承型 SKILL の作成",
+    "別スキルの呼び出しの記述",
+    "Agent の完了待ちの実装"
   ],
   "title": "Claude Code 作成ガイド（SKILL / カスタム Agent）"
 }

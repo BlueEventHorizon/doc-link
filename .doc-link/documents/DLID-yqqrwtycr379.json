@@ -3,21 +3,22 @@
   "content_hash": "70e4aa9721b5ec299f6ebf7360310abab2989b0ea60c94f7224449b7ffd3f094",
   "doc_link_id": "DLID-yqqrwtycr379",
   "keywords": [
-    "data model",
-    "document info",
-    "confirmed ToC",
-    "ToC key",
-    "content hash",
-    "section entry",
-    "reference description",
-    "cardinality",
-    "freshness"
+    "論理データモデル",
+    "文書情報",
+    "確定 ToC",
+    "内容ハッシュ",
+    "反映済みハッシュ",
+    "参照記述",
+    "参照検査結果",
+    "セクションエントリ",
+    "多重度",
+    "AI 生成フィールド"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-003_data-model.md",
-  "purpose": "Defines the logical data model: information entities, identifiers, relations, versions and sources of truth for document info and confirmed ToC, without fixing a physical schema.",
+  "purpose": "doc-link の論理データモデルを定める。情報の同一性、関係、版、一次情報源、多重度、値の意味と鮮度を定義し、物理スキーマは指定しない。",
   "references": [
     {
       "check": {
@@ -185,22 +186,24 @@
     }
   ],
   "summary": [
-    "Model boundary: identity, relations, versions and primary sources; no physical schema or notification state",
-    "Table of logical entities: document identity, index target spec, observation, document info, reference description, section entry, confirmed ToC, build run",
-    "Document info is stored once per document ID and shared by all ToC keys, never copied per key",
-    "AI-generated fields may be ungenerated when the search backend is doc-db",
-    "Cardinality: one key has many documents, one document belongs to many keys, at most one confirmed ToC per key",
-    "Section identity relies on a DLID at the end of the heading line",
-    "Value semantics and freshness: document ID versus content hash, reference check results valid only at check time",
-    "Documents leaving the index target are removed from the confirmed ToC without searching outside scope",
-    "No unresolved relations remain"
+    "モデルの境界：情報の同一性・関係・版・一次情報源を定義し、通知の状態は持たない",
+    "情報と識別子の表：文書同一性、Index 対象指定、文書情報、参照記述、参照検査結果、セクションエントリ、確定 ToC、構築実行など",
+    "文書情報は doc_link_id ごとに一か所へ保存し、キー別に複写しない",
+    "内容ハッシュは要約を生成した時点の値、反映済みハッシュは構築が確定した時点の値",
+    "AI 生成フィールドは検索基盤が doc-db のとき作らず、未生成の状態を持つ",
+    "多重度と範囲：一つのキーは複数の文書 ID を持ち、一つの文書 ID は複数キーに所属でき、確定 ToC は高々一つ",
+    "セクションは見出しの行の末尾のセクション ID で識別し、DLID を持たないセクションは安定した識別を持たない",
+    "値の意味と鮮度：文書 ID と内容ハッシュの違い、参照検査結果の一致は検査範囲と時点に限る",
+    "Index 対象から離脱した文書は確定 ToC から除く",
+    "未決の関係はない"
   ],
   "tasks": [
-    "Designing or changing the logical data model",
-    "Implementing document info and confirmed ToC storage",
-    "Implementing section entries and section change detection",
-    "Reviewing consistency of document info across ToC keys",
-    "Designing reference records and reverse references"
+    "論理データモデルの確認",
+    "文書情報や確定 ToC の保存内容の設計・実装",
+    "内容ハッシュ・反映済みハッシュの扱いの確認",
+    "参照記述・参照検査結果の設計",
+    "複数キーにまたがる文書の見え方の確認",
+    "セクション参照の識別方式の確認"
   ],
   "title": "DES-003 論理データモデル"
 }

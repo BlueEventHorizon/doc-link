@@ -4,21 +4,21 @@
   "doc_link_id": "DLID-55jqxg7r9qr1",
   "keywords": [
     "uv",
+    "uv run",
     "PEP 723",
     "pyproject.toml",
+    "依存管理",
+    "ロックファイル",
+    "uv.lock",
     "exclude-newer",
-    "lockfile",
-    "uv run --locked",
     "requires-python",
-    "dependencies",
-    "uv add",
-    "supply chain"
+    "版番号"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/rules/plugin_uv_usage_rules.md",
-  "purpose": "Rules for running Python scripts and managing dependencies with uv, so version numbers are chosen and written by uv rather than by hand, including locking, updating, and delayed adoption.",
+  "purpose": "Python script の実行と依存の管理を uv で行うときのルール。版番号の選定と記入を uv に任せ、人と AI が版番号を手で書かずに済むようにする。",
   "references": [
     {
       "check": {
@@ -92,22 +92,24 @@
     }
   ],
   "summary": [
-    "Applicability: applies when project instructions require uv; distribution and stdlib-only cases",
-    "Where to declare dependencies: PEP 723 inline metadata versus project pyproject.toml",
-    "Execution: run scripts with uv run and declare Python and dependencies in metadata",
-    "Adding and removing dependencies with uv add/remove --script, never hand-writing versions",
-    "Locking with uv lock --script and verifying with uv run --locked",
-    "Updating dependencies with uv tree --outdated and uv lock --upgrade",
-    "Excluding versions newer than 3 days via exclude-newer, with per-package exceptions",
-    "Python version: requires-python lower bound follows latest stable release"
+    "適用範囲: プロジェクトの指示が uv の利用を定めているときに適用し、配布 script への適用は利用者環境への要求として判断する",
+    "依存の宣言の置き場: 単独・配布 script は PEP 723 インラインメタデータ、複数 script のまとまりは pyproject.toml",
+    "実行: Python script は uv run で実行し、システムの python3 で直接実行しない",
+    "依存の追加と削除: uv add --script --bounds lower と uv remove --script を使い、版番号を手で書かない",
+    "ロック: uv lock --script で版を固定し、ロックファイルを commit し、uv run --locked で食い違いを検出する",
+    "更新: uv tree --script --outdated で確かめ、uv lock --upgrade で更新し、ロックファイルの差分を読む",
+    "公開直後の版を取り込まない: exclude-newer = \"3 days\" を宣言し、急ぐ修正は exclude-newer-package で例外にする",
+    "Python の版: requires-python の下限を最新の安定版に合わせ、uv python list で確かめる"
   ],
   "tasks": [
-    "Writing or running a Python script with dependencies",
-    "Adding or removing a dependency",
-    "Locking or updating dependencies",
-    "Choosing PEP 723 versus pyproject.toml",
-    "Setting requires-python",
-    "Handling supply chain risk for new package versions"
+    "Python script を uv run で実行する作業",
+    "script に PEP 723 インラインメタデータで依存を宣言する作業",
+    "依存パッケージを追加・削除する作業",
+    "ロックファイルを作成・更新する作業",
+    "古くなった依存を確認して更新する作業",
+    "exclude-newer の設定を決める作業",
+    "requires-python の版を選ぶ作業",
+    "pyproject.toml と PEP 723 のどちらで宣言するか判断する作業"
   ],
   "title": "uv 利用ルール"
 }

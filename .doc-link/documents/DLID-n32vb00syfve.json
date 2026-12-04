@@ -4,21 +4,20 @@
   "doc_link_id": "DLID-n32vb00syfve",
   "keywords": [
     "Claude Code",
-    "launch route",
-    "context fork",
+    "起動経路",
+    "fork 型 SKILL",
+    "カスタム Agent",
     "subagent_type",
-    "custom Agent",
-    "background Agent",
-    "AskUserQuestion",
+    "context: fork",
+    "出典",
     "ScheduleWakeup",
-    "official issue",
-    "source citation"
+    "background"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/rules/plugin_claude_code_reference.md",
-  "purpose": "Reference of Claude Code facts and vocabulary relied on when composing plugins from SKILLs and Agents: launch routes, fork bugs, subagent_type values, and Agent launch observations, with sources.",
+  "purpose": "SKILL と Agent を組み合わせてプラグインを組むときに依拠する、Claude Code の仕組みの事実と、この文書群が定める語彙を集める。出典の記し方も定める。",
   "references": [
     {
       "check": {
@@ -74,22 +73,21 @@
     }
   ],
   "summary": [
-    "How to cite sources: date, version, official docs, observation, or official issue",
-    "Five launch routes with short names: inherited SKILL, fork SKILL, general-purpose Agent, custom Agent, Bash subprocess",
-    "Comparison table of route invocation, procedure source, parent context, and output",
-    "Known context: fork bugs table with issue numbers and Anthropic responses",
-    "Valid subagent_type values: built-in Agent names and plugin-namespaced custom Agents",
-    "Observation: Agent tool in interactive sessions always runs in background",
-    "Observation: AskUserQuestion is unavailable in background subagents",
-    "ScheduleWakeup is for /loop dynamic mode only; harness notifies background completion"
+    "出典の記し方（調査日・版・出典、公式・観測・公式 Issue の区別）",
+    "起動経路 5 種と短縮名称（継承型 SKILL・fork 型 SKILL・汎用 Agent・カスタム Agent・Bash subprocess）",
+    "各起動経路の手順書・親 context・出力の違い",
+    "`context: fork` の不具合の公式 Issue 一覧と Anthropic の対応",
+    "`subagent_type` の値域（組み込み Agent 名とカスタム Agent 名）",
+    "プラグインの Agent の `<plugin>:<name>` 名前空間",
+    "Agent の起動に関する観測（background 動作、AskUserQuestion の不在）",
+    "`ScheduleWakeup` は `/loop` 動的モード専用であること"
   ],
   "tasks": [
-    "Choosing between SKILL and Agent launch routes",
-    "Deciding whether to adopt fork-type SKILLs",
-    "Setting subagent_type in an Agent call",
-    "Writing source citations for Claude Code behavior",
-    "Designing background Agent workflows",
-    "Reviewing plugin docs for correct terminology"
+    "SKILL と Agent を組み合わせたプラグインの設計",
+    "Agent ツールの `subagent_type` の指定",
+    "fork 型 SKILL の採否の判断",
+    "Claude Code の挙動を文書に記録するときの出典の記述",
+    "background で動く Agent の完了待ちの設計"
   ],
   "title": "Claude Code リファレンス（SKILL / プラグイン / Agent）"
 }

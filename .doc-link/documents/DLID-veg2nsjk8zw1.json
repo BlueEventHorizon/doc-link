@@ -4,21 +4,21 @@
   "doc_link_id": "DLID-veg2nsjk8zw1",
   "keywords": [
     "doc-link",
+    "要件定義書",
+    "文書 ID",
     "DLID",
     "ToC",
-    "overview",
-    "glossary",
-    "non-functional requirements",
-    "write boundary",
-    "system flow",
-    "project management AI",
-    "DocAdvisor"
+    "用語集",
+    "責務境界",
+    "非機能要件",
+    "変更影響候補の通知",
+    "プロジェクト管理 AI"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-001_overview.md",
-  "purpose": "Overview requirements for doc-link: goals, background, glossary, scope, responsibility boundaries, non-functional requirements, and error and warning classification.",
+  "purpose": "doc-link の全体の目的・背景・用語集・対象範囲・責務境界と、共通の非機能要件、エラーおよび検出事項を定める総論の要件定義書。",
   "references": [
     {
       "check": {
@@ -336,25 +336,26 @@
     }
   ],
   "summary": [
-    "Purpose and background of replacing DocAdvisor with a plugin managing documents by permanent IDs",
-    "Overall system flow: check-dlid, embed-dlid, check-links, index-docs, check-impact",
-    "Document search flow and the choice between rebuilding the ToC and searching the existing one",
-    "Glossary of terms such as DLID, document ID, section ID, ToC, doc-db, and search backend",
-    "Scope: included and excluded items for the initial stage",
-    "Responsibility boundary between doc-link and the project management AI",
-    "Non-functional requirements NFR-001 to NFR-008 (consistency, determinism, idempotence, write boundary)",
-    "Write boundary: doc-link may only write DLIDs into target documents",
-    "Error candidates that prevent normal completion",
-    "Findings that do not block ToC confirmation"
+    "文書構成: 本書は総論を扱い、章番号と FR・AC・NFR・D の識別子は分割前の番号を維持する",
+    "文書の目的と背景: DocAdvisor を置き換える doc-link の要件と、パス基準の管理が持つ制約",
+    "目的: 文書 ID による恒久的な管理、参照関係の把握、変更影響の特定と通知",
+    "システム全体フロー: check-dlid、DLID 付与、check-links、index-docs、check-impact の順に進める導入と運用の流れ",
+    "文書検索フロー: 指定キーの ToC を基盤にした検索と、再構築が必要なときの扱い",
+    "用語集: DLID、文書 ID、セクション ID、ToC、文書情報、内容ハッシュなどの定義",
+    "対象範囲: 対象に含むものと初期段階で含めないもの",
+    "責務境界: doc-link とプロジェクト管理 AI が行うことと行わないこと",
+    "非機能要件 NFR-001 から NFR-008: 再構築の一貫性、決定性、冪等性、書き込み境界、診断可能性、中断後の再実行、スケーラビリティ、生成指示と検証基準の分離",
+    "エラー候補と、ToC の確定を妨げない検出事項"
   ],
   "tasks": [
-    "Understanding the overall purpose and scope of doc-link",
-    "Looking up glossary term definitions",
-    "Designing or implementing the index-docs workflow",
-    "Checking the write boundary for Index target documents",
-    "Defining error handling and diagnostics",
-    "Reviewing non-functional requirements",
-    "Writing or revising requirement and design documents"
+    "doc-link の要件を確認する作業",
+    "用語集の用語を確認する、または新しい用語を追加する作業",
+    "要件定義書や設計書を新規作成・改訂する作業",
+    "導入と運用の流れ（check-dlid から check-impact まで）を実装・確認する作業",
+    "doc-link が利用者の文書へ書き込める範囲を確認する作業",
+    "非機能要件を満たす設計や実装をレビューする作業",
+    "エラーと検出事項の扱いを設計・実装する作業",
+    "責務境界に関わる設計判断をレビューする作業"
   ],
   "title": "doc-link 要件定義書 — 総論"
 }

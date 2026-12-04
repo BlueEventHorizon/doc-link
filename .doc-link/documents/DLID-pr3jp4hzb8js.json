@@ -3,22 +3,22 @@
   "content_hash": "8a1630eb63b48a8d4e76f6ff5f06e063c8e5531b48f7087c36bc954f4d377a05",
   "doc_link_id": "DLID-pr3jp4hzb8js",
   "keywords": [
-    "formal reference",
-    "reference link definition",
-    "content hash",
-    "change impact candidates",
-    "link inspection",
-    "path mismatch",
-    "fragment anchor",
-    "reverse reference",
+    "正式な参照",
+    "DLID",
+    "実走査",
+    "パス不一致",
+    "変更影響候補",
+    "内容ハッシュ",
+    "現在ハッシュ",
     "check-links",
-    "check-impact"
+    "check-impact",
+    "明細ファイル"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-007_references-impact.md",
-  "purpose": "Defines how doc-link extracts formal references, verifies link targets by scanning directories, lists change-impact candidates by hash comparison, and reports inspection results.",
+  "purpose": "正式な参照の抽出と実走査による検査、参照先の変更に伴う変更影響候補の通知、および不整合検査の出力方式を定める設計書。",
   "references": [
     {
       "check": {
@@ -334,22 +334,26 @@
     }
   ],
   "summary": [
-    "Formal references are taken from reference-link definitions whose title ends with a DLID",
-    "Link targets are verified by real directory scans, with match, path mismatch, or absent results",
-    "Path mismatch fixes are reported only when the same ID is confirmed uniquely",
-    "Values to write into titles of links lacking a DLID are derived from current target content",
-    "Fragment mismatches report the current anchor, including pre-section-ID anchors",
-    "Reverse references are compared by recorded content hash against current hash from the confirmed ToC",
-    "Change-impact candidates are notified only when the ToC is up to date; doc-link keeps no notification state",
-    "Inspection SKILLs return counts on stdout and write full details to a work file"
+    "正式な参照は、リファレンスリンクの定義の title の最後の語が DLID であるものから抽出する",
+    "指定ディレクトリを実走査し、一致・パス不一致・不在・フラグメント不一致を判定する",
+    "指定ディレクトリの外へ移動した文書は、Index 対象リストの文書から同じ DLID を探して現在パスを得る",
+    "link_without_dlid のリンクには、実走査で読んだ現物から title に書く値を添える",
+    "逆参照は走査済みの参照元から作り、title の記録と参照先の現在ハッシュを完全一致で比べる",
+    "記録と現在ハッシュが異なる参照、または記録なしの参照を影響候補として列挙する",
+    "変更影響候補の通知は確定 ToC の参照関係から参照元を取り、doc-link は何も書き換えず通知の状態を持たない",
+    "記録を書き換えるのはプロジェクト管理 AI であり、書き換えるまで同じ参照を毎回返す",
+    "不整合検査は check-dlid、check-links、check-toc、check-impact に分かれ、管理状態を書き換えない",
+    "検査は標準出力に件数までを返し、全件の明細は .temp/doc-link 配下の明細ファイルへ書く"
   ],
   "tasks": [
-    "Implementing or modifying check-links",
-    "Implementing or modifying check-impact",
-    "Writing reference links with content hash titles",
-    "Fixing broken links or path mismatches reported by inspection",
-    "Designing inspection output and detail files",
-    "Reviewing change-impact notification behavior"
+    "正式な参照の抽出規則の設計・実装",
+    "check-links の実装・修正",
+    "check-impact の実装・修正",
+    "パス不一致・不在の判定の実装",
+    "変更影響候補の通知の設計",
+    "link_without_dlid に添える値の実装",
+    "検査結果の明細ファイルの出力の実装",
+    "参照検査のテスト作成"
   ],
   "title": "DES-007 参照検査と[変更影響候補の通知]"
 }

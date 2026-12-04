@@ -1,24 +1,24 @@
 {
-  "applied_hash": "fae6a3a53624c1d4ba5dcc5a8b18a1503b2cab729b7b8003fdf2a36bee49bced",
-  "content_hash": "fae6a3a53624c1d4ba5dcc5a8b18a1503b2cab729b7b8003fdf2a36bee49bced",
+  "applied_hash": "691560b0e3c20db86a067a38d998d9242e9664d8e67c7732d0769f9befc92970",
+  "content_hash": "691560b0e3c20db86a067a38d998d9242e9664d8e67c7732d0769f9befc92970",
   "doc_link_id": "DLID-ywa6htx8vq09",
   "keywords": [
     "DLID",
     "frontmatter",
     "markdown-it-py",
-    "content hash",
+    "セクション ID",
+    "アンカー",
+    "内容ハッシュ",
     "SHA-256",
-    "heading anchor",
-    "section ID",
-    "reference link",
-    "AI-generated fields",
-    "test vectors"
+    "AI 生成フィールド",
+    "toc-updater",
+    "リファレンスリンク"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-008_content-rules.md",
-  "purpose": "Defines rules for reading and writing DLIDs, parsing Markdown links and headings, computing anchors and content hashes, and validating AI-generated field limits.",
+  "purpose": "文書 ID の読取りと書込み、Markdown 参照の解析、内容ハッシュの算出、AI 生成フィールドの上限と生成規則を定める設計書。",
   "references": [
     {
       "check": {
@@ -219,6 +219,18 @@
   ],
   "sections": [
     {
+      "content_hash": "1d8ede342e29eb8a33b1da5f7831d57900641d6ae029a70acca73fb3fe32e532",
+      "heading": "4. [AI 生成フィールド]",
+      "position": 4,
+      "section_id": "DLID-7et3ryybpbag"
+    },
+    {
+      "content_hash": "69d001926d6d89e9dc94ca63086af4f8fc212af7e6615d2bef43f9741b7ddd7d",
+      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
+      "position": 0,
+      "section_id": "DLID-mmbyse75p9rr"
+    },
+    {
       "content_hash": "7779d9f40e0f1885c7ffb562f2b35ceca463ddfec216326d680dfe27dbbf4d0e",
       "heading": "1. [文書 ID]の読取りと書込み",
       "position": 1,
@@ -235,37 +247,29 @@
       "heading": "2. Markdown 参照と位置",
       "position": 2,
       "section_id": "DLID-7d2f9n4a3vry"
-    },
-    {
-      "content_hash": "a106bb4c63ed12b11cd32bf5855b0302f476c82ccaa5aee1202d5d572cba35d2",
-      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
-      "position": 0,
-      "section_id": "DLID-mmbyse75p9rr"
-    },
-    {
-      "content_hash": "f67ca1c840f3055e97f697cc8cf7e08f85a2014f82d66ca09a3a09cf721e5c61",
-      "heading": "4. [AI 生成フィールド]",
-      "position": 4,
-      "section_id": "DLID-7et3ryybpbag"
     }
   ],
   "summary": [
-    "Frontmatter doc_link_id reading, DLID format recognition, and issuance rules",
-    "Safe writing of DLIDs only, with re-parse verification and atomic replacement",
-    "Markdown parsing with markdown-it-py and the ten link interpretation rules",
-    "Heading anchor generation matching GitHub slug rules, with pre-section-ID anchors",
-    "Content hash as SHA-256 of original UTF-8 bytes, excluding reference link definition lines",
-    "Truncated 12-character hash recorded in link titles versus full 64-character ToC value",
-    "Test vectors for hash invariance and change detection",
-    "AI-generated field limits L and internal tolerance H, with minimum element counts"
+    "frontmatter の doc_link_id と見出し末尾から DLID を読み取り、書き込みは DLID だけに限る",
+    "書き込みは一時ファイルと os.replace で行い、markdown-it-py での再解析により差分を検証する",
+    "Markdown の構造解析は markdown-it-py で行い、リンクの解析規則を CommonMark に従って定める",
+    "見出しから生成するアンカーの規則と、セクション ID を付ける前後のアンカーの扱いを定める",
+    "内容ハッシュは原文の UTF-8 のバイト列の SHA-256 とし、title に記録する値は先頭 12 文字とする",
+    "リファレンスリンクの定義の行はハッシュの計算から除く",
+    "セクションの範囲は見出しから同じ階層以上の次の見出しの直前までとする",
+    "ハッシュ規則を確かめるテストベクトルの観点を示す",
+    "AI 生成フィールドの上限 L と検証器の拒否境界 H、要素数の下限を定める",
+    "toc-updater は生成した値を渡す前に本文と照らして見直す"
   ],
   "tasks": [
-    "Implementing DLID reading or writing",
-    "Implementing Markdown parsing or link extraction",
-    "Implementing content hash computation",
-    "Implementing heading anchor generation",
-    "Writing tests for hash and parsing rules",
-    "Implementing validation of AI-generated fields"
+    "DLID の読取り・付与の実装",
+    "Markdown 参照の解析の実装",
+    "見出しアンカー生成の実装",
+    "内容ハッシュの算出の実装",
+    "AI 生成フィールドの検証器の実装",
+    "toc-updater の生成規則の確認",
+    "embed-dlid の実装・修正",
+    "ハッシュのテストベクトルの作成"
   ],
   "title": "DES-008 Markdown 解析・比較値・生成情報の規則"
 }

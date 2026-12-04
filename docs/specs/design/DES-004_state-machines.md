@@ -131,7 +131,7 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | S-07 | 開始                     | [確定 ToC]が無い                                                             | 失敗                  | 初回の構築が必要と返す（[REQ-004][req-004]。同期しない）                                                  |
 
 [des-009]: DES-009_verification.md "1927693a067e DLID-xmg0jcmep2h2"
-[des-008]: DES-008_content-rules.md "fae6a3a53624 DLID-ywa6htx8vq09"
+[des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
 [req-004]: ../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期-dlid-d7rhtwt0669r "d758ec647e5d DLID-d7rhtwt0669r"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"

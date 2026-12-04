@@ -392,6 +392,6 @@ sequenceDiagram
 [des-003]: DES-003_data-model.md "70e4aa9721b5 DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "0e907cd201fe DLID-dgphqw70rkpz"
-[des-006]: DES-006_search.md "fd6b9a06246b DLID-nnbgpzkkm5vq"
+[des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
 [des-010]: DES-010_skill-composition.md "193059aa42df DLID-7e90gq3sdncc"
 [des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行-dlid-qxveh3z6rq85 "0f19b5e46105 DLID-qxveh3z6rq85"

@@ -789,6 +789,15 @@ def _prepare_docdb(
     }
 
 
+def check_task(task: str) -> None:
+    """検索のタスクが空（前後の空白を除くと何も残らない）なら、検索を停止する（Issue #42）。
+
+    基盤判定より前に呼ぶ。タスクの無い検索のために、[doc-db]の起動を利用者に求めないためである。値は書き換えない。
+    """
+    if task.strip() == "":
+        raise SearchError(["検索のタスクが空である"])
+
+
 def prepare(
     root: Path,
     toc_key: str,
@@ -803,8 +812,7 @@ def prepare(
     """
     if choice is not None and choice not in CHOICES:
         raise SearchError([f"二択の選択結果が正しくない: {choice!r}"])
-    if task == "":
-        raise SearchError(["検索のタスクが空である"])
+    check_task(task)
 
     result = toc_check.check_toc(root, toc_key, spec)
     if result.status == toc_check.STATUS_UNDETERMINABLE:

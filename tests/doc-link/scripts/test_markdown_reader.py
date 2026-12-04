@@ -247,6 +247,23 @@ class HeadingTest(unittest.TestCase):
         self.assertEqual(headings[0].text, f"Title {ID_A}")
         self.assertEqual(headings[0].section_id, ID_A)
 
+    def test_text_without_id_removes_the_trailing_section_id(self):
+        headings = self.headings(
+            f"# One  two  {ID_A}\n\n## Three {ID_B} ##\n\nFour {ID_C}\n====\n"
+        )
+        self.assertEqual(
+            [h.text_without_id for h in headings], ["One  two", "Three", "Four"]
+        )
+
+    def test_text_without_id_keeps_the_text_when_there_is_no_section_id(self):
+        headings = self.headings(f"#  Plain title  \n\n# {ID_A} tail\n")
+        self.assertEqual(
+            [h.text_without_id for h in headings], ["Plain title", f"{ID_A} tail"]
+        )
+
+    def test_text_without_id_is_empty_for_a_heading_of_only_the_id(self):
+        self.assertEqual(self.headings(f"# {ID_A}\n")[0].text_without_id, "")
+
 
 class ReferenceDefinitionTest(unittest.TestCase):
     def definitions(self, text):

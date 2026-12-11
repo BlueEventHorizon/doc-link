@@ -51,13 +51,27 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 
 [DLID]の書き込みだけが[Index 対象文書]への書き込みである（要件 [D-031][req-001-nfr-004]）。途中で失敗した場合に既に保存された ID は「発行済み」の件数として報告し、次回に内容から再計算しない。発行する[DLID]の書式は要件 [D-075][req-002-fr-001]、発行時の衝突回避は [D-076][req-002-fr-002]、重複の検出は [D-030][req-002-fr-002] に従う。重複の照合の範囲は、今回走査した[DLID]とする。走査した範囲に 1 つしかない[DLID]は、移動か複製かによらず正しいとみなし、重複としない（要件 [D-050][req-002-fr-002]）。検証を通って書き込んだ[DLID]はロールバックしない。検証で[DLID]以外の差分が見つかった文書は、その文書への書き込みを取り消す（要件 [D-031][req-001-nfr-004]）。
 
-新規候補の照合（要件 [D-076][req-002-fr-002]）は、候補を 1 つ作る関数と、使用済みの[DLID]の集合で行う。
+新規候補の照合（要件 [D-076][req-002-fr-002]）は、候補を 1 つ作る関数と、使用済みの[DLID]の集合で行う。DLID 付与操作と書き込まない発行（§2.2）は、同じ照合の部品を使う。
 
 - 使用済みの[DLID]は、最初の候補を作る直前に 1 度だけ作る。対象文書の `doc_link_id` と見出し末尾の[セクション ID]、および照合専用の文書（`--all` と同じ走査で得た Markdown のうち対象でないもの。固定の除外を適用する）の同じ位置の[DLID]を集める。候補を採用するたびに、集合へ加える。発行が要らない実行では、照合専用の文書を読まない。
 - 候補が集合にあれば捨て、同じ形式で引き直す。引き直しは 100 回までとし、超えたときは、何も書き込まずに `issuance_failed` の失敗とする。
-- 照合専用の文書は、書き込み・重複の報告・原本の候補の対象に加えない。読めない（UTF-8 でない、権限がない）ときは、失敗とせず、読めた文書だけで照合し、その文書と原因を結果の `warnings` に載せる。対象文書が読めないときは、これまでどおり失敗とする。
-- 発行する形式は、設定ファイルの `dlid_format`（DES-011 §2.1）を、書き込みの入口の script が読んで、候補を作る関数へ渡す。設定が読めない・値が不正なときは、何も書き込まずに失敗とする。
+- 照合専用の文書は、書き込み・重複の報告・原本の候補の対象に加えない。読めない（UTF-8 でない、権限がない）ときは、失敗とせず、読めた文書だけで照合し、その文書と原因を結果の `warnings` に載せる。照合専用の文書を集める走査で読めなかったディレクトリも、配下の文書と照合できていないので、同じく `warnings` に載せる。対象文書が読めないときは、これまでどおり失敗とする。
+- 発行する形式は、設定ファイルの `dlid_format`（DES-011 §2.1）を、発行する入口の script（DLID 付与操作と書き込まない発行）が読んで、候補を作る関数へ渡す。設定が読めない・値が不正なときは、何も書き込まずに失敗とする。
 - 付与で見出しのアンカーが変わり、解決しなくなったリンクは、書き込みの後に警告する。[セクション ID]を新しく付けた見出しについて、付与の前後の文書の見出しの対応から、変わったアンカー（付与前のアンカー）を求める。対象文書と照合専用の文書（上の使用済みの[DLID]を集める範囲と同じ）から、その文書を指すリンク（同じ文書の中のリンクを含む）で、フラグメントが付与前のアンカーのままのものを数える。1 件以上あれば、件数と文書数を結果の `warnings` に載せ、プロジェクト全体で `check-links` を実行して一覧と現在のアンカーを確かめるよう案内する。リンクは書き換えない（要件 [D-042][req-005-fr-016]）。読めない文書があれば、検査できていないことを `warnings` に載せる。何も書き込まない実行（`plan`）では行わない。
+
+<a id="sec-2-2"></a>
+
+### 2.2 書き込まない発行 dl-zn44qp
+
+書き込まない発行（要件 [FR-030][req-002-fr-030]）は、求められた個数の[DLID]を発行して返す。対象指定と[ToC 識別キー]を受け取らない。状態を持たず、[Index 対象文書]・管理状態・設定ファイルに書き込まない。
+
+1. 設定ファイルの `dlid_format` を読む。読めない・値が不正なときは、何も返さずに失敗とする。
+2. `--all` と同じ走査で、プロジェクトルート配下の Markdown を得る。すべてを照合専用の文書とする（対象文書は無い）。
+3. §2.1 の照合の部品で、個数分の候補を順に採用する。同じ発行で採用した値とも照合する。
+4. 引き直しが上限を超えたときは、採用済みの値も返さず、`issuance_failed` の失敗とする。
+5. 採用した[DLID]を、採用した順の配列で返す。照合専用の文書・ディレクトリを読めなかったときは、その対象と原因を `warnings` に載せる。
+
+発行した値は記録しない。同じ値の 2 回目の発行を防ぐのは、文書に書かれた[DLID]との照合だけである。発行してから書くまでの間の重複は、DLID 付与操作と不整合検査が検出する（要件 [FR-030][req-002-fr-030]）。
 
 <a id="sec-3"></a>
 
@@ -125,7 +139,8 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
 [req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出-dlid-8kfhte6q4ywd "d342c3bdcb5c DLID-8kfhte6q4ywd"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z "5bf2653548e3 dl-87eg0z"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
@@ -134,7 +149,7 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
 [req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "86d22bc9583d DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "7d4a61210641 DLID-5p5ms6a74w73"
 [req-002-sec-6-1-2]: ../requirement/REQ-002_document-id.md#612-パターンの照合-dlid-fhfbhsf0svej "ac6985b3990a DLID-fhfbhsf0svej"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz "96d41fc90490 DLID-99p6p9nf7npz"
 [req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-dlid-3wc02prwb6x7 "0292868ab4b5 DLID-3wc02prwb6x7"

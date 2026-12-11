@@ -22,14 +22,14 @@ doc_link_id: DLID-zvepba87h7zk
 
 各図は理解用の表示であり、許可遷移の規範は DES-004 の遷移表とする。各処理の詳細は当該文書だけに置き、全体設計には重複して記載しない。
 
-[des-001]: DES-001_system-overview.md "49158f9d6f81 DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "67a1d78590f0 DLID-anz9vack2xzt"
+[des-001]: DES-001_system-overview.md "d9446a1185a2 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "1c26b57f2932 DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "70e4aa9721b5 DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "0e907cd201fe DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
 [des-007]: DES-007_references-impact.md "8a1630eb63b4 DLID-pr3jp4hzb8js"
 [des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
-[des-009]: DES-009_verification.md "1927693a067e DLID-xmg0jcmep2h2"
-[des-010]: DES-010_skill-composition.md "193059aa42df DLID-7e90gq3sdncc"
+[des-009]: DES-009_verification.md "984e6097cd65 DLID-xmg0jcmep2h2"
+[des-010]: DES-010_skill-composition.md "ccfe6262da7b DLID-7e90gq3sdncc"
 [des-011]: DES-011_backend-switch.md "8cb11705596c DLID-dwtbdwda6d0e"

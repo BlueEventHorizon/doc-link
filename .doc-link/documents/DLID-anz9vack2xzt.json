@@ -1,24 +1,24 @@
 {
-  "applied_hash": "67a1d78590f0104f027808d37d45c1887a4c371aa81c5dbe616f4da09f3465a2",
-  "content_hash": "67a1d78590f0104f027808d37d45c1887a4c371aa81c5dbe616f4da09f3465a2",
+  "applied_hash": "1c26b57f2932a1d79849f9706f531fb8fcfd96dec11fcb70938d94e7d96c8213",
+  "content_hash": "1c26b57f2932a1d79849f9706f531fb8fcfd96dec11fcb70938d94e7d96c8213",
   "doc_link_id": "DLID-anz9vack2xzt",
   "keywords": [
     "実行主体",
-    "処理責務",
+    "責務",
     "書き込み権限",
-    "script",
     "情報生成 AI",
     "検索 AI",
-    "Skill",
-    "管理状態",
+    "script",
+    "継承型",
     ".doc-link",
-    "一時ファイル"
+    "文書情報",
+    "確定 ToC"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-002_execution-responsibilities.md",
-  "purpose": "実行主体ごとの責務と書き込み権限、script が提供する論理的な操作、Skill と script の接続規則、管理状態の保存方法と一時ファイルの置き場を定める。",
+  "purpose": "doc-link の実行主体ごとの責務と書き込み権限、script の論理操作、Skill と script の接続規則、管理状態の保存方式を定める。",
   "references": [
     {
       "check": {
@@ -33,6 +33,20 @@
       "source_section_id": null,
       "target_doc_id": "DLID-35fhyrzd02he",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 12,
+      "recorded_content_hash": null,
+      "recorded_path": "DES-005_indexing.md#22-書き込まない発行-dl-zn44qp",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": "dl-zn44qp"
     },
     {
       "check": {
@@ -181,7 +195,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 12,
+      "position": 13,
       "recorded_content_hash": "b6c21c9348ef",
       "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3",
       "source_section_id": null,
@@ -209,7 +223,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 13,
+      "position": 14,
       "recorded_content_hash": "c1135544f245",
       "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr",
       "source_section_id": null,
@@ -218,6 +232,12 @@
     }
   ],
   "sections": [
+    {
+      "content_hash": "2c72aa52e37c7450d7eeb2c66b86a11ebbed764443447b78f1d89110c0a0e7e7",
+      "heading": "2. script が提供する論理的な操作",
+      "position": 2,
+      "section_id": "DLID-4wf0pqpj2rzc"
+    },
     {
       "content_hash": "313915a7187cb3e6358d6b8abb0c25af00f161d04ed8f004140ab41387e1a24f",
       "heading": "3. Skill と script の接続規則",
@@ -231,7 +251,7 @@
       "section_id": "DLID-zex778vtfhtg"
     },
     {
-      "content_hash": "6838aa1f92d75939797da5696433ede18f1ff2b78d41d15f27bb91f89e409304",
+      "content_hash": "454cd166f044627ab50dd96f6e97ae228d418b349ac5f657afeb36496ccbb46f",
       "heading": "DES-002 実行主体と処理責務",
       "position": 0,
       "section_id": "DLID-fwe832jzywcp"
@@ -241,33 +261,25 @@
       "heading": "4. 保留と後続設計",
       "position": 4,
       "section_id": "DLID-8ck587eq1qnd"
-    },
-    {
-      "content_hash": "959593c836c5bf24ebda67250ac2f44b785daf3dbc97a40718f30c4b5597c816",
-      "heading": "2. script が提供する論理的な操作",
-      "position": 2,
-      "section_id": "DLID-4wf0pqpj2rzc"
     }
   ],
   "summary": [
-    "主体ごとの責務と権限の表：呼び出し元、doc-link Skill、script 群、情報生成 AI、検索 AI、ユーザー",
-    "script が提供する論理的な操作の表：入力・成功結果・副作用と失敗時の約束",
-    "検索の意味的な関連度は読み取り専用の検索 AI が 1 件ずつ判定し、script は絞り込まない",
-    "Skill は継承型で、情報生成 AI だけを別のコンテキストに分ける",
-    "Skill と script の接続規則 5 項目（自己申告で進めない、内部許容上限 H を渡さない、通知は機械的列挙など）",
-    "DLID 付与が途中で失敗した場合の扱い：書き込み済みの DLID はロールバックせず、再実行で残りを処理する",
-    "Python の script は uv run で実行し、doc-link が作るファイルはすべてプロジェクト内に置く",
-    "一時ファイルは .temp/doc-link/<skill>/ に置く",
-    "管理状態は .doc-link/ の JSON で、文書情報と確定 ToC の 2 種類に分け、同じ内容から常に同じバイト列を出力する"
+    "主体ごとの責務と書き込み権限・禁止事項の表",
+    "script が提供する論理的な操作と、成功結果・副作用・失敗時の約束",
+    "検索 AI が文書を 1 件ずつ読んで関連度を判定し、script は使用版・パスなどを付ける",
+    "Skill は継承型で、情報生成 AI だけを別コンテキストに分ける接続規則",
+    "内部許容上限 H を情報生成 AI に開示しない規則",
+    "DLID 付与操作が失敗したときの扱い（検証済み DLID は戻さず、書けなかった文書を報告）",
+    "作成するファイルは .temp/doc-link/<skill>/ に置く",
+    "管理状態を .doc-link/ に文書情報と確定 ToC の 2 種類の JSON で保存する",
+    "同じ内容から同じバイト列を出力し、衝突は再構築で収束する"
   ],
   "tasks": [
-    "実行主体ごとの責務・権限の確認",
-    "script の操作や入出力の設計・実装",
-    "SKILL と script の接続の設計",
-    "情報生成 AI や検索 AI への入力の設計",
-    "管理状態ファイルの保存形式の確認",
-    "一時ファイルの配置の確認",
-    "DLID 付与の失敗時の振る舞いの確認"
+    "script と Skill の責務分担を設計・実装する",
+    "書き込み権限の範囲を確認する",
+    "情報生成 AI や検索 AI の入力を設計する",
+    "管理状態ファイルの保存形式を確認する",
+    "DLID 付与操作の失敗時の挙動を確認する"
   ],
   "title": "DES-002 実行主体と処理責務"
 }

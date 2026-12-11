@@ -1,24 +1,24 @@
 {
-  "applied_hash": "0e907cd201fec523db8bc213dae4a907ddb76a71e98a194acd289d77629c61c7",
-  "content_hash": "0e907cd201fec523db8bc213dae4a907ddb76a71e98a194acd289d77629c61c7",
+  "applied_hash": "b47a7cf973c838b8ca33373a3fe623bf4f91a80a2fa12529662f61c422d246d7",
+  "content_hash": "b47a7cf973c838b8ca33373a3fe623bf4f91a80a2fa12529662f61c422d246d7",
   "doc_link_id": "DLID-dgphqw70rkpz",
   "keywords": [
     "対象確定",
     "DLID 付与",
+    "書き込まない発行",
     "ToC 構築",
     "変更集合",
     "セクション ID",
-    "Index 対象指定",
     "明細ファイル",
-    "文書情報",
+    "issuance_failed",
     "os.replace",
-    "除外"
+    "dlid_format"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-005_indexing.md",
-  "purpose": "対象確定、DLID 付与操作、ToC 構築の設計を定める。入出力、対象指定の検証・展開、ID 確認、変更集合の確定、必要情報の取得と候補確定、書き込みの単位、完了と再実行を扱う。",
+  "purpose": "対象確定、ID 確認、DLID 付与操作、書き込まない発行、変更集合の確定、ToC 候補の確定と書き込みの単位、完了と再実行の設計を定める。",
   "references": [
     {
       "check": {
@@ -140,6 +140,20 @@
       },
       "kind": "section",
       "position": 11,
+      "recorded_content_hash": null,
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-87eg0z"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 12,
       "recorded_content_hash": "b6c21c9348ef",
       "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3",
       "source_section_id": null,
@@ -153,7 +167,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 12,
+      "position": 13,
       "recorded_content_hash": "bd863379537c",
       "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc",
       "source_section_id": null,
@@ -167,7 +181,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 20,
+      "position": 21,
       "recorded_content_hash": "ac6985b3990a",
       "recorded_path": "../requirement/REQ-002_document-id.md#612-パターンの照合-dlid-fhfbhsf0svej",
       "source_section_id": null,
@@ -181,7 +195,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 21,
+      "position": 22,
       "recorded_content_hash": "96d41fc90490",
       "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz",
       "source_section_id": null,
@@ -195,7 +209,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 22,
+      "position": 23,
       "recorded_content_hash": "0292868ab4b5",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-dlid-3wc02prwb6x7",
       "source_section_id": null,
@@ -237,7 +251,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 13,
+      "position": 14,
       "recorded_content_hash": "f55cd670bc00",
       "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb",
       "source_section_id": null,
@@ -251,7 +265,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 14,
+      "position": 15,
       "recorded_content_hash": "236e3d68df87",
       "recorded_path": "../requirement/REQ-003_toc.md#102-変更検出処理-dlid-kv0da6ws6th9",
       "source_section_id": null,
@@ -265,7 +279,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 15,
+      "position": 16,
       "recorded_content_hash": "51b57b11c1e5",
       "recorded_path": "../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-dlid-3mhrvbx44c87",
       "source_section_id": null,
@@ -279,7 +293,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 23,
+      "position": 24,
       "recorded_content_hash": "4b38b784fc3e",
       "recorded_path": "../requirement/REQ-003_toc.md#75-tocのメタデータ-dlid-ef9szvy6w2cj",
       "source_section_id": null,
@@ -307,7 +321,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 16,
+      "position": 17,
       "recorded_content_hash": "2351b357da12",
       "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x",
       "source_section_id": null,
@@ -321,7 +335,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 17,
+      "position": 18,
       "recorded_content_hash": "c1135544f245",
       "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr",
       "source_section_id": null,
@@ -335,7 +349,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 18,
+      "position": 19,
       "recorded_content_hash": "3c284012cbae",
       "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
       "source_section_id": null,
@@ -349,7 +363,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 19,
+      "position": 20,
       "recorded_content_hash": "86d22bc9583d",
       "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
       "source_section_id": null,
@@ -361,25 +375,13 @@
     {
       "content_hash": "07d50bf40a6a7b407a5c403d2eb9529f6da79aa74ed9187d18cb97724f5ad446",
       "heading": "4. 必要情報の取得と候補確定",
-      "position": 5,
+      "position": 6,
       "section_id": "DLID-dfsegbf7p2q9"
-    },
-    {
-      "content_hash": "28a5ad3f565c3cf1f2ac4818f097ff0c797d038471490cc3532f66887d76e5b0",
-      "heading": "2. 対象確定・ID 確認と DLID 付与",
-      "position": 2,
-      "section_id": "DLID-6b3d2nqzpw75"
-    },
-    {
-      "content_hash": "3bec754b171ba6e7f3234acb08b81bf8ea51a8600d097239a466b8d304b53ec8",
-      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
-      "position": 0,
-      "section_id": "DLID-yhb7552z92k6"
     },
     {
       "content_hash": "4603909aaf60a8bf4bdc2bd2a972ff9df89ee34da3ce672c290fdd001406911c",
       "heading": "5. 書き込みの単位",
-      "position": 6,
+      "position": 7,
       "section_id": "DLID-hs82xgzwkpyz"
     },
     {
@@ -389,44 +391,60 @@
       "section_id": "DLID-racs51864j70"
     },
     {
-      "content_hash": "4f3e6b8e2e1a6b1d93470cd85dd3e83197b548ee9c0129b9e8ce34559975e951",
+      "content_hash": "5f7bfcb1abefefb8cbd79055bcbd4608e4f317cc113ed4d39be9b57de4c74cd1",
       "heading": "2.1 DLID 付与操作",
       "position": 3,
       "section_id": "DLID-kxx8fczbwref"
     },
     {
+      "content_hash": "b407c0f25507d05eb77ce3db1d924760297d7f5853ab4f45048ab008bb6df7a3",
+      "heading": "2.2 書き込まない発行",
+      "position": 4,
+      "section_id": "dl-zn44qp"
+    },
+    {
       "content_hash": "de8d1c751377ebb30d0d85fd23c6488f31be3843764f11322607aa0cbb4669cc",
       "heading": "6. 完了と再実行",
-      "position": 7,
+      "position": 8,
       "section_id": "DLID-y2hq26s4zws0"
     },
     {
       "content_hash": "e029f74cd7062701cd4eeed5ea515b3df3bc71c12b7eafed9ad05c3f861726d0",
       "heading": "3. 変更集合の確定",
-      "position": 4,
+      "position": 5,
       "section_id": "DLID-ext9ze054hbx"
+    },
+    {
+      "content_hash": "e064364f54690832ba8c3a7cfcc1f5801954e00874256424f79db21d740bcdc2",
+      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
+      "position": 0,
+      "section_id": "DLID-yhb7552z92k6"
+    },
+    {
+      "content_hash": "ebbc4b0f8945545b9245cdd2f05058bcfae9c4c2cb1efea6a6fbd87951fb018d",
+      "heading": "2. 対象確定・ID 確認と DLID 付与",
+      "position": 2,
+      "section_id": "DLID-6b3d2nqzpw75"
     }
   ],
   "summary": [
-    "入出力と実行境界: 構築は Index 対象文書を書き換えず、途中候補を公開しない",
-    "対象確定の引数の組合せ、ディレクトリ・パターンの展開、除外、パス正規化、シンボリックリンクの扱い",
-    "ID 確認: ID 未付与・重複の文書を確定 Index 対象リストから除外して報告し、構築は続ける",
-    "DLID 付与操作: 重複の原本確認、新規発行、セクション ID の書き込み、衝突回避、アンカー変更の警告",
-    "変更集合の確定: 新規・対象離脱・パス変更・内容ハッシュ変更と、セクション単位の追加・削除・移動・見出し変更・本文変更",
-    "移動の検出記録を script が .temp 配下の記録ファイルへ足し、完了結果に合わせる",
-    "必要情報の取得と候補確定: AI 生成は検索基盤が ToC のときだけ、候補の検査と公開の手順",
-    "完了結果は件数と報告事項だけを標準出力へ返し、全件は明細ファイルへ書く",
-    "書き込みの単位は一時ファイルから os.replace で置き換え、同時実行にロックを設けない",
-    "失敗時の診断と再実行時の再判定"
+    "入出力と実行境界。構築は Index 対象文書を書き換えない",
+    "対象確定の引数規則、パターン展開、除外、パスの正規化とシンボリックリンクの扱い",
+    "ID 確認。ID 未付与・重複の文書を除外して報告し、構築を続ける",
+    "DLID 付与操作。重複の原本確定、セクション ID の付与、見出しのアンカー変更の警告",
+    "書き込まない発行。dlid_format を読み、既存 DLID と照合して配列で返す",
+    "新規候補の照合は使用済み DLID の集合で行い、引き直しは 100 回まで",
+    "変更集合の確定。文書の変更種別、セクション ID によるセクション単位の変更検出、移動の記録",
+    "必要情報の取得と候補確定。完了結果は件数だけを標準出力へ返し、明細はファイルに書く",
+    "書き込みの単位は一時ファイルから os.replace で置き換える",
+    "失敗時の診断と、再実行で収束する扱い"
   ],
   "tasks": [
-    "index-docs の対象指定の検証・展開を実装・変更する作業",
-    "DLID 付与操作の実装・変更",
-    "ToC 構築・再構築の変更検出を実装する作業",
-    "セクション単位の変更検出を実装・確認する作業",
-    "完了結果と明細ファイルの出力を設計・実装する作業",
-    "文書情報と確定 ToC の書き込み手順を確認する作業",
-    "構築の失敗・再実行の振る舞いを確認する作業"
+    "ToC 構築・再構築の処理を設計・実装する",
+    "DLID 付与操作を実装・変更する",
+    "書き込まない発行を実装・変更する",
+    "対象指定の引数や展開規則を確認する",
+    "変更検出や完了結果の項目を確認する"
   ],
   "title": "DES-005 対象確定・DLID 付与・[ToC]構築設計"
 }

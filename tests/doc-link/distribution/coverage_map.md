@@ -227,6 +227,19 @@
 - 管理状態を読めないとき失敗し、「記録が無い」と取り違えない → `resolve-dlid/test_resolve_dlid.py::FailureTest::test_broken_state_is_a_failure_not_no_record`、`resolve-dlid/test_resolve_dlid.py::FailureTest::test_unreadable_state_is_a_failure`
 - 解決の前後で、[Index 対象文書]・[ToC]・管理状態が変わらない → `resolve-dlid/test_resolve_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`
 
+## FR-030 書き込まない[DLID]の発行
+
+### AC-057
+
+- 個数を省略したときは 1 つ、指定したときはその個数の、互いに異なる[DLID]が返る。0 以下の個数は拒否される → `issue-dlid/test_issue_dlid.py::CountTest::test_one_by_default`、`issue-dlid/test_issue_dlid.py::CountTest::test_the_requested_number_of_distinct_values`、`issue-dlid/test_issue_dlid.py::CountTest::test_zero_negative_and_non_integers_are_rejected_by_argparse`
+- 設定の形式で返る（未指定は短形式）。設定が不正なときは何も返さずに失敗する → `issue-dlid/test_issue_dlid.py::FormatTest::test_short_without_a_setting`、`issue-dlid/test_issue_dlid.py::FormatTest::test_long_when_the_setting_says_so`、`issue-dlid/test_issue_dlid.py::FormatTest::test_an_unacceptable_setting_fails_and_returns_no_value`
+- プロジェクトルート配下の全 Markdown（未索引の文書と別のディレクトリの文書を含む）と、同じ発行で採用した値と一致しない。照合は固定の除外を適用し、管理状態に頼らない → `issue-dlid/test_issue_dlid.py::CollisionTest::test_values_in_any_markdown_under_the_root_are_not_returned`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_values_adopted_in_the_same_call_are_not_returned_again`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_fixed_exclusions_are_not_collated`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_the_state_is_not_collated`、`scripts/test_dlid.py::UniqueIssuerTest::test_skips_values_in_texts_reserved_files_and_already_adopted`
+- 引き直しが続いて発行できないとき、1 つも返さずに失敗する → `issue-dlid/test_issue_dlid.py::CollisionTest::test_failure_after_the_attempt_limit_returns_no_value`、`scripts/test_dlid.py::UniqueIssuerTest::test_raises_after_the_attempt_limit`
+- 照合のためにだけ読む文書・ディレクトリが読めないとき、止めずに報告する → `issue-dlid/test_issue_dlid.py::CollisionTest::test_an_unreadable_document_is_reported_without_stopping`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_an_unreadable_directory_is_reported_without_stopping`、`scripts/test_dlid.py::UniqueIssuerTest::test_unreadable_files_and_directories_become_warnings`
+- 発行の前後で、[Index 対象文書]・管理状態・設定ファイルが変わらない → `issue-dlid/test_issue_dlid.py::WritesNothingTest::test_documents_state_and_setting_are_unchanged`
+- 返った値を書いた文書を DLID 付与操作にかけても、その値は書き換えられず、[DLID]の無い箇所だけに発行される → `issue-dlid/test_issue_dlid.py::WrittenValuesTest::test_embedding_keeps_written_values_and_fills_only_the_gaps`
+- SKILL は何も書き込まないこと、書くのは呼び出し元で 1 つの値を 1 か所にだけ書くこと、個数をまとめて受け取ることを示す → `issue-dlid/test_skill_md.py::SkillMdTest::test_states_it_writes_nothing_and_the_caller_writes`、`issue-dlid/test_skill_md.py::SkillMdTest::test_asks_for_the_count_at_once_and_never_numbers_by_hand`
+
 ## FR-013／014／015 [変更影響候補の通知]
 
 ### AC-006

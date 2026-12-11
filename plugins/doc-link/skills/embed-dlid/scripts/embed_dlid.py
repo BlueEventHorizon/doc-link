@@ -309,11 +309,20 @@ def execute(args: argparse.Namespace) -> int:
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
     # 新しく発行する値は、対象の外も含むプロジェクトの全 Markdown と照合する（D-076）。
     reserved = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
+    reserved_unreadable = [
+        problem.path
+        for problem in reserved.problems
+        if problem.reason == target_spec.PROBLEM_UNREADABLE
+    ]
     issue = partial(issue_dlid, config.dlid_format)
 
     try:
         plan = embed_plan.build_plan(
-            root, expansion.files, issue=issue, reserved_files=reserved.files
+            root,
+            expansion.files,
+            issue=issue,
+            reserved_files=reserved.files,
+            reserved_unreadable=reserved_unreadable,
         )
         if origins:
             plan = embed_plan.build_plan(
@@ -322,6 +331,7 @@ def execute(args: argparse.Namespace) -> int:
                 origins=_resolve_origins(plan, origins),
                 issue=issue,
                 reserved_files=reserved.files,
+                reserved_unreadable=reserved_unreadable,
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))

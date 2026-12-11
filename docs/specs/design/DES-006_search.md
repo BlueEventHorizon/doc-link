@@ -87,7 +87,7 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 [des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査-dlid-h87td10ebpf7 "8930eb6263ee DLID-h87td10ebpf7"
 [des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約-dlid-tg62wwpqbmsy "6d3fc3fcf257 DLID-tg62wwpqbmsy"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe "7779d9f40e0f DLID-cf1n0ndmf0fe"
-[des-005]: DES-005_indexing.md "0e907cd201fe DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"

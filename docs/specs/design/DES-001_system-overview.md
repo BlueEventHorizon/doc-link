@@ -10,7 +10,7 @@ doc_link_id: DLID-3da82gspdp44
 
 doc-link は DocAdvisor を置き換え、[Index 対象文書]の[文書 ID]、[ToC]、検索、[DLID]の解決、参照検査、[変更影響候補の通知]を担う。[Index 対象指定]は呼び出し元が完全な desired state として渡す。Forge の設定ファイルなど、呼び出し元の設定ファイルは呼び出し元が解釈し、doc-link は直接読まない。doc-link が読む設定は、自身の設定ファイル `.doc-link/config.json` だけである（[DES-011 §2.1][des-011-sec-2-1]）。[ToC 識別キー]は[ToC]を識別するが、参照の有効範囲は限定しない。
 
-doc-link が[Index 対象文書]に書き込めるのは[DLID]だけであり、位置は frontmatter の `doc_link_id` と、見出しの行の末尾の[セクション ID]に限る（要件 [D-031][req-001-nfr-004]）。リンクとその title は書き込まない（要件 [D-042][req-005-fr-016]）。[DLID]の書き込みは明示的に起動する DLID 付与操作だけが行い、[ToC]の構築、検索、[DLID]の解決は[Index 対象文書]を書き換えない（要件 [D-035][req-002-fr-001]、[FR-018][req-002-fr-018]）。それ以外の本文・見出し・リンクの修正は、通知を受けた[プロジェクト管理 AI]が行う。Skill、script、AI の内部責務は[DES-002][des-002]に定める。
+doc-link が[Index 対象文書]に書き込めるのは[DLID]だけであり、位置は frontmatter の `doc_link_id` と、見出しの行の末尾の[セクション ID]に限る（要件 [D-031][req-001-nfr-004]）。リンクとその title は書き込まない（要件 [D-042][req-005-fr-016]）。[DLID]の書き込みは明示的に起動する DLID 付与操作だけが行い、[ToC]の構築、検索、[DLID]の解決、書き込まない[DLID]の発行は[Index 対象文書]を書き換えない（要件 [D-035][req-002-fr-001]、[FR-018][req-002-fr-018]、[FR-030][req-002-fr-030]）。書き込まない発行で得た[DLID]を文書に書くのは、呼び出し元である。それ以外の本文・見出し・リンクの修正は、通知を受けた[プロジェクト管理 AI]が行う。Skill、script、AI の内部責務は[DES-002][des-002]に定める。
 
 <a id="sec-2"></a>
 
@@ -22,6 +22,7 @@ doc-link が[Index 対象文書]に書き込めるのは[DLID]だけであり、
 | [ToC]構築・再構築    | [ToC 識別キー]、完全な[Index 対象指定]、現物、既存の[確定 ToC]                                       | [確定 ToC]の版、変更集合（種別ごとの件数と、全件を収めた明細のファイル）、参照検査結果と ID 未付与・重複で除外した文書の件数 | [Index 対象文書]を書き換えない。doc-link 管理状態の確定                                                                                        |
 | 文書検索             | キー、検索条件、[確定 ToC]                                                                           | [文書 ID]、パス、関連理由、使用版・鮮度                                                                                      | 古い版での検索を選んでも[ToC]は変更しない                                                                                                      |
 | [DLID]の解決         | [DLID]の並び、管理状態の記録、記録されたパスの現物                                                   | [DLID]ごとのパスと記録した[内容ハッシュ]（セクションは見出しとアンカー）、記録されたパスに無いこと、記録が無いこと           | 何も書き換えない（要件 [FR-018][req-002-fr-018]）                                                                                              |
+| 書き込まない発行     | 個数、設定の発行形式、プロジェクトルート配下の Markdown の[DLID]                                     | 発行した[DLID]の配列。文書へは呼び出し元が書く                                                                               | 何も書き換えない。発行した値を記録しない（要件 [FR-030][req-002-fr-030]）                                                                      |
 | 参照検査             | 参照記述と、記載パスが示すディレクトリ、今回の[Index 対象リスト]の文書                               | 検査範囲・時点を伴う一致／不一致／不在とフラグメントの到達                                                                   | [Index 対象文書]のリンクは変更しない                                                                                                           |
 | [変更影響候補の通知] | 参照元の title に記録した[内容ハッシュ]、参照先の[現在ハッシュ]、把握済みの逆参照                    | 変更文書と参照元の件数、検査範囲、全件を収めた明細のファイル                                                                 | [Index 対象文書]と管理状態を書き換えない（要件 [D-038][req-005-fr-015]）                                                                       |
 | 不整合検査           | [Index 対象指定]、現物、[確定 ToC]                                                                   | 不整合の件数と、全件を収めた明細のファイル                                                                                   | [Index 対象文書]と管理状態を書き換えない。ID の付与・修復は DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）                                |
@@ -86,11 +87,11 @@ sequenceDiagram
 
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
-[des-002]: DES-002_execution-responsibilities.md "67a1d78590f0 DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "193059aa42df DLID-7e90gq3sdncc"
+[des-002]: DES-002_execution-responsibilities.md "1c26b57f2932 DLID-anz9vack2xzt"
+[des-010]: DES-010_skill-composition.md "ccfe6262da7b DLID-7e90gq3sdncc"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-007]: DES-007_references-impact.md "8a1630eb63b4 DLID-pr3jp4hzb8js"
-[des-005]: DES-005_indexing.md "0e907cd201fe DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
 [des-003]: DES-003_data-model.md "70e4aa9721b5 DLID-yqqrwtycr379"
 [des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "77ef3767f7be DLID-1m0mz21ac6eg"
@@ -98,7 +99,8 @@ sequenceDiagram
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt "22099dddc950 DLID-ftcbyr80cezt"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z "5bf2653548e3 dl-87eg0z"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"

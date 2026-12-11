@@ -8,7 +8,12 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import embed_plan  # noqa: E402
 import state_store  # noqa: E402
-from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation  # noqa: E402
+from dlid import (  # noqa: E402
+    KIND_DOCUMENT,
+    KIND_SECTION,
+    MAX_ISSUE_ATTEMPTS,
+    DlidLocation,
+)
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -416,16 +421,16 @@ class UniqueIssuanceTest(PlanTestBase):
 
     def test_failure_after_the_attempt_limit_writes_nothing_and_names_the_kind(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
-        issue = self.sequence(["dl-aaaaaa"] * embed_plan.MAX_ISSUE_ATTEMPTS)
+        issue = self.sequence(["dl-aaaaaa"] * MAX_ISSUE_ATTEMPTS)
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md"], issue=issue)
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_ISSUANCE)
-        self.assertEqual(len(issue.calls), embed_plan.MAX_ISSUE_ATTEMPTS)
-        self.assertEqual(embed_plan.MAX_ISSUE_ATTEMPTS, 100)
+        self.assertEqual(len(issue.calls), MAX_ISSUE_ATTEMPTS)
+        self.assertEqual(MAX_ISSUE_ATTEMPTS, 100)
 
     def test_the_last_attempt_may_succeed(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
-        values = ["dl-aaaaaa"] * (embed_plan.MAX_ISSUE_ATTEMPTS - 1) + ["dl-bbbbbb"]
+        values = ["dl-aaaaaa"] * (MAX_ISSUE_ATTEMPTS - 1) + ["dl-bbbbbb"]
         plan = embed_plan.build_plan(self.root, ["a.md"], issue=self.sequence(values))
         self.assertEqual([i.dlid for i in plan.items], ["dl-bbbbbb"])
 
@@ -442,6 +447,25 @@ class UniqueIssuanceTest(PlanTestBase):
         self.assertEqual(len(plan.warnings), 2)
         self.assertTrue(plan.warnings[0].startswith("bad.md:"))
         self.assertTrue(plan.warnings[1].startswith("missing.md:"))
+
+    def test_an_unreadable_reserved_directory_is_a_warning_when_issuing(self):
+        self.write("a.md", "# T\n")
+        plan = embed_plan.build_plan(
+            self.root,
+            ["a.md"],
+            issue=fixed_issuer(),
+            reserved_unreadable=["locked"],
+        )
+        self.assertEqual(len(plan.items), 2)
+        self.assertEqual(len(plan.warnings), 1)
+        self.assertTrue(plan.warnings[0].startswith("locked:"))
+
+    def test_an_unreadable_reserved_directory_is_not_reported_without_issuing(self):
+        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")
+        plan = embed_plan.build_plan(
+            self.root, ["a.md"], issue=fixed_issuer(), reserved_unreadable=["locked"]
+        )
+        self.assertEqual(plan.warnings, ())
 
     def test_reserved_documents_are_not_read_when_nothing_is_issued(self):
         self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")

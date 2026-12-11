@@ -77,10 +77,11 @@ doc-link はリンク定義を更新しないこと。[プロジェクト管理 
 見出しの文字列や自動生成アンカーだけでセクションを識別すると、見出し名の変更によって参照が壊れる。そのため、パスや表示名から独立した[セクション ID]を、すべてのセクションに付ける。
 
 - すべての見出しの行の末尾に、見出しのテキストの後へ空白で区切って[セクション ID]を置く（例: `## 見出し <DLID>`）。
-- [DLID]は[文書 ID]と同じ形式・同じ発行方式とし、doc-link の DLID 付与操作だけが発行して書き込む（[D-035][req-002-fr-001]）。
+- [DLID]は[文書 ID]と同じ形式・同じ発行方式とし、doc-link が発行する。doc-link が文書へ書き込むのは、DLID 付与操作だけである（[D-035][req-002-fr-001]）。
 - DLID 付与操作は起動されるたびに、対象文書の中で[セクション ID]を持たない見出しすべてに発行する。
+- 文書を書く AI は、書き込まない発行（[FR-030][req-002-fr-030]）で得た[DLID]を、見出しを書く時点で行の末尾に書いてもよい。書いた[DLID]は既存の[セクション ID]として扱う。
 - セクションの範囲は、その見出しから同じ階層以上の次の見出しの直前までとする（D-033）。
-- 文書作成者の記述負担は無い。後から参照されても、参照先の文書へ書き込まずに済む。
+- 文書作成者が[セクション ID]を書かなくても、DLID 付与操作が付ける。後から参照されても、参照先の文書へ書き込まずに済む。
 - セクションの分割・統合・複製は、新しい見出しへの発行、壊れた参照の検出（FR-016）、重複の再発行（[D-029][req-002-fr-002]）で扱う。
 
 <a id="sec-14"></a>
@@ -204,10 +205,11 @@ doc-link は、通知の状態を保存しない（D-038）。
 
 見出しに[セクション ID]を付けて、見出しのアンカーが変わったとき、そのアンカーを指していたリンクを `check-links` が検出し、そのリンクが指す見出しの現在のアンカーを検出事項に添えること。参照元が別の文書でも同じ文書の中でも、title に[DLID]があるかどうかに関わらず、検出すること。現在のアンカーに解決するリンク、明示アンカーに解決するリンク、スキーム付きのリンクは検出しないこと。title に[DLID]の無いリンクには、title に書く値も添えること（AC-032）。`check-links` が[Index 対象文書]を書き換えないこと（FR-016）。
 
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "86d22bc9583d DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "7d4a61210641 DLID-5p5ms6a74w73"
 [req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-001-sec-3-1]: REQ-001_overview.md#31-システム全体フロー-dlid-5e8mpztyp4me "a1500a8117ce DLID-5e8mpztyp4me"
-[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
+[req-001-sec-3-1]: REQ-001_overview.md#31-システム全体フロー-dlid-5e8mpztyp4me "7c7b73a28ced DLID-5e8mpztyp4me"
+[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z "5bf2653548e3 dl-87eg0z"
 [req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
 [req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"

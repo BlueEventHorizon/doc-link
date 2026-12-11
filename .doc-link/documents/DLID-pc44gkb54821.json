@@ -1,24 +1,24 @@
 {
-  "applied_hash": "b7e33fc16168b5742f3c60bc50f1b8cb11ca0acbeb0ff37b7b587e8a363e95f0",
-  "content_hash": "b7e33fc16168b5742f3c60bc50f1b8cb11ca0acbeb0ff37b7b587e8a363e95f0",
+  "applied_hash": "9eb4837c35d8e6fd0e01f5e4e195101247af7202e906db825ce41d7f9f0d93b9",
+  "content_hash": "9eb4837c35d8e6fd0e01f5e4e195101247af7202e906db825ce41d7f9f0d93b9",
   "doc_link_id": "DLID-pc44gkb54821",
   "keywords": [
-    "正式な参照",
+    "参照",
     "リファレンスリンク",
+    "title",
     "内容ハッシュ",
-    "セクション ID",
     "check-links",
     "check-impact",
     "変更影響候補",
     "不整合検査",
-    "パス不一致",
+    "セクション参照",
     "明細ファイル"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-005_references.md",
-  "purpose": "文書 ID による正式な参照の記法、リンク検査、パス修正情報の通知、変更影響候補の列挙と通知、セクション参照、不整合検査の要件を定める。",
+  "purpose": "doc-link の文書参照の記法とリンク検査、変更影響候補の列挙と通知、不整合検査の要件と受け入れ条件を定める。",
   "references": [
     {
       "check": {
@@ -70,6 +70,20 @@
       },
       "kind": "section",
       "position": 4,
+      "recorded_content_hash": null,
+      "recorded_path": "REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-87eg0z"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 5,
       "recorded_content_hash": "9c44c73116ba",
       "recorded_path": "REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm",
       "source_section_id": null,
@@ -83,7 +97,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 5,
+      "position": 6,
       "recorded_content_hash": "dfb119ed393a",
       "recorded_path": "REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw",
       "source_section_id": null,
@@ -111,7 +125,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 6,
+      "position": 7,
       "recorded_content_hash": "075a79a3e35a",
       "recorded_path": "REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a",
       "source_section_id": null,
@@ -131,12 +145,6 @@
       "heading": "AC-028 参照先ディレクトリ検索による検証",
       "position": 19,
       "section_id": "DLID-3dmdhs36sanh"
-    },
-    {
-      "content_hash": "13ab252d34a0dc1ae02b3ab859cd688c003c9cfa116e2273ac9e9324fce5c636",
-      "heading": "doc-link 要件定義書 — 参照と変更通知",
-      "position": 0,
-      "section_id": "DLID-yv3r915903qx"
     },
     {
       "content_hash": "18e6e981cdbb9bd73404ec10b9022f5d4d43a5879b430d2c8db0e8a73479a3e5",
@@ -163,7 +171,7 @@
       "section_id": "DLID-zacf5tmy6x4x"
     },
     {
-      "content_hash": "2e59f4f459b92411c7c6fa5381e12ab13fce683bf822dfec230f962874c6f10c",
+      "content_hash": "2d756f4f4dceb55eba99c449c5ca22eae139a683696492c582a1e8967acd9669",
       "heading": "13. 文書参照とリンク検査",
       "position": 1,
       "section_id": "DLID-9nc60w1jj966"
@@ -235,10 +243,16 @@
       "section_id": "DLID-jxfyfhrr6xt4"
     },
     {
-      "content_hash": "86d22bc9583d84d3f6dfb4a7b1a45f74e1e01170153baaa1f8f1bfdfce87c0aa",
+      "content_hash": "7d4a61210641f34924f4f6031399701ce9ea6908a8b592d980327c517d38b9ce",
       "heading": "13.1 セクション参照",
       "position": 5,
       "section_id": "DLID-5p5ms6a74w73"
+    },
+    {
+      "content_hash": "900fc65c9ec9246e5038355441dff85b94faad322f4169d80a8eb0f8f70bb462",
+      "heading": "doc-link 要件定義書 — 参照と変更通知",
+      "position": 0,
+      "section_id": "DLID-yv3r915903qx"
     },
     {
       "content_hash": "9df06be6890cf97a9d3d31feb160e554003d5ab1ce2be28b4f686de40bcfe977",
@@ -272,26 +286,24 @@
     }
   ],
   "summary": [
-    "FR-007 リファレンスリンクの title に内容ハッシュと DLID を書く正式な参照の記法",
-    "FR-009 リンク先ディレクトリを実際に検索する ID 付きリンクの検査",
-    "FR-010 パス不一致時の現在パスの通知。doc-link はリンク定義を更新しない",
-    "13.1 すべての見出しにセクション ID を付けるセクション参照",
-    "FR-013 参照先の現在ハッシュが記録と異なる参照元の特定",
-    "FR-014 変更影響候補の通知。修正要否は判断しない",
-    "FR-015 通知の状態を保存せず、title の内容ハッシュが書き換わるまで返し続ける",
-    "FR-016 不整合検査の一覧化と、書き直す前の利用者への確認",
-    "検査結果は件数を標準出力に返し、全件の明細は作業ファイルへ書く（D-061）",
+    "FR-007: 文書 ID を使うリファレンスリンクの title 記法（内容ハッシュと DLID）",
+    "FR-009: ID 付きリンクの検査と、参照先ディレクトリの実検索",
+    "FR-010: 参照パス修正情報の通知と、Index 対象リスト内での移動先探索",
+    "13.1 セクション参照: 見出し末尾のセクション ID",
+    "FR-013: 変更影響候補の特定（直接の参照元のみ）",
+    "FR-014 と FR-015: 変更影響候補の通知と、通知状態を保存しない方針",
+    "FR-016: 不整合検査の項目と書き直しの確認",
+    "検査結果の標準出力の件数と明細ファイルの分離",
     "受け入れ条件 AC-003 から AC-055"
   ],
   "tasks": [
-    "文書間の参照記法の設計・実装",
-    "check-links の実装・検証",
-    "check-impact の実装・検証",
-    "check-dlid・check-toc の検査の実装",
-    "文書移動後のリンク修正",
-    "セクション ID の付与の設計",
-    "変更影響の通知の受け取りと内容ハッシュの書き換え",
-    "参照検査の受け入れテストの作成"
+    "文書間の参照リンクを書く・書き直す",
+    "check-links の検査を実装・検証する",
+    "check-impact の変更影響の検査を実装・検証する",
+    "参照パスの不一致を修正する",
+    "リンク title に書く値を決める",
+    "不整合検査の出力形式を設計する",
+    "参照関係の受け入れ条件でテストを作る"
   ],
   "title": "doc-link 要件定義書 — 参照と変更通知"
 }

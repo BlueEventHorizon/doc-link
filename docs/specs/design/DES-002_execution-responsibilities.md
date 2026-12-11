@@ -35,6 +35,7 @@ doc_link_id: DLID-anz9vack2xzt
 | 候補の検査・確定     | [確定 Index 対象リスト]、比較値、[文書情報]、参照検査結果 | 検査済みの新しい[ToC]版                                                      | 途中状態を公開せず、失敗時は最後の[確定 ToC]を維持する                                                                                                                 |
 | 検索・逆引きの読取り | キー、[確定 ToC]、検索条件                                | 文書・参照元の候補と使用版                                                   | 現物を見ずに現在の参照の正しさを断定しない                                                                                                                             |
 | [DLID]の解決         | [DLID]の並び、管理状態、[確定 ToC]                        | [DLID]ごとの現在パスと記録した[内容ハッシュ]、または記録されたパスに無いこと | 書き込まない。記録されたパスの文書がその[DLID]を持つことを確かめてから返し、ほかの場所を探索しない（[DES-006 §3][des-006-sec-3]）                                      |
+| 書き込まない発行     | 個数、設定の発行形式                                      | 既存の[DLID]と一致しない[DLID]の配列                                         | 書き込まない。発行した値を記録しない。照合はプロジェクトルート配下の Markdown に限る（[DES-005 §2.2][des-005-sec-2-2]）                                                |
 | 不整合検査           | 対象指定、現物、[確定 ToC]                                | 問題の件数と、全件を収めた明細ファイル                                       | [Index 対象文書]と管理状態へは書き込まない。書くのは明細ファイルだけである。ID の付与・修復は DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）                      |
 
 検索の意味的な関連度は、読み取り専用の[検索 AI]（カスタム Agent）が、[ToC]の文書を 1 件ずつ読んで判定する（[DES-006 §2][des-006-sec-2]）。script は、タスクの語を所属する文書の本文と照合し、その結果を[検索 AI]に見せる。照合の結果で、文書を絞り込まない。script は使用版・キー・[文書 ID]・パスを確定したデータから結果に付ける。[検索 AI]はそれらを見ず、索引の状態を変更しない。
@@ -70,7 +71,7 @@ doc-link の管理状態は、プロジェクトルート直下の `.doc-link/` 
 
 script は同じ内容から常に同じバイト列を出力する（UTF-8、オブジェクトのキーの並べ替え、インデントの固定）。内容が変わらないファイルは書き換えない。[文書情報]と[ToC]のファイルが衝突した場合は、どちらかの内容を採って構築を再実行すれば、[内容ハッシュ]が変わった文書だけの AI 生成で収束する。書き込みの単位は[DES-005 §5][des-005-sec-5]に定める。
 
-[des-010]: DES-010_skill-composition.md "193059aa42df DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "ccfe6262da7b DLID-7e90gq3sdncc"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル-dlid-mrgdxghyajjc "50c743074ed0 DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt "22099dddc950 DLID-ftcbyr80cezt"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約-dlid-p07g3hc4e4xd "68722dd07096 DLID-p07g3hc4e4xd"
@@ -81,6 +82,7 @@ script は同じ内容から常に同じバイト列を出力する（UTF-8、�
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m "3e5b0619aa70 DLID-89jss0ty2c7m"
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "549c63eb36ab DLID-z0g4zx0wr0cn"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
+[des-005-sec-2-2]: DES-005_indexing.md#22-書き込まない発行-dl-zn44qp "b407c0f25507 dl-zn44qp"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"

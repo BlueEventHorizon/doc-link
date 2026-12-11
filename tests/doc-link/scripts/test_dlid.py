@@ -1,5 +1,6 @@
 import inspect
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -18,6 +19,65 @@ from markdown_reader import (  # noqa: E402
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
 ID_C = "DLID-pqrstvwxyz01"
+
+
+class UniqueIssuerTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def sequence(self, values):
+        iterator = iter(values)
+        return lambda: next(iterator)
+
+    def test_dlids_of_reads_the_document_id_and_heading_ids_only(self):
+        text = f'---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n\n[x][y]\n\n[y]: a.md "{ID_C}"\n'
+        self.assertEqual(dlid.dlids_of(text), {ID_A, ID_B})
+
+    def test_skips_values_in_texts_reserved_files_and_already_adopted(self):
+        (self.root / "r.md").write_text(f"# R {ID_B}\n", encoding="utf-8")
+        issuer = dlid.UniqueIssuer(
+            self.root,
+            self.sequence([ID_A, ID_B, ID_C, ID_C, "DLID-zzzzzzzzzzzz"]),
+            texts=[("t.md", f"# T {ID_A}\n")],
+            reserved_files=["r.md"],
+        )
+        self.assertEqual(issuer(), ID_C)
+        self.assertEqual(issuer(), "DLID-zzzzzzzzzzzz")
+        self.assertEqual(issuer.warnings, ())
+
+    def test_raises_after_the_attempt_limit(self):
+        issuer = dlid.UniqueIssuer(
+            self.root,
+            self.sequence([ID_A] * dlid.MAX_ISSUE_ATTEMPTS),
+            texts=[("t.md", f"# T {ID_A}\n")],
+        )
+        with self.assertRaises(dlid.IssuanceExhausted):
+            issuer()
+
+    def test_unreadable_files_and_directories_become_warnings(self):
+        (self.root / "bad.md").write_bytes(b"\xff\xfe\x00")
+        issuer = dlid.UniqueIssuer(
+            self.root,
+            self.sequence([ID_A]),
+            reserved_files=["bad.md", "gone.md"],
+            unreadable_dirs=["locked"],
+        )
+        self.assertEqual(issuer(), ID_A)
+        self.assertEqual(
+            [w.split(":", 1)[0] for w in issuer.warnings],
+            ["bad.md", "gone.md", "locked"],
+        )
+
+    def test_nothing_is_read_before_the_first_issue(self):
+        issuer = dlid.UniqueIssuer(
+            self.root,
+            self.sequence([]),
+            reserved_files=["gone.md"],
+            unreadable_dirs=["x"],
+        )
+        self.assertEqual(issuer.warnings, ())
 
 
 class IssueTest(unittest.TestCase):

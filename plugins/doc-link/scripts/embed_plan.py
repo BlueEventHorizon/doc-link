@@ -4,7 +4,7 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 検証・取消し（TASK-007）は持たない。この処理は対象文書と管理状態を読むだけである。
 
 使う部品: 文書の解析は `markdown_reader.read_document`、重複の検出と発行は `dlid.find_duplicates`・
-`dlid.issue_dlid`、管理状態の読取りは `state_store`。これらを再実装しない。
+`dlid.issue_dlid`、新規候補の照合は `dlid.UniqueIssuer`、管理状態の読取りは `state_store`。これらを再実装しない。
 
 ## 入力と出力
 
@@ -15,6 +15,7 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
   `DuplicateReport.locations` の要素そのもの）への対応。無ければ空
 - `issue`: [DLID]を 1 つ発行する関数（形式は呼び出し側が決める）。テストで固定値にできる
 - `reserved_files`: 発行する値との照合だけに読む文書のパス（対象文書の外）。書き込まない・重複の検出にも使わない
+- `reserved_unreadable`: `reserved_files` を集める走査で読めなかったディレクトリ。発行するときに `warnings` に載せる
 
 `EmbedPlan.items` が発行計画（書き込む[DLID]と位置）、`EmbedPlan.duplicates` が重複の報告（すべての該当箇所と
 原本の候補）、`EmbedPlan.unresolved` が利用者の原本の指定をまだ受けていない重複である。`unresolved` が
@@ -58,11 +59,12 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 - 再発行する文書の外に重複の箇所が 1 つ以下しか残らない重複は、残る箇所が原本になるので、原本の指定を求めず
   `DuplicateReport.implied_by_reissue` を真にして、`unresolved` に含めない（`origin` は `None` のまま）。
   2 つ以上残る重複は、利用者の指定を求める。再発行する文書が決まるのは、その[文書 ID]の原本が指定されてからである
-- 発行する値は、計画を作る時点で `issue` で発行する。候補が、対象文書・`reserved_files`（照合だけに読む文書）の
-  [DLID]・同じ計画で採用した値のどれかと同じなら、その候補だけを引き直す（D-076）。`MAX_ISSUE_ATTEMPTS` 回
-  続けて衝突したときは `PlanFailure`（`FAILURE_ISSUANCE`）にする。照合する文書は、発行が要るときに初めて読む。
-  `reserved_files` の読めない文書は失敗にせず、`EmbedPlan.warnings` に載せる（照合から外れる）。読めない対象文書は
-  これまでどおり失敗である。管理状態の[DLID]とは照合しない（文書に無い[DLID]は、衝突として扱わない）
+- 発行する値は、計画を作る時点で `issue` で発行し、`dlid.UniqueIssuer` で照合する。候補が、対象文書・
+  `reserved_files`（照合だけに読む文書）の[DLID]・同じ計画で採用した値のどれかと同じなら、その候補だけを
+  引き直す（D-076）。`dlid.MAX_ISSUE_ATTEMPTS` 回続けて衝突したときは `PlanFailure`（`FAILURE_ISSUANCE`）にする。
+  照合する文書は、発行が要るときに初めて読む。`reserved_files` の読めない文書と `reserved_unreadable` の
+  ディレクトリは失敗にせず、`EmbedPlan.warnings` に載せる（照合から外れる）。読めない対象文書はこれまでどおり
+  失敗である。管理状態の[DLID]とは照合しない（文書に無い[DLID]は、衝突として扱わない）
 - 同じパスの文書が `files` に複数回現れても、別の文書として数える（`dlid.find_duplicates` と同じ）
 - 文書は UTF-8 で厳密に読む。デコードできない・読めない文書は、すべて集めて `PlanFailure` にする
 """
@@ -77,6 +79,8 @@ from dlid import (
     KIND_SECTION,
     DlidLocation,
     DuplicateDlid,
+    IssuanceExhausted,
+    UniqueIssuer,
     find_duplicates,
     issue_dlid,
 )
@@ -89,9 +93,6 @@ FAILURE_DOCUMENT_UNREADABLE = "document_unreadable"
 FAILURE_STATE_UNREADABLE = "state_unreadable"
 FAILURE_INVALID_ORIGIN = "invalid_origin"
 FAILURE_ISSUANCE = "issuance_failed"
-
-#: 発行した候補が既存の[DLID]と衝突したとき、引き直す回数の上限（D-076）
-MAX_ISSUE_ATTEMPTS = 100
 
 
 @dataclass(frozen=True)
@@ -177,12 +178,13 @@ def build_plan(
     origins: Mapping[str, DlidLocation] | None = None,
     issue: Callable[[], str] = issue_dlid,
     reserved_files: Iterable[str] = (),
+    reserved_unreadable: Iterable[str] = (),
 ) -> EmbedPlan:
     """付与計画を作る。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
     paths = list(files)
     texts = _read_texts(root, paths)
-    issuer = _UniqueIssuer(root, issue, texts, list(reserved_files))
+    issuer = UniqueIssuer(root, issue, texts, reserved_files, reserved_unreadable)
     documents = {index: read_document(text) for index, (_, text) in enumerate(texts)}
 
     duplicates = find_duplicates(texts)
@@ -194,85 +196,22 @@ def build_plan(
     )
 
     items: list[IssueItem] = []
-    for index, (path, _) in enumerate(texts):
-        items.extend(
-            _items_for_document(
-                path,
-                documents[index],
-                reissue_locations,
-                path in reissue_documents,
-                issuer,
+    try:
+        for index, (path, _) in enumerate(texts):
+            items.extend(
+                _items_for_document(
+                    path,
+                    documents[index],
+                    reissue_locations,
+                    path in reissue_documents,
+                    issuer,
+                )
             )
-        )
+    except IssuanceExhausted as exc:
+        raise PlanFailure(FAILURE_ISSUANCE, [Problem(None, str(exc))]) from exc
     return EmbedPlan(
         items=tuple(items), duplicates=tuple(reports), warnings=issuer.warnings
     )
-
-
-def _dlids_of(text: str) -> set[str]:
-    document = read_document(text)
-    found = {heading.section_id for heading in document.headings if heading.section_id}
-    if document.frontmatter.doc_link_id:
-        found.add(document.frontmatter.doc_link_id)
-    return found
-
-
-class _UniqueIssuer:
-    """既存の[DLID]と同じ値を発行しない（D-076）。照合する集合は、最初の発行で初めて作る。"""
-
-    def __init__(
-        self,
-        root: Path,
-        issue: Callable[[], str],
-        texts: list[tuple[str, str]],
-        reserved_files: list[str],
-    ):
-        self._root = root
-        self._issue = issue
-        self._texts = texts
-        self._reserved_files = reserved_files
-        self._used: set[str] | None = None
-        self._warnings: list[str] = []
-
-    @property
-    def warnings(self) -> tuple[str, ...]:
-        return tuple(self._warnings)
-
-    def _build_used(self) -> set[str]:
-        used: set[str] = set()
-        for _, text in self._texts:
-            used |= _dlids_of(text)
-        own = {path for path, _ in self._texts}
-        for path in self._reserved_files:
-            if path in own:
-                continue
-            try:
-                used |= _dlids_of((self._root / path).read_bytes().decode("utf-8"))
-            except UnicodeDecodeError as exc:
-                self._warnings.append(
-                    f"{path}: UTF-8 として読めないので照合から外した: {exc}"
-                )
-            except OSError as exc:
-                self._warnings.append(f"{path}: 読めないので照合から外した: {exc}")
-        return used
-
-    def __call__(self) -> str:
-        if self._used is None:
-            self._used = self._build_used()
-        for _ in range(MAX_ISSUE_ATTEMPTS):
-            candidate = self._issue()
-            if candidate not in self._used:
-                self._used.add(candidate)
-                return candidate
-        raise PlanFailure(
-            FAILURE_ISSUANCE,
-            [
-                Problem(
-                    None,
-                    f"既存の[DLID]と衝突しない値を {MAX_ISSUE_ATTEMPTS} 回続けて発行できなかった",
-                )
-            ],
-        )
 
 
 def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:

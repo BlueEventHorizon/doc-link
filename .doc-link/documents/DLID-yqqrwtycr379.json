@@ -1,24 +1,24 @@
 {
-  "applied_hash": "70e4aa9721b5ec299f6ebf7360310abab2989b0ea60c94f7224449b7ffd3f094",
-  "content_hash": "70e4aa9721b5ec299f6ebf7360310abab2989b0ea60c94f7224449b7ffd3f094",
+  "applied_hash": "87d669bc7d601d47025d5347985fb89afdc75c4b3a19a948dd4ba8b2124962f4",
+  "content_hash": "87d669bc7d601d47025d5347985fb89afdc75c4b3a19a948dd4ba8b2124962f4",
   "doc_link_id": "DLID-yqqrwtycr379",
   "keywords": [
     "論理データモデル",
     "文書情報",
     "確定 ToC",
+    "doc_link_id",
     "内容ハッシュ",
     "反映済みハッシュ",
     "参照記述",
     "参照検査結果",
     "セクションエントリ",
-    "多重度",
     "AI 生成フィールド"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-003_data-model.md",
-  "purpose": "doc-link の論理データモデルを定める。情報の同一性、関係、版、一次情報源、多重度、値の意味と鮮度を定義し、物理スキーマは指定しない。",
+  "purpose": "doc-link の論理データモデルを定義する。情報の同一性・関係・版・一次情報源と、文書情報と確定 ToC の保存の分担、多重度、値の鮮度の意味を示す。物理スキーマは指定しない。",
   "references": [
     {
       "check": {
@@ -28,7 +28,6 @@
       },
       "kind": "section",
       "position": 0,
-      "recorded_content_hash": "80164ec0350a",
       "recorded_path": "DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -42,7 +41,6 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_content_hash": "2a340a634480",
       "recorded_path": "DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-dlid-ytajmhsv2p1t",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -56,7 +54,6 @@
       },
       "kind": "section",
       "position": 1,
-      "recorded_content_hash": "c91e484e5c60",
       "recorded_path": "DES-011_backend-switch.md#3-管理状態-dlid-k163mb7mp4bt",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -70,7 +67,6 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_content_hash": "580799b85484",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -84,7 +80,6 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_content_hash": "9c44c73116ba",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -98,7 +93,6 @@
       },
       "kind": "section",
       "position": 5,
-      "recorded_content_hash": "f55cd670bc00",
       "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -112,11 +106,23 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_content_hash": "dfb119ed393a",
       "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-c3prh9y4nbzw"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-003_toc.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 7,
+      "recorded_path": "../requirement/REQ-003_toc.md#73-参照エントリ-dlid-r2n99ygsnvcd",
+      "source_section_id": null,
+      "target_doc_id": "DLID-kxe3nxfgk491",
+      "target_section_id": "DLID-r2n99ygsnvcd"
     },
     {
       "check": {
@@ -125,8 +131,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 7,
-      "recorded_content_hash": "c1135544f245",
+      "position": 8,
       "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -139,8 +144,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 8,
-      "recorded_content_hash": "7d4a61210641",
+      "position": 9,
       "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -149,22 +153,16 @@
   ],
   "sections": [
     {
+      "content_hash": "477f17598e66097b039b1becb6891874e44436e7ede70315e3871569c020b007",
+      "heading": "DES-003 論理データモデル",
+      "position": 0,
+      "section_id": "DLID-r0cbjnptm8qv"
+    },
+    {
       "content_hash": "4821b5ac97f5d9ec33484323e0771c98b06c044e0421e9d06c554b923fa789f2",
       "heading": "3. 多重度と範囲",
       "position": 3,
       "section_id": "DLID-1dsp2vtrmj3q"
-    },
-    {
-      "content_hash": "517558acd014cc0114078aa5b209d48350e5a5c92eae3a3f5b6a6925c90640e3",
-      "heading": "4. 値の意味と鮮度",
-      "position": 4,
-      "section_id": "DLID-61vvsqe67hht"
-    },
-    {
-      "content_hash": "749488cfd9369bdc88c17dabc16a697d6369b77aff8b32490c20fae57265842f",
-      "heading": "2. 情報と識別子",
-      "position": 2,
-      "section_id": "DLID-m8vs7s3gahbx"
     },
     {
       "content_hash": "90b41cb0bfdc13a0d1cdfd1bfeb7faffe3ca5ba3b3531a3a3f11b6bee2f40a58",
@@ -173,37 +171,43 @@
       "section_id": "DLID-yakr636h28ce"
     },
     {
-      "content_hash": "92fa2d4f4471776d85dea7591f9e16af8c65bfb4c63609732ceb8ac65cb0f3b4",
-      "heading": "DES-003 論理データモデル",
-      "position": 0,
-      "section_id": "DLID-r0cbjnptm8qv"
+      "content_hash": "a4f1b8134595dd2374dcb085a0b300a721778d2045bc9af71e3977ff871da773",
+      "heading": "2. 情報と識別子",
+      "position": 2,
+      "section_id": "DLID-m8vs7s3gahbx"
     },
     {
       "content_hash": "b2473d1038e8b0d81ad5d704c53b2c8fc59a3ef730acfd9d8a57289ecc8cb922",
       "heading": "1. モデルの境界",
       "position": 1,
       "section_id": "DLID-3wwk8rkdkpam"
+    },
+    {
+      "content_hash": "f10a805882f7512d7d4ebb1749cd3afbcb2c3bc8bfd872acd995970df02fc5e3",
+      "heading": "4. 値の意味と鮮度",
+      "position": 4,
+      "section_id": "DLID-61vvsqe67hht"
     }
   ],
   "summary": [
-    "モデルの境界：情報の同一性・関係・版・一次情報源を定義し、通知の状態は持たない",
-    "情報と識別子の表：文書同一性、Index 対象指定、文書情報、参照記述、参照検査結果、セクションエントリ、確定 ToC、構築実行など",
-    "文書情報は doc_link_id ごとに一か所へ保存し、キー別に複写しない",
+    "モデルの境界: 情報の同一性・関係・版・一次情報源を定義し、物理スキーマは指定しない。通知の状態は持たない",
+    "情報と識別子の表: 文書同一性、Index 対象指定、Index 対象の観測、文書情報、参照記述、参照検査結果、セクションエントリ、最終検査状態、確定 ToC、構築実行",
+    "文書情報は doc_link_id ごとに一つのファイルとして保存し、キー別に複写しない。確定 ToC はキーごとの情報（版、対象指定、所属する文書 ID、逆参照）だけを持つ",
     "内容ハッシュは要約を生成した時点の値、反映済みハッシュは構築が確定した時点の値",
+    "旧版が書いた文書情報の checked_at と recorded_content_hash は、読むときに捨て、書くときに持たせない",
     "AI 生成フィールドは検索基盤が doc-db のとき作らず、未生成の状態を持つ",
-    "多重度と範囲：一つのキーは複数の文書 ID を持ち、一つの文書 ID は複数キーに所属でき、確定 ToC は高々一つ",
-    "セクションは見出しの行の末尾のセクション ID で識別し、DLID を持たないセクションは安定した識別を持たない",
-    "値の意味と鮮度：文書 ID と内容ハッシュの違い、参照検査結果の一致は検査範囲と時点に限る",
-    "Index 対象から離脱した文書は確定 ToC から除く",
+    "多重度と範囲: 一つの文書 ID は複数キーに所属でき、キーの確定 ToC は高々一つ。逆参照は走査した参照元から得る派生情報",
+    "セクションは見出しの行の末尾の DLID で識別し、見出し文字列を恒久 ID として扱わない",
+    "値の意味と鮮度: 文書 ID と内容ハッシュの違い、参照検査結果の一致が成立する範囲、Index 対象から離脱した文書の扱い",
     "未決の関係はない"
   ],
   "tasks": [
-    "論理データモデルの確認",
-    "文書情報や確定 ToC の保存内容の設計・実装",
-    "内容ハッシュ・反映済みハッシュの扱いの確認",
-    "参照記述・参照検査結果の設計",
-    "複数キーにまたがる文書の見え方の確認",
-    "セクション参照の識別方式の確認"
+    "論理データモデルの設計・レビュー",
+    "文書情報・確定 ToC のファイル構造を実装・変更する作業",
+    "参照記述・参照検査結果の保持を実装する作業",
+    "内容ハッシュ・反映済みハッシュの扱いを確認する作業",
+    "セクションエントリ・セクション ID の扱いを確認する作業",
+    "検索基盤の切り替えに伴う AI 生成フィールドの状態を確認する作業"
   ],
   "title": "DES-003 論理データモデル"
 }

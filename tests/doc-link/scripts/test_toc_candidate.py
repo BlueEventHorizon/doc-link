@@ -234,7 +234,6 @@ class AssembleTest(Base):
                 "target_doc_id": ID_B,
                 "target_section_id": None,
                 "recorded_path": "b.md",
-                "recorded_content_hash": RECORD,
                 "kind": "document",
                 "check": {
                     "scope": "docs",
@@ -247,7 +246,7 @@ class AssembleTest(Base):
         self.assertEqual(section_ref["kind"], "section")
         self.assertEqual(section_ref["target_section_id"], S3)
         self.assertEqual(section_ref["target_doc_id"], ID_B)
-        self.assertIsNone(section_ref["recorded_content_hash"])
+        self.assertNotIn("recorded_content_hash", section_ref)
         absent = refs[(ID_A, 2)]
         self.assertEqual(absent["kind"], "unknown")
         self.assertEqual(absent["target_doc_id"], ID_C)

@@ -67,7 +67,7 @@ title に[DLID]の無いリンク（`link_without_dlid`）には、title に書�
 
 - script は、参照元を[確定 ToC]の参照関係から取る。
 - script は、title の記録を参照元の現物から読み、参照先の[現在ハッシュ]（参照先の文書の[文書情報]に記録したハッシュ）と比べて、異なる参照を特定する。
-- [文書情報]に保存した title の記録は使わない。記録だけを書き換えても[内容ハッシュ]は変わらず、[ToC]が古いと判定されないためである（要件 [D-039][req-003-sec-10-1-2]）。
+- title の記録は[文書情報]に保存しない（要件 [REQ-003 §7.3][req-003-sec-7-3]、[DES-003][des-003]）。記録だけを書き換えても[内容ハッシュ]は変わらず、[ToC]が古いと判定されないので（要件 [D-039][req-003-sec-10-1-2]）、保存した値は現物より古くなりうるためである。
 - Skill は、次を[プロジェクト管理 AI]へ返す。
   - 変更された[文書 ID]・箇所・[現在ハッシュ]
   - title に記録した[内容ハッシュ]
@@ -151,6 +151,8 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
+[req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ-dlid-r2n99ygsnvcd "6a6d92ed575d DLID-r2n99ygsnvcd"
+[des-003]: DES-003_data-model.md "87d669bc7d60 DLID-yqqrwtycr379"
 [req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
 [req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定-dlid-cnw6h5pzv3wz "6af5f019bff6 DLID-cnw6h5pzv3wz"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"

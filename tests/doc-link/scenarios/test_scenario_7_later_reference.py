@@ -97,9 +97,10 @@ class LaterReferenceScenarioTest(ScenarioBase):
         self.build_ok(KEY, PATHS)
         references = self.toc(KEY)["references"]
         self.assertEqual(
-            [(r["target_section_id"], r["recorded_content_hash"]) for r in references],
-            [(self.section_id, "e" * RECORD_LENGTH)],
+            [r["target_section_id"] for r in references], [self.section_id]
         )
+        # title の記録は[確定 ToC]に保存しない（現物の title から読む）
+        self.assertTrue(all("recorded_content_hash" not in r for r in references))
 
     def test_scenario_7_embedding_again_does_not_write_to_a_link_without_a_dlid(self):
         self.write_reference()

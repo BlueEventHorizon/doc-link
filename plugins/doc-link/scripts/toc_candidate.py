@@ -43,7 +43,7 @@ B-08 にあたる。公開は B-07（候補検査済み → 完了）の処理�
 - `references`: 参照検査の結果（`reference_check.check_document` の返す `ReferenceCheckResult`）から作る。
   `position` は、文書の[正式な参照]を定義の開始行の順に並べたときの 0 始まりの通し番号。
   `recorded_path` は、デコード済みの宛先のパスに、フラグメントがあれば `#` とフラグメントを続けたもの。
-  `recorded_content_hash` は title の記録語（無ければ `None`）
+  title の記録語は持たない（REQ-003 §7.3。使う処理は、現物の title から読む）
   - `kind`: 検査で参照先が見つかったときの `target_kind`（`document`・`section`）。見つからない（不在・重複・
     解決不能）ときは、文書か[セクション ID]かが分からないので `unknown`
   - `target_section_id` / `target_doc_id`: `kind` が `section` なら、`target_section_id` に参照先の[DLID]を入れ、
@@ -285,7 +285,6 @@ def _reference_entry(
         "target_doc_id": target_doc_id,
         "target_section_id": target_section_id,
         "recorded_path": recorded_path,
-        "recorded_content_hash": reference.recorded_hash,
         "kind": kind,
         "check": {
             "scope": result.directory or "",

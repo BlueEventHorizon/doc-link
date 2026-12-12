@@ -147,12 +147,11 @@ class ContentChangeScenarioTest(ScenarioBase):
         c_hash_after = self.resolve_one(ID_C)["content_hash"]
         self.assertNotEqual(c_hash_after, self.c_hash_before)
 
-        # 構築後も、参照元の記録は旧値のまま
+        # 構築後も、参照元の記録は旧値のまま。[確定 ToC]は記録を持たない
         self.assertEqual(self.read("docs/a.md"), a_before)
         self.assertIn(self.c_hash_before, self.read("docs/a.md"))
-        self.assertEqual(
-            {r["recorded_content_hash"] for r in self.toc(KEY)["references"]},
-            {self.c_hash_before},
+        self.assertTrue(
+            all("recorded_content_hash" not in r for r in self.toc(KEY)["references"])
         )
 
         # check-impact は、記録を書き換えるまで、再構築・再実行を挟んでも毎回同じ参照を返す
@@ -184,14 +183,12 @@ class ContentChangeScenarioTest(ScenarioBase):
         code, fresh = self.check_toc(KEY, self.paths)
         self.assertEqual((code, fresh["status"]), (0, "up_to_date"))
         self.assertEqual(self.impact_documents(KEY, self.paths), [])
-        # 記録の書き換えのための再構築は、要約の生成を依頼しない（[確定 ToC]の記録だけが更新される）
+        # 記録を書き換えた後に再構築しても、要約の生成を依頼せず、管理状態は 1 バイトも変わらない
+        state_before = self.state_snapshot()
         result = self.build_ok(KEY, self.paths)
         self.assertEqual(self.requested, [])
         self.assertEqual(result["generated_count"], 0)
-        self.assertEqual(
-            {r["recorded_content_hash"] for r in self.toc(KEY)["references"]},
-            {c_hash_after},
-        )
+        self.assertEqual(self.state_snapshot(), state_before)
         self.assertEqual(self.impact_documents(KEY, self.paths), [])
         # 参照先 C の[文書情報]（要約）は、記録の書き換えでは再生成されない
         self.assertEqual(self.resolve_one(ID_C)["content_hash"], c_hash_after)

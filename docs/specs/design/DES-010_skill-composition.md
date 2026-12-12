@@ -625,7 +625,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-004-sec-5]: DES-004_state-machines.md#5-dlid-付与操作の実行-dlid-evgp45p8prf7 "295010756de7 DLID-evgp45p8prf7"
 [des-006-sec-1]: DES-006_search.md#1-検索前の判定-dlid-ksmh21dbz9zv "6deb13422765 DLID-ksmh21dbz9zv"
 [des-007-sec-2]: DES-007_references-impact.md#2-逆参照と影響候補-dlid-9chw5bzdm8zm "d3a292622d95 DLID-9chw5bzdm8zm"
-[des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知-dlid-mjeyc85ak4w3 "c3fe2a03c6cb DLID-mjeyc85ak4w3"
+[des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知-dlid-mjeyc85ak4w3 "7a69fb6f8fcb DLID-mjeyc85ak4w3"
 [req-006]: ../requirement/REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "77ef3767f7be DLID-1m0mz21ac6eg"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"

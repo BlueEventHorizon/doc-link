@@ -24,11 +24,11 @@ doc_link_id: DLID-zvepba87h7zk
 
 [des-001]: DES-001_system-overview.md "ddef2ce577c5 DLID-3da82gspdp44"
 [des-002]: DES-002_execution-responsibilities.md "feb7013ece6c DLID-anz9vack2xzt"
-[des-003]: DES-003_data-model.md "70e4aa9721b5 DLID-yqqrwtycr379"
+[des-003]: DES-003_data-model.md "87d669bc7d60 DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
-[des-007]: DES-007_references-impact.md "3b6be57d1835 DLID-pr3jp4hzb8js"
+[des-007]: DES-007_references-impact.md "af2cc714785f DLID-pr3jp4hzb8js"
 [des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
 [des-009]: DES-009_verification.md "63aff1b61c1f DLID-xmg0jcmep2h2"
 [des-010]: DES-010_skill-composition.md "f6a35d8046ec DLID-7e90gq3sdncc"

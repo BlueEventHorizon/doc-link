@@ -32,8 +32,8 @@ DES-005 §2 の 3・§3、DES-004 §3（B-02・B-03）、DES-003 §2・§4、DES
     `None` でなければそれ、`None` なら `target_doc_id` を、現物の `FormalReference.dlid` と比べる
   - 記載パス: `recorded_path` は、パーセント符号化をデコードした宛先のパス部分に、フラグメントがあれば `#` と
     フラグメントを続けたもの（`FormalReference.path` + `#` + `fragment`）。フラグメントがなければ `path` だけ
-  - `source_section_id`・`recorded_content_hash`・`kind`・`check` は比べない。`recorded_content_hash`（title の記録語）
-    は比較値に含めない（D-039）。`source_section_id` は、参照の移動が文書・セクションの[内容ハッシュ]に現れるので比べない
+  - `source_section_id`・`kind`・`check` は比べない。title の記録語は比較値に含めない（D-039。参照エントリにも
+    保存しない）。`source_section_id` は、参照の移動が文書・セクションの[内容ハッシュ]に現れるので比べない
 - セクションの `heading`: 見出しのテキストから、行末の[セクション ID]（最後の語）を除き、前後の空白を除いたもの
 - セクションの `position`: 文書の見出しのうち[セクション ID]を持つものだけを出現順に数えた 0 始まりの通し番号
   （[セクション ID]を持たない見出しは数えない）。途中にセクションを足すと、それ以後のセクションは位置が変わり

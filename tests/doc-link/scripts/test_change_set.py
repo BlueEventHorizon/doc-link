@@ -94,7 +94,6 @@ class ChangeSetTestBase(unittest.TestCase):
                         "target_doc_id": definition.dlid,
                         "target_section_id": None,
                         "recorded_path": recorded,
-                        "recorded_content_hash": None,
                         "kind": "doc",
                         "check": {
                             "scope": "s",

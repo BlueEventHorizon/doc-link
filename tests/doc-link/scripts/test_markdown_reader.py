@@ -637,5 +637,23 @@ class AnchorBeforeIdTest(unittest.TestCase):
         )
 
 
+class ReadWithoutDefinitionsTest(unittest.TestCase):
+    def test_only_inline_links_remain_and_lines_are_kept(self):
+        text = (
+            "---\ntitle: t\n---\n"
+            '[a][r] [b](x.md "t")\n'
+            "\n"
+            '[r]:\n  y.md\n  "u"\n'
+            "最後の行\n"
+        )
+        document = read_document(text)
+        self.assertEqual(len(document.links), 2)
+        rest = markdown_reader.read_without_definitions(document)
+        self.assertEqual([(link.href, link.line) for link in rest.links], [("x.md", 3)])
+        self.assertEqual(rest.references, ())
+        self.assertEqual(len(rest.lines), len(document.lines))
+        self.assertEqual(rest.lines[-1], "最後の行\n")
+
+
 if __name__ == "__main__":
     unittest.main()

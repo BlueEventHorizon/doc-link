@@ -1,23 +1,24 @@
 {
-  "applied_hash": "d9446a1185a212d18a5dba5f34b0458281fa03c3a4a4027e874d9b5a6cc932b3",
-  "content_hash": "d9446a1185a212d18a5dba5f34b0458281fa03c3a4a4027e874d9b5a6cc932b3",
+  "applied_hash": "ddef2ce577c576bad9fd0aafc1895c5654542a16a40bea17a721afec28649f4d",
+  "content_hash": "ddef2ce577c576bad9fd0aafc1895c5654542a16a40bea17a721afec28649f4d",
   "doc_link_id": "DLID-3da82gspdp44",
   "keywords": [
+    "システム全体設計",
     "システム境界",
     "DLID",
-    "ToC",
-    "index-docs",
-    "check-impact",
-    "変更影響候補の通知",
+    "ToC 構築",
     "書き込み境界",
     "共通不変条件",
-    "シーケンス"
+    "変更影響候補の通知",
+    "index-docs",
+    "check-impact",
+    "find-referrers"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-001_system-overview.md",
-  "purpose": "doc-link のシステム境界、全体の操作と接続、全体シーケンス、共通不変条件を定め、個別設計の前提となる全体像を示す。",
+  "purpose": "doc-link のシステム境界、全体の操作と接続、全体シーケンス、共通不変条件を定め、各操作の入力・結果・書き込み境界を一覧する設計書。",
   "references": [
     {
       "check": {
@@ -27,7 +28,7 @@
       },
       "kind": "document",
       "position": 0,
-      "recorded_content_hash": "67a1d78590f0",
+      "recorded_content_hash": "1c26b57f2932",
       "recorded_path": "DES-002_execution-responsibilities.md",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
@@ -40,7 +41,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "document",
-      "position": 5,
+      "position": 6,
       "recorded_content_hash": "70e4aa9721b5",
       "recorded_path": "DES-003_data-model.md",
       "source_section_id": null,
@@ -68,8 +69,8 @@
         "scope": "docs/specs/design"
       },
       "kind": "document",
-      "position": 4,
-      "recorded_content_hash": "0e907cd201fe",
+      "position": 5,
+      "recorded_content_hash": "b47a7cf973c8",
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -82,7 +83,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "document",
-      "position": 6,
+      "position": 7,
       "recorded_content_hash": "37e69f33e021",
       "recorded_path": "DES-006_search.md",
       "source_section_id": null,
@@ -111,7 +112,7 @@
       },
       "kind": "document",
       "position": 1,
-      "recorded_content_hash": "193059aa42df",
+      "recorded_content_hash": "ccfe6262da7b",
       "recorded_path": "DES-010_skill-composition.md",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
@@ -124,7 +125,21 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 7,
+      "position": 10,
+      "recorded_content_hash": "22099dddc950",
+      "recorded_path": "DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dwtbdwda6d0e",
+      "target_section_id": "DLID-ftcbyr80cezt"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-011_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 8,
       "recorded_content_hash": "77ef3767f7be",
       "recorded_path": "DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg",
       "source_section_id": null,
@@ -138,7 +153,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 8,
+      "position": 9,
       "recorded_content_hash": "50c743074ed0",
       "recorded_path": "DES-011_backend-switch.md#21-強制スイッチの設定ファイル-dlid-mrgdxghyajjc",
       "source_section_id": null,
@@ -147,26 +162,12 @@
     },
     {
       "check": {
-        "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 9,
-      "recorded_content_hash": "22099dddc950",
-      "recorded_path": "DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dwtbdwda6d0e",
-      "target_section_id": "DLID-ftcbyr80cezt"
-    },
-    {
-      "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
         "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 11,
+      "position": 12,
       "recorded_content_hash": "4ca9ecf3d971",
       "recorded_path": "../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8",
       "source_section_id": null,
@@ -180,7 +181,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 10,
+      "position": 11,
       "recorded_content_hash": "cf5307ccef85",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv",
       "source_section_id": null,
@@ -194,8 +195,8 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 12,
-      "recorded_content_hash": "549c63eb36ab",
+      "position": 13,
+      "recorded_content_hash": "580799b85484",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -208,8 +209,8 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 13,
-      "recorded_content_hash": null,
+      "position": 14,
+      "recorded_content_hash": "5bf2653548e3",
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -222,7 +223,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 14,
+      "position": 15,
       "recorded_content_hash": "b6c21c9348ef",
       "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3",
       "source_section_id": null,
@@ -236,7 +237,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 15,
+      "position": 16,
       "recorded_content_hash": "2351b357da12",
       "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x",
       "source_section_id": null,
@@ -250,7 +251,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 16,
+      "position": 17,
       "recorded_content_hash": "c1135544f245",
       "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr",
       "source_section_id": null,
@@ -264,12 +265,26 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 17,
+      "position": 18,
       "recorded_content_hash": "3c284012cbae",
       "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-jhkngqtfdnhn"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_content_hash": null,
+      "recorded_path": "../requirement/REQ-005_references.md#fr-031-参照している箇所の照会-dl-ahkgtb",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-ahkgtb"
     }
   ],
   "sections": [
@@ -278,12 +293,6 @@
       "heading": "5. 本書で確定しないこと",
       "position": 5,
       "section_id": "DLID-mzr6cep22ym1"
-    },
-    {
-      "content_hash": "46fefc1f1e9d3a609bfbe869ed73037fcb7e7bcd7417d842d62872a886924abc",
-      "heading": "DES-001 システム全体設計",
-      "position": 0,
-      "section_id": "DLID-he599f4215xq"
     },
     {
       "content_hash": "725bec31eb1f0386dbaeda378fa012153c2a3f0f7c02de808505c5818f057ba0",
@@ -304,28 +313,36 @@
       "section_id": "DLID-gzrbkxrazr3s"
     },
     {
-      "content_hash": "fbe510d1c5970a891eb5202442eb1b7eded10abd4f512254dc05fd1716a281b2",
+      "content_hash": "93dcdde8f30e80a34c54f6a16d5079bd6aa0d8ab839a7f46c8db4b226384b9b2",
+      "heading": "DES-001 システム全体設計",
+      "position": 0,
+      "section_id": "DLID-he599f4215xq"
+    },
+    {
+      "content_hash": "f5019c36d6169dac7ce688e8fb7793527f58654a463f9df158081be715cb7edc",
       "heading": "2. 全体の操作と接続",
       "position": 2,
       "section_id": "DLID-xw8rpzytg31z"
     }
   ],
   "summary": [
-    "システム境界: DLID だけを書き込み、設定は .doc-link/config.json だけを読む",
-    "全体の操作と書き込み境界の対応表（DLID 付与、ToC 構築、検索、解決、参照検査など）",
-    "ToC 構築の順序と、ID 未付与・重複文書を除外して構築を続ける扱い",
-    "index-docs と check-impact の正常系シーケンス",
-    "変更影響候補の通知は何も書き換えず、参照元の内容ハッシュ更新は プロジェクト管理 AI が行う",
-    "参照先ディレクトリを読めない場合は不在として記録し、確定を妨げない",
-    "共通不変条件 6 項目（文書 ID の不変、実走査、ToC 候補の非公開、通知状態を持たない等）",
-    "保存方式など個別設計で確定済みの事項の所在"
+    "システム境界: 文書 ID・ToC・検索・DLID の解決・参照検査・変更影響候補の通知を担う",
+    "書き込み境界: Index 対象文書へ書けるのは DLID だけで、位置は frontmatter と見出しの行の末尾",
+    "操作一覧: DLID 付与、ToC 構築・再構築、文書検索、DLID の解決、書き込まない発行などの入力・結果・書き込み境界",
+    "参照箇所の照会、参照検査、変更影響候補の通知、不整合検査、設定の読み書きの一覧",
+    "検索基盤（doc-db か ToC）の判定と、機械取得情報・AI 生成フィールドの扱い",
+    "ToC 構築の順序: 対象確定、ID 確認、変更検出、情報取得、参照検査、候補検査、確定",
+    "index-docs と check-impact の正常系シーケンス図",
+    "共通不変条件 6 項目: 文書 ID の不変、実走査、候補の非公開、通知状態を持たない、逆参照の範囲、キー独立",
+    "参照先を読めない場合も不在として記録し、確定を妨げない"
   ],
   "tasks": [
-    "doc-link の全体設計を把握する",
-    "doc-link の書き込み境界を確認する",
-    "個別設計書を作成・改訂する前の前提確認",
-    "ToC 構築や変更影響候補の通知の流れを理解する",
-    "共通不変条件に反しないかのレビュー"
+    "doc-link 全体の設計を理解する作業",
+    "Index 対象文書への書き込み範囲を確認する作業",
+    "新しい操作や SKILL を設計に追加する作業",
+    "ToC 構築・再構築の流れを実装・検証する作業",
+    "変更影響候補の通知の位置づけを確認する作業",
+    "共通不変条件に反しないかをレビューする作業"
   ],
   "title": "DES-001 システム全体設計"
 }

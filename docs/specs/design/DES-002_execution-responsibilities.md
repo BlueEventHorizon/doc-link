@@ -36,6 +36,7 @@ doc_link_id: DLID-anz9vack2xzt
 | 検索・逆引きの読取り | キー、[確定 ToC]、検索条件                                | 文書・参照元の候補と使用版                                                   | 現物を見ずに現在の参照の正しさを断定しない                                                                                                                             |
 | [DLID]の解決         | [DLID]の並び、管理状態、[確定 ToC]                        | [DLID]ごとの現在パスと記録した[内容ハッシュ]、または記録されたパスに無いこと | 書き込まない。記録されたパスの文書がその[DLID]を持つことを確かめてから返し、ほかの場所を探索しない（[DES-006 §3][des-006-sec-3]）                                      |
 | 書き込まない発行     | 個数、設定の発行形式                                      | 既存の[DLID]と一致しない[DLID]の配列                                         | 書き込まない。発行した値を記録しない。照合はプロジェクトルート配下の Markdown に限る（[DES-005 §2.2][des-005-sec-2-2]）                                                |
+| 参照箇所の照会       | [DLID]の並び、対象指定、現物                              | [DLID]ごとの参照している箇所の件数と、全件を収めた明細ファイル               | 書き込まない（明細ファイルだけを書く）。[ToC]と管理状態を読まず、[Index 対象リスト]の外を探索しない。参照関係をたどらない（[DES-007 §5][des-007-sec-5]）               |
 | 不整合検査           | 対象指定、現物、[確定 ToC]                                | 問題の件数と、全件を収めた明細ファイル                                       | [Index 対象文書]と管理状態へは書き込まない。書くのは明細ファイルだけである。ID の付与・修復は DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）                      |
 
 検索の意味的な関連度は、読み取り専用の[検索 AI]（カスタム Agent）が、[ToC]の文書を 1 件ずつ読んで判定する（[DES-006 §2][des-006-sec-2]）。script は、タスクの語を所属する文書の本文と照合し、その結果を[検索 AI]に見せる。照合の結果で、文書を絞り込まない。script は使用版・キー・[文書 ID]・パスを確定したデータから結果に付ける。[検索 AI]はそれらを見ず、索引の状態を変更しない。
@@ -71,13 +72,14 @@ doc-link の管理状態は、プロジェクトルート直下の `.doc-link/` 
 
 script は同じ内容から常に同じバイト列を出力する（UTF-8、オブジェクトのキーの並べ替え、インデントの固定）。内容が変わらないファイルは書き換えない。[文書情報]と[ToC]のファイルが衝突した場合は、どちらかの内容を採って構築を再実行すれば、[内容ハッシュ]が変わった文書だけの AI 生成で収束する。書き込みの単位は[DES-005 §5][des-005-sec-5]に定める。
 
-[des-010]: DES-010_skill-composition.md "ccfe6262da7b DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "f6a35d8046ec DLID-7e90gq3sdncc"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル-dlid-mrgdxghyajjc "50c743074ed0 DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend-dlid-ftcbyr80cezt "22099dddc950 DLID-ftcbyr80cezt"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約-dlid-p07g3hc4e4xd "68722dd07096 DLID-p07g3hc4e4xd"
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決-dlid-m0xegzfyhc3k "fb28459057a6 DLID-m0xegzfyhc3k"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位-dlid-hs82xgzwkpyz "4603909aaf60 DLID-hs82xgzwkpyz"
 [des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知-dlid-mjeyc85ak4w3 "c3fe2a03c6cb DLID-mjeyc85ak4w3"
+[des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会-dl-q3cvmy "81547123360d dl-q3cvmy"
 [implementation-guidelines]: ../../rules/plugin_implementation_guidelines.md "b1dd82402098 DLID-35fhyrzd02he"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m "3e5b0619aa70 DLID-89jss0ty2c7m"
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"

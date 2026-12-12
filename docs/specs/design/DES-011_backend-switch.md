@@ -329,6 +329,7 @@ sequenceDiagram
 | `check-toc`                | [確定 ToC]の機械取得の情報の鮮度を返す。あわせて「[AI 生成フィールド]が要る文書」の件数（`ai_fields_needed`）と、そのうち未生成の文書の件数（`ai_fields_unfilled`）を返す。基盤は問わず、[doc-db]へ接続せず、設定も読まない。件数の扱いは、呼び出し側が基盤に応じて決める |
 | `check-impact`             | 変更しない。[確定 ToC]の参照と[反映済みハッシュ]だけを使う                                                                                                                                                                                                                |
 | `resolve-dlid`             | 変更しない。管理状態の記録と現物だけで解決する                                                                                                                                                                                                                            |
+| `find-referrers`           | 変更しない（[確定 ToC]と管理状態を読まず、現物だけを読む）                                                                                                                                                                                                                |
 
 [doc-db]を使っている間も、`index-docs` が機械取得の情報を構築するので、これらの SKILL の前提（最新の[確定 ToC]）が保たれる。
 
@@ -387,11 +388,11 @@ sequenceDiagram
 
 [req-004]: ../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
 [req-006]: ../requirement/REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
-[des-001]: DES-001_system-overview.md "d9446a1185a2 DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "1c26b57f2932 DLID-anz9vack2xzt"
+[des-001]: DES-001_system-overview.md "ddef2ce577c5 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "feb7013ece6c DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "70e4aa9721b5 DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "ccfe6262da7b DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "f6a35d8046ec DLID-7e90gq3sdncc"
 [des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行-dlid-qxveh3z6rq85 "0f19b5e46105 DLID-qxveh3z6rq85"

@@ -229,6 +229,7 @@ flowchart TB
 - 文書の[AI 生成フィールド]の生成および管理
 - [文書 ID]を使用した文書間参照
 - 文書間参照の抽出および順方向・逆方向の追跡
+- 呼び出し元が指定した[DLID]を参照している箇所（パス・行・その行を含む節）の照会（[FR-031][req-005-fr-031]）
 - 文書全体またはセクション単位の変更検出
 - 変更された文書を参照する文書の特定
 - doc-link による参照元文書の機械的な列挙と[プロジェクト管理 AI]への通知
@@ -346,4 +347,5 @@ doc-link が[Index 対象文書]へ行う書き込みは、[文書 ID]管理シ�
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "7d4a61210641 DLID-5p5ms6a74w73"
+[req-005-fr-031]: REQ-005_references.md#fr-031-参照している箇所の照会-dl-ahkgtb "343718400fc3 dl-ahkgtb"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"

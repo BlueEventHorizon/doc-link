@@ -18,12 +18,32 @@ script が import して使う。入口 script ではないので、PEP 723 と�
 - 参照先が文書の[DLID]か[セクション ID]かは、抽出では区別しない（走査の結果で決まる）
 - `line` は、定義の開始行の 0 始まりの行番号（文書全体。frontmatter を含む）
 - 参照は定義の開始行の順に返す
+
+参照の利用（`extract_uses`。DES-007 §5）
+
+[正式な参照]の定義を使う本文のリンク（`[表示][ラベル]`・`[ラベル][]`・`[ラベル]`）の位置を取り出す。
+
+- markdown-it-py は、定義を使うリンクを、定義の宛先と title を持つリンクとして返す。定義の行を空行にして読み直しても
+  残るリンク（`markdown_reader.read_without_definitions`）は、定義に依存しないインラインリンクなので除く。除くのは、
+  行・宛先・title が同じものを、残ったリンクの数だけである
+- title の最後の語が[DLID]で、宛先にスキームが無いものだけを返す（[正式な参照]と同じ条件）
+- 画像、コードの中、定義の無いラベル、frontmatter、見出しの行の末尾の[DLID]は、パーサーがリンクにしないので返らない
+- `line` は、リンクを含むブロックの開始行に、リンクより前の改行の数を足したもの（0 始まり。文書全体）
+- 同じラベルの定義が複数あり、2 つ目以降が 1 つ目と同じ宛先・title を持つ文書では、その利用を
+  インラインリンクと見分けられず、返さない（2 つ目以降の定義は、読み直した文書で有効になるため）
 """
 
+from collections import Counter
 from dataclasses import dataclass
 
 from content_hash import read_recorded_hash
-from markdown_reader import MarkdownDocument, has_scheme, read_document
+from markdown_reader import (
+    MarkdownDocument,
+    find_dlid_at_end,
+    has_scheme,
+    read_document,
+    read_without_definitions,
+)
 
 
 @dataclass(frozen=True)
@@ -75,3 +95,33 @@ def extract_from_document(document: MarkdownDocument) -> tuple[FormalReference, 
 def extract_references(text: str) -> tuple[FormalReference, ...]:
     """文書の原文から[正式な参照]を取り出す。"""
     return extract_from_document(read_document(text))
+
+
+@dataclass(frozen=True)
+class ReferenceUse:
+    """[正式な参照]の定義を使う本文のリンク 1 件。`dlid` は定義の title の最後の語、`line` は 0 始まり。"""
+
+    dlid: str
+    line: int
+
+
+def extract_uses(document: MarkdownDocument) -> tuple[ReferenceUse, ...]:
+    """解析済みの文書から、[正式な参照]の定義を使う本文のリンクを、出現の順に取り出す。"""
+    inline = Counter(
+        (link.line, link.href, link.title)
+        for link in read_without_definitions(document).links
+        if link.kind == "link"
+    )
+    found = []
+    for link in document.links:
+        if link.kind != "link" or link.title is None or has_scheme(link.href):
+            continue
+        dlid = find_dlid_at_end(link.title)
+        if dlid is None:
+            continue
+        key = (link.line, link.href, link.title)
+        if inline[key] > 0:
+            inline[key] -= 1
+            continue
+        found.append(ReferenceUse(dlid=dlid, line=link.line))
+    return tuple(found)

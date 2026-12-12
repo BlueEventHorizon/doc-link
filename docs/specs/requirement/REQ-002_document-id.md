@@ -400,7 +400,7 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - 発行の前後で、[Index 対象文書]・管理状態・設定ファイルが変わらないこと。
 - 返った値を見出しの行の末尾と frontmatter に書いた文書を DLID 付与操作にかけたとき、その値が書き換えられず、[DLID]の無い箇所だけに発行されること（D-079）。
 
-[req-005]: REQ-005_references.md "9eb4837c35d8 DLID-pc44gkb54821"
+[req-005]: REQ-005_references.md "8c392235bc17 DLID-pc44gkb54821"
 [req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決-dlid-dbs4rjzstadr "74f3b658ddbf DLID-dbs4rjzstadr"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
 [req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定-dlid-ephpayqvh78w "f461017b2e2b DLID-ephpayqvh78w"
@@ -412,4 +412,4 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 [req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "7d4a61210641 DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"

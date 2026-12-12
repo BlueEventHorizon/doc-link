@@ -330,6 +330,19 @@ def read_document(text: str) -> MarkdownDocument:
     )
 
 
+def read_without_definitions(document: MarkdownDocument) -> MarkdownDocument:
+    """リファレンスリンクの定義の行を空行に置き換えた文書を読み直す。
+
+    行の数と行番号は変わらない。定義に依存する参照形式の利用は、定義が無いのでリンクにならず、`links` には
+    定義に依存しないインラインリンクだけが残る。インラインリンクと、定義を使うリンクを見分けるために使う。
+    """
+    lines = list(document.lines)
+    for definition in document.references:
+        for index in range(definition.start_line, definition.end_line):
+            lines[index] = "\n"
+    return read_document("".join(lines))
+
+
 def _read_headings(
     tokens: list[Token], offset: int, line_count: int
 ) -> tuple[Heading, ...]:

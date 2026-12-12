@@ -1,24 +1,24 @@
 {
-  "applied_hash": "a01b4f53146f345f48cc2ec8aca0969ee016f22377d29fb7913999b2b678562f",
-  "content_hash": "a01b4f53146f345f48cc2ec8aca0969ee016f22377d29fb7913999b2b678562f",
+  "applied_hash": "5259a12becd9bd899af7574e262e80707b64b6a92eb3def0cbbbe98ac93c2fa8",
+  "content_hash": "5259a12becd9bd899af7574e262e80707b64b6a92eb3def0cbbbe98ac93c2fa8",
   "doc_link_id": "DLID-veg2nsjk8zw1",
   "keywords": [
     "doc-link",
-    "要件定義書",
-    "総論",
+    "要件定義",
     "DLID",
     "文書 ID",
     "ToC",
-    "責務境界",
+    "全体フロー",
+    "用語集",
     "非機能要件",
-    "システム全体フロー",
-    "用語集"
+    "責務境界",
+    "プロジェクト管理 AI"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-001_overview.md",
-  "purpose": "doc-link 要件定義書群の総論。全体の目的・背景、システム全体フローと文書検索フロー、用語集、対象範囲と責務境界、共通の非機能要件、エラーと検出事項を定める。",
+  "purpose": "doc-link 要件定義書群の総論。プラグインの目的・背景、全体フローと文書検索フロー、用語集、対象範囲と責務境界、共通の非機能要件、エラーと検出事項を定める。",
   "references": [
     {
       "check": {
@@ -42,7 +42,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_content_hash": "549c63eb36ab",
+      "recorded_content_hash": "580799b85484",
       "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -56,7 +56,7 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_content_hash": null,
+      "recorded_content_hash": "5bf2653548e3",
       "recorded_path": "REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -168,7 +168,21 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_content_hash": "86d22bc9583d",
+      "recorded_content_hash": null,
+      "recorded_path": "REQ-005_references.md#fr-031-参照している箇所の照会-dl-ahkgtb",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-ahkgtb"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 13,
+      "recorded_content_hash": "7d4a61210641",
       "recorded_path": "REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -211,6 +225,12 @@
       "section_id": "DLID-y8grft64a0qp"
     },
     {
+      "content_hash": "18ef631af1fc51f79ccd30182bf38d2c42fc69d7297ea9da5abb4f81df04c971",
+      "heading": "doc-link 要件定義書 — 総論",
+      "position": 0,
+      "section_id": "DLID-75ja6a0cja5m"
+    },
+    {
       "content_hash": "1bfb73100c73f1470b62725c10a734ff4718c64f276370ab522c87ffa4f094cd",
       "heading": "NFR-001 [ToC]再構築の一貫性",
       "position": 13,
@@ -227,12 +247,6 @@
       "heading": "17.2 [ToC]確定を妨げない検出事項",
       "position": 23,
       "section_id": "DLID-qjvks8663ycf"
-    },
-    {
-      "content_hash": "3c22bd78b4923d2eac07ab561a97294232d010f2838cb144ee2eca965c7a533a",
-      "heading": "5.1 対象に含むもの",
-      "position": 9,
-      "section_id": "DLID-mhwc8t5mn230"
     },
     {
       "content_hash": "3e5b0619aa70e447bf9c41791898865de21c440c8daa248ab06eca13d5ee43f4",
@@ -265,6 +279,12 @@
       "section_id": "DLID-wwhfthxzv8pv"
     },
     {
+      "content_hash": "7515162458bbb055e9d0717b8be79cca5ccefa415a7f8445d677e9fe707cb79f",
+      "heading": "5. 対象範囲",
+      "position": 8,
+      "section_id": "DLID-wsdmwtxdbjv8"
+    },
+    {
       "content_hash": "7c7778285762c8a4cf47295a3a22c4b0b2925b030c12d3c67cf63d826700b020",
       "heading": "NFR-008 生成指示と検証基準の分離",
       "position": 20,
@@ -275,12 +295,6 @@
       "heading": "3.1 システム全体フロー",
       "position": 5,
       "section_id": "DLID-5e8mpztyp4me"
-    },
-    {
-      "content_hash": "8082e18ee8425d7cbe7fbc03890106039f2b3a0e545ed00caff335c78d68814a",
-      "heading": "doc-link 要件定義書 — 総論",
-      "position": 0,
-      "section_id": "DLID-75ja6a0cja5m"
     },
     {
       "content_hash": "88cda10cf7def5d328097404e8b8765a2187839898dd082d39b876be679eedcf",
@@ -307,10 +321,10 @@
       "section_id": "DLID-mf1pxc9fkj0k"
     },
     {
-      "content_hash": "b204c81468e3f3c8886060fd25dae41a89b89c63c3931c068608f5e62661a131",
-      "heading": "5. 対象範囲",
-      "position": 8,
-      "section_id": "DLID-wsdmwtxdbjv8"
+      "content_hash": "c771d066654ad6c05439a4380b60edcca88f3de264f890d501bbf0e550fa2a5f",
+      "heading": "5.1 対象に含むもの",
+      "position": 9,
+      "section_id": "DLID-mhwc8t5mn230"
     },
     {
       "content_hash": "da26ccfb38e6502742058f3cac15dd6bdbfdda8b81eeb2778f3403baca2b6f2c",
@@ -350,24 +364,24 @@
     }
   ],
   "summary": [
-    "文書構成と、章番号・FR・AC・NFR・D の識別子の扱い",
-    "文書の目的と背景（DocAdvisor のパス基準管理の制約）",
-    "目的: 文書 ID による恒久的な管理、参照関係の把握、変更影響の通知",
-    "システム全体フロー: check-dlid、DLID 付与、check-links、index-docs、check-impact の順",
-    "文書検索フローと、既存の ToC のまま検索する場合の扱い",
-    "用語集（DLID、文書 ID、セクション ID、ToC、確定 ToC など）",
-    "対象範囲と、doc-link とプロジェクト管理 AI の責務境界",
-    "非機能要件 NFR-001 から NFR-008（再構築の一貫性、書き込み境界など）",
-    "エラー候補と、ToC 確定を妨げない検出事項"
+    "文書構成と、章番号・識別子を分割前のまま維持する方針",
+    "目的と背景（パス管理の制約、DLID による恒久的な文書管理）",
+    "システム全体フロー（check-dlid、DLID 付与、check-links、index-docs、check-impact の順）",
+    "文書検索フロー（ToC 再構築の要否と検索方法の選択）",
+    "用語集（DLID、文書 ID、ToC、検索基盤、プロジェクト管理 AI など）",
+    "対象範囲（含むもの、含めないもの）",
+    "責務境界（doc-link とプロジェクト管理 AI の分担）",
+    "非機能要件 NFR-001 から NFR-008（一貫性、決定性、冪等性、書き込み境界など）",
+    "エラー候補と ToC 確定を妨げない検出事項"
   ],
   "tasks": [
-    "doc-link の要件・設計を新規に作成または改訂する",
-    "doc-link の用語の定義を確認する",
-    "導入と変更後の運用の処理順を確認・実装する",
-    "doc-link とプロジェクト管理 AI の責務分担を判断する",
-    "Index 対象文書への書き込み境界を確認する",
-    "非機能要件を満たす実装のレビューをする",
-    "エラーと検出事項の扱いを実装・検証する"
+    "doc-link の要件を確認する作業",
+    "用語の定義を調べる作業",
+    "全体フローの理解や変更",
+    "設計書の作成・レビュー",
+    "非機能要件・書き込み境界の確認",
+    "責務分担の判断",
+    "エラー・検出事項の仕様確認"
   ],
   "title": "doc-link 要件定義書 — 総論"
 }

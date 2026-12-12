@@ -20,6 +20,7 @@ from markdown_reader import (
     MarkdownDocument,
     has_scheme,
     read_document,
+    read_without_definitions,
     split_destination,
 )
 
@@ -51,15 +52,11 @@ def links_of(document: MarkdownDocument) -> list[PlainLink]:
     """スキームの無い宛先のリンクを返す。
 
     リファレンスリンクの定義（title の最後の語が[DLID]のものは[正式な参照]なので含めない）と、定義に依存しない
-    インラインリンクである。インラインリンクは、定義の行を空行に置き換えた文書を読み直して得る（定義に依存する参照形式の
-    利用は、定義が無いのでリンクにならず、インラインリンクだけが残る）。
+    インラインリンクである。インラインリンクは、定義の行を空行に置き換えた文書を読み直して得る
+    （`markdown_reader.read_without_definitions`）。
     """
-    lines = list(document.lines)
-    for definition in document.references:
-        for index in range(definition.start_line, definition.end_line):
-            lines[index] = "\n"
     inline = [
-        link for link in read_document("".join(lines)).links if link.kind == "link"
+        link for link in read_without_definitions(document).links if link.kind == "link"
     ]
 
     links = [

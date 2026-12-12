@@ -1,0 +1,260 @@
+"""`find_referrers`（参照している箇所の照会の入口 script）のテスト。FR-031・AC-058。"""
+
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+SKILL_SCRIPTS_DIR = (
+    PROJECT_ROOT / "plugins" / "doc-link" / "skills" / "find-referrers" / "scripts"
+)
+sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
+sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+
+import find_referrers as entry  # noqa: E402
+
+TARGET = "dl-7q2gkh"
+OTHER = "dl-8r3hmj"
+DOC_A = "dl-aaaaaa"
+SEC_1 = "dl-cccccc"
+SEC_11 = "dl-dddddd"
+
+# 数えるもの（行は 1 始まり）と、数えないものを並べた文書
+REFERRING = f"""---
+doc_link_id: {DOC_A}
+---
+
+前文で参照 [REQ-029 §2.2][{TARGET}]。
+
+# 文書 dl-bbbbbb
+
+## 節1 {SEC_1}
+
+完全形 [REQ-029 §2.2][{TARGET}]、省略形 [{TARGET}][]、短縮形 [{TARGET}]。
+任意ラベル [要件][req-x]。
+複数行の段落の
+2 行目で [参照][{TARGET}]。
+
+### 節1-1 {SEC_11}
+
+| 表 | [セル][{TARGET}] |
+|---|---|
+
+- リスト [項目][{TARGET}]
+
+> 引用 [引用][{TARGET}]
+
+## 節2
+
+見出しに ID が無い節 [ここ][{TARGET}]
+
+数えない: インライン [x](b.md "abcdef012345 {TARGET}")、文字だけ {TARGET}、`[コード][{TARGET}]`
+
+```
+[コードブロック][{TARGET}]
+```
+
+画像 ![画像][{TARGET}]
+
+[{TARGET}]: b.md#sec "abcdef012345 {TARGET}"
+[req-x]: b.md "{TARGET}"
+"""
+
+
+class FindTestBase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def write(self, path, text):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(text.encode("utf-8"))
+
+    def run_main(self, *args):
+        """（終了コード、標準出力の JSON、明細の JSON または None）を返す。"""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = entry.main(["--project-root", str(self.root), *args])
+        result = json.loads(out.getvalue())
+        detail = None
+        if "detail_path" in result:
+            detail = json.loads(Path(result["detail_path"]).read_text("utf-8"))
+        return code, result, detail
+
+    def sites(self, detail, dlid):
+        (entry_,) = [item for item in detail["referrers"] if item["dlid"] == dlid]
+        return entry_["sites"]
+
+    def snapshot(self):
+        return {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in sorted(self.root.rglob("*"))
+            if p.is_file() and ".temp" not in p.parts
+        }
+
+
+class SitesTest(FindTestBase):
+    def setUp(self):
+        super().setUp()
+        self.write("docs/a.md", REFERRING)
+
+    def test_every_form_is_found_with_line_and_innermost_section(self):
+        code, result, detail = self.run_main("--dlids", TARGET, "--all")
+        self.assertEqual(code, 0)
+        got = [
+            (site["line"], site["section_id"], site["heading_line"])
+            for site in self.sites(detail, TARGET)
+        ]
+        self.assertEqual(
+            got,
+            [
+                (5, DOC_A, None),  # 最初の見出しより前は文書 ID
+                (11, SEC_1, 9),  # 同じ行の 3 つは 1 件にまとめる
+                (12, SEC_1, 9),  # 任意のラベル
+                (14, SEC_1, 9),  # 複数行の段落の 2 行目
+                (18, SEC_11, 16),  # 表
+                (21, SEC_11, 16),  # リスト
+                (23, SEC_11, 16),  # 引用
+                (27, None, 25),  # 見出しに ID が無い節
+            ],
+        )
+        for site in self.sites(detail, TARGET):
+            self.assertEqual(site["path"], "docs/a.md")
+            self.assertEqual(site["doc_link_id"], DOC_A)
+        self.assertEqual(result["summary"]["sites"], 8)
+        self.assertEqual(result["summary"]["sites_without_section_id"], 1)
+        self.assertTrue(any("節の DLID が無い" in w for w in result["warnings"]))
+
+    def test_exact_match_only_and_unreferenced_dlids_are_empty(self):
+        code, result, detail = self.run_main("--dlids", OTHER, SEC_1, DOC_A, "--all")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [item["dlid"] for item in detail["referrers"]], [OTHER, SEC_1, DOC_A]
+        )
+        for item in detail["referrers"]:
+            self.assertEqual(item["sites"], [])
+        self.assertEqual(result["summary"]["referenced_dlids"], 0)
+        self.assertEqual(result["summary"]["unreferenced_dlids"], 3)
+        self.assertEqual(result["warnings"], [])
+
+    def test_duplicated_dlids_are_returned_once_in_the_given_order(self):
+        code, result, detail = self.run_main("--dlids", OTHER, TARGET, OTHER, "--all")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [item["dlid"] for item in detail["referrers"]], [OTHER, TARGET]
+        )
+        self.assertEqual(result["summary"]["dlids"], 2)
+        self.assertEqual(result["summary"]["referenced_dlids"], 1)
+
+
+class ScopeTest(FindTestBase):
+    def test_only_the_target_documents_are_scanned(self):
+        body = f'[x][r]\n\n[r]: b.md "{TARGET}"\n'
+        self.write("docs/specs/in.md", body)
+        self.write("docs/other/out.md", body)
+        code, result, detail = self.run_main(
+            "--dlids", TARGET, "--key", "specs", "--dirs", "docs/specs"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [site["path"] for site in self.sites(detail, TARGET)],
+            ["docs/specs/in.md"],
+        )
+        self.assertEqual(detail["scanned_documents"], ["docs/specs/in.md"])
+        self.assertEqual(result["scope"]["target"]["key"], "specs")
+        self.assertTrue(
+            result["detail_path"].endswith(
+                os.path.join(".temp", "doc-link", "find-referrers", "detail-specs.json")
+            )
+        )
+
+    def test_sites_are_ordered_by_path_and_line(self):
+        self.write("b.md", f'[x][r]\n\n[y][r]\n\n[r]: c.md "{TARGET}"\n')
+        self.write("a.md", f'[x][r]\n\n[r]: c.md "{TARGET}"\n')
+        _code, _result, detail = self.run_main("--dlids", TARGET)
+        self.assertEqual(
+            [(site["path"], site["line"]) for site in self.sites(detail, TARGET)],
+            [("a.md", 1), ("b.md", 1), ("b.md", 3)],
+        )
+
+    def test_a_document_without_id_has_null_before_the_first_heading(self):
+        self.write("a.md", f'[x][r]\n\n# 題\n\n[r]: c.md "{TARGET}"\n')
+        _code, result, detail = self.run_main("--dlids", TARGET)
+        (site,) = self.sites(detail, TARGET)
+        self.assertIsNone(site["doc_link_id"])
+        self.assertIsNone(site["section_id"])
+        self.assertIsNone(site["heading_line"])
+        self.assertEqual(result["summary"]["sites_without_section_id"], 1)
+
+    def test_an_unreadable_document_is_reported_without_stopping(self):
+        self.write("good.md", f'[x][r]\n\n[r]: c.md "{TARGET}"\n')
+        (self.root / "bad.md").write_bytes(b"\xff\xfe\x00")
+        code, result, detail = self.run_main("--dlids", TARGET)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["summary"]["unreadable_documents"], 1)
+        self.assertEqual(
+            [item["path"] for item in detail["unreadable_documents"]], ["bad.md"]
+        )
+        self.assertEqual(len(self.sites(detail, TARGET)), 1)
+
+    def test_no_documents_is_still_complete(self):
+        code, result, detail = self.run_main("--dlids", TARGET)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["summary"]["scanned_documents"], 0)
+        self.assertEqual(self.sites(detail, TARGET), [])
+
+
+class RejectTest(FindTestBase):
+    def test_no_dlids_is_rejected(self):
+        code, result, _detail = self.run_main("--all")
+        self.assertEqual(code, 1)
+        self.assertTrue(result["errors"])
+
+    def test_values_that_are_not_dlids_are_rejected(self):
+        for value in ("dl-ABCDEF", "DLID-short", "req-005"):
+            with self.subTest(value=value):
+                code, result, _detail = self.run_main("--dlids", TARGET, value)
+                self.assertEqual(code, 1)
+                self.assertIn(repr(value), result["errors"][0])
+
+    def test_an_unacceptable_target_is_rejected(self):
+        code, result, _detail = self.run_main("--dlids", TARGET, "--key", "specs")
+        self.assertEqual(code, 1)
+        self.assertTrue(result["errors"])
+
+    def test_the_detail_file_that_cannot_be_written_is_a_failure(self):
+        self.write("a.md", "本文\n")
+        (self.root / ".temp").write_text("ディレクトリでない", encoding="utf-8")
+        code, result, _detail = self.run_main("--dlids", TARGET)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("明細ファイルを書けない" in e for e in result["errors"]))
+
+
+class WritesNothingTest(FindTestBase):
+    def test_documents_and_state_are_unchanged(self):
+        self.write("docs/a.md", REFERRING)
+        self.write(".doc-link/tocs/specs.json", "{}\n")
+        before = self.snapshot()
+        code, _result, _detail = self.run_main("--dlids", TARGET, "--all")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.snapshot(), before)
+        written = [
+            str(p.relative_to(self.root))
+            for p in self.root.rglob("*")
+            if p.is_file() and ".temp" in p.parts
+        ]
+        self.assertEqual(
+            written,
+            [os.path.join(".temp", "doc-link", "find-referrers", "detail-all.json")],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

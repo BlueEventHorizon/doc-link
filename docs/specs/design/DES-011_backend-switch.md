@@ -390,7 +390,7 @@ sequenceDiagram
 [req-006]: ../requirement/REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
 [des-001]: DES-001_system-overview.md "ddef2ce577c5 DLID-3da82gspdp44"
 [des-002]: DES-002_execution-responsibilities.md "feb7013ece6c DLID-anz9vack2xzt"
-[des-003]: DES-003_data-model.md "70e4aa9721b5 DLID-yqqrwtycr379"
+[des-003]: DES-003_data-model.md "87d669bc7d60 DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"

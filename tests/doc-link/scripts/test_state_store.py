@@ -56,7 +56,6 @@ def make_toc(key="main", **overrides):
                 "target_doc_id": "B",
                 "target_section_id": None,
                 "recorded_path": "b.md",
-                "recorded_content_hash": None,
                 "kind": "document",
                 "check": {
                     "scope": "docs",
@@ -655,7 +654,6 @@ class LegacyCheckTimeTest(StoreTestCase):
                     "target_doc_id": "B",
                     "target_section_id": None,
                     "recorded_path": "b.md",
-                    "recorded_content_hash": None,
                     "kind": "document",
                     "check": {
                         "scope": "docs",
@@ -711,6 +709,79 @@ class LegacyCheckTimeTest(StoreTestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(state_store.serialize(legacy))
         self.assertEqual(state_store.load_confirmed_toc(self.root, "main"), toc)
+
+
+class LegacyRecordedHashTest(StoreTestCase):
+    """旧形式の参照記述にある title の記録（`recorded_content_hash`）は、読むときに無視し、書くときは持たせない。"""
+
+    RECORD = "e" * 12
+
+    def reference(self, **extra):
+        return {
+            "source_section_id": None,
+            "position": 0,
+            "target_doc_id": "B",
+            "target_section_id": None,
+            "recorded_path": "b.md",
+            "kind": "document",
+            "check": {"scope": "docs", "result": "match", "found_path": None},
+            **extra,
+        }
+
+    def legacy_info(self):
+        return make_info(
+            "A",
+            applied_hash="a" * 64,
+            sections=[],
+            references=[self.reference(recorded_content_hash=self.RECORD)],
+            last_check={"result": "success"},
+        )
+
+    def write_legacy(self):
+        path = state_store.document_info_path(self.root, "A")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(state_store.serialize(self.legacy_info()))
+        return path
+
+    def test_legacy_record_is_ignored_when_reading(self):
+        self.write_legacy()
+        info = state_store.load_document_info(self.root, "A")
+        self.assertEqual(info["references"], [self.reference()])
+
+    def test_legacy_record_without_a_value_is_ignored_too(self):
+        info = self.legacy_info()
+        info["references"] = [self.reference(recorded_content_hash=None)]
+        path = state_store.document_info_path(self.root, "A")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(state_store.serialize(info))
+        loaded = state_store.load_document_info(self.root, "A")
+        self.assertEqual(loaded["references"], [self.reference()])
+
+    def test_saving_with_a_record_is_rejected(self):
+        with self.assertRaises(state_store.StateStoreError) as ctx:
+            state_store.save_document_info(self.root, SKILL, self.legacy_info())
+        self.assertEqual(ctx.exception.kind, "invalid")
+
+    def test_saving_a_loaded_legacy_record_rewrites_it_once(self):
+        path = self.write_legacy()
+        info = state_store.load_document_info(self.root, "A")
+        self.assertTrue(state_store.save_document_info(self.root, SKILL, info))
+        self.assertNotIn("recorded_content_hash", path.read_text("utf-8"))
+        self.assertFalse(state_store.save_document_info(self.root, SKILL, info))
+
+    def test_toc_whose_document_info_has_legacy_records_is_read(self):
+        self.save_toc()
+        path = state_store.document_info_path(self.root, "A")
+        stored = json.loads(path.read_text("utf-8"))
+        self.assertTrue(stored["references"])
+        stored["references"] = [
+            {**reference, "recorded_content_hash": self.RECORD}
+            for reference in stored["references"]
+        ]
+        path.write_bytes(state_store.serialize(stored))
+        loaded = state_store.load_confirmed_toc(self.root, "main")
+        for name in ("documents", "sections", "references", "last_checks"):
+            self.assertCountEqual(loaded[name], make_toc()[name])
 
 
 if __name__ == "__main__":

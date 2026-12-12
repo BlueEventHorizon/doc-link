@@ -249,7 +249,6 @@ _REFERENCE_FIELDS = {
     "target_doc_id": _is_str,
     "target_section_id": _is_opt_str,
     "recorded_path": _is_str,
-    "recorded_content_hash": _is_opt_str,
     "kind": _is_str,
     "check": _is_object,
 }
@@ -491,40 +490,44 @@ def _read_json(path: Path):
         ) from exc
 
 
-def _without_legacy_times(value):
-    """旧形式の記録にある検査の時点（`checked_at`）を取り除く。
+def _without_legacy_fields(value):
+    """旧形式の記録にある、今は持たないフィールドを取り除く。
 
-    かつては、文書ごとの `last_check` と、参照ごとの `check` に、検査の時点を記録していた。
-    今は記録しないので、旧形式のファイルは、時点を無視して読む。書くときは時点を持たせない
-    （検証が定義外として拒否する）。
+    - 検査の時点（`checked_at`）: かつては、文書ごとの `last_check` と、参照ごとの `check` に記録していた
+    - title の記録（`recorded_content_hash`）: かつては、参照ごとに記録していた。使う処理が無く、title だけを
+      書き換えても[ToC]を作り直さないので、現物より古くなりうる（DES-003 §2、REQ-003 §7.3）
+
+    今は記録しないので、旧形式のファイルは、これらを無視して読む。書くときは持たせない（検証が定義外として
+    拒否する）。
     """
     if not isinstance(value, dict):
         return value
 
-    def _drop(entry):
-        if isinstance(entry, dict) and "checked_at" in entry:
-            return {key: item for key, item in entry.items() if key != "checked_at"}
+    def _drop(entry, name):
+        if isinstance(entry, dict) and name in entry:
+            return {key: item for key, item in entry.items() if key != name}
+        return entry
+
+    def _reference(entry):
+        entry = _drop(entry, "recorded_content_hash")
+        if isinstance(entry, dict) and "check" in entry:
+            return {**entry, "check": _drop(entry["check"], "checked_at")}
         return entry
 
     converted = dict(value)
     if "last_check" in converted:
-        converted["last_check"] = _drop(converted["last_check"])
+        converted["last_check"] = _drop(converted["last_check"], "checked_at")
     if isinstance(converted.get("last_checks"), list):
-        converted["last_checks"] = [_drop(entry) for entry in converted["last_checks"]]
-    if isinstance(converted.get("references"), list):
-        converted["references"] = [
-            (
-                {**entry, "check": _drop(entry["check"])}
-                if isinstance(entry, dict) and "check" in entry
-                else entry
-            )
-            for entry in converted["references"]
+        converted["last_checks"] = [
+            _drop(entry, "checked_at") for entry in converted["last_checks"]
         ]
+    if isinstance(converted.get("references"), list):
+        converted["references"] = [_reference(e) for e in converted["references"]]
     return converted
 
 
 def _load_validated(path: Path, validate, id_field: str, expected_id: str):
-    value = _without_legacy_times(_read_json(path))
+    value = _without_legacy_fields(_read_json(path))
     try:
         validate(value)
         if value[id_field] != expected_id:
@@ -579,7 +582,7 @@ def _unconfirmed_facts() -> dict:
 def _recorded_facts(path: Path) -> dict:
     """保存済みの[文書情報]の確定した 4 項目。保存が無い・壊れている（置き換えで直る）ときは、無いことを表す値。"""
     try:
-        existing = _with_facts(_without_legacy_times(_read_json(path)))
+        existing = _with_facts(_without_legacy_fields(_read_json(path)))
         validate_document_info(existing)
     except StateStoreError as exc:
         if exc.kind in (KIND_MISSING, KIND_CORRUPT):

@@ -46,7 +46,6 @@ class PlanTestBase(unittest.TestCase):
             "target_doc_id": doc_id,
             "target_section_id": None,
             "recorded_path": path,
-            "recorded_content_hash": None,
             "kind": "doc",
             "check": {
                 "scope": "s",

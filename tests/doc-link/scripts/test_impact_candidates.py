@@ -173,11 +173,11 @@ class ComparisonTest(ImpactTestBase):
     def test_record_in_state_is_not_used(self):
         self.build(self.files())
         docs, secs = self.hashes()
-        # [確定 ToC]に保存した記録は旧いまま、現物の記録だけが一致している
+        # [確定 ToC]は記録を持たず、現物の記録だけが一致している
         self.write("a.md", a_text(doc=docs[ID_B], sec=secs[S_B2]))
         toc = state_store.load_confirmed_toc(self.root, KEY)
         self.assertTrue(
-            all(e["recorded_content_hash"] is None for e in toc["references"])
+            all("recorded_content_hash" not in e for e in toc["references"])
         )
         self.assertEqual(self.enumerate().changed_documents, ())
 

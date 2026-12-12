@@ -240,6 +240,20 @@
 - 返った値を書いた文書を DLID 付与操作にかけても、その値は書き換えられず、[DLID]の無い箇所だけに発行される → `issue-dlid/test_issue_dlid.py::WrittenValuesTest::test_embedding_keeps_written_values_and_fills_only_the_gaps`
 - SKILL は何も書き込まないこと、書くのは呼び出し元で 1 つの値を 1 か所にだけ書くこと、個数をまとめて受け取ることを示す → `issue-dlid/test_skill_md.py::SkillMdTest::test_states_it_writes_nothing_and_the_caller_writes`、`issue-dlid/test_skill_md.py::SkillMdTest::test_asks_for_the_count_at_once_and_never_numbers_by_hand`
 
+## FR-031 参照している箇所の照会
+
+### AC-058
+
+- 定義を使うリンクを、ラベルが[DLID]でも任意の名前でも、`[表示][ラベル]`・`[ラベル][]`・`[ラベル]` のどの書き方でも返す（ラベルの大文字小文字を問わない） → `scripts/test_references.py::ExtractUsesTest::test_full_collapsed_and_shortcut_forms`、`scripts/test_references.py::ExtractUsesTest::test_any_label_and_case_insensitive_label`、`find-referrers/test_find_referrers.py::SitesTest::test_every_form_is_found_with_line_and_innermost_section`
+- 行は、複数行の段落・表・リスト・引用・見出しの中でも、リンクのある行である → `scripts/test_references.py::ExtractUsesTest::test_lines_in_multiline_paragraph_list_quote_and_table`、`scripts/test_references.py::ExtractUsesTest::test_a_link_in_a_heading_is_a_use`、`scripts/test_references.py::ExtractUsesTest::test_frontmatter_offsets_lines`、`scripts/test_markdown_reader.py::ReadWithoutDefinitionsTest::test_only_inline_links_remain_and_lines_are_kept`
+- 各箇所に、その行を含む最も内側のセクションの[セクション ID]を添える。最初の見出しより前は[文書 ID]を添え、[DLID]の無い見出しの節は値が無いことと見出しの行を返し、件数を警告する → `find-referrers/test_find_referrers.py::SitesTest::test_every_form_is_found_with_line_and_innermost_section`、`find-referrers/test_find_referrers.py::ScopeTest::test_a_document_without_id_has_null_before_the_first_heading`
+- 定義の行、見出しの行の末尾の自身の[DLID]、frontmatter、インラインリンク、定義の無いラベル、コードの中、画像、リンクでない[DLID]の記載を返さない → `scripts/test_references.py::ExtractUsesTest::test_not_uses`、`scripts/test_references.py::ExtractUsesTest::test_a_reference_use_next_to_an_inline_link_with_the_same_title`、`find-referrers/test_find_referrers.py::SitesTest::test_every_form_is_found_with_line_and_innermost_section`
+- 照合は完全一致で、参照の無い[DLID]は箇所が 0 件であることを返す。渡した[DLID]は、渡した順に重複を除いて返す → `find-referrers/test_find_referrers.py::SitesTest::test_exact_match_only_and_unreferenced_dlids_are_empty`、`find-referrers/test_find_referrers.py::SitesTest::test_duplicated_dlids_are_returned_once_in_the_given_order`
+- 走査するのは[Index 対象リスト]の文書だけで、箇所はパスと行の順に並ぶ。読めない文書は止めずに報告する → `find-referrers/test_find_referrers.py::ScopeTest::test_only_the_target_documents_are_scanned`、`find-referrers/test_find_referrers.py::ScopeTest::test_sites_are_ordered_by_path_and_line`、`find-referrers/test_find_referrers.py::ScopeTest::test_an_unreadable_document_is_reported_without_stopping`、`find-referrers/test_find_referrers.py::ScopeTest::test_no_documents_is_still_complete`
+- [DLID]が無い・[DLID]でない値・受理できない対象指定・書けない明細ファイルは失敗にする → `find-referrers/test_find_referrers.py::RejectTest::test_no_dlids_is_rejected`、`find-referrers/test_find_referrers.py::RejectTest::test_values_that_are_not_dlids_are_rejected`、`find-referrers/test_find_referrers.py::RejectTest::test_an_unacceptable_target_is_rejected`、`find-referrers/test_find_referrers.py::RejectTest::test_the_detail_file_that_cannot_be_written_is_a_failure`
+- 照会の前後で、[Index 対象文書]と管理状態が変わらず、書くのは明細ファイルだけである → `find-referrers/test_find_referrers.py::WritesNothingTest::test_documents_and_state_are_unchanged`
+- SKILL は、何も書き込まず[ToC]と管理状態を読まないこと、漏れの判定は呼び出し元が行うこと、数えるもの・数えないもの・範囲の意味を示す → `find-referrers/test_skill_md.py::SkillMdTest::test_states_it_writes_and_reads_only_what_it_should`、`find-referrers/test_skill_md.py::SkillMdTest::test_explains_what_is_and_is_not_counted`
+
 ## FR-013／014／015 [変更影響候補の通知]
 
 ### AC-006

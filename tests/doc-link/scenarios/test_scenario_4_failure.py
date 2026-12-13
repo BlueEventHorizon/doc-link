@@ -72,16 +72,15 @@ class FailureScenarioBase(ScenarioBase):
         self.assertTrue(result["confirmed_toc_present"])
         self.assertEqual(self.toc_bytes(KEY), toc_before)
 
-    def assert_latest_info_is_visible(self, toc_before_version):
-        """確定済みの[文書情報]は戻らず、旧版の[確定 ToC]のキーからも最新の[文書情報]が見える（D-024）。"""
+    def assert_latest_summary_and_confirmed_hash(self, toc_before_version):
+        """保存済みの要約は戻さず、参照用のハッシュは確定済みの値を返す。"""
         info = self.info(ID_B)
         self.assertEqual(info["purpose"], "新しい目的")
-        resolved = self.resolve_one(ID_B)
-        self.assertEqual(resolved["status"], "resolved")
-        self.assertEqual(resolved["content_hash"], title_value(info["content_hash"]))
-        # 旧版の[確定 ToC]が反映している[内容ハッシュ]は、最新の[文書情報]と異なる
         entry = next(d for d in self.toc(KEY)["documents"] if d["doc_link_id"] == ID_B)
         self.assertNotEqual(entry["applied_hash"], info["content_hash"])
+        resolved = self.resolve_one(ID_B)
+        self.assertEqual(resolved["status"], "resolved")
+        self.assertEqual(resolved["content_hash"], title_value(entry["applied_hash"]))
         self.assertEqual(self.toc(KEY)["version"], toc_before_version)
 
 
@@ -103,7 +102,7 @@ class GenerationFailureScenarioTest(FailureScenarioBase):
         code, result = self.advance(KEY, PATHS, "--build-id", build_id)
         self.assert_failed_keeping_old_toc(code, result, "information", toc_before)
         self.assertEqual([p["doc_link_id"] for p in result["problems"]], [ID_C])
-        self.assert_latest_info_is_visible(1)
+        self.assert_latest_summary_and_confirmed_hash(1)
         self.assertEqual(self.info(ID_C), info_c_before)
 
     def test_scenario_4_first_build_rejection_creates_no_toc(self):
@@ -120,7 +119,11 @@ class GenerationFailureScenarioTest(FailureScenarioBase):
         # 検証に通った A の[文書情報]は戻らない
         self.assertEqual(self.info(ID_A)["purpose"], FIXED["purpose"])
         code, resolved = self.resolve(ID_A)
-        self.assertEqual(resolved["results"][0]["status"], "resolved")
+        self.assertEqual(code, 0)
+        item = resolved["results"][0]
+        self.assertEqual(item["status"], "resolved")
+        self.assertIsNone(item["content_hash"])
+        self.assertEqual(item["content_hash_state"], "unavailable")
 
     def test_scenario_4_missing_generation_keeps_old_toc(self):
         self.build_ok(KEY, PATHS)
@@ -187,7 +190,7 @@ class ReferenceScanFailureScenarioTest(FailureScenarioBase):
         code, result = self.failure_result(build_id, self.scan_failure())
         self.assert_failed_keeping_old_toc(code, result, "reference_check", toc_before)
         self.assertEqual(result["failed_from"], "情報確定")
-        self.assert_latest_info_is_visible(1)
+        self.assert_latest_summary_and_confirmed_hash(1)
 
     def test_scenario_4_first_build_scan_failure_creates_no_toc(self):
         build_id = self.advance(KEY, PATHS)[1]["build_id"]
@@ -226,13 +229,16 @@ class CandidateFailureScenarioTest(FailureScenarioBase):
             code, result, "candidate_validation", toc_before
         )
         self.assertEqual(result["failed_from"], "参照検査確定")
-        self.assert_latest_info_is_visible(1)
+        self.assert_latest_summary_and_confirmed_hash(1)
         # 再実行（B-09）で、生成せずに確定し、[確定 ToC]が最新の[文書情報]に追いつく
         result = self.build_ok(KEY, PATHS)
         self.assertEqual(self.requested, [])
         self.assertEqual(result["version"], 2)
         entry = next(d for d in self.toc(KEY)["documents"] if d["doc_link_id"] == ID_B)
         self.assertEqual(entry["applied_hash"], self.info(ID_B)["content_hash"])
+        self.assertEqual(
+            self.resolve_one(ID_B)["content_hash"], title_value(entry["applied_hash"])
+        )
 
     def test_scenario_4_publish_failure_keeps_old_toc(self):
         self.build_ok(KEY, PATHS)
@@ -245,7 +251,7 @@ class CandidateFailureScenarioTest(FailureScenarioBase):
         )
         self.assert_failed_keeping_old_toc(code, result, "publish", toc_before)
         self.assertEqual(result["failed_from"], "候補検査済み")
-        self.assert_latest_info_is_visible(1)
+        self.assert_latest_summary_and_confirmed_hash(1)
 
     def test_scenario_4_first_build_candidate_failure_creates_no_toc(self):
         build_id = self.advance(KEY, PATHS)[1]["build_id"]

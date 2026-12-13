@@ -58,14 +58,16 @@ class Base(unittest.TestCase):
             },
         )
 
-    def toc_of(self, key, sections):
+    def toc_of(self, key, sections, applied_hash):
         """sections は (所属する文書 ID, セクション ID, 見出し, ハッシュ) の並び。"""
         doc_ids = sorted({doc_id for doc_id, *_ in sections})
         return {
             "toc_key": key,
             "version": 1,
             "target_spec": {},
-            "documents": [{"doc_link_id": d, "applied_hash": "h"} for d in doc_ids],
+            "documents": [
+                {"doc_link_id": d, "applied_hash": applied_hash} for d in doc_ids
+            ],
             "sections": [
                 {
                     "doc_link_id": doc_id,
@@ -83,16 +85,18 @@ class Base(unittest.TestCase):
             ],
         }
 
-    def save_toc(self, key, sections):
+    def save_toc(self, key, sections, *, applied_hash="applied-hash-extra"):
         state_store.save_confirmed_toc(
-            self.root, "index-docs", self.toc_of(key, sections)
+            self.root, "index-docs", self.toc_of(key, sections, applied_hash)
         )
 
-    def write_previous_toc(self, key, sections):
+    def write_previous_toc(self, key, sections, *, applied_hash="previous-hash"):
         """ひとつ前の保存形式（文書ごとの値を[確定 ToC]のファイルが持つ）で書く。"""
         path = state_store.confirmed_toc_path(self.root, key)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(state_store.serialize(self.toc_of(key, sections)))
+        path.write_bytes(
+            state_store.serialize(self.toc_of(key, sections, applied_hash))
+        )
 
     def snapshot(self):
         return {
@@ -130,7 +134,7 @@ class ResolvedTest(Base):
                 "kind": "document",
                 "status": "resolved",
                 "path": "docs/a.md",
-                "content_hash": "doc-hash-a",
+                "content_hash": "applied-hash",
                 "content_hash_state": "recorded",
             },
         )
@@ -258,6 +262,37 @@ class NoRecordTest(Base):
 
 
 class ContentHashTest(Base):
+    def test_document_uses_the_previous_toc_if_the_info_has_no_applied_hash(self):
+        self.write("docs/a.md", doc_text(DOC_A, ("Sec One", SEC_1)))
+        self.save_info(DOC_A, "docs/a.md")
+        for key in ("k1", "k2"):
+            self.write_previous_toc(key, [(DOC_A, SEC_1, "Sec One", "sec-hash-1")])
+        item, _ = self.one(DOC_A)
+        self.assertEqual(item["content_hash"], "previous-has")
+        self.assertEqual(item["content_hash_state"], "recorded")
+
+    def test_document_prefers_the_confirmed_value_in_the_info_to_the_previous_toc(self):
+        self.basic_state()
+        self.write_previous_toc("k2", [(DOC_A, SEC_1, "Sec One", "sec-hash-1")])
+        item, _ = self.one(DOC_A)
+        self.assertEqual(item["content_hash"], "applied-hash")
+        self.assertEqual(item["content_hash_state"], "recorded")
+
+    def test_document_does_not_use_the_summary_when_no_unique_hash_was_confirmed(self):
+        self.write("docs/a.md", doc_text(DOC_A, ("Sec One", SEC_1)))
+        self.save_info(DOC_A, "docs/a.md")
+        for conflicting in (False, True):
+            with self.subTest(conflicting=conflicting):
+                if conflicting:
+                    self.write_previous_toc("k1", [(DOC_A, SEC_1, "Sec One", "sec")])
+                    self.write_previous_toc(
+                        "k2", [(DOC_A, SEC_1, "Sec One", "sec")], applied_hash="other"
+                    )
+                item, _ = self.one(DOC_A)
+                self.assertEqual(item["status"], "resolved")
+                self.assertIsNone(item["content_hash"])
+                self.assertEqual(item["content_hash_state"], "unavailable")
+
     def test_section_hash_differing_between_records(self):
         # 同じ文書の値は[ToC 識別キー]によらず 1 つである。記録が食い違うのは、ひとつ前の保存形式の
         # [確定 ToC]が残っているときだけである
@@ -285,8 +320,7 @@ class ContentHashTest(Base):
 
     def test_unavailable_hash(self):
         self.basic_state()
-        self.save_toc("k", [(DOC_A, SEC_1, "Sec One", "")])
-        self.save_info(DOC_A, "docs/a.md", "")
+        self.save_toc("k", [(DOC_A, SEC_1, "Sec One", "")], applied_hash="")
         for dlid in (DOC_A, SEC_1):
             with self.subTest(dlid=dlid):
                 item, _ = self.one(dlid)
@@ -417,6 +451,8 @@ class EntryScriptWithUvTest(Base):
         self.assertEqual(
             [r["status"] for r in results], ["resolved", "resolved", "no_record"]
         )
+        self.assertEqual(results[0]["content_hash"], "applied-hash")
+        self.assertEqual(results[1]["content_hash"], "sec-hash-1")
         self.assertEqual(self.snapshot(), before)
 
     def test_invalid_dlid_exits_1(self):

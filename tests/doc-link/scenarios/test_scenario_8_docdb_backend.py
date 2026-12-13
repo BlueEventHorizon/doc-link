@@ -21,6 +21,7 @@ from scenario_support import (  # noqa: E402  プラグインの script の置�
     doc_text,
 )
 import backend_select  # noqa: E402
+from content_hash import title_value  # noqa: E402
 
 KEY = "k"
 PATHS = ["docs/a.md", "docs/b.md"]
@@ -71,14 +72,29 @@ class DocdbBackendScenarioTest(ScenarioBase):
         self.assertEqual(code, 0, impact)
         code, links = self.check_links(KEY, PATHS)
         self.assertEqual(code, 0, links)
-        resolved = self.resolve_one(ID_B)
         return {
             "toc_status": toc["status"],
             "impact_status": impact["status"],
             "impact_documents": impact["changed_documents"],
             "links": links["summary"]["findings_by_category"],
-            "resolved": {k: resolved[k] for k in ("status", "path") if k in resolved},
+            "resolved": self.resolve_one(ID_B),
+            "section": self.resolve_one(S_B),
         }
+
+    def assert_references_are_current(self):
+        document = self.resolve_one(ID_B)
+        section = self.resolve_one(S_B)
+        for result in (document, section):
+            self.assertEqual(result["content_hash_state"], "recorded", result)
+            self.assertTrue(result["content_hash"], result)
+        body = (
+            "[B][target] [B の節][section]\n\n"
+            f'[target]: b.md "{document["content_hash"]} {ID_B}"\n'
+            f'[section]: b.md#{section["anchor"]} "{section["content_hash"]} {S_B}"'
+        )
+        self.write("docs/a.md", doc_text(ID_A, "A", body, S_A))
+        self.build_ok(KEY, PATHS)
+        self.assertEqual(self.impact_documents(KEY, PATHS), [])
 
     def inspect_built_by_toc(self):
         saved = self.root
@@ -101,13 +117,19 @@ class DocdbBackendScenarioTest(ScenarioBase):
         )
         from_docdb = self.inspect()
         self.assertEqual(from_docdb["toc_status"], "up_to_date")
-        self.assertEqual(
-            from_docdb["resolved"], {"status": "resolved", "path": "docs/b.md"}
-        )
+        self.assertEqual(from_docdb["resolved"]["status"], "resolved")
+        self.assertEqual(from_docdb["resolved"]["path"], "docs/b.md")
 
         # 同じ文書を、[ToC]で構築した状態（別のプロジェクトのルート）と比べる
         from_toc = self.inspect_built_by_toc()
         self.assertEqual(from_docdb, from_toc)
+
+    def test_references_written_after_the_first_docdb_build_are_current(self):
+        self.write_docs()
+        self.docdb()
+        self.build_ok(KEY, PATHS)
+        self.assertEqual(self.info(ID_B)["content_hash"], "")
+        self.assert_references_are_current()
 
     def test_a_change_made_while_using_doc_db_is_regenerated_after_switching_to_toc(
         self,
@@ -115,11 +137,20 @@ class DocdbBackendScenarioTest(ScenarioBase):
         self.write_docs()
         self.toc()
         self.build_ok(KEY, PATHS)  # [ToC]で、AI 生成フィールドを作る
+        self.assert_references_are_current()
+        summary_hash = self.info(ID_B)["content_hash"]
         self.docdb()
         self.write("docs/b.md", doc_text(ID_B, "B", "body of b changed", S_B))
         code, result = self.advance(KEY, PATHS)
         self.assertEqual((code, result["action"]), (0, "done"))
         self.assertEqual(result["generated_count"], 0)  # doc-db のときは、生成しない
+        info = self.info(ID_B)
+        self.assertEqual(info["content_hash"], summary_hash)
+        self.assertNotEqual(info["applied_hash"], summary_hash)
+        self.assertEqual(
+            self.resolve_one(ID_B)["content_hash"], title_value(info["applied_hash"])
+        )
+        self.assert_references_are_current()
         self.toc()
         self.build_ok(KEY, PATHS)
         self.assertEqual(self.requested, [ID_B])  # 変わった文書だけが再生成される

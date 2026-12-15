@@ -1,11 +1,21 @@
 # version_config_version: 1.0
 
 targets:
+  - name: marketplace
+    version_file: .claude-plugin/marketplace.json
+    version_path: metadata.version
+
   - name: doc-link
     version_file: plugins/doc-link/.claude-plugin/plugin.json
     version_path: version
     scope:
       - "plugins/doc-link/**"
+    sync_files:
+      # マーケットプレイス名も plugin 名も doc-link のため、"name" ではなく "source" の行を filter にする。
+      # "name": "doc-link" を filter にすると、冒頭のマーケットプレイス名の行から 10 行以内の metadata.version を置換してしまう
+      - path: .claude-plugin/marketplace.json
+        pattern: '"version": "{version}"'
+        filter: '"source": "./plugins/doc-link"'
 
 changelog:
   file: CHANGELOG.md

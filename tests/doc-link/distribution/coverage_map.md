@@ -368,7 +368,8 @@
 
 ### AC-044
 
-- 結果が、[文書 ID]・パス・理由・[ToC 識別キー]・版・鮮度・[検索基盤]を持ち、対応づけられない結果の件数を報告し、上位の結果に限られることを明示する → `query-docs/test_query_docs_backend.py::DocdbSearchTest::test_up_to_date_syncs_then_searches_and_returns_mapped_documents`、`scripts/test_docdb_search.py::MapResultsTest::test_documents_follow_the_rank_of_their_best_chunk`、`scripts/test_docdb_search.py::MapResultsTest::test_relevance_is_always_maybe_and_the_reason_is_a_fixed_sentence`、`scripts/test_docdb_search.py::MapResultsTest::test_the_section_is_read_from_the_dlid_at_the_end_of_the_heading_path`、`scripts/test_docdb_search.py::MapResultsTest::test_a_dlid_the_document_does_not_have_falls_back_to_the_document`、`scripts/test_docdb_search.py::MapResultsTest::test_a_result_without_a_matching_path_is_counted_not_listed`、`scripts/test_docdb_search.py::SearchTest::test_the_task_is_passed_as_is_in_all_mode_without_rerank`
+- 結果が、[文書 ID]・パス・理由・[ToC 識別キー]・版・鮮度・[検索基盤]を持ち、対応づけられない結果の件数を報告し、上位の結果に限られることを明示する → `query-docs/test_query_docs_backend.py::DocdbSearchTest::test_up_to_date_syncs_then_searches_and_returns_mapped_documents`、`scripts/test_docdb_search.py::MapResultsTest::test_documents_follow_the_rank_of_their_best_chunk`、`scripts/test_docdb_search.py::MapResultsTest::test_relevance_is_always_maybe_and_the_reason_is_a_fixed_sentence`、`scripts/test_docdb_search.py::MapResultsTest::test_the_section_is_read_from_the_dlid_at_the_end_of_the_heading_path`、`scripts/test_docdb_search.py::MapResultsTest::test_a_dlid_the_document_does_not_have_falls_back_to_the_document`、`scripts/test_docdb_search.py::MapResultsTest::test_a_result_without_a_matching_path_is_counted_not_listed`
+- [doc-db]の検索は常にリランクを要求し、失敗時に元の順位の結果を返さない（DES-011 §7.2）→ `scripts/test_docdb_search.py::SearchTest::test_the_task_is_passed_as_is_in_rerank_mode`、`query-docs/test_query_docs_backend.py::DocdbSearchTest::test_rerank_failure_does_not_return_unreranked_documents`
 
 ### AC-045
 

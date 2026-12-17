@@ -1,23 +1,24 @@
 {
-  "applied_hash": "63aff1b61c1f6ed2d10e2e550261d65d20d97aadfb31630a35ce026b1fa14b74",
-  "content_hash": "63aff1b61c1f6ed2d10e2e550261d65d20d97aadfb31630a35ce026b1fa14b74",
+  "applied_hash": "c68cfe768fc9540d11c7b05e4facbbb010aee1ae97d1c92dea5cc90006e72ac3",
+  "content_hash": "c68cfe768fc9540d11c7b05e4facbbb010aee1ae97d1c92dea5cc90006e72ac3",
   "doc_link_id": "DLID-xmg0jcmep2h2",
   "keywords": [
-    "要件対応",
-    "設計検証",
-    "テストの規範",
+    "状態遷移",
     "受け入れ検証",
+    "単体テスト",
     "横断シナリオ",
+    "確定 ToC",
+    "DLID",
     "check-impact",
     "check-links",
-    "遷移表",
-    "明細ファイル"
+    "明細ファイル",
+    "検索基盤の切り替え"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-009_verification.md",
-  "purpose": "要件から設計・受け入れ検証への対応と、テストの規範・横断シナリオを定め、設計が要件を満たすことを確かめる観点を示す。",
+  "purpose": "機能要件・非機能要件を主設計と受け入れ検証に対応づけ、状態遷移、単体テスト、機能をまたぐシナリオの検証観点を定める。",
   "references": [
     {
       "check": {
@@ -542,16 +543,16 @@
   ],
   "sections": [
     {
-      "content_hash": "46bab1578cab1eaf02d2d4f3adaf7546b74fcdf976c47ff7da1d4f59800f4f39",
-      "heading": "2. 要件から設計・受け入れ検証への対応",
-      "position": 2,
-      "section_id": "DLID-m4ccp38zt37g"
-    },
-    {
       "content_hash": "5cde6d6bc130b203a3ca1746be000dca4c1948a1a8fab9b46e9b6e05e665b769",
       "heading": "1. テストの規範",
       "position": 1,
       "section_id": "DLID-13qfqbvamwny"
+    },
+    {
+      "content_hash": "6b247b5564a2f44172a356a3d41f0c1e5848052aaf60225d5f91015436596b80",
+      "heading": "DES-009 要件対応と設計検証",
+      "position": 0,
+      "section_id": "DLID-7e6sqa5ehfep"
     },
     {
       "content_hash": "7c0b649e7280b0e58821c1481746b0ce2e9e2f0b273a140c58f1dc124379d0df",
@@ -560,28 +561,26 @@
       "section_id": "DLID-7ppw4fp92v08"
     },
     {
-      "content_hash": "c653ea7b2823e2f7e4e366cae4f850e4ac1280487beace2cf33344b879727a5f",
-      "heading": "DES-009 要件対応と設計検証",
-      "position": 0,
-      "section_id": "DLID-7e6sqa5ehfep"
+      "content_hash": "ecde6f6d26633de6cf2cb48cd98642cc74065c8aa44477ebf4e2eb44f99a5874",
+      "heading": "2. 要件から設計・受け入れ検証への対応",
+      "position": 2,
+      "section_id": "DLID-m4ccp38zt37g"
     }
   ],
   "summary": [
-    "テストの規範: DES-004 の遷移表を唯一の許可遷移一覧とし、許可されない遷移の拒否を試す",
-    "check-impact の試験項目: 何も書き換えない、記録と現在ハッシュの差を毎回返す、通知が連鎖しない",
-    "check-links の試験項目: DLID 入り title の報告、記録語の形、対象内の移動先の提示",
-    "検査と検索前検査の試験項目: 標準出力は件数まで、全件は明細ファイル、書くのは明細ファイルだけ",
-    "状態遷移でない決定論的処理に別の単体テストを持つ",
-    "要件から主設計・主な検証観点への対応表（FR・NFR ごと）",
-    "横断シナリオ: 初回、移動、内容変更、失敗、複数キー、範囲外参照、後からの参照"
+    "DES-004 の許可遷移表に従い、ガード成立時の次状態と効果、ガード不成立や未定義イベントの拒否、確定 ToC の保持を検証する。",
+    "check-impact の内容ハッシュ比較、記録なしの扱い、通知の継続と非連鎖、別キーに所属する参照先、読み取り専用の動作を確かめる。",
+    "check-links によるインラインリンクの報告、title の記録語の判定、参照先の移動・不在・DLID 重複の検出を確かめる。",
+    "検査と検索前検査では、標準出力の件数と明細ファイルの全件を分け、0 件時の出力、再実行による置き換え、書き込み失敗時のエラーを検証する。",
+    "Markdown 解析、DLID の認識・発行・解決、参照箇所の行と節の特定、AI 出力検証、ToC 候補の整合性などの決定論的処理を単体テストで扱う。",
+    "対象指定、DLID、変更検出、ToC、参照、文書検索、検索基盤の切り替え、書き込み境界などの要件を主設計と受け入れ検証に対応づける。",
+    "初回構築、移動、内容変更、処理失敗、複数キー、範囲外参照、後から加えたセクション参照を横断シナリオで検証する。"
   ],
   "tasks": [
-    "設計が要件を満たすかを検証する",
-    "テストを設計・追加する",
-    "受け入れ検証の観点を確認する",
-    "要件・設計を変更したときの対応表の更新",
-    "check-impact・check-links・検査系 SKILL の試験を書く",
-    "横断シナリオに沿った動作確認"
+    "機能要件・非機能要件と設計、受け入れテストの対応を確認する",
+    "状態遷移の正常系・拒否系、中断後の再実行、複数キーの隔離を検証する",
+    "ToC の構築・再構築、参照検査、変更影響通知、検索基盤切り替えのテストを設計する",
+    "決定論的処理の単体テストと、複数機能にまたがるシナリオを整備する"
   ],
   "title": "DES-009 要件対応と設計検証"
 }

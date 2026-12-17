@@ -1,24 +1,24 @@
 {
-  "applied_hash": "f6a35d8046ec28b3b9a07723d47480566c3957058742d612c84f4892d84fa26c",
-  "content_hash": "f6a35d8046ec28b3b9a07723d47480566c3957058742d612c84f4892d84fa26c",
+  "applied_hash": "41804b95d42cb883a4f156baac15083a79f5bc815b69de4bb70e1dfe42448dfa",
+  "content_hash": "41804b95d42cb883a4f156baac15083a79f5bc815b69de4bb70e1dfe42448dfa",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
     "SKILL",
     "カスタム Agent",
     "toc-updater",
     "query-worker",
-    "embed-dlid",
     "index-docs",
-    "find-referrers",
-    "check-impact",
-    "シーケンス",
-    "受け渡し"
+    "query-docs",
+    "DLID",
+    "変更影響候補",
+    "doc-db",
+    "データ受け渡し"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-010_skill-composition.md",
-  "purpose": "doc-link を構成する 11 の SKILL と 2 つのカスタム Agent の責務、ユースケース、SKILL ごとのシーケンス、Agent との受け渡しを定める設計書。",
+  "purpose": "doc-link の SKILL とカスタム Agent の責務、書き込みの境界、利用者や呼び出し元を含む実行手順、script を介した依頼と結果の受け渡しを定める。",
   "references": [
     {
       "check": {
@@ -788,10 +788,10 @@
       "section_id": "dl-61j80m"
     },
     {
-      "content_hash": "4e1ef1645c7112616bffff00676dcd4dd8ea7300ed658123fd652bf0cf6c7c7b",
-      "heading": "3. SKILL ごとのシーケンス",
-      "position": 5,
-      "section_id": "DLID-av4127n5ws5j"
+      "content_hash": "574d600673057b320355e1e9b8a1bdd1fe573ac9489e469eec842ef80d93c14f",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
     },
     {
       "content_hash": "5e1090175f42158b5e7f1510b082ea07925f9efc8225fd47634849eb12d25991",
@@ -804,12 +804,6 @@
       "heading": "1.2 検査の SKILL の責務",
       "position": 3,
       "section_id": "DLID-h9bg56gdypm5"
-    },
-    {
-      "content_hash": "7848c0596c6daedfd29a605e3e6f5873a86f12a661c29feecea48060a6ccaeeb",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
     },
     {
       "content_hash": "7ba6f58c9dcee5a934eb156e2b83dda43c00aae7635a878e496dedab645ffb84",
@@ -828,12 +822,6 @@
       "heading": "3.10 config-backend",
       "position": 15,
       "section_id": "DLID-8h32wka90zzk"
-    },
-    {
-      "content_hash": "b4cf02fdb47d70e87e4c81150d9087d4047a5d898f5aa6c4a06802d78997b26f",
-      "heading": "3.3 query-docs",
-      "position": 8,
-      "section_id": "DLID-88bfc282eve1"
     },
     {
       "content_hash": "ba0e6d9b1431e5d8d7afbc9ffc632f13ad7be33c790ec073d2e8fa2a463d5e3e",
@@ -866,10 +854,22 @@
       "section_id": "DLID-1nny3y551m4v"
     },
     {
+      "content_hash": "e9911f14f31ac436655dc4ec7447affe6c797e43b2d5e26315212a65973af22e",
+      "heading": "3. SKILL ごとのシーケンス",
+      "position": 5,
+      "section_id": "DLID-av4127n5ws5j"
+    },
+    {
       "content_hash": "f051aa281265d7c2c86b356d327fea389b8b370db35a861cf02a74661e673c77",
       "heading": "3.12 find-referrers",
       "position": 17,
       "section_id": "dl-cezh6q"
+    },
+    {
+      "content_hash": "fa3e0ab2331b6f002c8285190a08d4ea8ecf350c0b3cd8b26382e254d54e0f71",
+      "heading": "3.3 query-docs",
+      "position": 8,
+      "section_id": "DLID-88bfc282eve1"
     },
     {
       "content_hash": "fb6798e74cd5fe97f011f7259191568fc6b0e5f9210a7b1afd89eb07837372f1",
@@ -879,23 +879,21 @@
     }
   ],
   "summary": [
-    "SKILL 一覧: 種類、Index 対象文書への書き込み、管理状態の書き換え、対応する要件",
-    "カスタム Agent: toc-updater（情報生成）と query-worker（検索）の責務と起動元",
-    "操作・照会の SKILL の責務: embed-dlid、index-docs、query-docs、resolve-dlid、issue-dlid、find-referrers、config-backend",
-    "検査の SKILL の責務: check-dlid、check-links、check-toc、check-impact と検出事項の扱い",
-    "ユースケース図と、利用者・プロジェクト管理 AI・呼び出し元スキルの関係",
-    "SKILL ごとのシーケンス（§3.1〜§3.12）と、運用の流れ（§3.9）",
-    "check-impact 後の動き: 確かめた参照の title だけ内容ハッシュを書き換え、報告が空になるまで繰り返す",
-    "Agent との受け渡し: 識別値、依頼、結果、エラー値、script の検査、削除する時点"
+    "11 の SKILL を操作・照会・検査に分け、呼び出し元のコンテキストを継承し、処理を script に委ねる。",
+    "embed-dlid による DLID の付与と原本確認、issue-dlid による書き込みを伴わない発行、resolve-dlid によるパスと内容ハッシュの解決を定める。",
+    "index-docs は ID の未付与・重複による除外と差分検出を行い、ToC では必要な文書だけ toc-updater に生成を依頼し、doc-db では AI 生成フィールドを作らず同期する。",
+    "query-docs は ToC の鮮度検査と再構築の選択後に query-worker を使う一方、doc-db では自動で更新して検索する。",
+    "check-dlid、check-links、check-toc、check-impact の検出条件、件数と明細ファイルの出力、プロジェクト管理 AI が担う修正を分けて定める。",
+    "導入時と文書変更後の流れを、DLID の検査・必要な付与、参照検査と承認後の修正、ToC 構築、変更影響の検査の順で示す。",
+    "config-backend は強制スイッチと DLID 発行形式を設定ファイルで読み書きし、find-referrers は ToC を読まず、現物の文書から参照箇所を返す。",
+    "toc-updater と query-worker の識別値、依頼、結果、script による検査・失敗判定、依頼と結果の削除時点を定める。"
   ],
   "tasks": [
-    "SKILL の追加・変更の設計",
-    "SKILL.md や script の実装",
-    "toc-updater・query-worker の受け渡しの実装",
-    "SKILL の書き込み範囲の確認",
-    "導入・変更後の運用の流れの確認",
-    "check-impact の結果への対応",
-    "参照を書く手順の確認"
+    "SKILL・script・カスタム Agent の責務や書き込み範囲を確認する",
+    "ToC の構築・検索と doc-db への分岐や障害時の流れを実装・検証する",
+    "DLID の検査・付与・発行・解決と参照元照会の呼び出し手順を確認する",
+    "文書管理の導入時や更新後に、参照検査・ToC 更新・変更影響確認の順序を確認する",
+    "カスタム Agent への依頼と結果の受け渡し、検証と失敗時の扱いを実装する"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

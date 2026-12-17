@@ -1,24 +1,24 @@
 {
-  "applied_hash": "8a396aa7c5ac0044ed46673f55aeac64039fe8cb7a0183924fcfc98ae5d71aa2",
-  "content_hash": "8a396aa7c5ac0044ed46673f55aeac64039fe8cb7a0183924fcfc98ae5d71aa2",
+  "applied_hash": "6b8450583562b530db018794282b5c17f74f1b52bf97c5eb1b5e227ee98ba59a",
+  "content_hash": "6b8450583562b530db018794282b5c17f74f1b52bf97c5eb1b5e227ee98ba59a",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
     "検索基盤",
-    "doc-db",
-    "ToC",
     "強制スイッチ",
-    "基盤判定",
     "config-backend",
+    "doc-db",
+    "確定 ToC",
+    "AI 生成フィールド",
+    "MCP",
     "同期",
-    ".doc-link/config.json",
-    "OpenAI の失敗",
-    "docdb_failed"
+    "rerank",
+    "EMBEDDING_FAILED"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-011_backend-switch.md",
-  "purpose": "要件 REQ-006 を実現する、検索基盤（doc-db か ToC）の切り替え設計。基盤判定、設定ファイル、doc-db の同期・検索、失敗の報告と通知を定める。",
+  "purpose": "doc-link の構築と検索で doc-db と ToC を切り替える方式を定め、基盤に依存する処理と共通の管理状態・操作を分ける。",
   "references": [
     {
       "check": {
@@ -159,12 +159,6 @@
       "section_id": "DLID-4ejebw3d2t3m"
     },
     {
-      "content_hash": "1b6c3adcd01b78ca3c616946e668bdb37f0db86b7d37e037170049c3e6450b92",
-      "heading": "7.2 [doc-db]の検索",
-      "position": 17,
-      "section_id": "DLID-kgetcnfk06tn"
-    },
-    {
       "content_hash": "1c559c37eb7bb9994233506be2aab92696d1e7ce3c6d0faac8aab5e40c272328",
       "heading": "6. 構築（`index-docs`）",
       "position": 14,
@@ -181,6 +175,12 @@
       "heading": "2.2 [doc-db]への接続と起動",
       "position": 4,
       "section_id": "DLID-c065g6m6p3zk"
+    },
+    {
+      "content_hash": "420bb7e3656d947cd2805d4c523b17ac95c309722c68f9d953d707fdac7e56cc",
+      "heading": "12. 未決事項と未確認",
+      "position": 26,
+      "section_id": "DLID-qjv0z5ns32e2"
     },
     {
       "content_hash": "485de29a0f9901b7353749c8b5b77aea835fc77bfb6872c9817d0ee755009d7b",
@@ -207,12 +207,6 @@
       "section_id": "DLID-kj953y91qvgb"
     },
     {
-      "content_hash": "5c0dee88d73d87a4fe8c6e044a1e89f91cb7f563c97d019d0d56d4bd3a51eb1a",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "5ea7d5746fbb329cd6ddc3368a4d2fd3b55c8910a802b10f99740939b1ca4548",
       "heading": "5.1 一覧の作成",
       "position": 10,
@@ -231,10 +225,10 @@
       "section_id": "DLID-tg62wwpqbmsy"
     },
     {
-      "content_hash": "77ef3767f7be90bdc1829ed40566ed4edbb9a9feb52a495136df77a2820b47d7",
-      "heading": "2. 基盤判定",
-      "position": 2,
-      "section_id": "DLID-1m0mz21ac6eg"
+      "content_hash": "78e09d2964771359305449084c001f666d6918fad636dc22c5c7342b40215d26",
+      "heading": "2.3 失敗の分類",
+      "position": 5,
+      "section_id": "DLID-2fn0zmfkgx72"
     },
     {
       "content_hash": "8811746172ac14b0d696a111df7f0550e15ec22c60e0f1765acd7133d6467fd8",
@@ -249,12 +243,6 @@
       "section_id": "DLID-h87td10ebpf7"
     },
     {
-      "content_hash": "8a46404e2b3d9110cc032180857429d4c4afb4863afe922f91a65602448b110a",
-      "heading": "2.3 失敗の分類",
-      "position": 5,
-      "section_id": "DLID-2fn0zmfkgx72"
-    },
-    {
       "content_hash": "a4d79088d75c887e90545f2ca9489587f1d0977af7641911217a09d3734a7cbe",
       "heading": "4. [doc-db]での識別",
       "position": 8,
@@ -265,6 +253,12 @@
       "heading": "11. 既存の設計との関係",
       "position": 25,
       "section_id": "DLID-6j0cdp7b5cs4"
+    },
+    {
+      "content_hash": "ba8ee915e029ac0507ed0125563af1bc8ed8f956136f60a7c7491226a9496db6",
+      "heading": "7.2 [doc-db]の検索",
+      "position": 17,
+      "section_id": "DLID-kgetcnfk06tn"
     },
     {
       "content_hash": "c4114d164d5e614978d831c04a34b0c1999592ff2bbd2fd543efa7c2cca24476",
@@ -279,12 +273,6 @@
       "section_id": "DLID-k163mb7mp4bt"
     },
     {
-      "content_hash": "cab4c09b6d11b01771359f0b87c4febce24ff38fb86f30b75b504a12fd52239c",
-      "heading": "7. 検索（`query-docs`）",
-      "position": 15,
-      "section_id": "DLID-2g8yj5b314bg"
-    },
-    {
       "content_hash": "d3900467da6b3f9b716602d88ccb47b8e62b2d5de4ed147e9a47e28e2a9d3d46",
       "heading": "5.2 同期の実行",
       "position": 11,
@@ -295,6 +283,12 @@
       "heading": "5. [doc-db]の同期",
       "position": 9,
       "section_id": "DLID-d7rhtwt0669r"
+    },
+    {
+      "content_hash": "d9021ac04c0500bd17388a0788d6bdf8bdf3dd4037e9a8779635b52e75f9cd8d",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "e32ae0fcef8d8002102f53f78ffd4edfc3bb7f5bfda7b98db150bcd30c4634fa",
@@ -309,29 +303,34 @@
       "section_id": "DLID-qw5hyw9agt2s"
     },
     {
-      "content_hash": "ef88183a4de70e17f2a94f2a43b004006430d331c0c04a356ed7d3c902848d49",
-      "heading": "12. 未決事項と未確認",
-      "position": 26,
-      "section_id": "DLID-qjv0z5ns32e2"
+      "content_hash": "eb0ce54ce19188c643189dc65451ff8836e61bd3ee9702bc2511ef04913392c3",
+      "heading": "7. 検索（`query-docs`）",
+      "position": 15,
+      "section_id": "DLID-2g8yj5b314bg"
+    },
+    {
+      "content_hash": "ebabb059a9e468bf061798168ed1191ede46fc3242f1a29c1d26e4d9113cba9d",
+      "heading": "2. 基盤判定",
+      "position": 2,
+      "section_id": "DLID-1m0mz21ac6eg"
     }
   ],
   "summary": [
-    "基盤によらないものと依存するものの区分、doc-db の境界",
-    "基盤判定: .doc-link/config.json の強制スイッチ、doc-db への接続・起動・許可・再接続、失敗の分類",
-    "config-backend による設定の読み書き（backend と dlid_format）",
-    "管理状態: AI 生成フィールドの未生成の状態と、doc-db の KEY・series などの識別",
-    "doc-db の同期: 一覧の作成、実行、完了の判定",
-    "構築（index-docs）と検索（query-docs）の手順、検索前検査、結果の対応づけと契約",
-    "失敗の報告（止まる）と、ToC で続けるときの通知",
-    "検査・解決の SKILL は変更しないこと、導入・認証情報の扱い、既存設計との関係、未決事項"
+    ".doc-link/config.json の backend と dlid_format の値・既定値・検査規則、および config-backend による読取りと原子的な更新を定める。",
+    "構築・検索の入口で、toc なら doc-db に接続せず、auto なら MCP の initialize で接続を確認し、起動が必要な場合の許可・再接続・失敗時の応答を定める。",
+    "確定 ToC は基盤共通の機械取得情報を持ち、doc-db の同期状態は保存しない。ToC で必要になる AI 生成フィールドの未生成・陳腐化を区別する。",
+    "リポジトリ単位の KEY とワークツリー単位の series を使い、確定 ToC から作った完全な文書一覧を同期して、移動・削除も反映する。",
+    "index-docs は doc-db 基盤で AI 生成フィールドを作らずに確定 ToC を作り、その後に同期する。同期の失敗と ToC の確定を区別して返す。",
+    "query-docs は doc-db 基盤で再構築の要否を確認し、必要なら更新を求め、同期後に rerank で検索する。再順位付けが失敗した結果は返さない。",
+    "検索結果のチャンクをパスと見出し末尾の DLID で文書・セクションに対応づけ、文書単位にまとめ、順位と上位件数の制約を明示する。",
+    "未導入時は通知せず ToC を使う。起動失敗・応答なし・OpenAI の失敗などでは自動で切り替えず、失敗の分類と利用者が選んだ切り替えの通知を区別する。",
+    "検査・DLID 解決の操作を基盤ごとに変えず、check-toc は基盤に接続せずに機械取得情報の鮮度と AI 生成フィールドの要生成件数を返す。"
   ],
   "tasks": [
-    "検索基盤の切り替えの実装・変更",
-    "doc-db との接続・同期・検索の実装",
-    "config-backend や設定ファイルの変更",
-    "doc-db の失敗時の動作の確認",
-    "index-docs・query-docs の基盤依存部分の設計",
-    "未決事項・暫定値の確認"
+    "config-backend と検索基盤判定の実装・検証を行う",
+    "doc-db の接続・起動・再試行と失敗時の報告を調べる",
+    "index-docs と query-docs の基盤別の分岐や AI 生成フィールドの扱いを変更する",
+    "文書一覧の同期、KEY・series の識別、検索結果と DLID の対応づけを実装・検証する"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

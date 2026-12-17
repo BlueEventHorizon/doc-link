@@ -390,8 +390,8 @@ sequenceDiagram
 - SKILL を通した、AI（`toc-updater`・`query-worker`）を含む一連の動作（script の入口は実機で確かめたが、AI の起動は確かめていない）
 - 契約を実装した[doc-db]の、リリース版での動作（確かめたのは、未 merge のブランチのビルド）
 
-[req-004]: ../requirement/REQ-004_search.md "87b29a93d500 DLID-h96208rqr773"
-[req-006]: ../requirement/REQ-006_backend-switch.md "dac15bff1cfb DLID-emxm9mx5a4d2"
+[req-004]: ../requirement/REQ-004_search.md "12d38ee68647 DLID-h96208rqr773"
+[req-006]: ../requirement/REQ-006_backend-switch.md "0f4eac56800b DLID-emxm9mx5a4d2"
 [des-001]: DES-001_system-overview.md "444e93485464 DLID-3da82gspdp44"
 [des-002]: DES-002_execution-responsibilities.md "a2e691f17b95 DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "294673cdfdcf DLID-yqqrwtycr379"

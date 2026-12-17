@@ -64,6 +64,8 @@ doc_link_id: DLID-xmg0jcmep2h2
 | [NFR-004][req-001-nfr-004]〜005 書き込み境界・診断            | [DES-002][des-002]、[DES-007][des-007]                     | [DLID]以外の本文不変、書き込み後の差分検証と取消し、対象・箇所・機械的に確認した原因の提示                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [NFR-006][req-001-nfr-006]〜008 再実行・スケール・生成境界    | [DES-002][des-002]、[DES-005][des-005]、[DES-008][des-008] | 未変更の AI 再解析なし、未処理の再開、[情報生成 AI]の入力に `H` がないこと                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
+参照に記録する文書の[内容ハッシュ]の解決では、要約生成時の値ではなく構築で確定した値を返すことを試す。[doc-db]で検索するときは、`rerank` を指定することと、再順位付けの失敗が通知された場合に結果を返さないことを試す。
+
 <a id="sec-3"></a>
 
 ## 3. 横断シナリオ DLID-7ppw4fp92v08
@@ -81,11 +83,11 @@ doc_link_id: DLID-xmg0jcmep2h2
 [des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
 [des-007]: DES-007_references-impact.md "af2cc714785f DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会-dl-ahkgtb "343718400fc3 dl-ahkgtb"
-[des-006]: DES-006_search.md "37e69f33e021 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "f6a35d8046ec DLID-7e90gq3sdncc"
+[des-006]: DES-006_search.md "976696d50ce5 DLID-nnbgpzkkm5vq"
+[des-010]: DES-010_skill-composition.md "41804b95d42c DLID-7e90gq3sdncc"
 [des-003]: DES-003_data-model.md "87d669bc7d60 DLID-yqqrwtycr379"
 [des-002]: DES-002_execution-responsibilities.md "feb7013ece6c DLID-anz9vack2xzt"
-[des-011]: DES-011_backend-switch.md "8a396aa7c5ac DLID-dwtbdwda6d0e"
+[des-011]: DES-011_backend-switch.md "6b8450583562 DLID-dwtbdwda6d0e"
 [req-006]: ../requirement/REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
 [req-001-nfr-001]: ../requirement/REQ-001_overview.md#nfr-001-toc再構築の一貫性-dlid-j4xry3ca5rsb "1bfb73100c73 DLID-j4xry3ca5rsb"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"

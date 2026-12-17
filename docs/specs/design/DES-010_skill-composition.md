@@ -246,7 +246,11 @@ sequenceDiagram
 
 ### 3.3 query-docs DLID-88bfc282eve1
 
-`query-docs` は、入口で[検索基盤]を判定する。[doc-db]へ接続できず実行ファイルがあるときは、起動せずに止まり、利用者に起動してよいかを確認する（今回は[ToC]で続ける選択肢を含む）。起動したのに接続できなかったときは、切り替えずに止まり、続け方を選んでもらう。実行中に[doc-db]が失敗したときは、1 回だけ再試行し、なお失敗すれば、切り替えずに止まり、失敗を報告して、続け方を選んでもらう（[DES-011 §8][des-011-sec-8]）。[doc-db]のときは、二択を示さず自動で更新し、`query-worker` を起動しない（[DES-011 §7][des-011-sec-7]）。以下は、[検索基盤]が[ToC]のときの流れである。
+`query-docs` は、入口で[検索基盤]を判定する。[doc-db]へ接続できず実行ファイルがあるときは、起動せずに止まり、利用者に起動してよいかを確認する（今回は[ToC]で続ける選択肢を含む）。起動したのに接続できなかったときは、切り替えずに止まり、続け方を選んでもらう。
+
+[doc-db]の操作で応答が待ち時間内に得られないとき、または接続が断たれたときだけ、script が同じ操作を 1 回だけ再試行する。再試行しても応答が得られないか、OpenAI の失敗で script が停止したときは、SKILL が失敗を報告し、続け方を利用者に選んでもらう（[DES-011 §8][des-011-sec-8]）。再順位付けの失敗など、script が障害として返したときは、結果を返さず失敗を報告する。SKILL は再試行せず、自動で[ToC]へ切り替えない（[DES-011 §7][des-011-sec-7]）。
+
+[doc-db]のときは、二択を示さず自動で更新し、`query-worker` を起動しない（[DES-011 §7][des-011-sec-7]）。以下は、[検索基盤]が[ToC]のときの流れである。
 
 SKILL は、親の作業の指示をそのまま `query-worker` に渡さず、検索のタスクと考慮する観点に整えて渡す。親の指示に実装や編集の依頼が含まれていても、検索の依頼としてだけ渡す。
 
@@ -613,7 +617,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-002-sec-3]: DES-002_execution-responsibilities.md#3-skill-と-script-の接続規則-dlid-gjwba2n3mq4v "313915a7187c DLID-gjwba2n3mq4v"
 [des-008-sec-4]: DES-008_content-rules.md#4-ai-生成フィールド-dlid-7et3ryybpbag "1d8ede342e29 DLID-7et3ryybpbag"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約-dlid-p07g3hc4e4xd "68722dd07096 DLID-p07g3hc4e4xd"
-[des-006-sec-3]: DES-006_search.md#3-dlidの解決-dlid-m0xegzfyhc3k "fb28459057a6 DLID-m0xegzfyhc3k"
+[des-006-sec-3]: DES-006_search.md#3-dlidの解決-dlid-m0xegzfyhc3k "05faa86451a7 DLID-m0xegzfyhc3k"
 [des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作-dlid-kxx8fczbwref "5f7bfcb1abef DLID-kxx8fczbwref"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe "7779d9f40e0f DLID-cf1n0ndmf0fe"
 [des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与-dlid-6b3d2nqzpw75 "ebbc4b0f8945 DLID-6b3d2nqzpw75"
@@ -627,9 +631,9 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-007-sec-2]: DES-007_references-impact.md#2-逆参照と影響候補-dlid-9chw5bzdm8zm "d3a292622d95 DLID-9chw5bzdm8zm"
 [des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知-dlid-mjeyc85ak4w3 "7a69fb6f8fcb DLID-mjeyc85ak4w3"
 [req-006]: ../requirement/REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "77ef3767f7be DLID-1m0mz21ac6eg"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "ebabb059a9e4 DLID-1m0mz21ac6eg"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"
-[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs-dlid-2g8yj5b314bg "cab4c09b6d11 DLID-2g8yj5b314bg"
+[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs-dlid-2g8yj5b314bg "eb0ce54ce191 DLID-2g8yj5b314bg"
 [des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill-dlid-fa8b68px7c38 "e32ae0fcef8d DLID-fa8b68px7c38"
 [exchange-rules]: ../../rules/agent_data_exchange_rules.md "f284eb1a1a80 DLID-2g3cgnnry3bm"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd "80164ec0350a DLID-8ck587eq1qnd"

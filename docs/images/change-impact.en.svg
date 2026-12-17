@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 290" width="900" height="290" font-family="system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans CJK JP', sans-serif">
+  <title>After an edit, doc-link identifies affected references so your project agent can decide what to update.</title>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="290" rx="16" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="450" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Find affected references after a document changes</text>
+
+  <!-- 1 -->
+  <rect x="24" y="76" width="160" height="124" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  <circle cx="104" cy="76" r="15" fill="#2563eb"/>
+  <text x="104" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1</text>
+  <text x="104" y="113" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Edit a document</text>
+  <text x="104" y="140" text-anchor="middle" font-size="13" fill="#475569">Change a document</text>
+  <text x="104" y="160" text-anchor="middle" font-size="13" fill="#475569">or one of</text>
+  <text x="104" y="180" text-anchor="middle" font-size="13" fill="#475569">its sections</text>
+
+  <line x1="186" y1="138" x2="252" y2="138" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- 2 -->
+  <rect x="254" y="76" width="160" height="124" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  <circle cx="334" cy="76" r="15" fill="#2563eb"/>
+  <text x="334" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2</text>
+  <text x="334" y="113" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Check for impact</text>
+  <text x="334" y="140" text-anchor="middle" font-size="13" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">check-impact</text>
+  <text x="334" y="160" text-anchor="middle" font-size="13" fill="#475569">Compare recorded</text>
+  <text x="334" y="180" text-anchor="middle" font-size="13" fill="#475569">and current hashes</text>
+
+  <line x1="416" y1="138" x2="482" y2="138" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- 3 -->
+  <rect x="484" y="76" width="160" height="124" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  <circle cx="564" cy="76" r="15" fill="#2563eb"/>
+  <text x="564" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3</text>
+  <text x="564" y="113" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Report links</text>
+  <text x="564" y="140" text-anchor="middle" font-size="13" fill="#475569">Tell the project</text>
+  <text x="564" y="160" text-anchor="middle" font-size="13" fill="#475569">agent which docs</text>
+  <text x="564" y="180" text-anchor="middle" font-size="13" fill="#475569">link to the target</text>
+
+  <line x1="646" y1="138" x2="712" y2="138" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- 4 -->
+  <rect x="714" y="76" width="160" height="124" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  <circle cx="794" cy="76" r="15" fill="#2563eb"/>
+  <text x="794" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4</text>
+  <text x="794" y="113" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Review changes</text>
+  <text x="794" y="140" text-anchor="middle" font-size="13" fill="#475569">The project agent</text>
+  <text x="794" y="160" text-anchor="middle" font-size="13" fill="#475569">reviews references</text>
+  <text x="794" y="180" text-anchor="middle" font-size="13" fill="#475569">and fixes as needed</text>
+
+  <rect x="24" y="226" width="850" height="44" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="449" y="254" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">Flag references that may need updating.</text>
+</svg>

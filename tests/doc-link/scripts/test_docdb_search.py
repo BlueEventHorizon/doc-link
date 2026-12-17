@@ -122,13 +122,23 @@ class SearchTest(unittest.TestCase):
             runner=no_git,
         )
 
-    def test_the_task_is_passed_as_is_in_all_mode_without_rerank(self):
+    def test_the_task_is_passed_as_is_in_rerank_mode(self):
         client = FakeClient({"results": [hit("docs/a.md")]})
         found = self.search(client)
         key, series, query, mode, top_n = client.calls[0]
         self.assertTrue(key.startswith("doc-link."))
-        self.assertEqual((query, mode, top_n), ("検索のタスク", "all", ds.TOP_N))
+        self.assertEqual((query, mode, top_n), ("検索のタスク", "rerank", ds.TOP_N))
         self.assertEqual(len(found.documents), 1)
+
+    def test_successful_rerank_with_a_fallback_provider_keeps_the_results(self):
+        client = FakeClient(
+            {
+                "results": [hit("docs/b.md"), hit("docs/a.md")],
+                "warnings": ["rerank fell back to local: HTTP 500"],
+            }
+        )
+        found = self.search(client)
+        self.assertEqual([d["doc_link_id"] for d in found.documents], [ID_B, ID_A])
 
     def error(self, exc):
         with self.assertRaises(ds.DocdbSearchError) as raised:
@@ -191,6 +201,13 @@ class SearchTest(unittest.TestCase):
         with self.assertRaises(ds.DocdbSearchError) as raised:
             self.search(FakeClient({"results": "x"}))
         self.assertFalse(raised.exception.stop)
+
+    def test_malformed_warnings_are_a_fault(self):
+        for warnings in ("rerank failed, kept merged order: HTTP 500", [None]):
+            with self.subTest(warnings=warnings):
+                with self.assertRaises(ds.DocdbSearchError) as raised:
+                    self.search(FakeClient({"results": [], "warnings": warnings}))
+                self.assertFalse(raised.exception.stop)
 
 
 if __name__ == "__main__":

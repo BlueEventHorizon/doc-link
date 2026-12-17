@@ -5,9 +5,8 @@ DES-011 §7.2〜§7.4、REQ-006 FR-025・AC-044 を実装する。入口 script 
 
 ## 検索（DES-011 §7.2）
 
-検索の文は、検索のタスクをそのまま渡す。モードは `all`（Embedding・語彙・全文一致の併用）である。`rerank` は使わない
-（rerank の失敗は[doc-db]の内部で順序の保持に縮退し、失敗として届かないため）。上位の件数 `TOP_N` は TBD である
-（定数。実測で決める。暫定値）。検索の失敗は `docdb_contract.classify_tool_error` で分類する。
+検索のタスクをそのまま `rerank` モードで渡す。再順位付けが失敗し、元の順序で返ったことを示す警告があれば、
+検索を失敗とする。`TOP_N` は実測で決める暫定値である。検索 tool のエラーは `docdb_contract.classify_tool_error` で分類する。
 
 ## 対応づけ（DES-011 §7.3）
 
@@ -37,7 +36,8 @@ import docdb_identity
 import docdb_sync
 import markdown_reader
 
-MODE = "all"
+MODE = "rerank"
+RERANK_FAILURE_WARNING = "rerank failed, kept merged order:"
 #: 検索の上位の件数。TBD: 実測で決める値の暫定
 TOP_N = 20
 
@@ -199,6 +199,13 @@ def search(
             stop=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
         ) from exc
     try:
+        warnings = response.get("warnings", []) if isinstance(response, dict) else []
+        if not isinstance(warnings, list) or not all(
+            isinstance(warning, str) for warning in warnings
+        ):
+            raise ValueError("doc-db の検索の応答の warnings が文字列の配列でない")
+        if any(warning.startswith(RERANK_FAILURE_WARNING) for warning in warnings):
+            raise ValueError("doc-db のリランクが失敗したため、検索結果を返さなかった")
         return map_results(response, path_to_doc, paths, sections)
     except ValueError as exc:
         raise DocdbSearchError(stop=False, errors=[str(exc)]) from exc

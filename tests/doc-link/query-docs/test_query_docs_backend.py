@@ -150,8 +150,25 @@ class DocdbSearchTest(Base):
             self.assertTrue(result[name])
         self.assertNotIn("search_id", result)
         self.assertEqual(len(client.synced), 1)
-        self.assertEqual(client.queried[0][2:4], (TASK, "all"))
+        self.assertEqual(client.queried[0][2:4], (TASK, "rerank"))
         self.assertTrue(any("契約" in w for w in result["warnings"]))
+
+    def test_rerank_failure_does_not_return_unreranked_documents(self):
+        self.build()
+        client = FakeDocDb(
+            contract=True,
+            query={
+                "results": [hit("a.md")],
+                "warnings": ["rerank failed, kept merged order: provider detail"],
+            },
+        )
+        self.use_docdb(client)
+        code, result = self.prepare()
+        self.assertEqual(code, 1, result)
+        self.assertIn("リランクが失敗", " ".join(result["errors"]))
+        self.assertNotIn("provider detail", json.dumps(result))
+        self.assertNotIn("documents", result)
+        self.assertEqual([query[3] for query in client.queried], ["rerank"])
 
     def test_a_met_contract_has_no_warning(self):
         self.build()

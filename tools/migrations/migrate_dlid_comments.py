@@ -22,7 +22,7 @@ from difflib import unified_diff
 from functools import cached_property
 from pathlib import Path
 from types import SimpleNamespace
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 from markdown_it.common.utils import unescapeAll
 from markdown_it.rules_block import reference as reference_rule
@@ -487,9 +487,25 @@ def _verified_edits(source, edits, expected):
     return after
 
 
+def _rewrite_fragment(raw, old, new):
+    """新旧アンカーで共通する先頭部分は原文の表記をそのまま残す。"""
+    for end in range(len(raw), -1, -1):
+        prefix = raw[:end]
+        try:
+            decoded = unquote(unescapeAll(prefix), errors="strict")
+        except UnicodeDecodeError:
+            continue
+        if old.startswith(decoded) and new.startswith(decoded):
+            candidate = prefix + quote(new[len(decoded) :], safe="-._~")
+            if unquote(unescapeAll(candidate)) == new:
+                return candidate
+    return quote(new, safe="-._~")
+
+
 def _plan_links(path, source, originals, migrated, formal_targets, issues):
     edits, expected = [], [s.signature for s in source.sites]
     counts = Counter()
+    parser = md._markdown_parser()
     for index, site in enumerate(source.sites):
         if md.has_scheme(site.href) or site.href.startswith("//"):
             continue
@@ -524,9 +540,13 @@ def _plan_links(path, source, originals, migrated, formal_targets, issues):
                     Issue(path, site.line + 1, "fragment_position", site.href)
                 )
             else:
-                encoded = quote(new, safe="-._~")
-                edits.append((site.fragment_span, encoded))
-                new_href = site.href.partition("#")[0] + "#" + encoded
+                span = site.fragment_span
+                raw = source.doc.lines[span.line][span.start : span.end]
+                replacement = _rewrite_fragment(raw, fragment, new)
+                edits.append((span, replacement))
+                new_href = site.href.partition("#")[0] + parser.normalizeLink(
+                    "#" + unescapeAll(replacement)
+                )
                 expected[index] = replace(site, href=new_href).signature
                 counts[site.kind] += 1
     if not edits:

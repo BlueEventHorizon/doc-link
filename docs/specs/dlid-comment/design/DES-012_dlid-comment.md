@@ -3,9 +3,9 @@ doc_link_id: dl-fnqtx8
 spec_type: design_detail
 ---
 
-# DES-012 セクション ID の移行 dl-dbefkj
+# DES-012 セクション ID の移行 <!-- dl-dbefkj -->
 
-## 移行計画とリンクの同定 dl-znb19a
+## 移行計画とリンクの同定 <!-- dl-znb19a -->
 
 要件: dl-kve7bz、dl-d27wxk。
 
@@ -13,7 +13,7 @@ spec_type: design_detail
 
 試行は原文へ書き込まず差分と未解決箇所を示す。適用は試行した内容から入力が変わっていないことを確認したうえで行う。
 
-## 参照ハッシュの引き継ぎ dl-p215th
+## 参照ハッシュの引き継ぎ <!-- dl-p215th -->
 
 要件: dl-mcfk0k。
 

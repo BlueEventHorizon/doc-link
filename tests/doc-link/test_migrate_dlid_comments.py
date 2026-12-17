@@ -51,11 +51,9 @@ class MigrationTest(unittest.TestCase):
             text.replace(
                 "<../target.md#%E7%AB%A0-dl-000001>", "<../target.md#%E7%AB%A0>"
             )
-            .replace("[b](../target.md#章-dl-000002)", "[b](../target.md#%E7%AB%A0-1)")
-            .replace("[c](../target.md#章)", "[c](../target.md#%E7%AB%A0-2)")
-            .replace(
-                "[ref]: <../target.md#章-dl-000001>", "[ref]: <../target.md#%E7%AB%A0>"
-            )
+            .replace("[b](../target.md#章-dl-000002)", "[b](../target.md#章-1)")
+            .replace("[c](../target.md#章)", "[c](../target.md#章-2)")
+            .replace("[ref]: <../target.md#章-dl-000001>", "[ref]: <../target.md#章>")
         )
         self.assertEqual(result.outputs["sub/a.md"], expected)
         self.assertEqual(result.statistics["inline_fragments"], 3)
@@ -67,9 +65,15 @@ class MigrationTest(unittest.TestCase):
         actual = migration.plan_migration({"a.md": text}).outputs["a.md"]
         self.assertEqual(
             actual,
-            "## [同じ章](#%E5%90%8C%E3%81%98%E7%AB%A0) <!-- dl-000001 -->\n"
-            "\n> [a](#%E5%90%8C%E3%81%98%E7%AB%A0)\n",
+            "## [同じ章](#同じ章) <!-- dl-000001 -->\n\n> [a](#同じ章)\n",
         )
+
+    def test_fragment_preserves_mixed_literal_and_encoded_spelling(self):
+        source = "# 第一章 dl-000001\n# 第一章 dl-000002\n\n"
+        link = "[a](#第%e4%b8%80章-dl-000002)\n"
+        result = migration.plan_migration({"a.md": source + link})
+        self.assertIn("[a](#第%e4%b8%80章-1)\n", result.outputs["a.md"])
+        self.assertFalse(result.issues)
 
     def test_same_href_links_on_one_line_are_updated_independently(self):
         text = "# A dl-000001\n\n[a](#a-dl-000001) and [a](#a-dl-000001)\n"

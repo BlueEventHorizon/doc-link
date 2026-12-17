@@ -2,11 +2,11 @@
 doc_link_id: DLID-3f92k3tz4rew
 ---
 
-# DES-004 状態モデルと許可遷移 DLID-h1mqw7dj0w2a
+# DES-004 状態モデルと許可遷移 <!-- DLID-h1mqw7dj0w2a -->
 
 <a id="sec-1"></a>
 
-## 1. 状態の分離と規範 DLID-avhjbcr0q865
+## 1. 状態の分離と規範 <!-- DLID-avhjbcr0q865 -->
 
 [ToC]の公開状態と構築実行の進捗は別々に変化する。「再構築要」は現在の文書と[確定 ToC]を比較した**判定結果**であり、[ToC]の永続的な状態名ではない。「参照先不在」もディレクトリ走査の**検査結果**であり、構築実行の失敗状態とは別である。
 
@@ -14,7 +14,7 @@ doc_link_id: DLID-3f92k3tz4rew
 
 <a id="sec-2"></a>
 
-## 2. [確定 ToC] DLID-yn0j8tdebdah
+## 2. [確定 ToC] <!-- DLID-yn0j8tdebdah -->
 
 公開状態はキーごとに `未構築` または `確定 ToC あり` のいずれかである。構築実行中も旧[確定 ToC]は保持される。[確定 ToC]があることは、その版を作成したときに候補検査が成功したことを意味し、現在のファイルが不変という意味ではない。
 
@@ -40,7 +40,7 @@ stateDiagram-v2
 
 <a id="sec-3"></a>
 
-## 3. [ToC]構築・再構築の実行 DLID-kz06g0w7tsvs
+## 3. [ToC]構築・再構築の実行 <!-- DLID-kz06g0w7tsvs -->
 
 実行ごとの状態は次の通り。成功した段階から次へ進む。AI への生成依頼は `変更確定` 以降に限り、[検索基盤]が[ToC]のときだけ行う。構築は[Index 対象文書]を書き換えない。ID の付与は構築とは別の DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）。
 
@@ -92,7 +92,7 @@ B-08 で失敗しても、それまでに確定した[文書情報]は戻さな�
 
 <a id="sec-4"></a>
 
-## 4. 検査結果と鮮度 DLID-dq5y0vdrzhbk
+## 4. 検査結果と鮮度 <!-- DLID-dq5y0vdrzhbk -->
 
 参照の検査結果は `一致／パス不一致／指定ディレクトリ内不在` のいずれかと、一致の場合のフラグメントの到達の可否と、検査したディレクトリ・時点を持つ。後の現物変更だけでは保存済み結果が自動的に更新されない。
 
@@ -100,7 +100,7 @@ B-08 で失敗しても、それまでに確定した[文書情報]は戻さな�
 
 <a id="sec-5"></a>
 
-## 5. DLID 付与操作の実行 DLID-evgp45p8prf7
+## 5. DLID 付与操作の実行 <!-- DLID-evgp45p8prf7 -->
 
 DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[Index 対象文書]に書き込むのは計画確定から出る遷移（E-05、または計画確定からの E-06）だけである（要件 [D-035][req-002-fr-001]）。
 
@@ -116,7 +116,7 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 
 <a id="sec-6"></a>
 
-## 6. [doc-db]の同期の実行 DLID-qxveh3z6rq85
+## 6. [doc-db]の同期の実行 <!-- DLID-qxveh3z6rq85 -->
 
 [doc-db]の同期は、[確定 ToC]から作った文書の一覧を[doc-db]へ渡し、[doc-db]の内容を一覧に合わせる処理である。一覧の作成・完了の判定は[DES-011 §5][des-011-sec-5]に定める。実行ごとの状態は次のとおり。同期は、管理状態と[Index 対象文書]へ書き込まない。
 
@@ -130,19 +130,19 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | S-06 | 開始／一覧確定／完了待ち | S-04・S-05 以外の失敗、完了待ちの超過                                        | 失敗                  | 切り替えず、止まって、原因を返す                                                                          |
 | S-07 | 開始                     | [確定 ToC]が無い                                                             | 失敗                  | 初回の構築が必要と返す（[REQ-004][req-004]。同期しない）                                                  |
 
-[des-009]: DES-009_verification.md "c68cfe768fc9 DLID-xmg0jcmep2h2"
+[des-009]: DES-009_verification.md "db0419b236c1 DLID-xmg0jcmep2h2"
 [des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
-[req-004]: ../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
-[des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期-dlid-d7rhtwt0669r "d758ec647e5d DLID-d7rhtwt0669r"
-[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"
-[req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m "3e5b0619aa70 DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
-[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
-[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-dlid-3mhrvbx44c87 "51b57b11c1e5 DLID-3mhrvbx44c87"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn "62320b5e9c61 DLID-dgcb7xq6remn"
-[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72 "78e09d296477 DLID-2fn0zmfkgx72"
+[req-004]: ../requirement/REQ-004_search.md "87b29a93d500 DLID-h96208rqr773"
+[des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期 "6edc9f731e97 DLID-d7rhtwt0669r"
+[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs "af39ea4aa36b DLID-bxb28mdy9mv6"
+[req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性 "1fbfc79f4a6f DLID-89jss0ty2c7m"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証 "1f2fd722d477 DLID-edwjjf150svm"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "05a36d1ffc20 DLID-z0g4zx0wr0cn"
+[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "65f385c4b064 DLID-5ht9ebyeq2m3"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "bd863379537c DLID-mkcvqte59nvc"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築 "dbec1a3c56a9 DLID-7hjmngynv8sb"
+[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定 "b3c08960bec9 DLID-3mhrvbx44c87"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "14181be91f3f DLID-8btcs80840gr"
+[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知 "d2c37608cbfd DLID-dgcb7xq6remn"
+[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類 "f98584129f17 DLID-2fn0zmfkgx72"

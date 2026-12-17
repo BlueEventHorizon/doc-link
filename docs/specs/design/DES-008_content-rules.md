@@ -2,11 +2,11 @@
 doc_link_id: DLID-ywa6htx8vq09
 ---
 
-# DES-008 Markdown 解析・比較値・生成情報の規則 DLID-mmbyse75p9rr
+# DES-008 Markdown 解析・比較値・生成情報の規則 <!-- DLID-mmbyse75p9rr -->
 
 <a id="sec-1"></a>
 
-## 1. [文書 ID]の読取りと書込み DLID-cf1n0ndmf0fe
+## 1. [文書 ID]の読取りと書込み <!-- DLID-cf1n0ndmf0fe -->
 
 frontmatter の区切りは次のように判定する。文書の先頭の空行を読み飛ばし、前後の空白を除くと `---` になる最初の行で始まり、次の同じ行で閉じる。閉じる行が無い文書は、frontmatter が無いものとして読む。frontmatter の中身は、最上位のキーだけを読む最小限の解析で読み、YAML の構文の誤りで frontmatter 全体を読めなくすることはしない。
 
@@ -18,7 +18,7 @@ frontmatter の `doc_link_id` から、[DLID]の書式（要件 [D-075][req-002-
 
 <a id="sec-2"></a>
 
-## 2. Markdown 参照と位置 DLID-7d2f9n4a3vry
+## 2. Markdown 参照と位置 <!-- DLID-7d2f9n4a3vry -->
 
 Markdown の構造（コードブロック、見出し、リンクの URL・title、HTML ブロック）の解析は、次のとおりとする。
 
@@ -74,7 +74,7 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 
 <a id="sec-3"></a>
 
-## 3. 比較値とハッシュ DLID-2f452e4mna91
+## 3. 比較値とハッシュ <!-- DLID-2f452e4mna91 -->
 
 [内容ハッシュ]は、原文の UTF-8 のバイト列の SHA-256 とする（要件 [D-039][req-003-sec-10-1-2]）。
 
@@ -103,21 +103,21 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 
 <a id="sec-4"></a>
 
-## 4. [AI 生成フィールド] DLID-7et3ryybpbag
+## 4. [AI 生成フィールド] <!-- DLID-7et3ryybpbag -->
 
 タイトルは文書の最初の H1 見出しのテキストから、行末の[セクション ID]を除いたものとする。H1 が無い文書のタイトルは `toc-updater` が生成する。目的・内容概要・適用作業・キーワード、および生成するタイトルは、`toc-updater` が対象文書の本文を読んで生成する（[DES-010 §4][des-010-sec-4]）。[情報生成 AI]に渡す上限はフィールド別の `L` のみとする。script の検証器は `H = floor(L × 1.3)` を用い、`L` 超・`H` 以下を受理し、`H` 超を拒否する。[情報生成 AI]が参照するプロンプト・ルール・再試行メッセージに `H` や余白の存在を含めない。`L` の値と文字数の数え方は要件 [D-044][req-003-sec-7-4] に従う。配列のフィールドは要素数を `L`・`H` で検証する。要素数の下限は、内容概要 5、適用作業 1、キーワード 5 とし、下回れば拒否する。生成する値は、本文の主な言語で書く。`toc-updater` は、生成した値を script へ渡す前に本文と照らして見直し、本文から写した名前（識別子・skill 名・コマンド・パス・ファイル名）の綴りの違いや、本文に無い名前・内容があれば、直してから渡す。検証器のエラーを[情報生成 AI]へ戻す場合も実際の拒否境界を開示しない。
 
-[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定-dlid-ext9ze054hbx "e029f74cd706 DLID-ext9ze054hbx"
-[des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠-dlid-pnrn5dyy7z05 "c85f29918e04 DLID-pnrn5dyy7z05"
-[des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-dlid-ytajmhsv2p1t "2a340a634480 DLID-ytajmhsv2p1t"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
-[req-002-sec-6-2]: ../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載-dlid-5h2et5v540gs "4e38dc02fb36 DLID-5h2et5v540gs"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
-[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
-[req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限-dlid-afs68x15mq0n "2cdcc9befbb7 DLID-afs68x15mq0n"
-[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"
-[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz "96d41fc90490 DLID-99p6p9nf7npz"
+[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定 "d484e8e53510 DLID-ext9ze054hbx"
+[des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠 "e3a3de940c0e DLID-pnrn5dyy7z05"
+[des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し "65ca50f578d3 DLID-ytajmhsv2p1t"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "05a36d1ffc20 DLID-z0g4zx0wr0cn"
+[req-002-sec-6-2]: ../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載 "fd47aa9d653b DLID-5h2et5v540gs"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "bd863379537c DLID-mkcvqte59nvc"
+[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ "84fd5f7ca767 DLID-c3prh9y4nbzw"
+[req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限 "4e584c811670 DLID-afs68x15mq0n"
+[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照 "337ca2c7a935 DLID-p7t2pht6h17a"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "57583a539665 DLID-jhkngqtfdnhn"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"
+[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク "e83158cc195b DLID-99p6p9nf7npz"

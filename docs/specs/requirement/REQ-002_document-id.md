@@ -2,19 +2,19 @@
 doc_link_id: DLID-bk29x4s8tadq
 ---
 
-# doc-link 要件定義書 — Index 対象と[文書 ID] DLID-rqcgktp23k3p
+# doc-link 要件定義書 — Index 対象と[文書 ID] <!-- DLID-rqcgktp23k3p -->
 
 <a id="sec-6"></a>
 
-## 6. [Index 対象文書] DLID-pwtjzpywnyjt
+## 6. [Index 対象文書] <!-- DLID-pwtjzpywnyjt -->
 
 <a id="sec-6-1"></a>
 
-### 6.1 Index 対象範囲 DLID-aggqjh0wkhe9
+### 6.1 Index 対象範囲 <!-- DLID-aggqjh0wkhe9 -->
 
 <a id="sec-6-1-1"></a>
 
-#### 6.1.1 [ToC 識別キー]と[Index 対象指定] DLID-pa6dtbgxa7hf
+#### 6.1.1 [ToC 識別キー]と[Index 対象指定] <!-- DLID-pa6dtbgxa7hf -->
 
 doc-link は、置き換え時の呼び出し元との接続を維持するため、次の基本形式で[ToC 識別キー]ごとに独立した[ToC]を扱う（D-013）。[ToC 識別キー]は、ユーザーまたは Forge などの呼び出し元スキルが決定する opaque key であり、doc-link はキー文字列から文書種別や対象パスを推測してはならない。
 
@@ -33,7 +33,7 @@ doc-link は、与えられた[Index 対象指定]を解釈・検証し、今回
 
 <a id="sec-6-1-2"></a>
 
-#### 6.1.2 パターンの照合 DLID-fhfbhsf0svej
+#### 6.1.2 パターンの照合 <!-- DLID-fhfbhsf0svej -->
 
 パターンの要素 `**` は、0 階層以上のディレクトリに一致する（D-052）。
 
@@ -44,7 +44,7 @@ doc-link は、与えられた[Index 対象指定]を解釈・検証し、今回
 
 <a id="sec-6-1-3"></a>
 
-#### 6.1.3 固定の除外 DLID-ag3rwsh3paj1
+#### 6.1.3 固定の除外 <!-- DLID-ag3rwsh3paj1 -->
 
 `--all` の走査と `--dirs` の展開には、固定の除外を適用する。
 
@@ -57,7 +57,7 @@ doc-link は、与えられた[Index 対象指定]を解釈・検証し、今回
 
 <a id="sec-6-1-4"></a>
 
-#### 6.1.4 シンボリックリンク DLID-99p6p9nf7npz
+#### 6.1.4 シンボリックリンク <!-- DLID-99p6p9nf7npz -->
 
 シンボリックリンクはたどり、リンクのあるプロジェクト内のパスで扱う（D-049）。
 
@@ -69,13 +69,13 @@ doc-link は、与えられた[Index 対象指定]を解釈・検証し、今回
 
 <a id="sec-6-1-5"></a>
 
-#### 6.1.5 完全な desired state と Index 対象からの離脱 DLID-fq51hbd8srpz
+#### 6.1.5 完全な desired state と Index 対象からの離脱 <!-- DLID-fq51hbd8srpz -->
 
 `--key <key>` とともに渡す[Index 対象指定]は、差分ではなく、そのキーの完全な desired state とする。同じキーの以前の[ToC]に存在していても、今回確定した[Index 対象リスト]に存在しない文書は、そのキーの Index 対象から外れたものとして[ToC]から除くこと。対象外へ移動したのか実体が削除されたのかを調べるために、指定範囲の外を探索しないこと。物理的な削除と対象外への移動は区別しない（D-019）。[Index 対象文書]内の参照が明示するディレクトリを検査する処理は、この Index 対象範囲の拡張とは別に扱う。
 
 <a id="sec-6-1-6"></a>
 
-#### 6.1.6 単体モードと、キーを省いた対象指定 DLID-p5sfgw1f0x7w
+#### 6.1.6 単体モードと、キーを省いた対象指定 <!-- DLID-p5sfgw1f0x7w -->
 
 `--all` は予約[ToC 識別キー] `all` を使用する単体モードとし、対象指定と併用してはならない。引数なしの実行は `--all` と同じものとして扱う。`all` を `--key all` として任意指定することは禁止する（D-014）。
 
@@ -83,19 +83,19 @@ doc-link は、与えられた[Index 対象指定]を解釈・検証し、今回
 
 <a id="sec-6-1-7"></a>
 
-#### 6.1.7 Forge との連携 DLID-kttjht05n1yv
+#### 6.1.7 Forge との連携 <!-- DLID-kttjht05n1yv -->
 
 Forge と連携する場合、Forge は `.doc_structure.yaml` から `rules` または `specs` の対象ディレクトリと除外指定を解決し、それぞれ[ToC 識別キー] `rules` または `specs` とともに doc-link へ渡す。doc-link は `.doc_structure.yaml` を直接読み取らず、そのスキーマや配置規則にも依存しない。
 
 <a id="sec-6-1-8"></a>
 
-#### 6.1.8 [文書 ID]と[ToC 識別キー]の独立 DLID-9wsts3wcmvxs
+#### 6.1.8 [文書 ID]と[ToC 識別キー]の独立 <!-- DLID-9wsts3wcmvxs -->
 
 [文書 ID]は[ToC 識別キー]から独立する。一つの文書は複数の[ToC 識別キー]に同時に所属でき、その所属する[ToC 識別キー]は同じ[文書 ID]で識別される[文書情報]の属性として扱う。所属する[ToC 識別キー]や Index 対象範囲が変わっても、それを理由に `doc_link_id` を再発行してはならない（D-016、D-022）。[ToC 識別キー]は参照の有効範囲を制限しない。
 
 <a id="sec-6-2"></a>
 
-### 6.2 Markdown への[文書 ID]記載 DLID-5h2et5v540gs
+### 6.2 Markdown への[文書 ID]記載 <!-- DLID-5h2et5v540gs -->
 
 初期版では Markdown 文書だけを Index 対象とし（D-006）、frontmatter に[文書 ID]を記載する。
 
@@ -115,13 +115,13 @@ doc_link_id: dl-7k3m2x
 
 <a id="sec-8"></a>
 
-## 8. [Index 対象リスト]の確定 DLID-ephpayqvh78w
+## 8. [Index 対象リスト]の確定 <!-- DLID-ephpayqvh78w -->
 
 本段階は、後続処理で「すべての[Index 対象文書]」と呼ぶ範囲を確定するための入力準備である。ディレクトリまたはパターンが指定された場合は、該当する Markdown を列挙し、除外指定を適用して具体的なファイル一覧へ変換する。個別のファイルパスが指定された場合は、存在と対象形式を検証する。
 
 この段階では、[文書 ID]の発行、変更検出、[文書情報]の取得または[ToC]の更新を行わない。[Index 対象リスト]を正常に確定できた場合だけ、[§9][req-002-sec-9]の[文書 ID]確認へ進む。
 
-### FR-017 [ToC 識別キー]と[Index 対象指定]の受領 DLID-3wc02prwb6x7
+### FR-017 [ToC 識別キー]と[Index 対象指定]の受領 <!-- DLID-3wc02prwb6x7 -->
 
 doc-link は、ユーザーまたは呼び出し元スキルから[ToC 識別キー]と、そのキーで今回管理すべき Markdown の完全な desired state を受け取れること。
 
@@ -142,9 +142,9 @@ doc-link は[Index 対象指定]を解釈・検証して[Index 対象リスト]�
 
 <a id="sec-9"></a>
 
-## 9. [文書 ID]の付与・確認・解決 DLID-dbs4rjzstadr
+## 9. [文書 ID]の付与・確認・解決 <!-- DLID-dbs4rjzstadr -->
 
-### FR-001 [文書 ID]の発行と読み取り DLID-z0g4zx0wr0cn
+### FR-001 [文書 ID]の発行と読み取り <!-- DLID-z0g4zx0wr0cn -->
 
 すべての[Index 対象文書]文書は[文書 ID]を持つこと。[文書 ID]は、[ToC]の構築の前に、DLID 付与操作で[Index 対象文書]へ付与する（D-008）。doc-link が[文書 ID]を frontmatter へ保存するのは、ユーザーまたは[プロジェクト管理 AI]が明示的に起動する DLID 付与操作だけであること。doc-link が[DLID]を発行するのは、DLID 付与操作と、書き込まない発行（FR-030）だけであること。[ToC]の構築・再構築および文書検索は、[文書 ID]を発行・保存してはならない（D-035）。DLID 付与操作は、対象の文書のうち[文書 ID]が存在しない文書へ新しい[文書 ID]を発行し、frontmatter へ保存すること。DLID 付与操作の対象は、[ToC]の構築と同じ形式の[ToC 識別キー]と[Index 対象指定]（FR-017）で決める（[D-041][req-002-sec-9-2]）。
 
@@ -165,7 +165,7 @@ doc-link は[Index 対象指定]を解釈・検証して[Index 対象リスト]�
 
 プラグインは、Markdown frontmatter の `doc_link_id` から[文書 ID]を読み取れること。
 
-### FR-002 [文書 ID]の検証 DLID-edwjjf150svm
+### FR-002 [文書 ID]の検証 <!-- DLID-edwjjf150svm -->
 
 プラグインは、少なくとも次の状態を機械的に検出できること。
 
@@ -216,7 +216,7 @@ DLID 付与操作は、今回走査した[文書 ID]と[セクション ID]ど�
 - 利用者が `--exclude` で自分で除外したものは、検査の失敗として扱わない。
 - 固定除外の名前のディレクトリ（またはその配下）を指定したときは、黙って 0 件にせず、固定除外の対象であることを報告する。
 
-### FR-030 書き込まない[DLID]の発行 dl-87eg0z
+### FR-030 書き込まない[DLID]の発行 <!-- dl-87eg0z -->
 
 プラグインは、ユーザーまたは呼び出し元スキルから個数を受け取り、その個数の新しい[DLID]を、どこにも書き込まずに返せること（D-079）。
 
@@ -239,7 +239,7 @@ DLID 付与操作は、今回走査した[文書 ID]と[セクション ID]ど�
 - 発行した値を記録しないので、発行してから書くまでの間に、別の発行や別のブランチで同じ値が出ることは防げない。そうして生じた重複は、DLID 付与操作と不整合検査が、同じ走査の範囲に入ったときに検出する（[D-030][req-002-fr-002]、[D-050][req-002-fr-002]、[D-060][req-002-fr-002]）。
 - 書いた[DLID]は、[ToC]を構築するまで管理状態に記録されない。それまでの解決（FR-018）は「記録が無い」を返す。
 
-### FR-018 [DLID]の解決 DLID-8vajyevfatkv
+### FR-018 [DLID]の解決 <!-- DLID-8vajyevfatkv -->
 
 プラグインは、ユーザーまたは呼び出し元スキルから一つ以上の[DLID]を受け取り、各[DLID]が指す文書またはセクションの現在のパスを返せること（D-047）。呼び出し元は、文書をファイル名やパスの命名規則に依存せず[DLID]で記録し、必要な時点で現在のパスを得る。
 
@@ -258,7 +258,7 @@ DLID 付与操作は、今回走査した[文書 ID]と[セクション ID]ど�
 
 <a id="sec-9-1"></a>
 
-### 9.1 [文書 ID]確認処理 DLID-5ht9ebyeq2m3
+### 9.1 [文書 ID]確認処理 <!-- DLID-5ht9ebyeq2m3 -->
 
 本段階は[ToC]の構築・再構築の最初の段階であり、責務は[§8][req-002-sec-8]で確定した[Index 対象文書]を[文書 ID]で識別し、[ToC]に入れる文書を確定することである。[文書 ID]は既存[ToC]と現在の文書を対応付けるための前提条件である。本段階は[Index 対象文書]を書き換えず（[D-035][req-002-fr-001]）、変更検出や[ToC]更新も行わない。
 
@@ -293,7 +293,7 @@ sequenceDiagram
 
 <a id="sec-9-2"></a>
 
-### 9.2 DLID 付与操作 DLID-mkcvqte59nvc
+### 9.2 DLID 付与操作 <!-- DLID-mkcvqte59nvc -->
 
 DLID 付与操作は[ToC]の構築とは別に、ユーザーまたは[プロジェクト管理 AI]が明示的に起動する（[D-035][req-002-fr-001]）。起動を書き込みの承認とし、書き込み前に改めて承認を求めない。書き込みは[DLID]だけに限られ、本文の意味を変えないためである。重複する ID の原本は利用者が確定する（D-040）。DLID 付与操作は[ToC]の構築と同じ文書を処理するので、対象は FR-017 と同じ形式の[ToC 識別キー]と[Index 対象指定]で決め、§8 と同じ方法で対象文書一覧を確定する。[ToC 識別キー]は対象の選択にだけ使い、DLID 付与操作はキーごとの状態を持たない（D-041）。DLID 付与操作は次を行う。
 
@@ -308,13 +308,13 @@ DLID 付与操作は[ToC]の構築とは別に、ユーザーまたは[プロジ
 
 新規にコメント形式の[セクション ID]を付けても、見出しのアンカー（[D-048][req-005-fr-009]）は変わらない。旧形式の[セクション ID]を再発行してコメント形式で書いた結果、解決しなくなったリンクがあれば、DLID 付与操作は書き込み後に件数を警告する。リンクは書き換えない（[D-042][req-005-fr-016]）。
 
-## 受け入れ条件 DLID-7esw884a1c3p
+## 受け入れ条件 <!-- DLID-7esw884a1c3p -->
 
-### AC-005 ID 重複 DLID-zwwxj8ctqkn6
+### AC-005 ID 重複 <!-- DLID-zwwxj8ctqkn6 -->
 
 DLID 付与操作で同じ[文書 ID]が複数ファイルに存在することを検出した場合、管理状態に記録されたパスと一致するものを原本の候補として利用者へ示し、利用者が確定した原本以外へ新しい[文書 ID]を発行すること。[ToC]の構築・再構築で検出した場合は、該当する文書を[ToC]に入れずに報告し、構築を続けること。
 
-### AC-012 [文書 ID]が存在しない状態の統一 DLID-tkzqxa76jrs3
+### AC-012 [文書 ID]が存在しない状態の統一 <!-- DLID-tkzqxa76jrs3 -->
 
 次の値は、すべて同じ「[文書 ID]が存在しない」という分類で検出され、[文書 ID]の発行対象になること。
 
@@ -327,25 +327,25 @@ DLID 付与操作で同じ[文書 ID]が複数ファイルに存在すること�
 
 これらに対して、形式不正という別の分類を返さないこと。
 
-### AC-013 [文書 ID]のシステム発行 DLID-dxz2fxfybpqc
+### AC-013 [文書 ID]のシステム発行 <!-- DLID-dxz2fxfybpqc -->
 
 DLID 付与操作で、[文書 ID]が存在しない Index 対象の Markdown 文書を検出すると、[DLID]の書式（FR-001）の[文書 ID]が生成され、frontmatter へ保存されること。[ToC]の構築・再構築は[文書 ID]を発行・保存せず、[文書 ID]が存在しない文書を[ToC]に入れずに報告すること。
 
-### AC-014 発行済み[文書 ID]の不変性 DLID-hyzqg277rppv
+### AC-014 発行済み[文書 ID]の不変性 <!-- DLID-hyzqg277rppv -->
 
 文書本文、ファイル名、パス、タイトル、分類または要約を変更しても、発行済みの[文書 ID]が変更されないこと。
 
-### AC-016 [文書 ID]の非意味性 DLID-h3jskvbkf79h
+### AC-016 [文書 ID]の非意味性 <!-- DLID-h3jskvbkf79h -->
 
 [文書 ID]の値部分が、文書本文、ファイル名、パス、タイトル、分類または要約を変更する根拠として使用されず、これらの値から再計算もされないこと。
 
-### AC-021 [ToC 識別キー]ごとの desired state DLID-rrhdkcqvbmgt
+### AC-021 [ToC 識別キー]ごとの desired state <!-- DLID-rrhdkcqvbmgt -->
 
 同じ[ToC 識別キー]に、異なる Markdown 集合を表す[Index 対象指定] A と B を順に与えた場合、B がそのキーの完全な desired state として[ToC]に反映されること。doc-link が指定外の Markdown を推測で追加しないこと。B に含まれない同じキーの既存エントリを[ToC]から除去し、その実体ファイルの有無を調べるために対象範囲外を探索しないこと。
 
 異なる[ToC 識別キー] A と B にそれぞれ[Index 対象指定]を与えた場合、A の更新が B の[ToC]のエントリを削除または変更しないこと。
 
-### AC-022 呼び出し元から対象指定を受け取る基本インターフェース DLID-kkb6ga09dz1g
+### AC-022 呼び出し元から対象指定を受け取る基本インターフェース <!-- DLID-kkb6ga09dz1g -->
 
 `--key rules --dirs-json '<JSON 配列>' --exclude-json '<JSON 配列>'` および `--key specs --dirs-json '<JSON 配列>' --exclude-json '<JSON 配列>'` の形式で、Forge が解決した対象指定を受け取れること。
 
@@ -355,43 +355,43 @@ DLID 付与操作で、[文書 ID]が存在しない Index 対象の Markdown �
 
 `--target-file <パス>` で、doc-link が書いた対象指定ファイルの[ToC 識別キー]と[Index 対象指定]を受け取れること。`--target-file` と、ほかの対象指定の引数（`--key`・`--all` を含む）の併用を拒否すること。読めないファイルと、対象指定として受理できない内容のファイルを拒否すること。
 
-### AC-023 [文書 ID]と[ToC 識別キー]の独立性 DLID-jamc383avdg2
+### AC-023 [文書 ID]と[ToC 識別キー]の独立性 <!-- DLID-jamc383avdg2 -->
 
 同じ文書を[ToC 識別キー] A の対象から外して[ToC 識別キー] B の対象に含めても、そのことだけを理由に `doc_link_id` が変更されないこと。
 
-### AC-024 外部設定との責務境界 DLID-cj6pye1ntfkh
+### AC-024 外部設定との責務境界 <!-- DLID-cj6pye1ntfkh -->
 
 Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指定を渡した場合、doc-link が `.doc_structure.yaml` を直接読み取らずに[ToC]を構築できること。外部設定ファイルが存在しなくても、[ToC 識別キー]と有効な対象指定が直接与えられていれば処理できること。
 
-### AC-025 [文書 ID]確認の段階完了 DLID-hxt7pyfq2jks
+### AC-025 [文書 ID]確認の段階完了 <!-- DLID-hxt7pyfq2jks -->
 
 [Index 対象文書]の読み取りに失敗した場合、変更検出、[文書情報]の取得および[ToC 候補]の生成へ進まないこと。[文書 ID]が存在しない文書と[文書 ID]が重複する文書は[確定 Index 対象リスト]から除いて報告し、残りの文書で変更検出へ進むこと。
 
-### AC-029 同一文書の複数キー所属 DLID-e8a6v5b9qwnw
+### AC-029 同一文書の複数キー所属 <!-- DLID-e8a6v5b9qwnw -->
 
 同じ Markdown 文書を二つの[ToC 識別キー]の対象に含めた場合、どちらからも同一の `doc_link_id` で識別され、キーごとに異なる[文書 ID]を発行しないこと。一方のキーから外しても、他方への所属および[文書 ID]を変更しないこと。
 
-### AC-030 構築・検索による[Index 対象文書]の不変 DLID-tb9dhkw65t4m
+### AC-030 構築・検索による[Index 対象文書]の不変 <!-- DLID-tb9dhkw65t4m -->
 
 [ToC]の構築・再構築と文書検索を実行しても、[Index 対象文書]が変更されないこと。[Index 対象文書]への書き込みは DLID 付与操作だけが行うこと。
 
-### AC-031 [DLID]の解決 DLID-3yrk3sey2krp
+### AC-031 [DLID]の解決 <!-- DLID-3yrk3sey2krp -->
 
 文書の[DLID]と[セクション ID]を渡した場合、それぞれ現在のパスが返り、セクションには見出しとアンカーが添えられること。解決済みには、記録した[内容ハッシュ]が添えられること。文書を移動した後、[ToC]を再構築する前は「記録されたパスに無い」が返り、移動前のパスを現在のパスとして返さないこと。[ToC]を再構築した後は、同じ[DLID]から移動後のパスが返ること。管理状態に記録の無い[DLID]には「記録が無い」が返ること。解決の前後で、[Index 対象文書]、[ToC]および管理状態が変わらないこと（[D-047][req-002-fr-018]）。
 
-### AC-053 [DLID]の書式と発行形式 DLID-k8ddtfw22qpv
+### AC-053 [DLID]の書式と発行形式 <!-- DLID-k8ddtfw22qpv -->
 
 短形式と長形式の[DLID]が、どちらも[文書 ID]・[セクション ID]として認識されること。大文字を含む値、値部分の長さが違う値、語の途中に含まれる文字列は、認識されないこと。形式が混在しても、付与・検査・参照の解決・[ToC]の構築が同じ動作をし、既存の[DLID]が書き換えられないこと。設定が未指定のとき、新規に短形式で発行されること。設定で長形式を指定したとき、新規に長形式で発行されること。発行形式の設定が、読み取りと衝突回避に影響しないこと（[D-075][req-002-fr-001]、[D-077][req-002-fr-001]、[D-078][req-002-fr-001]）。
 
-### AC-054 発行時の衝突回避 DLID-wbhn4w2y4sw8
+### AC-054 発行時の衝突回避 <!-- DLID-wbhn4w2y4sw8 -->
 
 新規候補が、対象文書・プロジェクトルート配下の全 Markdown（未索引の文書と別の[ToC 識別キー]の対象を含む）・同じ発行で採用済みの[DLID]のいずれかと一致したとき、既存の[DLID]を変えず、候補だけを同じ形式で引き直すこと。引き直しが続いて発行できないとき、何も書き込まずに失敗すること。照合のためにだけ読む文書が読めないとき、付与を止めず、読めなかった文書を報告すること（[D-076][req-002-fr-002]）。
 
-### AC-056 アンカーの変化によるリンク切れの警告 dl-5pvbdj
+### AC-056 アンカーの変化によるリンク切れの警告 <!-- dl-5pvbdj -->
 
 旧形式の[セクション ID]を再発行してアンカーが変わったとき、DLID 付与操作は、変更前のアンカーを指し、書き込み後には解決しなくなったリンクの件数と文書数を警告として返すこと。付与の対象外の文書からのリンクと、同じ文書の中のリンクも数える。現在の見出しアンカーまたは明示アンカーに解決するリンクは数えないこと。リンクを書き換えないこと。リンクの有無を調べるために文書を読めなかったときは、検査できていないことを報告すること（[D-042][req-005-fr-016]）。
 
-### AC-057 書き込まない[DLID]の発行 dl-v0c7cz
+### AC-057 書き込まない[DLID]の発行 <!-- dl-v0c7cz -->
 
 - 個数を省略したときは 1 つ、指定したときはその個数の、互いに異なる[DLID]が返ること。0 以下の個数は拒否されること。
 - 設定の形式で返ること。設定が未指定のときは短形式であること。設定が不正なときは、何も返さずに失敗すること。
@@ -401,15 +401,15 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - 返った値を見出しの行の末尾と frontmatter に書いた文書を DLID 付与操作にかけたとき、その値が書き換えられず、[DLID]の無い箇所だけに発行されること（D-079）。
 
 [req-005]: REQ-005_references.md "8c392235bc17 DLID-pc44gkb54821"
-[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決-dlid-dbs4rjzstadr "74f3b658ddbf DLID-dbs4rjzstadr"
-[req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
-[req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定-dlid-ephpayqvh78w "f461017b2e2b DLID-ephpayqvh78w"
-[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
-[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
-[req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
-[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
-[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
-[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"
+[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決 "74f3b658ddbf DLID-dbs4rjzstadr"
+[req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理 "65f385c4b064 DLID-5ht9ebyeq2m3"
+[req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定 "0a3b14f75e5e DLID-ephpayqvh78w"
+[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
+[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
+[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "05a36d1ffc20 DLID-z0g4zx0wr0cn"
+[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証 "1f2fd722d477 DLID-edwjjf150svm"
+[req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決 "557381bf0cdd DLID-8vajyevfatkv"
+[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作 "bd863379537c DLID-mkcvqte59nvc"
+[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照 "337ca2c7a935 DLID-p7t2pht6h17a"
+[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査 "57583a539665 DLID-jhkngqtfdnhn"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"

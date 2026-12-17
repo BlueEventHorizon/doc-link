@@ -2,11 +2,11 @@
 doc_link_id: DLID-7e90gq3sdncc
 ---
 
-# DES-010 SKILL と Agent の構成 DLID-gf7dehdq4tpd
+# DES-010 SKILL と Agent の構成 <!-- DLID-gf7dehdq4tpd -->
 
 <a id="sec-1"></a>
 
-## 1. 構成 DLID-154xfxg7rkzy
+## 1. 構成 <!-- DLID-154xfxg7rkzy -->
 
 doc-link は次の 11 の SKILL と 2 つのカスタム Agent で構成する。SKILL はいずれも呼び出し元（[プロジェクト管理 AI]）のコンテキストで実行する継承型とする（[DES-002 §3][des-002-sec-3]）。各 SKILL は処理を script に委ね、SKILL.md にロジックを書かない。
 
@@ -35,7 +35,7 @@ doc-link は次の 11 の SKILL と 2 つのカスタム Agent で構成する�
 
 <a id="sec-1-1"></a>
 
-### 1.1 操作と照会の SKILL の責務 DLID-qd4t2gvpvqfw
+### 1.1 操作と照会の SKILL の責務 <!-- DLID-qd4t2gvpvqfw -->
 
 `embed-dlid`
 
@@ -80,7 +80,7 @@ doc-link は次の 11 の SKILL と 2 つのカスタム Agent で構成する�
 
 <a id="sec-1-2"></a>
 
-### 1.2 検査の SKILL の責務 DLID-h9bg56gdypm5
+### 1.2 検査の SKILL の責務 <!-- DLID-h9bg56gdypm5 -->
 
 | SKILL          | 検出する状態                                                                                                                                                                                                                                                                                  | 検出事項の扱い（誰が、何で）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -109,7 +109,7 @@ doc-link は次の 11 の SKILL と 2 つのカスタム Agent で構成する�
 
 <a id="sec-2"></a>
 
-## 2. ユースケース DLID-6tfvncts0q8x
+## 2. ユースケース <!-- DLID-6tfvncts0q8x -->
 
 ```mermaid
 flowchart LR
@@ -161,13 +161,13 @@ flowchart LR
 
 <a id="sec-3"></a>
 
-## 3. SKILL ごとのシーケンス DLID-av4127n5ws5j
+## 3. SKILL ごとのシーケンス <!-- DLID-av4127n5ws5j -->
 
 各 SKILL は自分の処理だけを行い、次の SKILL の実行を促さない（要件 [D-057][req-001-sec-3-1]）。SKILL をどの順に使うかは、§3.9 の流れが定める。
 
 <a id="sec-3-1"></a>
 
-### 3.1 embed-dlid DLID-z9j2ys29jx12
+### 3.1 embed-dlid <!-- DLID-z9j2ys29jx12 -->
 
 起動を書き込みの承認とし、重複する ID の原本の確定以外では利用者に確認しない（要件 [D-040][req-002-sec-9-2]）。対象は `index-docs` と同じ[ToC 識別キー]と[Index 対象指定]で決める（要件 [D-041][req-002-sec-9-2]）。
 
@@ -203,7 +203,7 @@ sequenceDiagram
 
 <a id="sec-3-2"></a>
 
-### 3.2 index-docs DLID-ryhengxjsv39
+### 3.2 index-docs <!-- DLID-ryhengxjsv39 -->
 
 SKILL は入口の script を 1 本だけ呼ぶ。入口の script は段階を進め、次に SKILL が行うこと（`toc-updater` の起動、起動した Agent の完了の待機、完了、エラー）を返す。SKILL はそれに従って動き、終えたら入口の script を再び呼ぶ。図の「script 群」は入口の script とその下の script を指す。`toc-updater` は、1 回の起動で最大 3 文書を受け持たせ、同時に最大 10 本を走らせる。この SKILL の前に行う工程（`check-dlid`・`embed-dlid`・`check-links`）は、§3.9 のとおり、[プロジェクト管理 AI]が `index-docs` の手順 0 として行う。
 
@@ -244,7 +244,7 @@ sequenceDiagram
 
 <a id="sec-3-3"></a>
 
-### 3.3 query-docs DLID-88bfc282eve1
+### 3.3 query-docs <!-- DLID-88bfc282eve1 -->
 
 `query-docs` は、入口で[検索基盤]を判定する。[doc-db]へ接続できず実行ファイルがあるときは、起動せずに止まり、利用者に起動してよいかを確認する（今回は[ToC]で続ける選択肢を含む）。起動したのに接続できなかったときは、切り替えずに止まり、続け方を選んでもらう。
 
@@ -301,7 +301,7 @@ sequenceDiagram
 
 <a id="sec-3-4"></a>
 
-### 3.4 check-dlid DLID-sxtd5pf1atkb
+### 3.4 check-dlid <!-- DLID-sxtd5pf1atkb -->
 
 ```mermaid
 sequenceDiagram
@@ -321,7 +321,7 @@ sequenceDiagram
 
 <a id="sec-3-5"></a>
 
-### 3.5 check-links DLID-nwn04tk644ex
+### 3.5 check-links <!-- DLID-nwn04tk644ex -->
 
 ```mermaid
 sequenceDiagram
@@ -349,7 +349,7 @@ sequenceDiagram
 
 <a id="sec-3-6"></a>
 
-### 3.6 check-toc DLID-20xt1fpqm1k7
+### 3.6 check-toc <!-- DLID-20xt1fpqm1k7 -->
 
 ```mermaid
 sequenceDiagram
@@ -369,7 +369,7 @@ sequenceDiagram
 
 <a id="sec-3-7"></a>
 
-### 3.7 check-impact DLID-1nny3y551m4v
+### 3.7 check-impact <!-- DLID-1nny3y551m4v -->
 
 ```mermaid
 sequenceDiagram
@@ -409,7 +409,7 @@ sequenceDiagram
 
 <a id="sec-3-8"></a>
 
-### 3.8 resolve-dlid DLID-venmkyh8532z
+### 3.8 resolve-dlid <!-- DLID-venmkyh8532z -->
 
 ```mermaid
 sequenceDiagram
@@ -444,7 +444,7 @@ sequenceDiagram
 
 <a id="sec-3-9"></a>
 
-### 3.9 運用の流れ（導入と変更後で共通） DLID-7abvxracbbba
+### 3.9 運用の流れ（導入と変更後で共通） <!-- DLID-7abvxracbbba -->
 
 要件 [D-057][req-001-sec-3-1] の流れを、通しの図で示す。この流れは `index-docs` を起点とし、[プロジェクト管理 AI]が `index-docs` の手順 0 として行う。各 SKILL の動きは §3.1〜§3.8 に従い、各 SKILL は次の SKILL の実行を促さない。導入は、この流れの初回である。変更後も、毎回 `check-dlid` から行う。[DLID]の無い文書は[ToC]に入らず、検索と参照の対象から外れるためである。
 
@@ -486,7 +486,7 @@ sequenceDiagram
 
 <a id="sec-3-10"></a>
 
-### 3.10 config-backend DLID-8h32wka90zzk
+### 3.10 config-backend <!-- DLID-8h32wka90zzk -->
 
 ```mermaid
 sequenceDiagram
@@ -518,7 +518,7 @@ sequenceDiagram
 
 <a id="sec-3-11"></a>
 
-### 3.11 issue-dlid dl-61j80m
+### 3.11 issue-dlid <!-- dl-61j80m -->
 
 ```mermaid
 sequenceDiagram
@@ -554,7 +554,7 @@ sequenceDiagram
 
 <a id="sec-3-12"></a>
 
-### 3.12 find-referrers dl-cezh6q
+### 3.12 find-referrers <!-- dl-cezh6q -->
 
 ```mermaid
 sequenceDiagram
@@ -590,7 +590,7 @@ sequenceDiagram
 
 <a id="sec-4"></a>
 
-## 4. カスタム Agent との受け渡し DLID-ytajmhsv2p1t
+## 4. カスタム Agent との受け渡し <!-- DLID-ytajmhsv2p1t -->
 
 SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ受け渡し規約][exchange-rules]に従う。運ぶのは script が生成した識別値だけで、置き場は `.temp/doc-link/<skill>/` の下で、識別値から script が決める（[DES-002 §4][des-002-sec-4]）。依頼と結果は script が書き、書き終えてから公開する。結果は Agent が script へ渡し（`toc-updater` は値を引数で、`query-worker` は答えの JSON を標準入力で）、script が書く。`query-worker` の答えは、script が形式と見出しの引き当てを検査し、通ったものだけを書く。`query-worker` への依頼は、文書 1 件ごとに script が書いて公開し、その絶対パスを返す。読む側は script から絶対パスを受け取って直接読む。終了の値は文字列で、正常は `"0"` とする（`query-worker` は、担当のすべての文書に答えが置かれていることが、終了の値の代わりになる）。成否は script が判定する。処理が終わったら、依頼と結果を削除する。
 
@@ -604,60 +604,60 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 | 終了の値が無い、または定義外のとき | その文書の生成を失敗とし、B-04 の失敗として扱う（[DES-004 §3][des-004-sec-3]）                                                                    | 検索を失敗として返す。いずれかの担当で、答えの保存されていない文書が残っているとき（Agent が答えを渡せなかったとき）である。関連する文書が無いときは、すべての文書に `no` の答えが保存されている                                                                                                                                                                                                                                            |
 | 削除する時点                       | [文書情報]を確定した後、または構築の終了時                                                                                                        | `query-docs` が結果を返した後                                                                                                                                                                                                                                                                                                                                                                                                               |
 
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
-[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
-[req-004-sec-12]: ../requirement/REQ-004_search.md#12-文書検索-dlid-r6j09pswcpzg "62e6dda79d8c DLID-r6j09pswcpzg"
-[req-005-sec-13]: ../requirement/REQ-005_references.md#13-文書参照とリンク検査-dlid-9nc60w1jj966 "b157510bcb98 DLID-9nc60w1jj966"
-[req-003-sec-10]: ../requirement/REQ-003_toc.md#10-既存tocとの比較による変更検出-dlid-djxbs1zd8bwk "53e14e5297d5 DLID-djxbs1zd8bwk"
-[req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限-dlid-afs68x15mq0n "2cdcc9befbb7 DLID-afs68x15mq0n"
-[req-003-sec-11-2-2]: ../requirement/REQ-003_toc.md#1122-文書情報の取得と生成-dlid-6vjpqdstr90y "e4f7a9b2bfde DLID-6vjpqdstr90y"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"
-[req-002-sec-8]: ../requirement/REQ-002_document-id.md#8-index-対象リストの確定-dlid-ephpayqvh78w "f461017b2e2b DLID-ephpayqvh78w"
-[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-dlid-3mhrvbx44c87 "51b57b11c1e5 DLID-3mhrvbx44c87"
-[des-002-sec-3]: DES-002_execution-responsibilities.md#3-skill-と-script-の接続規則-dlid-gjwba2n3mq4v "313915a7187c DLID-gjwba2n3mq4v"
-[des-008-sec-4]: DES-008_content-rules.md#4-ai-生成フィールド-dlid-7et3ryybpbag "1d8ede342e29 DLID-7et3ryybpbag"
-[des-006-sec-2]: DES-006_search.md#2-検索結果の契約-dlid-p07g3hc4e4xd "68722dd07096 DLID-p07g3hc4e4xd"
-[des-006-sec-3]: DES-006_search.md#3-dlidの解決-dlid-m0xegzfyhc3k "05faa86451a7 DLID-m0xegzfyhc3k"
-[des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作-dlid-kxx8fczbwref "5f7bfcb1abef DLID-kxx8fczbwref"
-[des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe "7779d9f40e0f DLID-cf1n0ndmf0fe"
-[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与-dlid-6b3d2nqzpw75 "ebbc4b0f8945 DLID-6b3d2nqzpw75"
-[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定-dlid-ext9ze054hbx "e029f74cd706 DLID-ext9ze054hbx"
-[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定-dlid-dfsegbf7p2q9 "07d50bf40a6a DLID-dfsegbf7p2q9"
-[des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位-dlid-hs82xgzwkpyz "4603909aaf60 DLID-hs82xgzwkpyz"
-[des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠-dlid-pnrn5dyy7z05 "c85f29918e04 DLID-pnrn5dyy7z05"
-[des-004-sec-3]: DES-004_state-machines.md#3-toc構築再構築の実行-dlid-kz06g0w7tsvs "b4acd74a8f14 DLID-kz06g0w7tsvs"
-[des-004-sec-5]: DES-004_state-machines.md#5-dlid-付与操作の実行-dlid-evgp45p8prf7 "295010756de7 DLID-evgp45p8prf7"
-[des-006-sec-1]: DES-006_search.md#1-検索前の判定-dlid-ksmh21dbz9zv "6deb13422765 DLID-ksmh21dbz9zv"
-[des-007-sec-2]: DES-007_references-impact.md#2-逆参照と影響候補-dlid-9chw5bzdm8zm "d3a292622d95 DLID-9chw5bzdm8zm"
-[des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知-dlid-mjeyc85ak4w3 "7a69fb6f8fcb DLID-mjeyc85ak4w3"
-[req-006]: ../requirement/REQ-006_backend-switch.md "aa516af60fff DLID-emxm9mx5a4d2"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "ebabb059a9e4 DLID-1m0mz21ac6eg"
-[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"
-[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs-dlid-2g8yj5b314bg "eb0ce54ce191 DLID-2g8yj5b314bg"
-[des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill-dlid-fa8b68px7c38 "e32ae0fcef8d DLID-fa8b68px7c38"
-[exchange-rules]: ../../rules/agent_data_exchange_rules.md "f284eb1a1a80 DLID-2g3cgnnry3bm"
-[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd "80164ec0350a DLID-8ck587eq1qnd"
-[req-001-nfr-008]: ../requirement/REQ-001_overview.md#nfr-008-生成指示と検証基準の分離-dlid-fc5e4s6nctp9 "7c7778285762 DLID-fc5e4s6nctp9"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
-[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z "5bf2653548e3 dl-87eg0z"
-[des-005-sec-2-2]: DES-005_indexing.md#22-書き込まない発行-dl-zn44qp "b407c0f25507 dl-zn44qp"
-[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会-dl-ahkgtb "343718400fc3 dl-ahkgtb"
-[des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会-dl-q3cvmy "81547123360d dl-q3cvmy"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
-[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-dlid-3wc02prwb6x7 "0292868ab4b5 DLID-3wc02prwb6x7"
-[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
-[req-003-fr-003]: ../requirement/REQ-003_toc.md#fr-003-文書の移動改名の認識-dlid-grzqdx81bakh "5e0072a4ce7a DLID-grzqdx81bakh"
-[req-003-fr-005]: ../requirement/REQ-003_toc.md#fr-005-文書情報の生成-dlid-65nf6n2jax82 "a1933c3964a7 DLID-65nf6n2jax82"
-[req-003-fr-011]: ../requirement/REQ-003_toc.md#fr-011-文書全体の変更検出-dlid-a7nqc4aq8zwb "c8d953d1fad0 DLID-a7nqc4aq8zwb"
-[req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出-dlid-8kfhte6q4ywd "d342c3bdcb5c DLID-8kfhte6q4ywd"
-[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3 "29ee4390fc79 DLID-481cwc8365a3"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知-dlid-ev07yszprm9m "52b105d38cac DLID-ev07yszprm9m"
-[req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定-dlid-cnw6h5pzv3wz "6af5f019bff6 DLID-cnw6h5pzv3wz"
-[req-005-fr-014]: ../requirement/REQ-005_references.md#fr-014-変更影響候補の通知-dlid-j0z4w1wm0g4p "6a036ff75fc1 DLID-j0z4w1wm0g4p"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-001-sec-3-1]: ../requirement/REQ-001_overview.md#31-システム全体フロー-dlid-5e8mpztyp4me "7c7b73a28ced DLID-5e8mpztyp4me"
-[des-007-sec-4]: DES-007_references-impact.md#4-不整合検査-dlid-wpjybjaee1df "b466f3948f33 DLID-wpjybjaee1df"
-[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn "62320b5e9c61 DLID-dgcb7xq6remn"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "bd863379537c DLID-mkcvqte59nvc"
+[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "65f385c4b064 DLID-5ht9ebyeq2m3"
+[req-004-sec-12]: ../requirement/REQ-004_search.md#12-文書検索 "710dfd18b00e DLID-r6j09pswcpzg"
+[req-005-sec-13]: ../requirement/REQ-005_references.md#13-文書参照とリンク検査 "b157510bcb98 DLID-9nc60w1jj966"
+[req-003-sec-10]: ../requirement/REQ-003_toc.md#10-既存tocとの比較による変更検出 "54d459e31b60 DLID-djxbs1zd8bwk"
+[req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限 "4e584c811670 DLID-afs68x15mq0n"
+[req-003-sec-11-2-2]: ../requirement/REQ-003_toc.md#1122-文書情報の取得と生成 "d4f2adc9bd26 DLID-6vjpqdstr90y"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"
+[req-002-sec-8]: ../requirement/REQ-002_document-id.md#8-index-対象リストの確定 "0a3b14f75e5e DLID-ephpayqvh78w"
+[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定 "b3c08960bec9 DLID-3mhrvbx44c87"
+[des-002-sec-3]: DES-002_execution-responsibilities.md#3-skill-と-script-の接続規則 "dc11592990e4 DLID-gjwba2n3mq4v"
+[des-008-sec-4]: DES-008_content-rules.md#4-ai-生成フィールド "db4f46758070 DLID-7et3ryybpbag"
+[des-006-sec-2]: DES-006_search.md#2-検索結果の契約 "8a57de6a4d25 DLID-p07g3hc4e4xd"
+[des-006-sec-3]: DES-006_search.md#3-dlidの解決 "0cc1680ccbae DLID-m0xegzfyhc3k"
+[des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作 "5f7bfcb1abef DLID-kxx8fczbwref"
+[des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み "7779d9f40e0f DLID-cf1n0ndmf0fe"
+[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与 "ebbc4b0f8945 DLID-6b3d2nqzpw75"
+[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定 "d484e8e53510 DLID-ext9ze054hbx"
+[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定 "7262f1ff6618 DLID-dfsegbf7p2q9"
+[des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位 "ec1d3e3f37b4 DLID-hs82xgzwkpyz"
+[des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠 "e3a3de940c0e DLID-pnrn5dyy7z05"
+[des-004-sec-3]: DES-004_state-machines.md#3-toc構築再構築の実行 "456766dba738 DLID-kz06g0w7tsvs"
+[des-004-sec-5]: DES-004_state-machines.md#5-dlid-付与操作の実行 "295010756de7 DLID-evgp45p8prf7"
+[des-006-sec-1]: DES-006_search.md#1-検索前の判定 "21e8d0663502 DLID-ksmh21dbz9zv"
+[des-007-sec-2]: DES-007_references-impact.md#2-逆参照と影響候補 "a58b7b2d4257 DLID-9chw5bzdm8zm"
+[des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知 "5ab059de1645 DLID-mjeyc85ak4w3"
+[req-006]: ../requirement/REQ-006_backend-switch.md "dac15bff1cfb DLID-emxm9mx5a4d2"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定 "4392e30767b1 DLID-1m0mz21ac6eg"
+[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs "af39ea4aa36b DLID-bxb28mdy9mv6"
+[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs "eb0ce54ce191 DLID-2g8yj5b314bg"
+[des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill "a704e0c78e03 DLID-fa8b68px7c38"
+[exchange-rules]: ../../rules/agent_data_exchange_rules.md "a0265234eeb5 DLID-2g3cgnnry3bm"
+[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計 "177adbb27570 DLID-8ck587eq1qnd"
+[req-001-nfr-008]: ../requirement/REQ-001_overview.md#nfr-008-生成指示と検証基準の分離 "6e9a7dfc967a DLID-fc5e4s6nctp9"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "05a36d1ffc20 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行 "c42b1a739f32 dl-87eg0z"
+[des-005-sec-2-2]: DES-005_indexing.md#22-書き込まない発行 "81664c9d4a43 dl-zn44qp"
+[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会 "8d6d06d70ded dl-ahkgtb"
+[des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会 "4d7171d022f1 dl-q3cvmy"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証 "1f2fd722d477 DLID-edwjjf150svm"
+[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領 "332e32c5fb06 DLID-3wc02prwb6x7"
+[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決 "557381bf0cdd DLID-8vajyevfatkv"
+[req-003-fr-003]: ../requirement/REQ-003_toc.md#fr-003-文書の移動改名の認識 "1cd7663d13bb DLID-grzqdx81bakh"
+[req-003-fr-005]: ../requirement/REQ-003_toc.md#fr-005-文書情報の生成 "b5dc7d434a07 DLID-65nf6n2jax82"
+[req-003-fr-011]: ../requirement/REQ-003_toc.md#fr-011-文書全体の変更検出 "52a6aacc0782 DLID-a7nqc4aq8zwb"
+[req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出 "9f23bd5f0f0b DLID-8kfhte6q4ywd"
+[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索 "4d773f4396b5 DLID-481cwc8365a3"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
+[req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知 "e67a9cbbf1a3 DLID-ev07yszprm9m"
+[req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定 "7694ae0668dc DLID-cnw6h5pzv3wz"
+[req-005-fr-014]: ../requirement/REQ-005_references.md#fr-014-変更影響候補の通知 "6c8c8c9ab15a DLID-j0z4w1wm0g4p"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "14181be91f3f DLID-8btcs80840gr"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "57583a539665 DLID-jhkngqtfdnhn"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
+[req-001-sec-3-1]: ../requirement/REQ-001_overview.md#31-システム全体フロー "5721d1028136 DLID-5e8mpztyp4me"
+[des-007-sec-4]: DES-007_references-impact.md#4-不整合検査 "1f8e2955cb55 DLID-wpjybjaee1df"
+[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知 "d2c37608cbfd DLID-dgcb7xq6remn"

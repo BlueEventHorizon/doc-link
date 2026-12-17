@@ -21,9 +21,9 @@
     <text x="44" y="108" fill="#94a3b8">---</text>
     <text x="44" y="134" fill="#e2e8f0">doc_link_id: <tspan fill="#fbbf24" font-weight="700">dl-7k3m2x</tspan></text>
     <text x="44" y="160" fill="#94a3b8">---</text>
-    <text x="44" y="212" fill="#e2e8f0"># 設計方針 <tspan fill="#fbbf24" font-weight="700">dl-3n8q2v</tspan></text>
+    <text x="44" y="212" fill="#e2e8f0"># 設計方針 &lt;!-- <tspan fill="#fbbf24" font-weight="700">dl-3n8q2v</tspan> --&gt;</text>
     <text x="44" y="238" fill="#64748b">本文…</text>
-    <text x="44" y="264" fill="#e2e8f0">## 手順 <tspan fill="#fbbf24" font-weight="700">dl-9f4h6j</tspan></text>
+    <text x="44" y="264" fill="#e2e8f0">## 手順 &lt;!-- <tspan fill="#fbbf24" font-weight="700">dl-9f4h6j</tspan> --&gt;</text>
     <text x="44" y="290" fill="#64748b">本文…</text>
   </g>
 
@@ -37,7 +37,7 @@
   <rect x="588" y="194" width="288" height="78" rx="10" fill="#ffffff" stroke="#fbbf24" stroke-width="2"/>
   <text x="604" y="219" font-size="16" font-weight="700" fill="#b45309">セクション ID</text>
   <text x="604" y="239" font-size="13" fill="#475569">見出しひとつを表す</text>
-  <text x="604" y="258" font-size="13" fill="#475569">（すべての見出し行の末尾）</text>
+  <text x="604" y="258" font-size="13" fill="#475569">（見出しと同じ行の HTML コメント）</text>
   <line x1="586" y1="207" x2="550" y2="207" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
   <line x1="586" y1="259" x2="550" y2="259" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
 

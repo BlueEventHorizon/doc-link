@@ -2,11 +2,11 @@
 doc_link_id: DLID-pr3jp4hzb8js
 ---
 
-# DES-007 参照検査と[変更影響候補の通知] DLID-37c14e215jqb
+# DES-007 参照検査と[変更影響候補の通知] <!-- DLID-37c14e215jqb -->
 
 <a id="sec-1"></a>
 
-## 1. [正式な参照]と検査根拠 DLID-pnrn5dyy7z05
+## 1. [正式な参照]と検査根拠 <!-- DLID-pnrn5dyy7z05 -->
 
 [正式な参照]は、Markdown のリファレンスリンクの定義のうち、title の最後の語が[DLID]であるものから抽出する（要件 [D-032][req-005-fr-007]）。
 
@@ -35,7 +35,7 @@ title に[DLID]の無いリンク（`link_without_dlid`）には、title に書�
 
 <a id="sec-2"></a>
 
-## 2. 逆参照と影響候補 DLID-9chw5bzdm8zm
+## 2. 逆参照と影響候補 <!-- DLID-9chw5bzdm8zm -->
 
 逆参照は、走査済みの参照元から作る。
 
@@ -61,7 +61,7 @@ title に[DLID]の無いリンク（`link_without_dlid`）には、title に書�
 
 <a id="sec-3"></a>
 
-## 3. [変更影響候補の通知] DLID-mjeyc85ak4w3
+## 3. [変更影響候補の通知] <!-- DLID-mjeyc85ak4w3 -->
 
 参照元は[確定 ToC]の参照関係から取るので、[ToC]が現物を反映していない場合は変更影響候補を返さず、検査結果を返す（[DES-010 §1.2][des-010-sec-1-2]）。
 
@@ -88,7 +88,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 
 <a id="sec-4"></a>
 
-## 4. 不整合検査 DLID-wpjybjaee1df
+## 4. 不整合検査 <!-- DLID-wpjybjaee1df -->
 
 不整合検査は ID 欠落・重複、壊れた参照、title に[DLID]の無いリンク、パス不一致、[ToC]と現物の差、title の記録と参照先の[現在ハッシュ]が異なる参照を一覧化する操作として扱う。検査内容ごとに `check-dlid`、`check-links`、`check-toc`、`check-impact` の SKILL に分ける（[DES-010][des-010]）。検査は管理状態を書き換えない。ID の付与は DLID 付与操作だけが行うので、検査は[Index 対象文書]を変更しない（要件 [D-035][req-002-fr-001]）。検出事項に重要度の分類は設けない。検出事項ごとの扱い（[ToC]の確定を妨げるか、検出後の作業）は、要件 [D-025][req-005-fr-009]・[D-036][req-002-sec-9-1] と[DES-010][des-010]が定める。「存在しないセクション」は、リンク先パスの文書は存在するが、title の[セクション ID]を行の末尾に持つ見出しがその文書にも、指定ディレクトリ内の他の文書にも、今回の[Index 対象リスト]の文書にも無いことで判定する（§1、要件 [D-033][req-005-sec-13-1]）。
 
@@ -102,7 +102,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 
 <a id="sec-5"></a>
 
-## 5. 参照している箇所の照会 dl-q3cvmy
+## 5. 参照している箇所の照会 <!-- dl-q3cvmy -->
 
 `find-referrers` は、渡された[DLID]を参照している箇所を、[Index 対象リスト]の文書の本文から探して返す（要件 [FR-031][req-005-fr-031]）。
 
@@ -137,25 +137,25 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - [Index 対象文書]と管理状態を書き換えない。書くのは、明細ファイルだけである。
 
 [des-010]: DES-010_skill-composition.md "41804b95d42c DLID-7e90gq3sdncc"
-[des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務-dlid-h9bg56gdypm5 "67a1e82292de DLID-h9bg56gdypm5"
-[des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact-dlid-1nny3y551m4v "dd9a5fefa574 DLID-1nny3y551m4v"
-[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry "89f7bbc99e64 DLID-7d2f9n4a3vry"
-[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ-dlid-2f452e4mna91 "80f6735d096d DLID-2f452e4mna91"
-[req-005-ac-032]: ../requirement/REQ-005_references.md#ac-032-title-に書く値の提示-dlid-nc6z2c2w5wx3 "d2b830d42495 DLID-nc6z2c2w5wx3"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知-dlid-ev07yszprm9m "52b105d38cac DLID-ev07yszprm9m"
-[req-005-fr-014]: ../requirement/REQ-005_references.md#fr-014-変更影響候補の通知-dlid-j0z4w1wm0g4p "6a036ff75fc1 DLID-j0z4w1wm0g4p"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
-[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
-[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
-[req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ-dlid-r2n99ygsnvcd "6a6d92ed575d DLID-r2n99ygsnvcd"
-[des-003]: DES-003_data-model.md "87d669bc7d60 DLID-yqqrwtycr379"
-[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a "075a79a3e35a DLID-p7t2pht6h17a"
-[req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定-dlid-cnw6h5pzv3wz "6af5f019bff6 DLID-cnw6h5pzv3wz"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"
-[req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外-dlid-ag3rwsh3paj1 "d6cab5ccfaa7 DLID-ag3rwsh3paj1"
-[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定-dlid-dfsegbf7p2q9 "07d50bf40a6a DLID-dfsegbf7p2q9"
-[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会-dl-ahkgtb "343718400fc3 dl-ahkgtb"
+[des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務 "1384d0bb1730 DLID-h9bg56gdypm5"
+[des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact "16f11c7b3329 DLID-1nny3y551m4v"
+[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置 "89f7bbc99e64 DLID-7d2f9n4a3vry"
+[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ "79fac9007714 DLID-2f452e4mna91"
+[req-005-ac-032]: ../requirement/REQ-005_references.md#ac-032-title-に書く値の提示 "3e79c118ff72 DLID-nc6z2c2w5wx3"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
+[req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知 "8042793cbc43 DLID-ev07yszprm9m"
+[req-005-fr-014]: ../requirement/REQ-005_references.md#fr-014-変更影響候補の通知 "6c8c8c9ab15a DLID-j0z4w1wm0g4p"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "651a0ec633c4 DLID-8btcs80840gr"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
+[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
+[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ "49e21052d959 DLID-c3prh9y4nbzw"
+[req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ "4c5dc4434b18 DLID-r2n99ygsnvcd"
+[des-003]: DES-003_data-model.md "294673cdfdcf DLID-yqqrwtycr379"
+[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照 "6f746812747b DLID-p7t2pht6h17a"
+[req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定 "6a36805d9f68 DLID-cnw6h5pzv3wz"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"
+[req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外 "6108737f59ca DLID-ag3rwsh3paj1"
+[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定 "7262f1ff6618 DLID-dfsegbf7p2q9"
+[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会 "e9f9c702dcf8 dl-ahkgtb"

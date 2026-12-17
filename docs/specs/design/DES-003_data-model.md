@@ -2,17 +2,17 @@
 doc_link_id: DLID-yqqrwtycr379
 ---
 
-# DES-003 論理データモデル DLID-r0cbjnptm8qv
+# DES-003 論理データモデル <!-- DLID-r0cbjnptm8qv -->
 
 <a id="sec-1"></a>
 
-## 1. モデルの境界 DLID-3wwk8rkdkpam
+## 1. モデルの境界 <!-- DLID-3wwk8rkdkpam -->
 
 このモデルは情報の同一性、関係、版、一次情報源を定義し、物理スキーマを指定しない（保存方式は JSON ファイル、[DES-002 §4][des-002-sec-4]）。「現在の現物」と「最後に確定した索引」は別の情報である。通知の状態は持たない（要件 [D-038][req-005-fr-015]）。キー所属は参照先の有効性を制限しない。
 
 <a id="sec-2"></a>
 
-## 2. 情報と識別子 DLID-m8vs7s3gahbx
+## 2. 情報と識別子 <!-- DLID-m8vs7s3gahbx -->
 
 | 論理情報           | 識別と主な属性                                                                                                                                         | 一次情報源・生成元                            | 関係                                                                                                                                                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -40,7 +40,7 @@ doc_link_id: DLID-yqqrwtycr379
 
 <a id="sec-3"></a>
 
-## 3. 多重度と範囲 DLID-1dsp2vtrmj3q
+## 3. 多重度と範囲 <!-- DLID-1dsp2vtrmj3q -->
 
 - 一つの[ToC 識別キー]は、その時点の[Index 済みリスト]として複数の[文書 ID]を持つ。一つの[文書 ID]は複数キーに所属できる。所属はキーごとの対象走査によって確定する。
 - 一つの文書は複数の参照記述を持てる。参照先 ID は Index 対象外でもよく、参照先が索引にないことと、指定ディレクトリ内に実体がないことは別である。
@@ -50,7 +50,7 @@ doc_link_id: DLID-yqqrwtycr379
 
 <a id="sec-4"></a>
 
-## 4. 値の意味と鮮度 DLID-61vvsqe67hht
+## 4. 値の意味と鮮度 <!-- DLID-61vvsqe67hht -->
 
 [文書 ID]と[内容ハッシュ]は異なる。ID は発行時に固定され、[内容ハッシュ]は観測した原文に応じて変わる。リファレンスリンクの定義の行は[内容ハッシュ]に含めない（要件 [D-039][req-003-sec-10-1-2]）。リンク先パスの修正とパスの不一致は、参照記述と実走査で検出する。
 
@@ -60,17 +60,17 @@ Index 対象から離脱した文書は、指定キーの[確定 ToC]から除�
 
 <a id="sec-5"></a>
 
-## 5. 未決の関係 DLID-yakr636h28ce
+## 5. 未決の関係 <!-- DLID-yakr636h28ce -->
 
 現時点で未決の関係はない。[文書 ID]の発行方式と一意性は要件 [D-075][req-002-fr-001]／[D-076][req-002-fr-002]／[D-030][req-002-fr-002] で決定した。
 
-[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd "80164ec0350a DLID-8ck587eq1qnd"
-[des-011-sec-3]: DES-011_backend-switch.md#3-管理状態-dlid-k163mb7mp4bt "c91e484e5c60 DLID-k163mb7mp4bt"
-[des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-dlid-ytajmhsv2p1t "2a340a634480 DLID-ytajmhsv2p1t"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
-[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw "dfb119ed393a DLID-c3prh9y4nbzw"
-[req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ-dlid-r2n99ygsnvcd "6a6d92ed575d DLID-r2n99ygsnvcd"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"
+[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計 "177adbb27570 DLID-8ck587eq1qnd"
+[des-011-sec-3]: DES-011_backend-switch.md#3-管理状態 "9b30292f8b44 DLID-k163mb7mp4bt"
+[des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し "65ca50f578d3 DLID-ytajmhsv2p1t"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証 "319438d6c2fe DLID-edwjjf150svm"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築 "97b759381961 DLID-7hjmngynv8sb"
+[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ "49e21052d959 DLID-c3prh9y4nbzw"
+[req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ "4c5dc4434b18 DLID-r2n99ygsnvcd"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "651a0ec633c4 DLID-8btcs80840gr"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"

@@ -89,7 +89,9 @@ Use the same key and target selection when running skills against that index, su
 
 `config-backend` reads or changes the search backend and the format for newly issued DLIDs.
 
-DLIDs identify documents in frontmatter (`doc_link_id`) and sections at the ends of heading lines. The default format is `dl-` followed by six lowercase letters or digits. Use `config-backend --dlid-format long` to issue the `DLID-` format with 12 lowercase letters or digits. The setting is stored as `dlid_format` in `.doc-link/config.json`. Both formats can coexist, and issued IDs are not rewritten.
+DLIDs identify documents in frontmatter (`doc_link_id`) and sections in HTML comments at the ends of heading lines, for example `## Design <!-- dl-7k3m2x -->`. Legacy IDs written as plain text at the end of headings still work and are not automatically converted. Before writing comment-form IDs in a shared project, update all copies of doc-link that read its documents. If you want to convert existing IDs, use the [one-time migration tool](tools/migrations/README.md).
+
+The default ID format is `dl-` followed by six lowercase letters or digits. Use `config-backend --dlid-format long` to issue the `DLID-` format with 12 lowercase letters or digits. The setting is stored as `dlid_format` in `.doc-link/config.json`. Short and long IDs can coexist, and changing the setting does not rewrite issued IDs.
 
 ![A DLID is a stable identifier in document frontmatter or at the end of a heading.](docs/images/what-is-dlid.en.svg)
 

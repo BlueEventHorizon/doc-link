@@ -130,7 +130,7 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | S-06 | 開始／一覧確定／完了待ち | S-04・S-05 以外の失敗、完了待ちの超過                                        | 失敗                  | 切り替えず、止まって、原因を返す                                                                          |
 | S-07 | 開始                     | [確定 ToC]が無い                                                             | 失敗                  | 初回の構築が必要と返す（[REQ-004][req-004]。同期しない）                                                  |
 
-[des-009]: DES-009_verification.md "63aff1b61c1f DLID-xmg0jcmep2h2"
+[des-009]: DES-009_verification.md "c68cfe768fc9 DLID-xmg0jcmep2h2"
 [des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
 [req-004]: ../requirement/REQ-004_search.md "d3d87fec53c1 DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期-dlid-d7rhtwt0669r "d758ec647e5d DLID-d7rhtwt0669r"
@@ -145,4 +145,4 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
 [des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn "62320b5e9c61 DLID-dgcb7xq6remn"
-[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72 "8a46404e2b3d DLID-2fn0zmfkgx72"
+[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72 "78e09d296477 DLID-2fn0zmfkgx72"

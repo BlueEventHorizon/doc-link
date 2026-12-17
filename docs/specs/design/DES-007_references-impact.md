@@ -136,7 +136,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 直接の参照箇所だけを返し、参照関係をたどらない（要件 [D-043][req-005-fr-013]）。
 - [Index 対象文書]と管理状態を書き換えない。書くのは、明細ファイルだけである。
 
-[des-010]: DES-010_skill-composition.md "f6a35d8046ec DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "41804b95d42c DLID-7e90gq3sdncc"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務-dlid-h9bg56gdypm5 "67a1e82292de DLID-h9bg56gdypm5"
 [des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact-dlid-1nny3y551m4v "dd9a5fefa574 DLID-1nny3y551m4v"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry "89f7bbc99e64 DLID-7d2f9n4a3vry"

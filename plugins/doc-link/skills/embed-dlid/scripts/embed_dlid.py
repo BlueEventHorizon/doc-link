@@ -244,7 +244,7 @@ def _broken_link_warnings(
     """付与で見出しのアンカーが変わり、解決しなくなったリンクの警告を返す。何も書き込まない（要件 FR-002）。
 
     `before` は付与前の文書の内容。付与の後の内容は、文書から読み直す。リンクを直すのは[プロジェクト管理 AI]なので、
-    ここでは件数だけを返し、一覧と現在のアンカーは `check-links` に任せる。
+    ここでは件数だけを返す。リンクの一覧は `check-links` を使い、旧形式の再発行で失ったアンカーとの対応は書き込み差分で確かめる。
     """
     after = _read_texts(root, list(before))
     changed = {
@@ -259,9 +259,9 @@ def _broken_link_warnings(
     if scan.links:
         documents = len({link.source_path for link in scan.links})
         warnings.append(
-            "見出しに[セクション ID]を付けたため、見出しのアンカーが変わり、解決しなくなったリンクがある"
+            "[セクション ID]の付与または再発行で、アンカーが変わり、解決しなくなったリンクがある"
             f"（{len(scan.links)} 件、{documents} 文書）。付与した文書へのリンクは、付与の対象外の文書にもある。"
-            "プロジェクト全体（`--all`）で `check-links` を実行し、一覧と現在のアンカー（`current_anchor`）を確かめて、"
+            "プロジェクト全体（`--all`）で `check-links` を実行し、現在のアンカー（`current_anchor`）が返らなければ書き込み差分を確認して、"
             "[プロジェクト管理 AI]がリンクを直す"
         )
     if scan.unreadable:

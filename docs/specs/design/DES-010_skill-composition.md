@@ -193,7 +193,7 @@ sequenceDiagram
     end
     loop 文書ごと
         Scripts->>Docs: DLID を書き込む
-        Scripts->>Docs: 再解析して差分が DLID だけかを検証する
+        Scripts->>Docs: 再解析して差分が DLID と表記に必要な記号・区切りだけかを検証する
     end
     Scripts-->>Skill: 書き込み結果
     Skill-->>PM: 書き込んだ件数と、書き込めなかった文書ごとのパス・問題箇所・原因

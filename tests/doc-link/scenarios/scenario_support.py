@@ -50,7 +50,8 @@ FIXED = {
 
 # 付与された DLID の形式（短縮形式 `dl-` + 6 文字、長い形式 `DLID-` + 12 文字。REQ-002 FR-001）
 _ISSUED = r"(?:dl-[0-9a-z]{6}|DLID-[0-9a-z]{12})"
-_DLID_AT_LINE_END = re.compile(rf" {_ISSUED}$", re.MULTILINE)
+_SECTION_COMMENT = rf" <!-- ({_ISSUED}) -->$"
+_DLID_AT_LINE_END = re.compile(rf"^(#+ .*){_SECTION_COMMENT}", re.MULTILINE)
 _DLID_FRONTMATTER = re.compile(rf"\A---\ndoc_link_id: {_ISSUED}\n---\n\n?")
 
 
@@ -65,7 +66,7 @@ def strip_dlids(text):
 
     frontmatter を新設したときに、その後へ足す空行 1 行も、付与されたものとして取り除く。
     """
-    return _DLID_AT_LINE_END.sub("", _DLID_FRONTMATTER.sub("", text, count=1))
+    return _DLID_AT_LINE_END.sub(r"\1", _DLID_FRONTMATTER.sub("", text, count=1))
 
 
 def document_id_in(text):
@@ -77,14 +78,14 @@ def document_id_in(text):
 def section_id_in(text, heading):
     """見出しのテキストが `heading` の行の末尾の[セクション ID]（付与された値）。無ければ `None`。"""
     found = re.search(
-        r"^#+ " + re.escape(heading) + rf" ({_ISSUED})$", text, re.MULTILINE
+        r"^#+ " + re.escape(heading) + _SECTION_COMMENT, text, re.MULTILINE
     )
     return found.group(1) if found else None
 
 
 def section_ids_in(text):
     """見出しの行の末尾の[セクション ID]の並び。"""
-    return re.findall(rf"^#+ .* ({_ISSUED})$", text, re.MULTILINE)
+    return re.findall(rf"^#+ .*{_SECTION_COMMENT}", text, re.MULTILINE)
 
 
 def submit_args(doc_id, values=None):

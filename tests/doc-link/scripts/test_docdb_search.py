@@ -53,7 +53,9 @@ class MapResultsTest(unittest.TestCase):
         found = self.map(
             [
                 hit("docs/a.md", f"文書の題 DLID-zzzzzzzzzzzz > 概要 {SEC_A1}"),
-                hit("docs/a.md", f"文書の題 DLID-zzzzzzzzzzzz > 詳細 {SEC_A2}"),
+                hit(
+                    "docs/a.md", f"文書の題 <!-- {ID_A} --> > 詳細 <!-- {SEC_A2} --> ##"
+                ),
                 hit("docs/a.md", f"文書の題 DLID-zzzzzzzzzzzz > 概要 {SEC_A1}"),
             ]
         )
@@ -71,6 +73,7 @@ class MapResultsTest(unittest.TestCase):
             "題 > # コメント",
             "題 > コード DLID-aaaaaaaaaaaa",
             f"題 > 別の文書の見出し {ID_B}",
+            f"題 > コード `<!-- {SEC_A1} -->`",
             "",
         ):
             with self.subTest(heading_path=heading_path):

@@ -1,14 +1,14 @@
 # /// script
 # requires-python = ">=3.15"
-# dependencies = ["markdown-it-py"]
+# dependencies = ["markdown-it-py", "PyYAML"]
 #
 # [tool.uv]
 # exclude-newer = "3 days"
 # ///
 """REQ-007 / DES-012 の一度限りの移行。プラグインには配布しない。
 
-試行: uv run tools/migrations/migrate_dlid_comments.py --dry-run --dirs docs
-適用: 上と同じ対象指定を用い、--dry-run を --apply <trial_token> に替える。
+対話実行: uv run --locked tools/migrations/migrate_dlid_comments.py PROJECT
+PROJECT の .doc_structure.yaml を読み、試行の確認後に適用する。
 適用後は通常の DLID・リンク検査と索引更新を行う。
 """
 
@@ -20,7 +20,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from difflib import unified_diff
 from functools import cached_property
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 from urllib.parse import quote, unquote
 
@@ -40,10 +40,14 @@ from references import extract_from_document
 from target_spec import (
     MODE_ALL,
     MODE_TARGETS,
+    PROBLEM_MISSING,
+    PROBLEM_NO_MATCH,
     TargetSpec,
+    TargetSpecError,
     expand,
     is_markdown,
     normalize_path,
+    normalize_pattern,
 )
 
 
@@ -726,8 +730,111 @@ def plan_migration(texts, root=ROOT, *, disk_scanner=None):
     return Plan(outputs, statistics, issues)
 
 
+@dataclass(frozen=True)
+class ConfiguredCategory:
+    target: TargetSpec
+    target_glob: str
+    exclude: tuple[str, ...]
+
+    def includes(self, path: str) -> bool:
+        file = PurePosixPath(path)
+        directory = file.parent
+        if any(
+            rule in directory.as_posix() if "/" in rule else rule in directory.parts
+            for rule in self.exclude
+        ):
+            return False
+        if self.target_glob == "**/*.md":
+            return True  # 展開済みの Markdown。拡張子の大文字・小文字は問わない。
+        return any(
+            file.relative_to(parent).full_match(self.target_glob)
+            for parent in file.parents
+            if any(
+                (pattern == "." and parent == PurePosixPath("."))
+                or parent.full_match(pattern)
+                for pattern in self.target.dirs
+            )
+        )
+
+
+def _configured_specs(root):
+    import yaml
+
+    path = root / ".doc_structure.yaml"
+    try:
+        config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as error:
+        raise ValueError(f"{path.name}: YAML を解析できない") from error
+    if not isinstance(config, dict):
+        raise ValueError(f"{path.name}: ルートはマッピングで指定する")
+
+    def strings(values, field):
+        if not isinstance(values, list) or not all(
+            isinstance(value, str) and value.strip() for value in values
+        ):
+            raise ValueError(f"{path.name}: {field} は文字列のリストで指定する")
+        return values
+
+    specs = []
+    for category in ("rules", "specs"):
+        if category not in config:
+            continue
+        section = config[category]
+        if not isinstance(section, dict):
+            raise ValueError(f"{path.name}: {category} はマッピングで指定する")
+        dirs = strings(section.get("root_dirs"), f"{category}.root_dirs")
+        patterns = section.get("patterns", {})
+        if not isinstance(patterns, dict):
+            raise ValueError(f"{path.name}: {category}.patterns はマッピングで指定する")
+        target_glob = patterns.get("target_glob", "**/*.md")
+        if not isinstance(target_glob, str) or not target_glob.strip():
+            raise ValueError(
+                f"{path.name}: {category}.patterns.target_glob は文字列で指定する"
+            )
+        exclude = strings(patterns.get("exclude", []), f"{category}.patterns.exclude")
+        if dirs:
+            specs.append(
+                ConfiguredCategory(
+                    TargetSpec(
+                        mode=MODE_TARGETS,
+                        key=category,
+                        dirs=tuple(
+                            sorted({normalize_pattern(str(root), p) for p in dirs})
+                        ),
+                    ),
+                    target_glob,
+                    tuple(sorted(set(exclude))),
+                )
+            )
+    if not specs:
+        raise ValueError(f"{path.name}: rules または specs に root_dirs を指定する")
+    return tuple(specs)
+
+
 def _snapshot(root, spec):
-    expansion = expand(spec, root)
+    if isinstance(spec, tuple):
+        if _configured_specs(root) != spec:
+            raise ValueError("試行の後に .doc_structure.yaml の対象指定が変わった")
+        files = set()
+        configured_problems, configured_warnings = [], []
+        for category in spec:
+            selected = expand(category.target, root)
+            files.update(path for path in selected.files if category.includes(path))
+            for item in selected.problems:
+                if item.reason in (PROBLEM_MISSING, PROBLEM_NO_MATCH):
+                    configured_warnings.append(
+                        f"{category.target.key}: 文書の置き場が見つからない: {item.path}"
+                    )
+                else:
+                    configured_problems.append(item)
+            configured_warnings.extend(selected.warnings)
+        expansion = expand(
+            TargetSpec(mode=MODE_TARGETS, paths=tuple(sorted(files))), root
+        )
+        expansion.problems[:0] = configured_problems
+        expansion.warnings[:0] = configured_warnings
+    else:
+        expansion = expand(spec, root)
     files, problems = (
         {},
         [Issue(x.path, None, x.reason, "対象指定") for x in expansion.problems],
@@ -812,14 +919,79 @@ def _diff(path, original, output):
     )
 
 
+def _interactive(root, spec, originals, plan, problems, warnings):
+    changes = [p for p, text in originals.items() if plan.outputs[p] != text]
+    issues = [*problems, *plan.issues]
+    status = "試行失敗" if problems else "試行完了"
+    print(
+        f"対象プロジェクト: {root}\n"
+        f"{status}（書き込みなし）: {len(originals)} 文書を検査、"
+        f"{len(changes)} 文書に変更予定、未解決 {len(issues)} 件\n"
+        f"  見出し {plan.statistics['headings']} 件、"
+        f"リンク {plan.statistics['definition_fragments'] + plan.statistics['inline_fragments']} 件、"
+        f"参照ハッシュ {plan.statistics['title_hashes']} 件"
+    )
+    for warning in warnings:
+        print(f"注意: {warning}")
+    for reason, count in sorted(Counter(issue.reason for issue in issues).items()):
+        print(f"  {reason}: {count} 件")
+    if problems:
+        for issue in problems:
+            print(f"  {issue.path}: {issue.reason}")
+        print("対象を読み取れなかったため、書き込みません。", file=sys.stderr)
+        return 1
+    if not changes and not issues:
+        return 0
+    if not sys.stdin.isatty():
+        print("書き込まず終了しました。詳細の確認と適用は端末で実行してください。")
+        return 0
+    prompt = "詳細を表示 [d] / 終了 [Enter]: "
+    if changes:
+        prompt = "詳細を表示 [d] / 適用 [y] / 終了 [Enter]: "
+    while True:
+        try:
+            answer = input(prompt).strip().lower()
+        except EOFError:
+            answer = ""
+        if answer == "d":
+            for issue in issues:
+                print(
+                    f"{issue.path}:{issue.line or '-'}: {issue.reason}: {issue.detail}"
+                )
+            for path in changes:
+                print(_diff(path, originals[path], plan.outputs[path]), end="")
+        elif answer == "y" and changes:
+            current, current_problems, _ = _snapshot(root, spec)
+            if (
+                current_problems
+                or current != originals
+                or plan
+                != plan_migration(
+                    current, root, disk_scanner=reference_check.DirectoryScanner(root)
+                )
+            ):
+                raise ValueError(
+                    "試行の後に対象または移行内容が変わった。何も書き込まない"
+                )
+            _apply(root, spec, originals, plan.outputs)
+            print(f"適用完了: {len(changes)} 文書を書き換えました。")
+            return 0
+        elif answer in ("", "n"):
+            print("書き込まず終了しました。")
+            return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    mode = parser.add_mutually_exclusive_group(required=True)
+    parser.add_argument(
+        "project", nargs="?", type=Path, help="対話実行するプロジェクトのルート"
+    )
+    mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--dry-run", action="store_true", help="書き込まず差分と未解決箇所を示す"
     )
     mode.add_argument("--apply", metavar="TRIAL_TOKEN", help="一致する試行を適用する")
-    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--root", type=Path)
     parser.add_argument("--dirs", nargs="+", default=[])
     parser.add_argument("--paths", nargs="+", default=[])
     parser.add_argument("--all", action="store_true")
@@ -827,23 +999,43 @@ def main(argv=None):
         "--summary-only", action="store_true", help="差分を省き、集計・明細のみ出す"
     )
     args = parser.parse_args(argv)
-    if args.all == bool(args.dirs or args.paths):
+    if args.project is not None and (
+        args.root is not None
+        or args.all
+        or args.dirs
+        or args.paths
+        or args.dry_run
+        or args.apply is not None
+        or args.summary_only
+    ):
+        parser.error("対話実行にはプロジェクトのパスだけを指定する")
+    if args.project is None and not (args.dry_run or args.apply is not None):
+        parser.error("プロジェクトのパス、または --dry-run / --apply を指定する")
+    if args.project is None and args.all == bool(args.dirs or args.paths):
         parser.error("--all、または --dirs / --paths で対象範囲を指定する")
     try:
-        root = args.root.resolve(strict=True)
+        root = (args.project or args.root or ROOT).expanduser().resolve(strict=True)
         if not root.is_dir():
             raise ValueError(f"ディレクトリではない: {root}")
-        spec = TargetSpec(
-            mode=MODE_ALL if args.all else MODE_TARGETS,
-            dirs=tuple(sorted({normalize_path(str(root), path) for path in args.dirs})),
-            paths=tuple(
-                sorted({normalize_path(str(root), path) for path in args.paths})
-            ),
+        spec = (
+            _configured_specs(root)
+            if args.project is not None
+            else TargetSpec(
+                mode=MODE_ALL if args.all else MODE_TARGETS,
+                dirs=tuple(
+                    sorted({normalize_path(str(root), path) for path in args.dirs})
+                ),
+                paths=tuple(
+                    sorted({normalize_path(str(root), path) for path in args.paths})
+                ),
+            )
         )
         originals, problems, warnings = _snapshot(root, spec)
         plan = plan_migration(
             originals, root, disk_scanner=reference_check.DirectoryScanner(root)
         )
+        if args.project is not None:
+            return _interactive(root, spec, originals, plan, problems, warnings)
         token = _fingerprint(root, spec, originals, plan, problems)
         changed = [
             path for path, text in originals.items() if text != plan.outputs[path]
@@ -878,8 +1070,11 @@ def main(argv=None):
             }
         print(json.dumps(result, ensure_ascii=False))
         return 0
-    except (OSError, ValueError) as error:
-        print(json.dumps({"errors": [str(error)]}, ensure_ascii=False))
+    except (OSError, ValueError, TargetSpecError) as error:
+        if args.project is not None:
+            print(f"移行を中断: {error}", file=sys.stderr)
+        else:
+            print(json.dumps({"errors": [str(error)]}, ensure_ascii=False))
         return 1
 
 

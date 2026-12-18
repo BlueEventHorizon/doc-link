@@ -1,6 +1,6 @@
 {
-  "applied_hash": "8c392235bc1718e597e66ad607ccbb6092d66398f529d2151c376245d6acb0eb",
-  "content_hash": "8c392235bc1718e597e66ad607ccbb6092d66398f529d2151c376245d6acb0eb",
+  "applied_hash": "c84dcfe9dc5647d59e5efbbe10032a5e79272b0d11579cff9ae4a1571fe83c1e",
+  "content_hash": "c84dcfe9dc5647d59e5efbbe10032a5e79272b0d11579cff9ae4a1571fe83c1e",
   "doc_link_id": "DLID-pc44gkb54821",
   "keywords": [
     "参照",
@@ -28,7 +28,7 @@
       },
       "kind": "section",
       "position": 1,
-      "recorded_path": "REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8",
+      "recorded_path": "REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-kp2w32mbpdb8"
@@ -41,7 +41,7 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "REQ-001_overview.md#31-システム全体フロー-dlid-5e8mpztyp4me",
+      "recorded_path": "REQ-001_overview.md#31-システム全体フロー",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-5e8mpztyp4me"
@@ -54,7 +54,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
+      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
@@ -67,7 +67,7 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z",
+      "recorded_path": "REQ-002_document-id.md#fr-030-書き込まないdlidの発行",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "dl-87eg0z"
@@ -80,7 +80,7 @@
       },
       "kind": "section",
       "position": 5,
-      "recorded_path": "REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm",
+      "recorded_path": "REQ-002_document-id.md#fr-002-文書-idの検証",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-edwjjf150svm"
@@ -93,7 +93,7 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw",
+      "recorded_path": "REQ-003_toc.md#1012-内容ハッシュ",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-c3prh9y4nbzw"
@@ -106,7 +106,7 @@
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
+      "recorded_path": "REQ-005_references.md#131-セクション参照",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-5p5ms6a74w73"
@@ -119,179 +119,192 @@
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a",
+      "recorded_path": "REQ-005_references.md#fr-007-文書-idを使用した参照",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-p7t2pht6h17a"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 8,
+      "recorded_path": "#fr-016-不整合検査",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-jhkngqtfdnhn"
     }
   ],
   "sections": [
     {
-      "content_hash": "075a79a3e35ad69fda8a76d61858d88d7083f2425e3d6c6b09d2af54a0780e29",
-      "heading": "FR-007 [文書 ID]を使用した参照",
-      "position": 2,
-      "section_id": "DLID-p7t2pht6h17a"
-    },
-    {
-      "content_hash": "09e04322abc1b5c00ddb7c5b04f6afa95c2869bd1b4da51add4de6a6b730abee",
-      "heading": "AC-028 参照先ディレクトリ検索による検証",
-      "position": 20,
-      "section_id": "DLID-3dmdhs36sanh"
-    },
-    {
-      "content_hash": "0ee6d459bccf1e8fda1ea91ad39241293a8300b9ca19fb155f2f086dab633a86",
-      "heading": "AC-058 参照している箇所の照会",
-      "position": 26,
-      "section_id": "dl-ft96h3"
-    },
-    {
-      "content_hash": "18e6e981cdbb9bd73404ec10b9022f5d4d43a5879b430d2c8db0e8a73479a3e5",
-      "heading": "AC-033 書き直しの確認",
-      "position": 22,
-      "section_id": "DLID-p2nyvmexdjg3"
-    },
-    {
-      "content_hash": "19dfeaf93ee43c6b2918fd2a94aca3187fbae01aa72cfd9f21f2b11482df8952",
-      "heading": "14. 変更影響候補の列挙と通知",
-      "position": 7,
-      "section_id": "DLID-1g7ec6b0rtyv"
-    },
-    {
-      "content_hash": "2351b357da125e5bbc21d1284e406c9a23b0b10d32df0e4d730bbe4ad292a190",
-      "heading": "FR-009 ID 付きリンクの検査",
-      "position": 3,
-      "section_id": "DLID-zacf5tmy6x4x"
-    },
-    {
-      "content_hash": "343718400fc3ec74847d72c85c6d35ae258fa4b5f0ae4ea0952a072d5b7c1766",
-      "heading": "FR-031 参照している箇所の照会",
-      "position": 6,
-      "section_id": "dl-ahkgtb"
-    },
-    {
-      "content_hash": "3881a6577789c7b997e15a176de8fccb8596db892b6dddc439ce72725c6c19ef",
-      "heading": "AC-055 付与で変わったアンカーを指すリンクの検出",
-      "position": 25,
-      "section_id": "dl-ggdf9h"
-    },
-    {
-      "content_hash": "3c284012cbae503c63a2e714226b120ea21d78b464ef25545070eff339cc23cc",
+      "content_hash": "0140c3dd35b2a7915a45009373a2dd59a528f98c16d03aa2bffb509adbac9470",
       "heading": "FR-016 不整合検査",
       "position": 12,
       "section_id": "DLID-jhkngqtfdnhn"
     },
     {
-      "content_hash": "40765fee2dd27cfa30aef409f2fb8250ea7d2d371b0561eaadcf851ce13387db",
+      "content_hash": "0b0a7a9a481d8d3f70507aef00e63ceb682bff2c4a2d728037aa0c7bf41ed4b0",
+      "heading": "AC-035 対象文書の中の移動先の提示",
+      "position": 24,
+      "section_id": "DLID-gk7ss8dm7q0w"
+    },
+    {
+      "content_hash": "17e54bdd4509609ec0d2ed6525bf314bf88499758bcbe5da09e49f6e1d2989c3",
       "heading": "受け入れ条件",
       "position": 13,
       "section_id": "DLID-dytexmpjnbxv"
     },
     {
-      "content_hash": "52b105d38cacbd3eff4c2a672198e02e176aec6dd83677d7263811825f00b26b",
-      "heading": "FR-010 参照パス修正情報の通知",
-      "position": 4,
-      "section_id": "DLID-ev07yszprm9m"
-    },
-    {
-      "content_hash": "6412da0f22466602ecc166aed9600e3e22bfe7c47801dfe8033a688c454704a6",
-      "heading": "15. 不整合検査",
-      "position": 11,
-      "section_id": "DLID-vkwbbsp9rg76"
-    },
-    {
-      "content_hash": "67d4937046c69300259b71759723af2964567aff070548a73eb5c5535fa6ecf9",
-      "heading": "AC-003 参照パス不一致の検出",
-      "position": 14,
-      "section_id": "DLID-4wyyhbdg1we0"
-    },
-    {
-      "content_hash": "6a036ff75fc172adc6d370d04544f8167ca4bf0ec7f9020a5d7e485d7ac30a0c",
-      "heading": "FR-014 [変更影響候補の通知]",
-      "position": 9,
-      "section_id": "DLID-j0z4w1wm0g4p"
-    },
-    {
-      "content_hash": "6af5f019bff64b764c96ff9fd7c5ca3da1383d3a2532268bba5525ee40fecca1",
-      "heading": "FR-013 変更影響候補の特定",
-      "position": 8,
-      "section_id": "DLID-cnw6h5pzv3wz"
-    },
-    {
-      "content_hash": "6e7b8a091dcfd0681aa441bd0b3d3bbb86105c7e5c0fbae1e3e58b37befc426a",
-      "heading": "AC-009 [変更影響候補の通知]",
-      "position": 19,
-      "section_id": "DLID-q6z4hhkyvpna"
-    },
-    {
-      "content_hash": "744dbd0f14bccc29d4ea6aab7d5ce21efe00fb461375bb7b18500e075cdbac09",
-      "heading": "AC-006 変更影響候補の列挙",
-      "position": 16,
-      "section_id": "DLID-n874z4gfzc0v"
-    },
-    {
-      "content_hash": "756603796bbd8caa116add4031d3697284666b78e187f6d8bfbf4a8134583889",
-      "heading": "AC-004 参照パス修正情報の通知",
-      "position": 15,
-      "section_id": "DLID-2ykdnkzzfvr2"
-    },
-    {
-      "content_hash": "79143c0abff480f948f39179c5596e0e90c266de92d388c73b27e49f22cfe89b",
-      "heading": "AC-007 セクション単位の限定",
-      "position": 17,
-      "section_id": "DLID-jxfyfhrr6xt4"
-    },
-    {
-      "content_hash": "939a8bac03ad614bb2601cef3bf0467a0fdfa0b8ba23bf6ae919d60e8ddb011a",
-      "heading": "doc-link 要件定義書 — 参照と変更通知",
-      "position": 0,
-      "section_id": "DLID-yv3r915903qx"
-    },
-    {
-      "content_hash": "9df06be6890cf97a9d3d31feb160e554003d5ab1ce2be28b4f686de40bcfe977",
-      "heading": "AC-008 Index 対象から外れた文書への参照",
-      "position": 18,
-      "section_id": "DLID-3tk5yc6qm05w"
-    },
-    {
-      "content_hash": "b157510bcb98fc824ca388ce5c54c788b6c63ed113cf75e8e6424c5c87c1f433",
+      "content_hash": "253ecebc8ad510cb54978a55694fa15f964b6f17e6ac9e24c690534743d8695c",
       "heading": "13. 文書参照とリンク検査",
       "position": 1,
       "section_id": "DLID-9nc60w1jj966"
     },
     {
-      "content_hash": "c1135544f245761cae8353515bd06494517d67debea6b7889838e652dcb774f8",
-      "heading": "FR-015 変更報告の管理",
-      "position": 10,
-      "section_id": "DLID-8btcs80840gr"
+      "content_hash": "264b9ee0c3f367d1e6e8613a53501bec0dbe6ef6d1c664be7463aeb16706757b",
+      "heading": "FR-009 ID 付きリンクの検査",
+      "position": 3,
+      "section_id": "DLID-zacf5tmy6x4x"
     },
     {
-      "content_hash": "d2b830d4249525975fa79cbb1471eafecf811dc13144bd83aad76bf10515d8d2",
-      "heading": "AC-032 title に書く値の提示",
-      "position": 21,
-      "section_id": "DLID-nc6z2c2w5wx3"
+      "content_hash": "2726373c4a844d17efe51835f25494242c828324e7a0b95e950550096ac05d2c",
+      "heading": "AC-004 参照パス修正情報の通知",
+      "position": 15,
+      "section_id": "DLID-2ykdnkzzfvr2"
     },
     {
-      "content_hash": "dcfc996365aef6b54be3d9bfb97f68f7a5e26baafa734ee1e95a795a09c9abe5",
-      "heading": "AC-034 検査の結果の件数と明細ファイル",
-      "position": 23,
-      "section_id": "DLID-gm124n5abz9h"
+      "content_hash": "2af1146ff6085344d5898addead8261fc63614bd572488d8b12efabdcd135fee",
+      "heading": "14. 変更影響候補の列挙と通知",
+      "position": 7,
+      "section_id": "DLID-1g7ec6b0rtyv"
     },
     {
-      "content_hash": "e7c6c380987a6f34403b3d2f6e263ac42d745704f51fda0bedd8c3d6692f04fd",
+      "content_hash": "3c4e197ca2ceffc6f49a900a91c0824187b7773d37a26f7c0b03f48d94523417",
       "heading": "13.1 セクション参照",
       "position": 5,
       "section_id": "DLID-5p5ms6a74w73"
     },
     {
-      "content_hash": "fc3411739362e45334238c47deae228b9c2c22d971b011e4fbf18d13ef825488",
-      "heading": "AC-035 対象文書の中の移動先の提示",
-      "position": 24,
-      "section_id": "DLID-gk7ss8dm7q0w"
+      "content_hash": "3e79c118ff72e37cd9b42e93f85c68b17bf30aeb558f12ea5454a71224273bd4",
+      "heading": "AC-032 title に書く値の提示",
+      "position": 21,
+      "section_id": "DLID-nc6z2c2w5wx3"
+    },
+    {
+      "content_hash": "4f6aacee24e3e0c230ead833fba1ad2cc8c6e2db157196be472b906051fd1115",
+      "heading": "AC-034 検査の結果の件数と明細ファイル",
+      "position": 23,
+      "section_id": "DLID-gm124n5abz9h"
+    },
+    {
+      "content_hash": "637721298f81841c552e319f67edf1909ed11effa010d5e87c778793e8c4338f",
+      "heading": "doc-link 要件定義書 — 参照と変更通知",
+      "position": 0,
+      "section_id": "DLID-yv3r915903qx"
+    },
+    {
+      "content_hash": "651a0ec633c41378c5a1fbf8a90238fbbc2027188df61be56745e3fb493ca7f5",
+      "heading": "FR-015 変更報告の管理",
+      "position": 10,
+      "section_id": "DLID-8btcs80840gr"
+    },
+    {
+      "content_hash": "6a36805d9f6808c226d3e7d9ebc61c39fde8edb19d525fabe83a979a5b54755e",
+      "heading": "FR-013 変更影響候補の特定",
+      "position": 8,
+      "section_id": "DLID-cnw6h5pzv3wz"
+    },
+    {
+      "content_hash": "6c8c8c9ab15afba13849803243d3b331e2884d806f578b42f99e1bc450589b26",
+      "heading": "FR-014 [変更影響候補の通知]",
+      "position": 9,
+      "section_id": "DLID-j0z4w1wm0g4p"
+    },
+    {
+      "content_hash": "6f746812747bf95351157806cf84d74caa6176cff86fb5eea045c74abf51e7b0",
+      "heading": "FR-007 [文書 ID]を使用した参照",
+      "position": 2,
+      "section_id": "DLID-p7t2pht6h17a"
+    },
+    {
+      "content_hash": "722eaed5d2664620b02dc2e47d862e7320c7c47e50bf473bb7f87e09dfcf9799",
+      "heading": "AC-028 参照先ディレクトリ検索による検証",
+      "position": 20,
+      "section_id": "DLID-3dmdhs36sanh"
+    },
+    {
+      "content_hash": "75559c45eed9034e5620bcbb991f7c50de03db70dac2cd68d36cc6042a1a83b2",
+      "heading": "AC-007 セクション単位の限定",
+      "position": 17,
+      "section_id": "DLID-jxfyfhrr6xt4"
+    },
+    {
+      "content_hash": "8042793cbc43da95360287776d3264ec83d3fbec550a95824a2347fed78951ca",
+      "heading": "FR-010 参照パス修正情報の通知",
+      "position": 4,
+      "section_id": "DLID-ev07yszprm9m"
+    },
+    {
+      "content_hash": "82e545e9c9397d6364dafa68937309ce537365c1981ffbf815a49cdc4dd38848",
+      "heading": "AC-003 参照パス不一致の検出",
+      "position": 14,
+      "section_id": "DLID-4wyyhbdg1we0"
+    },
+    {
+      "content_hash": "83ef6e389d7598083caad4a650551bf0425939650b77ce0a999c28cdf8b61f67",
+      "heading": "AC-009 [変更影響候補の通知]",
+      "position": 19,
+      "section_id": "DLID-q6z4hhkyvpna"
+    },
+    {
+      "content_hash": "9e91492030e67157fe4b08ae68097695cc502b8c565b026946776c40107d8472",
+      "heading": "AC-058 参照している箇所の照会",
+      "position": 26,
+      "section_id": "dl-ft96h3"
+    },
+    {
+      "content_hash": "a28eaad9d8df70ead55b9163e9276731c2ea69c0c848dd13e040e524d7ac7a58",
+      "heading": "AC-033 書き直しの確認",
+      "position": 22,
+      "section_id": "DLID-p2nyvmexdjg3"
+    },
+    {
+      "content_hash": "b654313f9e6b55aa0b23439cd0e009fa98d26f48981704bf11d1132e76b0fc0d",
+      "heading": "AC-055 付与で変わったアンカーを指すリンクの検出",
+      "position": 25,
+      "section_id": "dl-ggdf9h"
+    },
+    {
+      "content_hash": "bcb6c4a917de21ccfcc6c7c7bf06cd9f090208baa47e8bb9614196172eee29de",
+      "heading": "AC-006 変更影響候補の列挙",
+      "position": 16,
+      "section_id": "DLID-n874z4gfzc0v"
+    },
+    {
+      "content_hash": "bd4953ee4bb2d956a665b437d10177b19574a0b5045e8cb05f33dea7554a6694",
+      "heading": "15. 不整合検査",
+      "position": 11,
+      "section_id": "DLID-vkwbbsp9rg76"
+    },
+    {
+      "content_hash": "c3ae4bf306ea1875f350229bad8e3b0bbdf5aeb323764ed133a2c9ae2c9a0adb",
+      "heading": "AC-008 Index 対象から外れた文書への参照",
+      "position": 18,
+      "section_id": "DLID-3tk5yc6qm05w"
+    },
+    {
+      "content_hash": "e9f9c702dcf8890b9d11c31a8b708e1720ed57296869fce07afff7b1f12fc21d",
+      "heading": "FR-031 参照している箇所の照会",
+      "position": 6,
+      "section_id": "dl-ahkgtb"
     }
   ],
   "summary": [
     "FR-007 文書 ID を使用した参照（リファレンスリンクの title 記法）",
-    "FR-009 ID 付きリンクの検査とアンカー規則",
+    "FR-009 ID 付きリンクの検査と、コメント形式のセクション ID を除くアンカー規則",
     "FR-010 参照パス修正情報の通知と Index 対象リスト内での移動先探索",
     "13.1 セクション参照（セクション ID）",
     "FR-031 参照している箇所の照会",

@@ -1,6 +1,6 @@
 {
-  "applied_hash": "44790bab2fd9d8d494f50d875844e12ce728e244059bc0cefb9590ff1c93c155",
-  "content_hash": "44790bab2fd9d8d494f50d875844e12ce728e244059bc0cefb9590ff1c93c155",
+  "applied_hash": "c00bc6b2c77887ff9ca0dbe405e38f454beecb5cba3f99032ae324e8d0089232",
+  "content_hash": "c00bc6b2c77887ff9ca0dbe405e38f454beecb5cba3f99032ae324e8d0089232",
   "doc_link_id": "DLID-n32vb00syfve",
   "keywords": [
     "Claude Code",
@@ -35,40 +35,40 @@
   ],
   "sections": [
     {
-      "content_hash": "0d2ca4f3bf2bc8beb6a42a61aff6c50e908a90d6b01a30316b7657dde4df588f",
-      "heading": "Claude Code リファレンス（SKILL / プラグイン / Agent）",
-      "position": 0,
-      "section_id": "DLID-2a93hrp8cv46"
-    },
-    {
-      "content_hash": "16457dcc9235cad2e12fc8506e85942ae7c7e762c6fb4feda4e46e25320fc84b",
-      "heading": "`context: fork` の不具合",
-      "position": 3,
-      "section_id": "DLID-b0y85e04y1rw"
-    },
-    {
-      "content_hash": "3a94a53493942e132332c0463e5cc5cab808abe2bee4406b16e0445e231bfc47",
-      "heading": "2. `subagent_type` の値域",
-      "position": 4,
-      "section_id": "DLID-p0anbksg88q2"
-    },
-    {
-      "content_hash": "9cd969ec462507d95d6ae16a0d0d0a05dad45a2a846918c06af5357bfbdf15f1",
+      "content_hash": "0163d749f9c8e7406ea8f1de2886776babb7af8ffe4e8c7613dda0adbd999089",
       "heading": "出典の記し方",
       "position": 1,
       "section_id": "DLID-6ez7m48dcqbk"
     },
     {
-      "content_hash": "c28cfcbcac4c69c2b10ab835b414e9c4dd8c064d28e73acb82b85544c28af89a",
+      "content_hash": "06d098655cc168f10e952f399c504cdf77366a43e7f491399b4e5f2afbbbf561",
+      "heading": "2. `subagent_type` の値域",
+      "position": 4,
+      "section_id": "DLID-p0anbksg88q2"
+    },
+    {
+      "content_hash": "2970e48d8fbb0c2fa8b76906f36e4982219a18770e94e6232c2a364ffcffc29b",
+      "heading": "Claude Code リファレンス（SKILL / プラグイン / Agent）",
+      "position": 0,
+      "section_id": "DLID-2a93hrp8cv46"
+    },
+    {
+      "content_hash": "d7deff4d9008ca02b1e5e4243b00aed4a94a7377edac8b8a107ddaa0dea8c155",
       "heading": "1. 起動経路 5 種と短縮名称",
       "position": 2,
       "section_id": "DLID-r1ejx3b27739"
     },
     {
-      "content_hash": "dbf9e5b2f941193c23c585a1f7a6d0097edb8f56c66dd441ed9a36402cf5311a",
+      "content_hash": "e1e9904c49a31cd63fe7960545519cacd982abc1499959a4d0824ec9a16e94f0",
       "heading": "3. Agent の起動に関する観測",
       "position": 5,
       "section_id": "DLID-bgqd34m0admq"
+    },
+    {
+      "content_hash": "fef8e470c4e5ebe267b7ffae0f3539a56423cc774724066428fbfcab9643665c",
+      "heading": "`context: fork` の不具合",
+      "position": 3,
+      "section_id": "DLID-b0y85e04y1rw"
     }
   ],
   "summary": [

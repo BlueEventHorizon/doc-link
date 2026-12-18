@@ -2,17 +2,17 @@
 doc_link_id: DLID-dgphqw70rkpz
 ---
 
-# DES-005 対象確定・DLID 付与・[ToC]構築設計 DLID-yhb7552z92k6
+# DES-005 対象確定・DLID 付与・[ToC]構築設計 <!-- DLID-yhb7552z92k6 -->
 
 <a id="sec-1"></a>
 
-## 1. 入出力と実行境界 DLID-racs51864j70
+## 1. 入出力と実行境界 <!-- DLID-racs51864j70 -->
 
 入力は[ToC 識別キー]、当該キーの完全な[Index 対象指定]、対象 Markdown、当該キーの最後の[確定 ToC]である。出力は、新しい[確定 ToC]または失敗診断、変更集合、参照検査結果である。完了結果は、判断に要る項目と件数だけを標準出力へ返し、変更集合などの全件は明細のファイルへ書く（§4、要件 [D-059][req-003-sec-11-2-4]）。処理の段階は[DES-004 の B-01〜B-09][des-004]に従い、途中候補を現在版として公開しない。初回は既存版がなくても、ID 確認の後に候補を作り確定する。構築は[Index 対象文書]を書き換えない（要件 [D-035][req-002-fr-001]）。
 
 <a id="sec-2"></a>
 
-## 2. 対象確定・ID 確認と DLID 付与 DLID-6b3d2nqzpw75
+## 2. 対象確定・ID 確認と DLID 付与 <!-- DLID-6b3d2nqzpw75 -->
 
 1. `--key` と完全な desired state、または予約キー `all` の単体モードを検証する。Forge の設定ファイルは読まず、呼び出し元が解決した指定を使う。引数の組み合わせは次のとおりとし、これに反する指定は拒否して報告する（要件[REQ-002 §6.1][req-002-sec-6-1]）。
    - `--paths` と `--paths-json`、`--dirs` と `--dirs-json`、`--exclude` と `--exclude-json` は、それぞれ併用でき、連結する。
@@ -40,7 +40,7 @@ doc_link_id: DLID-dgphqw70rkpz
 
 <a id="sec-2-1"></a>
 
-### 2.1 DLID 付与操作 DLID-kxx8fczbwref
+### 2.1 DLID 付与操作 <!-- DLID-kxx8fczbwref -->
 
 DLID 付与操作は構築とは別に、ユーザーまたは[プロジェクト管理 AI]が明示的に起動する（要件 [D-035][req-002-fr-001]）。起動を書き込みの承認とし、書き込み前に改めて承認を求めない。書き込んだ件数（文書の ID・セクションの ID・置き換えた[DLID]の件数）と、書き込めなかった文書を結果として返す。書き込んだ文書・位置・[DLID]の明細は返さない（要件 [D-040][req-002-sec-9-2]）。書き込めなかった文書が 1 件でもあれば操作を失敗とし、その文書ごとにパス・問題箇所・原因を返す（要件 [FR-002][req-002-fr-002]、[NFR-005][req-001-nfr-005]）。対象は §2 の 1・2 と同じ引数と規則で確定する（要件 [D-041][req-002-sec-9-2]）。[ToC 識別キー]は対象の指定にだけ使い、DLID 付与操作はキーごとの状態を持たない。指定の検証と展開は §2 の対象確定と同じ script を使う。
 
@@ -49,7 +49,7 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 3. 認識できる `doc_link_id` がない文書に新しい値を発行・保存する。利用者や[情報生成 AI]に採番させない。
 4. [セクション ID]を持たないすべての見出しに[セクション ID]を発行し、見出しの行の末尾に書き込む（要件 [D-033][req-005-sec-13-1]）。初回の移行に限らず、DLID 付与操作が起動されるたびに指定された対象文書について行う。書き込むのは指定された対象文書だけである。リンクとその title は書き換えない（要件 [D-034][req-002-sec-9-2]、[D-042][req-005-fr-016]）。
 
-[DLID]の書き込みだけが[Index 対象文書]への書き込みである（要件 [D-031][req-001-nfr-004]）。途中で失敗した場合に既に保存された ID は「発行済み」の件数として報告し、次回に内容から再計算しない。発行する[DLID]の書式は要件 [D-075][req-002-fr-001]、発行時の衝突回避は [D-076][req-002-fr-002]、重複の検出は [D-030][req-002-fr-002] に従う。重複の照合の範囲は、今回走査した[DLID]とする。走査した範囲に 1 つしかない[DLID]は、移動か複製かによらず正しいとみなし、重複としない（要件 [D-050][req-002-fr-002]）。検証を通って書き込んだ[DLID]はロールバックしない。検証で[DLID]以外の差分が見つかった文書は、その文書への書き込みを取り消す（要件 [D-031][req-001-nfr-004]）。
+[DLID]の書き込みだけが[Index 対象文書]への書き込みである（要件 [D-031][req-001-nfr-004]）。途中で失敗した場合に既に保存された ID は「発行済み」の件数として報告し、次回に内容から再計算しない。発行する[DLID]の書式は要件 [D-075][req-002-fr-001]、発行時の衝突回避は [D-076][req-002-fr-002]、重複の検出は [D-030][req-002-fr-002] に従う。重複の照合の範囲は、今回走査した[DLID]とする。走査した範囲に 1 つしかない[DLID]は、移動か複製かによらず正しいとみなし、重複としない（要件 [D-050][req-002-fr-002]）。検証を通って書き込んだ[DLID]はロールバックしない。ID と必要なコメント記号・区切り以外の差分が見つかった文書は、その文書への書き込みを取り消す（要件 [D-031][req-001-nfr-004]）。
 
 新規候補の照合（要件 [D-076][req-002-fr-002]）は、候補を 1 つ作る関数と、使用済みの[DLID]の集合で行う。DLID 付与操作と書き込まない発行（§2.2）は、同じ照合の部品を使う。
 
@@ -57,11 +57,11 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 - 候補が集合にあれば捨て、同じ形式で引き直す。引き直しは 100 回までとし、超えたときは、何も書き込まずに `issuance_failed` の失敗とする。
 - 照合専用の文書は、書き込み・重複の報告・原本の候補の対象に加えない。読めない（UTF-8 でない、権限がない）ときは、失敗とせず、読めた文書だけで照合し、その文書と原因を結果の `warnings` に載せる。照合専用の文書を集める走査で読めなかったディレクトリも、配下の文書と照合できていないので、同じく `warnings` に載せる。対象文書が読めないときは、これまでどおり失敗とする。
 - 発行する形式は、設定ファイルの `dlid_format`（DES-011 §2.1）を、発行する入口の script（DLID 付与操作と書き込まない発行）が読んで、候補を作る関数へ渡す。設定が読めない・値が不正なときは、何も書き込まずに失敗とする。
-- 付与で見出しのアンカーが変わり、解決しなくなったリンクは、書き込みの後に警告する。[セクション ID]を新しく付けた見出しについて、付与の前後の文書の見出しの対応から、変わったアンカー（付与前のアンカー）を求める。対象文書と照合専用の文書（上の使用済みの[DLID]を集める範囲と同じ）から、その文書を指すリンク（同じ文書の中のリンクを含む）で、フラグメントが付与前のアンカーのままのものを数える。1 件以上あれば、件数と文書数を結果の `warnings` に載せ、プロジェクト全体で `check-links` を実行して一覧と現在のアンカーを確かめるよう案内する。リンクは書き換えない（要件 [D-042][req-005-fr-016]）。読めない文書があれば、検査できていないことを `warnings` に載せる。何も書き込まない実行（`plan`）では行わない。
+- 書き込み前後の文書で見出しを対応づけ、実際に変わったアンカーを求める。対象文書と照合専用の文書（上の使用済みの[DLID]を集める範囲と同じ）から、変更前のアンカーを指し、書き込み後に見出しにも明示アンカーにも解決しなくなったリンクと、同名見出しの連番の変化などで別の見出しに解決するようになったリンクを数える。同一文書内のリンクも数える。1 件以上あれば、件数と文書数を結果の `warnings` に載せる。プロジェクト全体の `check-links` で一覧を確認し、別の見出しに解決する場合など一覧から判定できないものは書き込み差分から確かめる。リンクは書き換えない（要件 [D-042][req-005-fr-016]）。読めない文書があれば、検査できていないことを `warnings` に載せる。何も書き込まない実行（`plan`）では行わない。
 
 <a id="sec-2-2"></a>
 
-### 2.2 書き込まない発行 dl-zn44qp
+### 2.2 書き込まない発行 <!-- dl-zn44qp -->
 
 書き込まない発行（要件 [FR-030][req-002-fr-030]）は、求められた個数の[DLID]を発行して返す。対象指定と[ToC 識別キー]を受け取らない。状態を持たず、[Index 対象文書]・管理状態・設定ファイルに書き込まない。
 
@@ -75,7 +75,7 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 
 <a id="sec-3"></a>
 
-## 3. 変更集合の確定 DLID-ext9ze054hbx
+## 3. 変更集合の確定 <!-- DLID-ext9ze054hbx -->
 
 [確定 Index 対象リスト]を現在のキーの[ToC]と照合し、少なくとも「新規」「対象離脱」「同じ ID のパス変更」「[内容ハッシュ]の変更」「参照記述・物理パスの変更」を独立に記録する。参照記述は、title に記録した[内容ハッシュ]を除いて比べる（要件 [REQ-003 §10.2][req-003-sec-10-2]）。一件が複数種別に該当してよい。対象離脱は今回の[Index 対象リスト]にないことだけで判定し、範囲外を探索して削除か移動かを決めない。
 
@@ -93,7 +93,7 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 
 <a id="sec-4"></a>
 
-## 4. 必要情報の取得と候補確定 DLID-dfsegbf7p2q9
+## 4. 必要情報の取得と候補確定 <!-- DLID-dfsegbf7p2q9 -->
 
 変更種別から更新計画を作り、変更のない文書の AI 生成情報は再利用する。パスだけの変更は現在パスを更新し、内容が同じなら要約を作り直さない。「指定キーの[ToC]では新規」と「[文書 ID]自体が新規」は区別する。[文書 ID]と[内容ハッシュ]に対応する検証済み[文書情報]が既にある場合、キーへの追加だけを理由に AI へ再生成させない。再利用できる情報がない新規文書、または[内容ハッシュ]が変わった文書に必要な情報だけ AI に生成させ、script が必須値と長さを検査する。指定されていないキーの所属・版・対象指定・逆参照を更新せず、そのキーの[ToC]を構築結果の正しさの根拠にも使わない。参照記述は現物から抽出し、参照先の実走査結果と逆参照を候補に組み立てる。[文書情報]はキーから独立して文書ごとに一つ保存し、各キーは同じ最新のものを参照する（要件 [D-024][req-003-fr-004]）。
 
@@ -115,7 +115,7 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 
 <a id="sec-5"></a>
 
-## 5. 書き込みの単位 DLID-hs82xgzwkpyz
+## 5. 書き込みの単位 <!-- DLID-hs82xgzwkpyz -->
 
 [文書情報]の書き込みと、[確定 ToC]のファイルの置き換えは、それぞれ一時ファイルに書いてから置き換える（`os.replace`）ことで、書き込み途中の内容を公開しない。[文書情報]は文書ごとに 1 ファイル、[ToC]はキーごとに 1 ファイルを置き換える（[DES-002 §4][des-002-sec-4]）。同じ作業ツリーで複数の構築や DLID 付与操作を同時に実行することは想定せず、ロックを設けない。同時に実行した場合に起きるのは、要約の二重生成や、後から確定した版による上書きであり、再実行で収束する。検索は確定済みのファイルを読む。
 
@@ -125,32 +125,32 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 
 <a id="sec-6"></a>
 
-## 6. 完了と再実行 DLID-y2hq26s4zws0
+## 6. 完了と再実行 <!-- DLID-y2hq26s4zws0 -->
 
 [ToC]の構築・再構築は、通知の状態を持たない（要件 [D-038][req-005-fr-015]）。失敗時は段階、対象 ID・パス、原因、[確定 ToC]の有無を返す。再実行時は[確定 ToC]と現物から再判定し、旧版に取り込まれた要約を不必要に繰り返さない。
 
-[des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
-[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6 "1c559c37eb7b DLID-bxb28mdy9mv6"
-[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計-dlid-8ck587eq1qnd "80164ec0350a DLID-8ck587eq1qnd"
-[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲-dlid-aggqjh0wkhe9 "880c2fce7026 DLID-aggqjh0wkhe9"
-[req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補-dlid-8crwqpf21hbe "f6477b46e7bf DLID-8crwqpf21hbe"
-[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置-dlid-7d2f9n4a3vry "89f7bbc99e64 DLID-7d2f9n4a3vry"
-[req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m "3e5b0619aa70 DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm "9c44c73116ba DLID-edwjjf150svm"
-[req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出-dlid-8kfhte6q4ywd "d342c3bdcb5c DLID-8kfhte6q4ywd"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn "580799b85484 DLID-z0g4zx0wr0cn"
-[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行-dl-87eg0z "5bf2653548e3 dl-87eg0z"
-[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc "bd863379537c DLID-mkcvqte59nvc"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
-[req-003-sec-10-2]: ../requirement/REQ-003_toc.md#102-変更検出処理-dlid-kv0da6ws6th9 "236e3d68df87 DLID-kv0da6ws6th9"
-[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-dlid-3mhrvbx44c87 "51b57b11c1e5 DLID-3mhrvbx44c87"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr "c1135544f245 DLID-8btcs80840gr"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73 "e7c6c380987a DLID-5p5ms6a74w73"
-[req-002-sec-6-1-2]: ../requirement/REQ-002_document-id.md#612-パターンの照合-dlid-fhfbhsf0svej "ac6985b3990a DLID-fhfbhsf0svej"
-[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz "96d41fc90490 DLID-99p6p9nf7npz"
-[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-dlid-3wc02prwb6x7 "0292868ab4b5 DLID-3wc02prwb6x7"
-[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ-dlid-ef9szvy6w2cj "4b38b784fc3e DLID-ef9szvy6w2cj"
+[des-004]: DES-004_state-machines.md "8ac8b36ff79d DLID-3f92k3tz4rew"
+[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs "af39ea4aa36b DLID-bxb28mdy9mv6"
+[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計 "177adbb27570 DLID-8ck587eq1qnd"
+[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲 "f9427d0e72e8 DLID-aggqjh0wkhe9"
+[req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補 "e81167ac4e32 DLID-8crwqpf21hbe"
+[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置 "d80840884fd1 DLID-7d2f9n4a3vry"
+[req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性 "1fbfc79f4a6f DLID-89jss0ty2c7m"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証 "319438d6c2fe DLID-edwjjf150svm"
+[req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出 "9f23bd5f0f0b DLID-8kfhte6q4ywd"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行 "9e89168c39ae dl-87eg0z"
+[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "96a41836e396 DLID-mkcvqte59nvc"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築 "97b759381961 DLID-7hjmngynv8sb"
+[req-003-sec-10-2]: ../requirement/REQ-003_toc.md#102-変更検出処理 "29c40c11281d DLID-kv0da6ws6th9"
+[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定 "0c6fcfa58b88 DLID-3mhrvbx44c87"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "651a0ec633c4 DLID-8btcs80840gr"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "3c4e197ca2ce DLID-5p5ms6a74w73"
+[req-002-sec-6-1-2]: ../requirement/REQ-002_document-id.md#612-パターンの照合 "c3cfe518d752 DLID-fhfbhsf0svej"
+[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク "93f4905fc846 DLID-99p6p9nf7npz"
+[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領 "5d3310b0fc7e DLID-3wc02prwb6x7"
+[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ "24168a37341c DLID-ef9szvy6w2cj"

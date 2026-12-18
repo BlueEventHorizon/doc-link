@@ -237,7 +237,7 @@ class ApplyCommandTest(EntryTestBase):
         self.assertNotIn("written", result)
         self.assertRegex(
             self.read("a.md"),
-            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T dl-[0-9a-z]{6}\n\Z",
+            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T <!-- dl-[0-9a-z]{6} -->\n\Z",
         )
 
     def test_apply_does_not_touch_management_state(self):
@@ -416,34 +416,64 @@ class EntryScriptWithUvTest(EntryTestBase):
 
 
 class BrokenLinkWarningTest(EntryTestBase):
-    """見出しにセクション ID を付けて、アンカーが変わった結果、解決しなくなったリンクを警告する（Issue #39）。"""
+    """セクション ID の書き込みで元の見出しに届かなくなったリンクだけを警告する（Issue #39）。"""
+
+    LEGACY_ANCHOR = f"example-{ID_B.lower()}"
+    ORIGIN = ("--origin", ID_B, "orig.md", "section", "4")
 
     def link_warnings(self, result):
         return [w for w in result["warnings"] if "アンカーが変わり" in w]
 
-    def apply(self, path="a.md"):
-        return self.run_main("apply", "--key", "k", "--paths", path)
+    def apply(self, *args):
+        return self.run_main("apply", "--key", "k", "--paths", "a.md", *args)
 
-    def test_a_link_from_a_document_outside_the_target_is_counted(self):
-        self.write("a.md", "# A\n\n## Example\n")
-        self.write("b.md", "# B\n\n[x](a.md#example)\n")
-        code, result = self.apply()
-        self.assertEqual(code, 0)
-        warnings = self.link_warnings(result)
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("1 件、1 文書", warnings[0])
-        self.assertIn("check-links", warnings[0])
+    def write_duplicate_section(self, body="", *, legacy=True):
+        section_id = ID_B if legacy else f"<!-- {ID_B} -->"
+        self.write(
+            "a.md", f"---\ndoc_link_id: dl-aaaaaa\n---\n# Example {section_id}\n{body}"
+        )
+        self.write(
+            "orig.md", f"---\ndoc_link_id: {ID_A}\n---\n# Example {section_id}\n"
+        )
 
-    def test_a_link_inside_the_document_is_counted(self):
-        self.write("a.md", "# A\n\n## Example\n\n[self](#example)\n")
-        _, result = self.apply()
-        self.assertIn("1 件、1 文書", self.link_warnings(result)[0])
-
-    def test_links_are_counted_by_link_and_by_document(self):
+    def test_new_ids_do_not_break_links_inside_or_outside_the_target(self):
         self.write("a.md", "# A\n\n## Example\n\n[self](#example)\n")
         self.write("b.md", "[x](a.md#example) and [y](a.md#a)\n")
-        _, result = self.apply()
-        self.assertIn("3 件、2 文書", self.link_warnings(result)[0])
+        code, result = self.apply()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["written_counts"], counts(1, 2))
+        self.assertEqual(self.link_warnings(result), [])
+
+    def test_reissue_redirect_warns_when_another_heading_takes_the_anchor(self):
+        body = "# Example <!-- dl-123456 -->\n\n[second](#example)\n"
+        self.write_duplicate_section(body)
+        self.write("b.md", "[second]: a.md?view=1#example\n")
+        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
+        warnings = self.link_warnings(result)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("2 件、2 文書", warnings[0])
+        self.assertIn("別の見出し", warnings[0])
+        self.assertTrue(self.read("a.md").endswith(body))
+
+    def test_legacy_reissue_counts_broken_links_inside_and_outside_the_target(self):
+        self_link = f"\n[self](#{self.LEGACY_ANCHOR})\n"
+        other_links = (
+            f"[x](a.md#{self.LEGACY_ANCHOR}) and [y](a.md#{self.LEGACY_ANCHOR})\n"
+        )
+        self.write_duplicate_section(self_link)
+        self.write("b.md", other_links)
+        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
+        rewritten = self.read("a.md")
+        self.assertRegex(rewritten, r"\n# Example <!-- dl-[0-9a-z]{6} -->\n")
+        self.assertTrue(rewritten.endswith(self_link))
+        self.assertEqual(self.read("b.md"), other_links)
+        warnings = self.link_warnings(result)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("3 件、2 文書", warnings[0])
+        self.assertIn("check-links", warnings[0])
 
     def test_the_other_documents_are_not_written(self):
         self.write("a.md", "# A\n\n## Example\n")
@@ -453,35 +483,54 @@ class BrokenLinkWarningTest(EntryTestBase):
         self.assertEqual(self.read("b.md"), other)
 
     def test_no_warning_when_nothing_links_to_a_changed_anchor(self):
-        self.write("a.md", "# A\n\n## Example\n")
-        self.write("b.md", "# B\n\n[x](a.md) [y](a.md#nothing) [z](c.md#example)\n")
-        _, result = self.apply()
+        self.write_duplicate_section()
+        self.write(
+            "b.md", f"[x](a.md) [y](a.md#nothing) [z](orig.md#{self.LEGACY_ANCHOR})\n"
+        )
+        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(self.link_warnings(result), [])
+
+    def test_reissuing_a_comment_id_leaves_its_anchor_unchanged(self):
+        self.write_duplicate_section(legacy=False)
+        self.write("b.md", "[x](a.md#example)\n")
+        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
         self.assertEqual(self.link_warnings(result), [])
 
     def test_no_warning_when_the_headings_already_had_section_ids(self):
         self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# A {ID_B}\n")
-        self.write("b.md", "[x](a.md#a)\n")
+        self.write("b.md", f"[x](a.md#a-{ID_B.lower()})\n")
         _, result = self.apply()
         self.assertEqual(self.link_warnings(result), [])
 
     def test_no_warning_for_a_document_whose_links_resolve_after_the_write(self):
-        self.write("a.md", "# A\n\n## Example\n")
-        self.write("b.md", "[x](a.md#example-dl-aaaaaa)\n")
-        _, result = self.apply()
+        self.write_duplicate_section()
+        self.write("b.md", "[x](a.md#example)\n")
+        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
         self.assertEqual(self.link_warnings(result), [])
 
     def test_a_source_that_cannot_be_read_is_reported_as_not_inspected(self):
-        self.write("a.md", "# A\n\n## Example\n")
+        self.write_duplicate_section()
         self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
-        _, result = self.apply()
+        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
         self.assertTrue(
             any("リンクを調べるために読めなかった" in w for w in result["warnings"])
         )
 
     def test_plan_does_not_scan_for_links(self):
-        self.write("a.md", "# A\n\n## Example\n")
-        self.write("b.md", "[x](a.md#example)\n")
-        _, result = self.run_main("plan", "--key", "k", "--paths", "a.md")
+        self.write_duplicate_section()
+        self.write("b.md", f"[x](a.md#{self.LEGACY_ANCHOR})\n")
+        with mock.patch.object(embed_dlid.link_anchor, "find_broken_links") as scan:
+            code, result = self.run_main(
+                "plan", "--key", "k", "--paths", "a.md", "orig.md"
+            )
+        self.assertEqual(code, 0, result)
+        self.assertTrue(result["needs_origin"])
+        scan.assert_not_called()
         self.assertEqual(self.link_warnings(result), [])
 
 
@@ -500,7 +549,7 @@ class IssuanceFormatTest(EntryTestBase):
         self.assertEqual(code, 0)
         self.assertRegex(
             self.read("a.md"),
-            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T dl-[0-9a-z]{6}\n\Z",
+            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T <!-- dl-[0-9a-z]{6} -->\n\Z",
         )
 
     def test_long_format_setting_issues_the_long_format(self):
@@ -510,7 +559,7 @@ class IssuanceFormatTest(EntryTestBase):
         self.assertEqual(code, 0)
         self.assertRegex(
             self.read("a.md"),
-            r"\A---\ndoc_link_id: DLID-[0-9a-z]{12}\n---\n\n# T DLID-[0-9a-z]{12}\n\Z",
+            r"\A---\ndoc_link_id: DLID-[0-9a-z]{12}\n---\n\n# T <!-- DLID-[0-9a-z]{12} -->\n\Z",
         )
 
     def test_existing_dlids_are_kept_when_formats_are_mixed(self):

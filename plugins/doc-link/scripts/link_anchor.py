@@ -1,12 +1,11 @@
 """リンクのフラグメントの到達先と、[セクション ID]の付与で変わる見出しのアンカーを調べる共通モジュール。
 
-`check-links`（付与の後に、解決しなくなったフラグメントを検出する）と `embed-dlid`（付与の直後に、解決しなくなった
+`check-links`（付与の後に、解決しなくなったフラグメントを検出する）と `embed-dlid`（付与の直後に、元の見出しに届かなくなった
 リンクの件数を警告する）が共有する。どちらも文書を書き換えない。リンクを直すのは[プロジェクト管理 AI]である。
 
-見出しの行の末尾に[セクション ID]を付けると、見出しから生成されるアンカー（DES-008 §2）が変わる。付与前のアンカーを
-指していたリンクは、解決しなくなる。付与の後の文書だけからは、付与前のアンカーを `Heading.anchor_before_id`
-（[セクション ID]を除いた見出しから作ったアンカー）として復元できる。付与の前後の文書を両方持つ `embed-dlid` は、
-復元ではなく、前後の見出しの対応から、変わったアンカーを正確に求める（`anchor_changes`）。
+旧形式の[セクション ID]をコメント形式として再発行すると、見出しから生成されるアンカーが変わりうる。
+`embed-dlid` は前後の文書の見出しから、変わったアンカーの対応を求める（`anchor_changes`）。
+`check-links` は、旧形式で付与する前のアンカーを `Heading.anchor_before_id` から調べられる。
 """
 
 import posixpath
@@ -48,10 +47,12 @@ class PlainLink:
     line: int
 
 
-def links_of(document: MarkdownDocument) -> list[PlainLink]:
+def links_of(
+    document: MarkdownDocument, *, include_formal: bool = False
+) -> list[PlainLink]:
     """スキームの無い宛先のリンクを返す。
 
-    リファレンスリンクの定義（title の最後の語が[DLID]のものは[正式な参照]なので含めない）と、定義に依存しない
+    リファレンスリンクの定義（[正式な参照]は `include_formal` を指定したときだけ）と、定義に依存しない
     インラインリンクである。インラインリンクは、定義の行を空行に置き換えた文書を読み直して得る
     （`markdown_reader.read_without_definitions`）。
     """
@@ -69,7 +70,7 @@ def links_of(document: MarkdownDocument) -> list[PlainLink]:
             d.start_line,
         )
         for d in document.references
-        if d.dlid is None
+        if include_formal or d.dlid is None
     ]
     for link in inline:
         path, fragment = split_destination(link.href)
@@ -111,8 +112,8 @@ def locate_fragment(
     return LOCATED_NONE, None
 
 
-def anchor_changes(old_text: str, new_text: str) -> frozenset[str]:
-    """[セクション ID]を新しく付けたことで変わった見出しの、付与前のアンカーを返す。
+def anchor_changes(old_text: str, new_text: str) -> dict[str, str]:
+    """[セクション ID]の付与・再発行によって変わった新旧アンカーの対応を返す。
 
     付与は見出しの行の末尾へ[DLID]を足すだけなので、前後で見出しの並びは変わらない。並びが食い違うとき（想定しない）は、
     何も変わっていないものとして扱う。
@@ -120,14 +121,12 @@ def anchor_changes(old_text: str, new_text: str) -> frozenset[str]:
     old = read_document(old_text).headings
     new = read_document(new_text).headings
     if len(old) != len(new):
-        return frozenset()
-    return frozenset(
-        before.anchor
+        return {}
+    return {
+        before.anchor: after.anchor
         for before, after in zip(old, new)
-        if before.section_id is None
-        and after.section_id is not None
-        and before.anchor != after.anchor
-    )
+        if before.anchor != after.anchor
+    }
 
 
 @dataclass(frozen=True)
@@ -147,9 +146,9 @@ class BrokenLinkScan:
 
 
 def find_broken_links(
-    root: Path, changed: dict[str, frozenset[str]], sources: Iterable[str]
+    root: Path, changed: dict[str, dict[str, str]], sources: Iterable[str]
 ) -> BrokenLinkScan:
-    """付与でアンカーが変わった文書へのリンクのうち、解決しなくなったものを探す（読むだけ）。
+    """付与でアンカーが変わった文書へのリンクのうち、元の見出しに届かなくなったものを探す（読むだけ）。
 
     `changed` は、文書のパス → `anchor_changes` の結果（空でないものだけ）。`sources` の文書を、現在の内容で読む。
     付与した文書自身の中のリンクも、参照元である。読めない文書は `unreadable` に残す。
@@ -166,7 +165,7 @@ def find_broken_links(
             unreadable.append(source)
             continue
         document = read_document(text)
-        for link in links_of(document):
+        for link in links_of(document, include_formal=True):
             if not link.fragment:
                 continue
             target = source if link.path == "" else resolve_link(source, link.path)
@@ -182,15 +181,16 @@ def find_broken_links(
             target_document = (
                 document if target == source else read_document(target_text)
             )
-            kind, index = locate_fragment(target_text, target_document, link.fragment)
-            if kind != LOCATED_BEFORE_ID or index is None:
+            kind, _ = locate_fragment(target_text, target_document, link.fragment)
+            # 旧アンカーは移動済み。今も同じ文字列の見出しがあれば別の節である。
+            if kind == LOCATED_EXPLICIT:
                 continue
             found.append(
                 BrokenLink(
                     source,
                     link.line + 1,
                     link.href,
-                    target_document.headings[index].anchor,
+                    old_anchors[link.fragment],
                 )
             )
     return BrokenLinkScan(tuple(found), tuple(sorted(set(unreadable))))

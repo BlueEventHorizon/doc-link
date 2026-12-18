@@ -1,6 +1,6 @@
 {
-  "applied_hash": "4f7c0a774e55d54c7648fcba934f235c4efabd4331567134217e23affa9e67d2",
-  "content_hash": "4f7c0a774e55d54c7648fcba934f235c4efabd4331567134217e23affa9e67d2",
+  "applied_hash": "8877747e0af75cbed0e0f712f453f9ae42dd8696f885efee6c1bfe35a0c66830",
+  "content_hash": "8877747e0af75cbed0e0f712f453f9ae42dd8696f885efee6c1bfe35a0c66830",
   "doc_link_id": "DLID-4beh25rg3ar8",
   "keywords": [
     "ADR-012",
@@ -62,40 +62,40 @@
   ],
   "sections": [
     {
-      "content_hash": "155636a9acd203790822b2478084de46e238dda55a7082cf5622ef4e6f47ca48",
-      "heading": "1.2 決定",
-      "position": 3,
-      "section_id": "DLID-nf82ws92qdbw"
+      "content_hash": "309751d119eac3123f5b2ecbf4130218779c73025b81f581ce023a2283c30969",
+      "heading": "1.1 コンテキスト",
+      "position": 2,
+      "section_id": "DLID-ah8qvf47q418"
     },
     {
-      "content_hash": "274a7fd62a01bdfa081d64426f38a68a164191fd3462468e19f147a63d8e60fd",
+      "content_hash": "6911e1c5434fd294f9e7504d27f3ef21cb27520891450a7fb2b7bcccff62289a",
       "heading": "1.3 検討した代替案",
       "position": 4,
       "section_id": "DLID-3dqr0wg95s9p"
     },
     {
-      "content_hash": "626e2677e211a9db5fa9c860eb73332f1aefa6ef5cb3c8f4ac997689b5f330a9",
-      "heading": "1.4 影響",
-      "position": 5,
-      "section_id": "DLID-pzrnh7rt1c9q"
+      "content_hash": "693b8e0494bfd381ae07e4e684f7a5763767257ec6dbbe0cf863c4bf4ee1f30f",
+      "heading": "1.2 決定",
+      "position": 3,
+      "section_id": "DLID-nf82ws92qdbw"
     },
     {
-      "content_hash": "656b04384bf6913e80b386b862d69f120eeeb65b5d0cc23746055431d7c5aea3",
-      "heading": "ADR-012 backend-switch の決定記録",
-      "position": 0,
-      "section_id": "DLID-w6mmkd08j60q"
-    },
-    {
-      "content_hash": "787fc86e85cd1112efacb2acf29e019ddf9cea0741bfdd5461fc5221ace3d441",
+      "content_hash": "7ce994a56223a8c7082077b987a7fca5cdf9925ee2b5c82d8951f6e88a9eb7f8",
       "heading": "1. 検索基盤の強制スイッチの設定を書く入口",
       "position": 1,
       "section_id": "DLID-gvc6jazztwhn"
     },
     {
-      "content_hash": "f12b02ce10ca3efd917f10457a67579cc5356fe89229f3b6a071af1d99a61771",
-      "heading": "1.1 コンテキスト",
-      "position": 2,
-      "section_id": "DLID-ah8qvf47q418"
+      "content_hash": "95cccbf54e11e58617c61e1b386bcd2366b1b5ee62285c9f26ccc3ebdca23797",
+      "heading": "ADR-012 backend-switch の決定記録",
+      "position": 0,
+      "section_id": "DLID-w6mmkd08j60q"
+    },
+    {
+      "content_hash": "caf70368ea9cff9e58a0fa8f05f10b9b125d3a76033a4d1c1cd9b5a0f0a1e4ca",
+      "heading": "1.4 影響",
+      "position": 5,
+      "section_id": "DLID-pzrnh7rt1c9q"
     }
   ],
   "summary": [

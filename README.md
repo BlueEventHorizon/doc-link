@@ -1,35 +1,22 @@
+English | [日本語](ja/README.ja.md)
+
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 # doc-link
 
-<img src="docs/images/logo.png" alt="doc-link のロゴ。青い髪の女性が、青い糸で 2 枚の文書を結んでいる。右に、鎖の記号と doc-link の文字" width="640">
+<img src="docs/images/logo.png" alt="The doc-link logo: a blue-haired woman connects two documents with blue thread." width="640">
 
-Claude Code 用プラグイン `doc-link` の配布リポジトリ。
+doc-link is a Claude Code plugin for finding relevant Markdown documents and tracking references between them. Give it a task and it searches by meaning, so a document can be relevant even if it uses different words. When searching with the built-in index (ToC), AI uses each document's purpose, summary, applicable tasks, and keywords to assess relevance.
 
-doc-link は、プロジェクトの Markdown 文書の中から、タスクに関連する文書を意味で探して返す。キーワードの一致ではなく、AI が各文書の目的・概要・適用作業・キーワードを読み、タスクとの関連を判断する（セマンティック検索）。
+doc-link tracks documents and sections by stable IDs (DLIDs), not by file paths. It can identify documents after a move or rename, detect broken links, duplicate IDs, and stale indexes, and tell your project agent which references may need review when a document changes. It is intended to replace [DocAdvisor](https://github.com/BlueEventHorizon/DocAdvisor).
 
-この検索を支えるために、文書をパスではなく恒久的な文書 ID（DLID）で管理する。文書の移動・改名に影響されずに索引（ToC）を保ち、文書間の参照関係を機械的に把握して、変更された文書を参照している文書をプロジェクト管理 AI へ通知する。[DocAdvisor](https://github.com/BlueEventHorizon/DocAdvisor) を置き換えることを目的とする。
+For the background and design rationale, see the [project overview (Japanese)](docs/overview.md).
 
-doc-link が作られた背景と、前提にしている考え方は [doc-link の概要](docs/overview.md) にある。
+![Find documents by meaning: check the index, assess relevance, and return matching sections.](docs/images/semantic-search.en.svg)
 
-## 特長
+## Installation
 
-- タスクの記述から、関連する文書を意味で探せる。キーワードが一致しなくても見つかる
-- 文書を移動・改名しても、DLID で同じ文書として追跡できる
-- 文書やセクションを変えたとき、それを参照している文書を機械的に特定できる
-- リンク切れ・ID の重複・索引の不整合を検出できる
-
-![タスクに関連する文書を探す流れ。ToC が最新かを検査し、AI が ToC を読んで意味で関連を判断し、関連理由と該当セクションを添えて返す](docs/images/semantic-search.svg)
-
-これらは、文書と見出しに付ける DLID を土台にしている。
-
-![DLID とは。文書の frontmatter に文書 ID、見出し行の末尾にセクション ID として付ける、恒久的な識別子](docs/images/what-is-dlid.svg)
-
-![文書を移動・改名したときの違い。パスで管理するとリンク切れになり、DLID で管理すると同じ文書として追跡できる](docs/images/move-rename.svg)
-
-![文書を変更したときの流れ。参照している文書を機械的に特定し、プロジェクト管理 AI へ通知し、修正が必要かを判断する](docs/images/change-impact.svg)
-
-## インストール
-
-Claude Code のセッションで、このリポジトリを marketplace として登録してから、プラグインを入れる。
+In a Claude Code session, add this repository as a marketplace and install the plugin:
 
 ```text
 /plugin marketplace add BlueEventHorizon/doc-link
@@ -37,107 +24,103 @@ Claude Code のセッションで、このリポジトリを marketplace とし�
 /reload-plugins
 ```
 
-Claude Code v2.1.275 以降では、次の 1 行でもよい（新しい marketplace の追加は確認を経てから行われる）。
+In Claude Code v2.1.275 or later, you can also use the following command. Claude Code asks for confirmation before adding a new marketplace.
 
 ```text
 /plugin install doc-link --marketplace BlueEventHorizon/doc-link
 ```
 
-### インストールの範囲
+### Installation scope
 
-| 範囲    | 有効になる場所                 | 保存先                        | git で共有されるか |
-| ------- | ------------------------------ | ----------------------------- | ------------------ |
-| user    | 自分の、すべてのプロジェクト   | `~/.claude/settings.json`     | されない           |
-| project | このリポジトリの共同作業者全員 | `.claude/settings.json`       | 有効化の設定だけ   |
-| local   | 自分の、このリポジトリだけ     | `.claude/settings.local.json` | されない           |
+| Scope     | Where it is enabled       | Settings file                 | Shared through Git?      |
+| --------- | ------------------------- | ----------------------------- | ------------------------ |
+| `user`    | All your projects         | `~/.claude/settings.json`     | No                       |
+| `project` | Collaborators on the repo | `.claude/settings.json`       | Only the enabled setting |
+| `local`   | Your copy of the repo     | `.claude/settings.local.json` | No                       |
 
-- セッションで `/plugin install` を実行すると、`/plugin` の画面でプラグインの詳細が開き、範囲（User / Project / Local）を選べる
-- シェルの `claude plugin install` は、`--scope` を付けなければ user の範囲に入れる（すべてのプロジェクトで使える）
+In a session, `/plugin install` opens the plugin details, where you can choose the scope. The shell command defaults to `user` unless you pass `--scope`:
 
 ```bash
 claude plugin install doc-link@doc-link --scope project   # user | project | local
 ```
 
-- project の範囲は、git で追跡する `.claude/settings.json` に有効化の設定を書く。共有されるのは有効化の設定だけなので、共同作業者はそれぞれ一度 `claude plugin install doc-link@doc-link --scope project` を実行する
+Project scope shares the enabled setting, not the plugin itself. Each collaborator runs the installation command once.
 
-### Codex CLI など、marketplace を使わない導入
+For Codex CLI or a copy-based installation that does not use a marketplace, use `/meta:generate-plugin-installer` to generate the installer.
 
-Codex CLI 向けや、marketplace を使わずにプロジェクトへ複製して導入する仕組みは、`/meta:generate-plugin-installer` で生成する。
+### Requirements
 
-## 動作に必要なもの
+- [uv](https://docs.astral.sh/uv/). The skills run scripts with `uv run`; uv supplies Python 3.15 or later and the `markdown-it-py` dependency.
+- Optional: doc-db (`doc-db-mcp-server`). When doc-link uses this search backend, it skips AI-generated document metadata. The OpenAI inference option in doc-db requires an API key.
 
-- [uv](https://docs.astral.sh/uv/)。SKILL が呼ぶ script は `uv run` で実行され、Python（3.15 以上）と依存（markdown-it-py）は uv が用意する
+## Usage
 
-- 任意: doc-db（doc-db-mcp-server）と OpenAI の鍵。あると、文書の検索を doc-db で行い、AI による文書情報の生成を省く（下の「検索基盤」）
-
-## 使い方
-
-SKILL は `/doc-link:<名前>` で呼ぶ。対象の文書は、ToC を分ける単位の名前（`--key`）と、対象の指定（`--dirs` か `--paths`）で渡す。
+Run skills as `/doc-link:<name>`. Use `--key` to name an index and `--dirs` or `--paths` to select the documents it covers:
 
 ```text
 /doc-link:index-docs --key specs --dirs docs/specs/
 ```
 
-ToC を作ったときの `--key` と対象の指定は、その ToC を使う SKILL（`query-docs`、`check-toc`、`check-impact` など）にも同じものを渡す。`--key` を省くと、別の ToC（予約キー `all`）を指す。
+Use the same key and target selection when running skills against that index, such as `query-docs`, `check-toc`, or `check-impact`. Omitting `--key` uses a different index with the reserved key `all`.
 
-### 文書を管理する
+### Document management
 
-| SKILL          | 役割                                                                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `check-dlid`   | 文書 ID・セクション ID が無い箇所と、重複を検査する（文書を書き換えない）                                                            |
-| `embed-dlid`   | 文書の frontmatter と見出し行の末尾へ DLID を付与する                                                                                |
-| `index-docs`   | ToC を構築・再構築する                                                                                                               |
-| `check-toc`    | ToC が現物の文書に対して最新かを検査する（文書を書き換えない）                                                                       |
-| `query-docs`   | タスクに関連する文書を、意味で探す。検索の前に、ToC が最新かを検査する                                                               |
-| `resolve-dlid` | DLID から、文書の現在のパスと内容ハッシュを得る（何も書き込まない）                                                                  |
-| `issue-dlid`   | 新しい DLID を、文書にも管理状態にも書き込まずに発行して返す。文書を書くときに、見出しへ DLID を付けるのに使う（書くのは呼び出し元） |
+| Skill          | What it does                                                                   |
+| -------------- | ------------------------------------------------------------------------------ |
+| `check-dlid`   | Finds missing or duplicate document and section IDs without editing documents. |
+| `embed-dlid`   | Adds DLIDs to Markdown frontmatter and headings.                               |
+| `index-docs`   | Builds or rebuilds an index.                                                   |
+| `check-toc`    | Checks whether the index matches the current documents without editing them.   |
+| `query-docs`   | Checks index freshness, then finds documents relevant to a task.               |
+| `resolve-dlid` | Resolves a DLID to the current path and content hash without writing anything. |
+| `issue-dlid`   | Issues new DLIDs without writing to documents or managed state.                |
 
-### 参照を管理する
+### Reference management
 
-| SKILL            | 役割                                                                                                                                         |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check-links`    | title に DLID を持つ参照を検査し、移動した文書には移動先を、DLID の無いリンクには title に書く値を示す（文書を書き換えない）                 |
-| `check-impact`   | 変更された文書を参照している文書を返す。参照元の title に記録した内容ハッシュと、現在のハッシュを比べる                                      |
-| `find-referrers` | 渡した DLID を参照している箇所（パス・行・その行を含む節の DLID）を、DLID ごとに返す。全件は作業ファイル（JSON）に書く（文書を書き換えない） |
+| Skill            | What it does                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `check-links`    | Checks references and reports suggested paths or missing title values without editing them. |
+| `check-impact`   | Compares the content hash recorded in each reference title with the current target hash.    |
+| `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a JSON work file.        |
 
-`find-referrers` が数えるのは、リファレンスリンクの定義の title の DLID が、渡した DLID であるリンクの位置である（ラベルは問わない。`[表示][ラベル]`・`[ラベル][]`・`[ラベル]` のどれも数える）。定義の行、見出し行の末尾の DLID、frontmatter、インラインリンク、コードの中、リンクでない DLID の記載は数えない。照合は完全一致で、参照をたどらない。ToC と管理状態は読まず、対象の文書の現物だけを読む。要件の節と設計の節の対応を組み立て、参照されていない節を調べるのに使う（漏れの判定は呼び出し元が行う）。
+`find-referrers` counts full, collapsed, and shortcut reference links whose definition title contains the exact target DLID. The label does not matter. It does not count definition lines, headings, frontmatter, inline links, undefined labels, code, or a bare DLID. It reads the documents themselves, not the index or managed state. You can use it to check whether a spec section is referenced; the caller decides whether a missing reference is a problem.
 
-### 設定する
+### Configuration and DLID formats
 
-| SKILL            | 役割                                                                                                                                                     |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `config-backend` | 検索基盤の強制スイッチと、新規に発行する DLID の形式の設定を、設定ファイルの書式を知らずに表示する・書く。書くのは設定ファイルだけで、文書は書き換えない |
+`config-backend` reads or changes the search backend and the format for newly issued DLIDs.
 
-### DLID の形式
+DLIDs identify documents in frontmatter (`doc_link_id`) and sections in HTML comments at the ends of heading lines, for example `## Design <!-- dl-7k3m2x -->`. Legacy IDs written as plain text at the end of headings still work and are not automatically converted. Before writing comment-form IDs in a shared project, update all copies of doc-link that read its documents. If you want to convert existing IDs, use the [one-time migration tool](tools/migrations/README.md).
 
-- 新規に発行する DLID は、既定で短い形式（`dl-` ＋ 小文字 6 文字。例: `dl-7k3m2x`）である。長い形式（`DLID-` ＋ 小文字 12 文字）に変えるには、`config-backend` に `--dlid-format long` を渡す。設定は、`.doc-link/config.json` の `dlid_format`（`"short"` か `"long"`。既定は `"short"`）に書かれる
-- 2 つの形式は、同じ文書の中でも混在できる。付与済みの DLID は、形式にかかわらず書き換えない
-- 新しい DLID は、プロジェクトルート配下のすべての Markdown に書かれた DLID と照合し、一致したら引き直す
-- 文書を書く時点で DLID を付けたいときは、`issue-dlid` で値を受け取り、frontmatter の `doc_link_id` か見出し行の末尾に書く。1 つの値は 1 か所にだけ書く。書いた DLID は、`embed-dlid` が付けたものと同じに扱われる。発行した値は記録しないので、書くまでの間に別のブランチなどで同じ値が出たときは、`check-dlid` と `embed-dlid` が重複として検出する
-- 古い版の doc-link は、短い形式を DLID として認識せず、`dlid_format` を含む設定ファイルを受理しない。短い形式を発行する前に、そのプロジェクトを使うすべての利用者が doc-link を更新しておく
+The default ID format is `dl-` followed by six lowercase letters or digits. Use `config-backend --dlid-format long` to issue the `DLID-` format with 12 lowercase letters or digits. The setting is stored as `dlid_format` in `.doc-link/config.json`. Short and long IDs can coexist, and changing the setting does not rewrite issued IDs.
 
-### 基本の流れ
+![A DLID is a stable identifier in document frontmatter or at the end of a heading.](docs/images/what-is-dlid.en.svg)
 
-1. `index-docs` で、ToC を作る・更新する。その前に、`check-dlid` で DLID の無い文書を検出して `embed-dlid` で付与し（確認は要らない）、`check-links` でリンクを検査する。リンクの書き直しは、利用者に一覧を示して確認し、承認された分だけ行う（確認できない文脈では、書き直さず、一覧を報告する）
-2. `query-docs` で、作業に必要な文書を探す。ToC が古いときは、再構築するかを利用者に確認する
-3. 文書を変えたあとは、1 を行ってから、`check-impact` で、影響を受ける参照元を確かめる。参照元ごとに、変更箇所と参照元の記述を読み、確かめた参照の title の記録だけを書き換える（ToC が古いと、`check-impact` は影響の一覧を返さず、`check-toc` と同じ検査結果を返す）
+![Path-based links can break when a file moves, while a DLID still identifies the same document.](docs/images/move-rename.en.svg)
 
-### 検索基盤（doc-db と ToC）
+New IDs are checked against all Markdown within the project root and retried on collision. `issue-dlid` does not reserve the ID after returning it, so run `check-dlid` to detect duplicates that might arise from concurrent edits across branches. Update all users of the project before issuing short DLIDs: older versions do not recognize the short format or accept the `dlid_format` setting.
 
-ToC の構築と文書の検索の裏側（検索基盤）は、doc-db と ToC で切り替わる。
+### Typical workflow
 
-- 既定は、doc-db が動作するなら doc-db である。doc-db を使うとき、AI による文書情報の生成は行わず、文書の一覧を doc-db へ同期して検索する。検索結果は上位の結果に限られ、関連の強弱はすべて `maybe` になる。doc-db に接続できないときは、起動してよいかを利用者に聞き、許可されたときだけ doc-link が起動して接続する（停止・常駐の設定はしない）。起動に失敗したときは、起動できなかったことと起動の command を示し、「起動してやり直す」か「今回は ToC で続ける」かを選んでもらう
-- doc-db が未導入のときは、何も聞かず、何も知らせずに ToC を使う（ToC が無ければ、その場で作る）。起動の許可で「今回は ToC で続ける」を選んだときは、その実行だけ ToC で続け、AI が知らせる。次の実行は、再び doc-db を先に試す
-- doc-db で検索するときは、常にリランクを要求する。リランクに失敗して並べ替え前の結果が返った場合は、検索失敗を報告し、その結果を返さない
-- doc-db が導入済みで、同期・検索が失敗したとき（OpenAI の呼び出しの失敗、応答が得られない）は、自動で ToC へ切り替えない。応答が得られない失敗は、1 回だけ再試行する。それでも失敗したときは、止まって失敗を報告し、「今回は ToC で続ける」か「原因を直して、もう一度 doc-db で試す」かを選んでもらう。待ち時間（600 秒）を待っても応答が無いときは、doc-db の不具合の可能性が高いことを知らせる
-- ToC を使い続けるには、`config-backend` で `toc` を設定する（`config-backend` に `--backend toc` を渡す）。設定は、プロジェクトルートの `.doc-link/config.json` に `{"backend": "toc"}` として書かれる。値は `"auto"`（既定）か `"toc"` である。引数なしの `config-backend` は、現行設定を表示するだけで、何も書かない。ファイルが無ければ `"auto"` で、不正な値は、構築・検索を行わず、原因を返す。呼び出しごとの指定はない
-- doc-link の処理（構築・検索）は、設定を書かない。設定を書くのは、`config-backend` を呼んだときだけである。設定ファイルは git で追跡でき、そのプロジェクトを使うすべての利用者に作用する
-- **doc-db は、サンドボックスの外で起動し、常駐させておく。** サンドボックスの下の Claude Code から使うと、doc-db の OpenAI への通信が失敗し（通信の代理による TLS の書き換えなど）、失敗が報告される（ToC で続けるかを選ぶ）。doc-link は、サンドボックスを調べず、サンドボックスの設定を変えない
+1. Run `check-dlid` and use `embed-dlid` to assign missing IDs. Run `check-links` to inspect references and review suggested fixes before applying them. Then build or update the index with `index-docs`.
+2. Run `query-docs` to find documents relevant to the task. When searching with ToC, the skill checks whether the index is stale and can ask whether to rebuild it.
+3. After editing a document, update the index and run `check-impact`. Review each affected reference against the changed content before refreshing its recorded hash. If the index is stale, `check-impact` reports the stale index instead of returning impact candidates.
 
-### 書き込む範囲
+![After an edit, doc-link identifies affected references so your project agent can decide what to update.](docs/images/change-impact.en.svg)
 
-doc-link が利用者の文書へ書き込むのは DLID だけである（frontmatter の `doc_link_id` と、見出し行の末尾）。利用者の文書へ書き込む SKILL は `embed-dlid` だけである（`index-docs` は、ToC と管理状態を doc-link の保存先へ書く。`config-backend` は、設定ファイル `.doc-link/config.json` だけを書く。`issue-dlid` は何も書かず、返した DLID は呼び出し元が書く。検査の SKILL と `find-referrers` は、結果の明細を作業ファイル `.temp/doc-link/` だけに書く）。リンクや title は、利用者かプロジェクト管理 AI が書く。
+### Search backends: doc-db and ToC
 
-## ライセンス
+- In `auto` mode, doc-link uses doc-db when available. It syncs the document list to doc-db instead of generating document metadata with AI. Searches return only the top results, all labeled `maybe`. If doc-db is installed but not reachable, doc-link asks before starting it. It does not stop doc-db or set it up as a service. If startup fails, it reports the command and lets you retry or use ToC for that run.
+- If doc-db is not installed, doc-link uses ToC without asking. Choosing ToC instead of starting doc-db applies only to that run; the next run tries doc-db again.
+- With doc-db, doc-link always requests reranking. If reranking fails and doc-db returns the original order, doc-link reports a search failure and does not return those results.
+- If an installed doc-db fails to sync or search, doc-link does not silently switch to ToC. It retries once if there was no response. If the operation still fails, you can fix the cause and retry or choose ToC for that run. If there is no response after the 600-second operation timeout, doc-link reports that doc-db itself may have a problem.
+- To keep using ToC, run `/doc-link:config-backend --backend toc`. This writes `{"backend": "toc"}` to `.doc-link/config.json`. The supported values are `auto` (the default) and `toc`. Run `config-backend` without arguments to see the current setting. An invalid configuration stops indexing and search with an error. There is no per-call backend setting.
+- Search and indexing do not write configuration. A Git-tracked `.doc-link/config.json` can affect everyone using the project.
+- **Run doc-db outside the sandbox.** A sandboxed Claude Code session can interfere with doc-db's OpenAI connection, for example through a TLS proxy. doc-link does not inspect or change sandbox settings.
+
+### What doc-link writes
+
+`embed-dlid` is the only skill that edits your Markdown, and it writes only DLIDs. It does not rewrite links or link titles. `index-docs` writes the index and managed state, `config-backend` writes only the configuration file, and inspection skills and `find-referrers` write detail files under `.temp/doc-link/`. `issue-dlid` writes nothing. You or your project agent decide how to edit links and titles.
+
+## License
 
 [MIT](LICENSE)

@@ -2,11 +2,11 @@
 doc_link_id: DLID-nnbgpzkkm5vq
 ---
 
-# DES-006 文書検索設計 DLID-wwna81gbj3jz
+# DES-006 文書検索設計 <!-- DLID-wwna81gbj3jz -->
 
 <a id="sec-1"></a>
 
-## 1. 検索前の判定 DLID-ksmh21dbz9zv
+## 1. 検索前の判定 <!-- DLID-ksmh21dbz9zv -->
 
 検索要求はキー（省略時は予約キー `all`）とタスク・検索条件を持つ。タスクが空（前後の空白を除くと何も残らない）ときは、基盤判定（[DES-011 §2][des-011-sec-2]）と検索前検査をせずに、タスクが空であることを返して検索を停止する。タスクの無い検索には、関連を判断する基準が無い。そのような検索のために、[doc-db]の起動を利用者に求めない。タスクの値は書き換えずに使う。指定キーの[確定 ToC]がなければ、検索せず初回構築が必要と返す。[確定 ToC]があれば、その版に保存した再解釈可能な対象指定で現在の一覧を走査し、ID、パス、比較値を版と照合する。新しい完全な対象指定が同時に与えられた場合はそれを優先する。その指定が版に保存した指定と違うときは、文書に差が無くても、再構築が必要と判定する（要件 [D-053][req-003-sec-7-5]）。対象指定の展開・現物の読取りが失敗した場合は「更新不要」と判定しない。
 
@@ -18,7 +18,7 @@ doc_link_id: DLID-nnbgpzkkm5vq
 
 <a id="sec-2"></a>
 
-## 2. 検索結果の契約 DLID-p07g3hc4e4xd
+## 2. 検索結果の契約 <!-- DLID-p07g3hc4e4xd -->
 
 各候補は[文書 ID]、[確定 ToC]に記録されたパス、関連の強弱、関連理由、必要ならセクション、使用した[ToC 識別キー]・[ToC]版・鮮度判定を持つ。以下は[検索基盤]が[ToC]のときの検索である。[検索基盤]が[doc-db]のときは、同じ項目を[DES-011 §7.4][des-011-sec-7-4]のとおり満たす（関連の強弱は `maybe` の固定、上位の結果に限られる）。「既存版のまま」を選んだ場合は、その版が現在の[Index 対象リスト]を反映していない可能性を結果全体にも付ける。文書が現物で移動・削除されていても、古い索引のパスを現在の実体パスとして断定しない。
 
@@ -68,7 +68,7 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 <a id="sec-3"></a>
 
-## 3. [DLID]の解決 DLID-m0xegzfyhc3k
+## 3. [DLID]の解決 <!-- DLID-m0xegzfyhc3k -->
 
 `resolve-dlid` は[DLID]の並びを受け取り、[DLID]ごとに解決結果を返す（要件 [FR-018][req-002-fr-018]）。[ToC 識別キー]は受け取らない。解決は確定済みの管理状態の記録と、記録されたパスの現物だけで行う。
 
@@ -83,17 +83,17 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 [ToC]、管理状態、[Index 対象文書]には書き込まない。
 
-[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子-dlid-m8vs7s3gahbx "a4f1b8134595 DLID-m8vs7s3gahbx"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定-dlid-1m0mz21ac6eg "ebabb059a9e4 DLID-1m0mz21ac6eg"
-[des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査-dlid-h87td10ebpf7 "8930eb6263ee DLID-h87td10ebpf7"
-[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約-dlid-tg62wwpqbmsy "6d3fc3fcf257 DLID-tg62wwpqbmsy"
-[des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み-dlid-cf1n0ndmf0fe "7779d9f40e0f DLID-cf1n0ndmf0fe"
-[des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
-[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決-dlid-8vajyevfatkv "cf5307ccef85 DLID-8vajyevfatkv"
-[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3 "b6c21c9348ef DLID-5ht9ebyeq2m3"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb "f55cd670bc00 DLID-7hjmngynv8sb"
-[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索-dlid-481cwc8365a3 "29ee4390fc79 DLID-481cwc8365a3"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x "2351b357da12 DLID-zacf5tmy6x4x"
-[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz "96d41fc90490 DLID-99p6p9nf7npz"
-[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ-dlid-ef9szvy6w2cj "4b38b784fc3e DLID-ef9szvy6w2cj"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn "3c284012cbae DLID-jhkngqtfdnhn"
+[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子 "168f421e1173 DLID-m8vs7s3gahbx"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定 "4392e30767b1 DLID-1m0mz21ac6eg"
+[des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査 "3809d930b1a6 DLID-h87td10ebpf7"
+[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約 "b4bd31cdfb95 DLID-tg62wwpqbmsy"
+[des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み "97476747c7dc DLID-cf1n0ndmf0fe"
+[des-005]: DES-005_indexing.md "18211dc550a5 DLID-dgphqw70rkpz"
+[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決 "aadbd1e40c24 DLID-8vajyevfatkv"
+[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築 "97b759381961 DLID-7hjmngynv8sb"
+[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索 "093a0400bb4e DLID-481cwc8365a3"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
+[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク "93f4905fc846 DLID-99p6p9nf7npz"
+[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ "24168a37341c DLID-ef9szvy6w2cj"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"

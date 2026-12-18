@@ -1,7 +1,7 @@
 """付与計画を、利用者の文書へ[DLID]だけとして書き込み、書き込み後に差分を検証する共通モジュール。
 
-DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用者の文書へ書き込む唯一の処理なので、
-「[DLID]以外を書き込まない」ことを最優先にする。入口 script ではないので、PEP 723 とロックは持たない
+DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 と、見出しのコメント形式を実装する。
+入口 script ではないので、PEP 723 とロックは持たない
 （使う script が宣言する）。
 
 使う部品: 付与計画は `embed_plan`（`EmbedPlan`・`IssueItem`・`FrontmatterPosition`・`HeadingPosition`）、
@@ -26,15 +26,15 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
 
 ## 書き込む位置（DES-008 §1、D-031）
 
-書き込むのは、計画の項目（`IssueItem`）が指す次の 2 種類だけである。HTML・リンク・リンクの title・見出しのテキスト・
+書き込むのは、計画の項目（`IssueItem`）が指す次の 2 種類だけである。HTML アンカー・リンク・リンクの title・見出しのテキスト・
 本文は書き込まず、書き換えない。コードブロック・HTML ブロック内は、計画が `markdown_reader` の解析した見出しだけを
 指すので、書き込まれない。
 
 - frontmatter の `doc_link_id`: キーがあればその行の値だけを[DLID]に置き換え、無ければ閉じる行の直前へ
   `doc_link_id: <DLID>` の行を足す。frontmatter が無い文書は、先頭に `doc_link_id` だけの frontmatter を新設する
-- 見出しの行の末尾: 見出しのテキストの末尾に、空白 1 つで区切って[DLID]を置く。ATX 見出しに閉じの `#` の列が
+- 見出しの行の末尾: 見出しのテキストの末尾に、空白 1 つで区切って[DLID]だけの HTML コメントを置く。ATX 見出しに閉じの `#` の列が
   あればその前に置く。setext 見出しはテキストの最後の行の末尾に置く。再発行（`replaces` が値を持つ）では、見出しの
-  末尾の語を置き換える
+  末尾の ID 表記全体を置き換える
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -46,7 +46,7 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
 - 既存の `doc_link_id` の行は、値の部分だけを[DLID]に置き換える。キーの書き方（引用符で囲んだキーを含む）、
   `:` の前後の空白、行末のコメントは変えない（[DLID]以外を書き換えないため）。値の範囲は
   `markdown_reader.key_value_span` が決める。値が無い行では、値を置く位置に[DLID]を足す
-- 行末の空白: ATX 見出しは、見出しのテキストの直後に ` <DLID>` を挿入し、後続の空白・閉じの `#` はそのまま残す。
+- 行末の空白: ATX 見出しは、見出しのテキストの直後に区切りと ID のコメントを挿入し、後続の空白・閉じの `#` はそのまま残す。
   setext 見出しは、最後のテキスト行の末尾の空白を除いた位置の直後に挿入し、末尾の空白は残す
 - 閉じる行の無い frontmatter の文書には書き込まず、失敗として報告する。計画（`FrontmatterPosition`）は、
   frontmatter が無い場合と閉じる行が無い場合を区別できないので、原文の先頭の空行を除いた最初の行が `---` かで
@@ -63,7 +63,7 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 を実装する。利用�
   `state_store.TEMP_ROOT` の下の `embed-dlid` に置き、失敗しても残さない。管理状態の保存層（共用部品）は、
   この都合では書き換えない
 - 検証（`verify_written`）は、書き込み前後の文書を、行単位と再解析の両方で比べる。許す差分は、計画の項目が指す
-  [DLID]の追加・置換だけで、それ以外の行・見出し・frontmatter のキー・リンク・リファレンスリンクの定義
+  [DLID]とその表記に必要なコメント記号・区切りの追加・置換だけで、それ以外の行・見出し・frontmatter のキー・リンク・リファレンスリンクの定義
   （行番号を除く）に違いがあれば不合格とする
 """
 
@@ -82,6 +82,7 @@ from markdown_reader import (
     DOC_LINK_ID_KEY,
     FRONTMATTER_DELIMITER,
     MarkdownDocument,
+    heading_id_comment,
     has_unclosed_frontmatter,
     key_value_span,
     parse_markdown,
@@ -386,7 +387,9 @@ def _render(text: str, document: MarkdownDocument, items: list[IssueItem]) -> st
                 location,
                 "見出しの[セクション ID]が計画と違う（計画の作成後に文書が変わった）",
             )
-        line_index, new_line = _edit_heading(lines, heading, markups[index], item)
+        line_index, new_line = edit_heading_line(
+            lines, heading, markups[index], item.dlid
+        )
         lines[line_index] = new_line
 
     for item in items:
@@ -398,10 +401,12 @@ def _render(text: str, document: MarkdownDocument, items: list[IssueItem]) -> st
     return "".join(lines)
 
 
-def _edit_heading(
-    lines: list[str], heading, markup: str, item: IssueItem
+def edit_heading_line(
+    lines: list[str], heading, markup: str, dlid: str
 ) -> tuple[int, str]:
+    """解析済みの見出しの ID を置換または追加した 1 行を返す。"""
     location = f"見出し（{heading.start_line + 1} 行目）"
+    comment = heading_id_comment(dlid)
     if markup.startswith("#"):
         index = heading.start_line
         body, newline = _split_newline(lines[index])
@@ -411,7 +416,7 @@ def _edit_heading(
         position = opening + len(markup)
         content = heading.text
         if content == "":
-            new_body = body[:position] + " " + item.dlid + body[position:]
+            new_body = body[:position] + " " + comment + body[position:]
             return index, new_body + newline
         while position < len(body) and body[position] in " \t":
             position += 1
@@ -425,12 +430,12 @@ def _edit_heading(
         body, newline = _split_newline(lines[index])
         end = len(body.rstrip(" \t"))
         content = body[:end]
-    if item.replaces is not None:
-        if not content.endswith(item.replaces):
+    if heading.id_markup:
+        if not content.endswith(heading.id_markup):
             raise _Refused(location, "見出しの末尾の語が置き換える[DLID]と違う")
-        new_body = body[: end - len(item.replaces)] + item.dlid + body[end:]
+        new_body = body[: end - len(heading.id_markup)] + comment + body[end:]
     else:
-        new_body = body[:end] + " " + item.dlid + body[end:]
+        new_body = body[:end] + " " + comment + body[end:]
     return index, new_body + newline
 
 
@@ -592,7 +597,7 @@ def _verify_lines(
             return index + inserted
         return index
 
-    heading_last_lines: dict[int, IssueItem] = {}
+    heading_last_lines: dict[int, str] = {}
     markups = _heading_markups(before_text, before)
     headings = _heading_index(before)
     for item in items:
@@ -605,12 +610,14 @@ def _verify_lines(
             )
             continue
         heading = before.headings[index]
-        last = (
-            heading.start_line
-            if markups[index].startswith("#")
-            else heading.end_line - 2
-        )
-        heading_last_lines[last] = item
+        try:
+            last, expected_line = edit_heading_line(
+                old, heading, markups[index], item.dlid
+            )
+        except _Refused as exc:
+            problems.append(f"{exc.location}: {exc.cause}")
+            continue
+        heading_last_lines[last] = expected_line
 
     if doc_item is not None and inserted:
         problems.extend(_verify_inserted_lines(old, new, doc_item, insert_at, inserted))
@@ -620,11 +627,10 @@ def _verify_lines(
         if index == replaced_key_line:
             problems.extend(_verify_key_line(old_line, new_line, doc_item))
         elif index in heading_last_lines:
-            problems.extend(
-                _verify_heading_line(
-                    old_line, new_line, heading_last_lines[index], index
+            if new_line != heading_last_lines[index]:
+                problems.append(
+                    f"見出しの行の差分が[DLID]の追加・置換だけでない（{index + 1} 行目）"
                 )
-            )
         elif new_line != old_line:
             problems.append(f"計画にない行が変わった（{index + 1} 行目）")
     return problems
@@ -684,31 +690,6 @@ def _verify_key_line(old_line: str, new_line: str, item: IssueItem | None) -> li
     return []
 
 
-def _strip_dlid(body: str, dlid: str) -> str | None:
-    """行から[DLID]（と、直前の空白 1 つ）を 1 回だけ除く。ちょうど 1 回現れなければ `None`。"""
-    if body.count(dlid) != 1:
-        return None
-    spaced = " " + dlid
-    return body.replace(spaced, "", 1) if spaced in body else body.replace(dlid, "", 1)
-
-
-def _verify_heading_line(
-    old_line: str, new_line: str, item: IssueItem, index: int
-) -> list[str]:
-    old_body, old_newline = _split_newline(old_line)
-    new_body, new_newline = _split_newline(new_line)
-    if old_newline != new_newline:
-        return [f"見出しの行の改行コードが変わった（{index + 1} 行目）"]
-    if item.replaces is not None:
-        stripped_old = _strip_dlid(old_body, item.replaces)
-    else:
-        stripped_old = old_body
-    stripped_new = _strip_dlid(new_body, item.dlid)
-    if stripped_old is None or stripped_new is None or stripped_old != stripped_new:
-        return [f"見出しの行の差分が[DLID]の追加・置換だけでない（{index + 1} 行目）"]
-    return []
-
-
 def _verify_structure(
     before: MarkdownDocument, after: MarkdownDocument, items: list[IssueItem]
 ) -> list[str]:
@@ -747,13 +728,18 @@ def _verify_structure(
                     f"計画にない見出しが変わった（{old.start_line + 1} 行目）"
                 )
             continue
-        if item.replaces is not None:
-            expected_text = old.text[: -len(item.replaces)] + item.dlid
+        comment = heading_id_comment(item.dlid)
+        if old.id_markup:
+            expected_text = old.text[: -len(old.id_markup)] + comment
         elif old.text:
-            expected_text = old.text + " " + item.dlid
+            expected_text = old.text + " " + comment
         else:
-            expected_text = item.dlid
-        if new.text != expected_text or new.section_id != item.dlid:
+            expected_text = comment
+        if (
+            new.text != expected_text
+            or new.section_id != item.dlid
+            or new.id_markup != comment
+        ):
             problems.append(
                 f"見出し（{old.start_line + 1} 行目）の末尾の語が計画の[DLID]として読めない"
             )

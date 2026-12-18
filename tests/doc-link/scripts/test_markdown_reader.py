@@ -276,6 +276,38 @@ class HeadingTest(unittest.TestCase):
         headings = self.headings(f"# {ID_A} tail\n\n# only {ID_B.upper()}\n")
         self.assertEqual([h.section_id for h in headings], [None, None])
 
+    def test_comment_ids_preserve_visible_heading_and_anchor(self):
+        headings = self.headings(
+            f"# Title\n\n## Title <!-- {SHORT_A} --> ##\n\n"
+            f"Three\nFour <!-- {ID_A} -->\n====\n\n# Title {ID_B}\n"
+        )
+        self.assertEqual([h.section_id for h in headings], [None, SHORT_A, ID_A, ID_B])
+        self.assertEqual(
+            [h.text_without_id for h in headings],
+            [
+                "Title",
+                "Title",
+                "Three\nFour",
+                "Title",
+            ],
+        )
+        self.assertEqual(
+            [h.anchor for h in headings],
+            ["title", "title-1", "threefour", f"title-{ID_B.lower()}"],
+        )
+
+    def test_only_a_trailing_dlid_comment_on_the_heading_counts(self):
+        for text in (
+            f"# Title\n\n<!-- {SHORT_A} -->\n",
+            f"# Title `<!-- {SHORT_A} -->`\n",
+            f"# Title \\<!-- {SHORT_A} -->\n",
+            f"# Title<!-- {SHORT_A} -->\n",
+            f"# Title <!-- {SHORT_A} --> tail\n",
+            f"# Title <!-- note: {SHORT_A} -->\n",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(self.headings(text)[0].section_id)
+
     def test_section_ranges(self):
         text = "# A\nbody\n## B\nb\n### C\nc\n## D\nd\n# E\ne\n"
         headings = self.headings(text)

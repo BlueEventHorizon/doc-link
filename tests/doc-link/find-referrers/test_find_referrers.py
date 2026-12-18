@@ -96,7 +96,7 @@ class FindTestBase(unittest.TestCase):
         return {
             str(p.relative_to(self.root)): p.read_bytes()
             for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.parts
+            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
         }
 
 
@@ -248,7 +248,7 @@ class WritesNothingTest(FindTestBase):
         written = [
             str(p.relative_to(self.root))
             for p in self.root.rglob("*")
-            if p.is_file() and ".temp" in p.parts
+            if p.is_file() and ".temp" in p.relative_to(self.root).parts
         ]
         self.assertEqual(
             written,

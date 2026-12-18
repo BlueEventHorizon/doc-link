@@ -2,7 +2,7 @@
 doc_link_id: DLID-zvepba87h7zk
 ---
 
-# doc-link 設計書の構成 DLID-2f3q114x45q6
+# doc-link 設計書の構成 <!-- DLID-2f3q114x45q6 -->
 
 要件定義書は「実現する振る舞いと制約」の正本、ここにある設計書は「どの主体・情報・状態・処理で実現するか」の正本とする。要件と設計が食い違う場合、設計だけで要件を上書きしない。
 
@@ -22,14 +22,14 @@ doc_link_id: DLID-zvepba87h7zk
 
 各図は理解用の表示であり、許可遷移の規範は DES-004 の遷移表とする。各処理の詳細は当該文書だけに置き、全体設計には重複して記載しない。
 
-[des-001]: DES-001_system-overview.md "ddef2ce577c5 DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "feb7013ece6c DLID-anz9vack2xzt"
-[des-003]: DES-003_data-model.md "87d669bc7d60 DLID-yqqrwtycr379"
-[des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "b47a7cf973c8 DLID-dgphqw70rkpz"
-[des-006]: DES-006_search.md "976696d50ce5 DLID-nnbgpzkkm5vq"
-[des-007]: DES-007_references-impact.md "af2cc714785f DLID-pr3jp4hzb8js"
-[des-008]: DES-008_content-rules.md "691560b0e3c2 DLID-ywa6htx8vq09"
-[des-009]: DES-009_verification.md "c68cfe768fc9 DLID-xmg0jcmep2h2"
-[des-010]: DES-010_skill-composition.md "41804b95d42c DLID-7e90gq3sdncc"
-[des-011]: DES-011_backend-switch.md "6b8450583562 DLID-dwtbdwda6d0e"
+[des-001]: DES-001_system-overview.md "444e93485464 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "a2e691f17b95 DLID-anz9vack2xzt"
+[des-003]: DES-003_data-model.md "294673cdfdcf DLID-yqqrwtycr379"
+[des-004]: DES-004_state-machines.md "8ac8b36ff79d DLID-3f92k3tz4rew"
+[des-005]: DES-005_indexing.md "18211dc550a5 DLID-dgphqw70rkpz"
+[des-006]: DES-006_search.md "fbbbd7f0a9c5 DLID-nnbgpzkkm5vq"
+[des-007]: DES-007_references-impact.md "e230e232ef37 DLID-pr3jp4hzb8js"
+[des-008]: DES-008_content-rules.md "09dd19facd14 DLID-ywa6htx8vq09"
+[des-009]: DES-009_verification.md "7cd50231c620 DLID-xmg0jcmep2h2"
+[des-010]: DES-010_skill-composition.md "31775c853f60 DLID-7e90gq3sdncc"
+[des-011]: DES-011_backend-switch.md "bd75e9cdcfb9 DLID-dwtbdwda6d0e"

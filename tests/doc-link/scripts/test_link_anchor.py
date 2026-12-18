@@ -97,28 +97,40 @@ class LocateFragmentTest(unittest.TestCase):
 class AnchorChangesTest(unittest.TestCase):
     def test_headings_that_got_a_section_id(self):
         self.assertEqual(
-            link_anchor.anchor_changes(BEFORE, AFTER), frozenset({"a", "example"})
+            link_anchor.anchor_changes(BEFORE, AFTER),
+            {"a": "a-dl-bbbbbb", "example": "example-dl-cccccc"},
         )
 
     def test_headings_that_already_had_a_section_id_are_not_changes(self):
         old = "# A dl-bbbbbb\n\n## Example\n"
         new = "# A dl-bbbbbb\n\n## Example dl-cccccc\n"
-        self.assertEqual(link_anchor.anchor_changes(old, new), frozenset({"example"}))
+        self.assertEqual(
+            link_anchor.anchor_changes(old, new), {"example": "example-dl-cccccc"}
+        )
+
+    def test_reissued_legacy_id_changes_the_anchor(self):
+        old = "# Foo dl-aaaaaa\n# Foo\n# Foo\n"
+        new = "# Foo <!-- dl-bbbbbb -->\n# Foo\n# Foo\n"
+        self.assertEqual(
+            link_anchor.anchor_changes(old, new),
+            {"foo-dl-aaaaaa": "foo", "foo": "foo-1", "foo-1": "foo-2"},
+        )
 
     def test_nothing_written_is_no_change(self):
-        self.assertEqual(link_anchor.anchor_changes(BEFORE, BEFORE), frozenset())
+        self.assertEqual(link_anchor.anchor_changes(BEFORE, BEFORE), {})
 
     def test_duplicate_headings_use_the_numbered_anchor_of_the_old_document(self):
         old = "# Foo\n# Foo\n"
         new = "# Foo dl-aaaaaa\n# Foo dl-bbbbbb\n"
         self.assertEqual(
-            link_anchor.anchor_changes(old, new), frozenset({"foo", "foo-1"})
+            link_anchor.anchor_changes(old, new),
+            {"foo": "foo-dl-aaaaaa", "foo-1": "foo-dl-bbbbbb"},
         )
 
     def test_a_different_number_of_headings_is_treated_as_no_change(self):
         self.assertEqual(
             link_anchor.anchor_changes("# A\n", "# A dl-aaaaaa\n# B dl-bbbbbb\n"),
-            frozenset(),
+            {},
         )
 
 
@@ -155,6 +167,15 @@ class FindBrokenLinksTest(unittest.TestCase):
         self.write("docs/a.md", AFTER + "\n[self](#example)\n")
         scan = self.scan(["docs/a.md"])
         self.assertEqual([link.target for link in scan.links], ["#example"])
+
+    def test_a_link_to_a_reissued_legacy_id_is_found(self):
+        before = "# Foo dl-aaaaaa\n"
+        after = "# Foo <!-- dl-bbbbbb -->\n"
+        self.write("docs/a.md", after + "\n[self](#foo-dl-aaaaaa)\n")
+        scan = self.scan(
+            ["docs/a.md"], {"docs/a.md": link_anchor.anchor_changes(before, after)}
+        )
+        self.assertEqual(scan.links[0].current_anchor, "foo")
 
     def test_a_reference_definition_is_found(self):
         self.write("docs/a.md", AFTER)

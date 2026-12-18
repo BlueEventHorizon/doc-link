@@ -51,8 +51,9 @@ class LaterReferenceScenarioTest(ScenarioBase):
         self.assertEqual(strip_dlids(self.target_after_embed), TARGET_ORIGINAL)
 
     def anchor(self):
-        """見出しへ届くアンカーは、[セクション ID]を付けた見出しの文字列から決まる（resolve-dlid が返す）。"""
+        """resolve-dlid が返すアンカーは、[セクション ID]を含まない。"""
         section = self.resolve_after_build()
+        self.assertEqual(section["anchor"], "section-one")
         return section["anchor"]
 
     def resolve_after_build(self):

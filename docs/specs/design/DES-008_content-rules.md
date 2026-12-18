@@ -32,7 +32,7 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 
 - リファレンスリンクの定義の title を解析し、最後の語が[DLID]のものを[正式な参照]とする。取得するのは、[DLID]・title に記録した[内容ハッシュ]・記載パス・参照元の位置である（要件 [D-032][req-005-fr-007]）。
 - インラインリンクは[正式な参照]としない。
-- 見出しのテキストの最後の語が[DLID]であるものから、その見出しの[セクション ID]を取得する。
+- 見出しの末尾から、§1 の規則に従ってコメント形式または旧形式の[セクション ID]を取得する。
 - セクションの範囲は、その見出しから同じ階層以上の次の見出しの直前までとする（要件 [D-033][req-005-sec-13-1]）。
 - 相対パスは参照元ファイルの配置を基準に解決する。
 - 参照先 ID と物理パスは別の値であり、片方の変更をもう片方へ自動伝播しない。
@@ -47,8 +47,8 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 4. title と href は、バックスラッシュのエスケープと文字参照を展開した後の値を使う。
 5. 宛先に空白を含むなど、リンクとして成立しない書き方は参照として扱わない。
 6. スキームの付いた宛先（`https:` など）は、title に[DLID]があっても参照として扱わない。
-7. markdown-it-py は href のパス部分とフラグメントをパーセント符号化して返す。どちらもデコードしてから解決する。
-8. 宛先は `#` の前で参照先の文書を、後で見出しを特定する。`#` の前が空なら参照元の文書自身を指す。
+7. href を最初の `#` で分け、後ろをフラグメントとする。`#` がなければフラグメントはない。前の部分に `?` があれば、最初の `?` 以降をクエリとして切り離す。クエリは参照先パスの照合に使わない。
+8. パスとフラグメントは、分離した後でパーセント復号して解決する。このため、パス内の `%3F` は区切りではなくファイル名の一部として扱う。クエリを除いたパスが空なら参照元の文書自身を指す。
 9. 画像（`![…](…)`）は参照として扱わない。
 10. autolink と HTML の `<a>` は title を持たないので、[正式な参照]にならない。このこともテストで確かめる。
 
@@ -70,7 +70,7 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 
 - `check-links` は、付与の後の文書だけから、フラグメントが付与前のアンカーに一致する見出しと、その見出しの現在のアンカーを得る（[DES-007 §1][des-007-sec-1]）。
 - `embed-dlid` は、付与の前後の文書の見出しの対応から、変わったアンカーを正確に求める。
-- どちらも、解決しなくなったリンクを知らせるためだけに使う。リンクの特定や書き換えには使わない。
+- どちらも、解決しなくなったリンクを知らせるために使う。`embed-dlid` は別の見出しを指すようになったリンクも知らせる。リンクの特定や書き換えには使わない。
 
 <a id="sec-3"></a>
 
@@ -110,14 +110,14 @@ markdown-it-py はリンクの行内位置を持たないため、文書への�
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定 "d484e8e53510 DLID-ext9ze054hbx"
 [des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠 "e3a3de940c0e DLID-pnrn5dyy7z05"
 [des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し "65ca50f578d3 DLID-ytajmhsv2p1t"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-002-sec-6-2]: ../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載 "333cca21f04e DLID-5h2et5v540gs"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "bd863379537c DLID-mkcvqte59nvc"
+[req-002-sec-6-2]: ../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載 "d911e21c42d7 DLID-5h2et5v540gs"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "96a41836e396 DLID-mkcvqte59nvc"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ "49e21052d959 DLID-c3prh9y4nbzw"
 [req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限 "dca816a48467 DLID-afs68x15mq0n"
 [req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照 "6f746812747b DLID-p7t2pht6h17a"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
 [req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "3c4e197ca2ce DLID-5p5ms6a74w73"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク "93f4905fc846 DLID-99p6p9nf7npz"

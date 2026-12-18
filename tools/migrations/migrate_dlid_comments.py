@@ -343,6 +343,19 @@ def _migrate_headings(path, source, issues):
     for index, (heading, markup) in enumerate(zip(expected, markups)):
         if not heading.section_id or heading.id_markup != heading.section_id:
             continue
+        if (
+            not markup.startswith("#")
+            and heading.text.rsplit("\n", 1)[-1].strip() == heading.section_id
+        ):
+            issues.append(
+                Issue(
+                    path,
+                    heading.end_line - 1,
+                    "heading_position",
+                    "Setext 見出しの最終行が ID だけで、コメント化すると HTML ブロックになる",
+                )
+            )
+            continue
         try:
             line, changed = dlid_writer.edit_heading_line(
                 lines, heading, markup, heading.section_id
@@ -512,7 +525,7 @@ def _plan_links(path, source, originals, migrated, formal_targets, issues):
         link_path, fragment = md.split_destination(site.href)
         if not fragment:
             continue
-        if link_path and not is_markdown(link_path.partition("?")[0]):
+        if link_path and not is_markdown(link_path):
             continue
         target = resolve_link(path, link_path) if link_path else path
         if target not in originals:

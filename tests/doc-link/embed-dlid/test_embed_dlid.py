@@ -416,7 +416,7 @@ class EntryScriptWithUvTest(EntryTestBase):
 
 
 class BrokenLinkWarningTest(EntryTestBase):
-    """セクション ID の書き込みで実際に解決しなくなったリンクだけを警告する（Issue #39）。"""
+    """セクション ID の書き込みで元の見出しに届かなくなったリンクだけを警告する（Issue #39）。"""
 
     LEGACY_ANCHOR = f"example-{ID_B.lower()}"
     ORIGIN = ("--origin", ID_B, "orig.md", "section", "4")
@@ -443,6 +443,18 @@ class BrokenLinkWarningTest(EntryTestBase):
         self.assertEqual(code, 0, result)
         self.assertEqual(result["written_counts"], counts(1, 2))
         self.assertEqual(self.link_warnings(result), [])
+
+    def test_reissue_redirect_warns_when_another_heading_takes_the_anchor(self):
+        body = "# Example <!-- dl-123456 -->\n\n[second](#example)\n"
+        self.write_duplicate_section(body)
+        self.write("b.md", "[second]: a.md?view=1#example\n")
+        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
+        warnings = self.link_warnings(result)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("2 件、2 文書", warnings[0])
+        self.assertIn("別の見出し", warnings[0])
+        self.assertTrue(self.read("a.md").endswith(body))
 
     def test_legacy_reissue_counts_broken_links_inside_and_outside_the_target(self):
         self_link = f"\n[self](#{self.LEGACY_ANCHOR})\n"

@@ -1,6 +1,6 @@
 """リンクのフラグメントの到達先と、[セクション ID]の付与で変わる見出しのアンカーを調べる共通モジュール。
 
-`check-links`（付与の後に、解決しなくなったフラグメントを検出する）と `embed-dlid`（付与の直後に、解決しなくなった
+`check-links`（付与の後に、解決しなくなったフラグメントを検出する）と `embed-dlid`（付与の直後に、元の見出しに届かなくなった
 リンクの件数を警告する）が共有する。どちらも文書を書き換えない。リンクを直すのは[プロジェクト管理 AI]である。
 
 旧形式の[セクション ID]をコメント形式として再発行すると、見出しから生成されるアンカーが変わりうる。
@@ -148,7 +148,7 @@ class BrokenLinkScan:
 def find_broken_links(
     root: Path, changed: dict[str, dict[str, str]], sources: Iterable[str]
 ) -> BrokenLinkScan:
-    """付与でアンカーが変わった文書へのリンクのうち、解決しなくなったものを探す（読むだけ）。
+    """付与でアンカーが変わった文書へのリンクのうち、元の見出しに届かなくなったものを探す（読むだけ）。
 
     `changed` は、文書のパス → `anchor_changes` の結果（空でないものだけ）。`sources` の文書を、現在の内容で読む。
     付与した文書自身の中のリンクも、参照元である。読めない文書は `unreadable` に残す。
@@ -182,7 +182,8 @@ def find_broken_links(
                 document if target == source else read_document(target_text)
             )
             kind, _ = locate_fragment(target_text, target_document, link.fragment)
-            if kind in (LOCATED_HEADING, LOCATED_EXPLICIT):
+            # 旧アンカーは移動済み。今も同じ文字列の見出しがあれば別の節である。
+            if kind == LOCATED_EXPLICIT:
                 continue
             found.append(
                 BrokenLink(

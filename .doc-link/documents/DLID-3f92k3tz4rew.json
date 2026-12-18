@@ -1,6 +1,6 @@
 {
-  "applied_hash": "fbeaee0fc08b8379f119b9ce7d9ccf199ba2634d120d2d888c9fe45899c1477a",
-  "content_hash": "fbeaee0fc08b8379f119b9ce7d9ccf199ba2634d120d2d888c9fe45899c1477a",
+  "applied_hash": "8ac8b36ff79d2e4ac116481fe957a216e1bf408fc78becb4116a8581a234d074",
+  "content_hash": "8ac8b36ff79d2e4ac116481fe957a216e1bf408fc78becb4116a8581a234d074",
   "doc_link_id": "DLID-3f92k3tz4rew",
   "keywords": [
     "状態遷移",
@@ -54,7 +54,7 @@
       },
       "kind": "section",
       "position": 14,
-      "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知-dlid-dgcb7xq6remn",
+      "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-dgcb7xq6remn"
@@ -67,7 +67,7 @@
       },
       "kind": "section",
       "position": 15,
-      "recorded_path": "DES-011_backend-switch.md#23-失敗の分類-dlid-2fn0zmfkgx72",
+      "recorded_path": "DES-011_backend-switch.md#23-失敗の分類",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-2fn0zmfkgx72"
@@ -80,7 +80,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "DES-011_backend-switch.md#5-doc-dbの同期-dlid-d7rhtwt0669r",
+      "recorded_path": "DES-011_backend-switch.md#5-doc-dbの同期",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-d7rhtwt0669r"
@@ -93,7 +93,7 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "DES-011_backend-switch.md#6-構築index-docs-dlid-bxb28mdy9mv6",
+      "recorded_path": "DES-011_backend-switch.md#6-構築index-docs",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-bxb28mdy9mv6"
@@ -106,7 +106,7 @@
       },
       "kind": "section",
       "position": 5,
-      "recorded_path": "../requirement/REQ-001_overview.md#nfr-005-診断可能性-dlid-89jss0ty2c7m",
+      "recorded_path": "../requirement/REQ-001_overview.md#nfr-005-診断可能性",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-89jss0ty2c7m"
@@ -119,7 +119,7 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-dlid-edwjjf150svm",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-edwjjf150svm"
@@ -132,7 +132,7 @@
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
@@ -145,7 +145,7 @@
       },
       "kind": "section",
       "position": 8,
-      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-dlid-5ht9ebyeq2m3",
+      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5ht9ebyeq2m3"
@@ -158,7 +158,7 @@
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc",
+      "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-mkcvqte59nvc"
@@ -171,7 +171,7 @@
       },
       "kind": "section",
       "position": 10,
-      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-dlid-7hjmngynv8sb",
+      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-7hjmngynv8sb"
@@ -184,7 +184,7 @@
       },
       "kind": "section",
       "position": 11,
-      "recorded_path": "../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-dlid-3mhrvbx44c87",
+      "recorded_path": "../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-3mhrvbx44c87"
@@ -210,7 +210,7 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-zacf5tmy6x4x"
@@ -223,7 +223,7 @@
       },
       "kind": "section",
       "position": 13,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-dlid-8btcs80840gr",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-8btcs80840gr"
@@ -231,46 +231,46 @@
   ],
   "sections": [
     {
-      "content_hash": "0f19b5e4610576df50b81bc3913d4cbf2898da21c70aa6b319dd7f35d7402c92",
-      "heading": "6. [doc-db]の同期の実行",
-      "position": 6,
-      "section_id": "DLID-qxveh3z6rq85"
-    },
-    {
-      "content_hash": "28c6e80a0d94d023ef33b68d5397c0d6c99947a534b51dc2f7e2cacdee014db1",
-      "heading": "2. [確定 ToC]",
-      "position": 2,
-      "section_id": "DLID-yn0j8tdebdah"
-    },
-    {
-      "content_hash": "295010756de79b39017010c95b00e1d45ad39a1c55c92f0c773ae14aa856058e",
-      "heading": "5. DLID 付与操作の実行",
-      "position": 5,
-      "section_id": "DLID-evgp45p8prf7"
-    },
-    {
-      "content_hash": "882316ac4f9c8c65dc9ff1447ddd6f5b2177ab4c83d0163579db6bb31ff332fc",
+      "content_hash": "03102a8f6440a5a64fc9ba5b8aa633f24e0e9e400a922cdc03c32a79c6c1bc2c",
       "heading": "1. 状態の分離と規範",
       "position": 1,
       "section_id": "DLID-avhjbcr0q865"
     },
     {
-      "content_hash": "b4acd74a8f1456aad8aa49d38d2c7370b50b027fec57bf149f47f76951feb09c",
-      "heading": "3. [ToC]構築・再構築の実行",
-      "position": 3,
-      "section_id": "DLID-kz06g0w7tsvs"
+      "content_hash": "169b086236da7c28da1647bf6f6ead3caa119c6c98f0c9f2a9e34bbec4fff66a",
+      "heading": "2. [確定 ToC]",
+      "position": 2,
+      "section_id": "DLID-yn0j8tdebdah"
     },
     {
-      "content_hash": "de025e2b52686c6c00135f2998a7c14548b1f4d5848ea63ae834669dd1a99a1e",
+      "content_hash": "1a7b039d1b09ed94854ca4149525e0fd7aa4c00998513acde4d74d9e132dede5",
       "heading": "4. 検査結果と鮮度",
       "position": 4,
       "section_id": "DLID-dq5y0vdrzhbk"
     },
     {
-      "content_hash": "ee6deb7530c96bc176a041b8362713040f9528f37eb80e42a3a902ba88f496e6",
+      "content_hash": "456766dba738c274ad607b6b5e2be92e0e43e2317050d2f98aac41290bfdee2b",
+      "heading": "3. [ToC]構築・再構築の実行",
+      "position": 3,
+      "section_id": "DLID-kz06g0w7tsvs"
+    },
+    {
+      "content_hash": "918ab893514d90e4ee0c763989255c6b429490352ed928312538ae9453571132",
+      "heading": "5. DLID 付与操作の実行",
+      "position": 5,
+      "section_id": "DLID-evgp45p8prf7"
+    },
+    {
+      "content_hash": "c3e3c0837e04ded205b66281fc1f31fe466b673891b72c25b0cfd72f6f573c32",
       "heading": "DES-004 状態モデルと許可遷移",
       "position": 0,
       "section_id": "DLID-h1mqw7dj0w2a"
+    },
+    {
+      "content_hash": "f92e5bbe6c741d09b2cf95cc518ca58372de5268694c1f48557745e5924012c3",
+      "heading": "6. [doc-db]の同期の実行",
+      "position": 6,
+      "section_id": "DLID-qxveh3z6rq85"
     }
   ],
   "summary": [

@@ -1,0 +1,58 @@
+{
+  "applied_hash": "be561916a42582ad574dd4e6dbeb5bd877f339e631d3d6adba0400e4f1f90497",
+  "content_hash": "be561916a42582ad574dd4e6dbeb5bd877f339e631d3d6adba0400e4f1f90497",
+  "doc_link_id": "dl-g34k6z",
+  "keywords": [
+    "セクション ID",
+    "移行",
+    "試行",
+    "アンカー",
+    "内容ハッシュ",
+    "正式な参照"
+  ],
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/dlid-comment/requirement/REQ-007_dlid-comment.md",
+  "purpose": "旧形式のセクション ID を保持したままコメント形式へ移行する要件を定める。",
+  "references": [],
+  "sections": [
+    {
+      "content_hash": "061ed581458758f50be792ec2816c2d557296ff818af33114e4f665648da9a8c",
+      "heading": "移行に伴うアンカーの修正",
+      "position": 2,
+      "section_id": "dl-d27wxk"
+    },
+    {
+      "content_hash": "085f1fdc5583b68cfe4936ab5d1289910933b1fdb81dc6fed269b2793fd09eda",
+      "heading": "REQ-007 セクション ID の移行",
+      "position": 0,
+      "section_id": "dl-1xqc52"
+    },
+    {
+      "content_hash": "5df5eaa05fa960dfc54bdb75533e807c91f65c21d606f780965f12f648aaae6e",
+      "heading": "移行対象の試行と適用",
+      "position": 1,
+      "section_id": "dl-kve7bz"
+    },
+    {
+      "content_hash": "ecdda2a1e2b91dcf5d16ef01fcf2dfe99e4c7dc5de77b66381e5bff9cad03d3c",
+      "heading": "移行に伴う内容ハッシュの更新",
+      "position": 3,
+      "section_id": "dl-mcfk0k"
+    }
+  ],
+  "summary": [
+    "移行手段を通常のプラグインから分離する",
+    "試行で変更予定と手動確認箇所を示す",
+    "同名見出しの連番を含めてリンクの到達先を保つ",
+    "明示アンカーと曖昧なリンクを変更しない",
+    "移行前に一致した正式な参照の内容ハッシュだけを引き継ぐ",
+    "適用後に DLID とリンクを検査して索引を再構築する"
+  ],
+  "tasks": [
+    "移行計画の作成",
+    "移行結果の確認"
+  ],
+  "title": "REQ-007 セクション ID の移行"
+}

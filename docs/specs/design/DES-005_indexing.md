@@ -57,7 +57,7 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 - 候補が集合にあれば捨て、同じ形式で引き直す。引き直しは 100 回までとし、超えたときは、何も書き込まずに `issuance_failed` の失敗とする。
 - 照合専用の文書は、書き込み・重複の報告・原本の候補の対象に加えない。読めない（UTF-8 でない、権限がない）ときは、失敗とせず、読めた文書だけで照合し、その文書と原因を結果の `warnings` に載せる。照合専用の文書を集める走査で読めなかったディレクトリも、配下の文書と照合できていないので、同じく `warnings` に載せる。対象文書が読めないときは、これまでどおり失敗とする。
 - 発行する形式は、設定ファイルの `dlid_format`（DES-011 §2.1）を、発行する入口の script（DLID 付与操作と書き込まない発行）が読んで、候補を作る関数へ渡す。設定が読めない・値が不正なときは、何も書き込まずに失敗とする。
-- 書き込み前後の文書で見出しを対応づけ、実際に変わったアンカーを求める。対象文書と照合専用の文書（上の使用済みの[DLID]を集める範囲と同じ）から、変更前のアンカーを指し、書き込み後には見出しにも明示アンカーにも解決しなくなったリンクを数える。同一文書内のリンクも数える。1 件以上あれば、件数と文書数を結果の `warnings` に載せる。プロジェクト全体の `check-links` で一覧を確認し、現在のアンカーを判定できない場合は書き込み差分から確かめる。リンクは書き換えない（要件 [D-042][req-005-fr-016]）。読めない文書があれば、検査できていないことを `warnings` に載せる。何も書き込まない実行（`plan`）では行わない。
+- 書き込み前後の文書で見出しを対応づけ、実際に変わったアンカーを求める。対象文書と照合専用の文書（上の使用済みの[DLID]を集める範囲と同じ）から、変更前のアンカーを指し、書き込み後に見出しにも明示アンカーにも解決しなくなったリンクと、同名見出しの連番の変化などで別の見出しに解決するようになったリンクを数える。同一文書内のリンクも数える。1 件以上あれば、件数と文書数を結果の `warnings` に載せる。プロジェクト全体の `check-links` で一覧を確認し、別の見出しに解決する場合など一覧から判定できないものは書き込み差分から確かめる。リンクは書き換えない（要件 [D-042][req-005-fr-016]）。読めない文書があれば、検査できていないことを `warnings` に載せる。何も書き込まない実行（`plan`）では行わない。
 
 <a id="sec-2-2"></a>
 
@@ -129,27 +129,27 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 
 [ToC]の構築・再構築は、通知の状態を持たない（要件 [D-038][req-005-fr-015]）。失敗時は段階、対象 ID・パス、原因、[確定 ToC]の有無を返す。再実行時は[確定 ToC]と現物から再判定し、旧版に取り込まれた要約を不必要に繰り返さない。
 
-[des-004]: DES-004_state-machines.md "fbeaee0fc08b DLID-3f92k3tz4rew"
+[des-004]: DES-004_state-machines.md "8ac8b36ff79d DLID-3f92k3tz4rew"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs "af39ea4aa36b DLID-bxb28mdy9mv6"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計 "177adbb27570 DLID-8ck587eq1qnd"
 [req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲 "f9427d0e72e8 DLID-aggqjh0wkhe9"
 [req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補 "e81167ac4e32 DLID-8crwqpf21hbe"
-[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置 "89f7bbc99e64 DLID-7d2f9n4a3vry"
+[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置 "d80840884fd1 DLID-7d2f9n4a3vry"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性 "1fbfc79f4a6f DLID-89jss0ty2c7m"
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証 "319438d6c2fe DLID-edwjjf150svm"
 [req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出 "9f23bd5f0f0b DLID-8kfhte6q4ywd"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
 [req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行 "9e89168c39ae dl-87eg0z"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "bd863379537c DLID-mkcvqte59nvc"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "96a41836e396 DLID-mkcvqte59nvc"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築 "97b759381961 DLID-7hjmngynv8sb"
 [req-003-sec-10-2]: ../requirement/REQ-003_toc.md#102-変更検出処理 "29c40c11281d DLID-kv0da6ws6th9"
 [req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定 "0c6fcfa58b88 DLID-3mhrvbx44c87"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "651a0ec633c4 DLID-8btcs80840gr"
 [req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "3c4e197ca2ce DLID-5p5ms6a74w73"
 [req-002-sec-6-1-2]: ../requirement/REQ-002_document-id.md#612-パターンの照合 "c3cfe518d752 DLID-fhfbhsf0svej"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク "93f4905fc846 DLID-99p6p9nf7npz"
 [req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領 "5d3310b0fc7e DLID-3wc02prwb6x7"

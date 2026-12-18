@@ -110,7 +110,7 @@ doc_link_id: dl-7k3m2x
 [DLID]を書き込むために文書へ frontmatter を新設するときは、`---`・`doc_link_id: <DLID>`・`---` の 3 行に加えて、文書の先頭の行が空行でなければ、その後に空行を 1 行足す。
 
 - frontmatter の直後に本文を置くと、整形ツール（dprint など）が空行を求め、doc-link が書き込んだ文書が整形の検査に通らなくなるためである。
-- この空行は[DLID]を置くための frontmatter の一部とみなす。「差分が[DLID]の追加・置換だけ」の検証（[D-031][req-001-nfr-004]）は、この空行を許す。
+- この空行は[DLID]を置くための frontmatter の一部とみなす。書き込み後の差分検証（[D-031][req-001-nfr-004]）は、この空行を許す。
 - 既存の frontmatter へ `doc_link_id` を足す、または置き換えるときは、空行を足さない。
 
 <a id="sec-8"></a>
@@ -306,7 +306,7 @@ DLID 付与操作は[ToC]の構築とは別に、ユーザーまたは[プロジ
 
 書き込みは [D-031][req-001-nfr-004] の範囲と検証に従う。書き込んだ件数（文書の ID・セクションの ID・置き換えた[DLID]の件数）と、書き込めなかった文書を結果として返す。書き込んだ文書・位置・[DLID]の明細は返さない。`git` の差分で確かめられるためである。
 
-新規にコメント形式の[セクション ID]を付けても、見出しのアンカー（[D-048][req-005-fr-009]）は変わらない。旧形式の[セクション ID]を再発行してコメント形式で書いた結果、解決しなくなったリンクがあれば、DLID 付与操作は書き込み後に件数を警告する。リンクは書き換えない（[D-042][req-005-fr-016]）。
+新規にコメント形式の[セクション ID]を付けても、見出しのアンカー（[D-048][req-005-fr-009]）は変わらない。旧形式の[セクション ID]を再発行してコメント形式で書いた結果、解決しなくなったリンクや別の見出しを指すようになったリンクがあれば、DLID 付与操作は書き込み後に件数を警告する。リンクは書き換えない（[D-042][req-005-fr-016]）。
 
 ## 受け入れ条件 <!-- DLID-7esw884a1c3p -->
 
@@ -389,7 +389,7 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 
 ### AC-056 アンカーの変化によるリンク切れの警告 <!-- dl-5pvbdj -->
 
-旧形式の[セクション ID]を再発行してアンカーが変わったとき、DLID 付与操作は、変更前のアンカーを指し、書き込み後には解決しなくなったリンクの件数と文書数を警告として返すこと。付与の対象外の文書からのリンクと、同じ文書の中のリンクも数える。現在の見出しアンカーまたは明示アンカーに解決するリンクは数えないこと。リンクを書き換えないこと。リンクの有無を調べるために文書を読めなかったときは、検査できていないことを報告すること（[D-042][req-005-fr-016]）。
+旧形式の[セクション ID]を再発行してアンカーが変わったとき、DLID 付与操作は、変更前のアンカーを指し、書き込み後に解決しなくなったリンクと別の見出しを指すようになったリンクの合計件数と文書数を警告として返すこと。付与の対象外の文書からのリンクと、同じ文書の中のリンクも数える。元の見出しに引き続き届くリンクと、明示アンカーに解決するリンクは数えないこと。リンクを書き換えないこと。リンクの有無を調べるために文書を読めなかったときは、検査できていないことを報告すること（[D-042][req-005-fr-016]）。
 
 ### AC-057 書き込まない[DLID]の発行 <!-- dl-v0c7cz -->
 
@@ -400,19 +400,19 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - 発行の前後で、[Index 対象文書]・管理状態・設定ファイルが変わらないこと。
 - 返った値を見出しの行の末尾と frontmatter に書いた文書を DLID 付与操作にかけたとき、その値が書き換えられず、[DLID]の無い箇所だけに発行されること（[FR-030][req-002-fr-030]）。
 
-[req-005]: REQ-005_references.md "8c392235bc17 DLID-pc44gkb54821"
-[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決 "74f3b658ddbf DLID-dbs4rjzstadr"
+[req-005]: REQ-005_references.md "c84dcfe9dc56 DLID-pc44gkb54821"
+[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決 "5172ade4d117 DLID-dbs4rjzstadr"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定 "7a3d588bb4d4 DLID-ephpayqvh78w"
-[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査 "2351b357da12 DLID-zacf5tmy6x4x"
-[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "4ca9ecf3d971 DLID-kp2w32mbpdb8"
+[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
+[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
 [req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証 "319438d6c2fe DLID-edwjjf150svm"
 [req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決 "aadbd1e40c24 DLID-8vajyevfatkv"
-[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作 "bd863379537c DLID-mkcvqte59nvc"
+[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作 "96a41836e396 DLID-mkcvqte59nvc"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照 "6f746812747b DLID-p7t2pht6h17a"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照 "e7c6c380987a DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照 "3c4e197ca2ce DLID-5p5ms6a74w73"
 [req-004-fr-006]: REQ-004_search.md#fr-006-文書検索 "093a0400bb4e DLID-481cwc8365a3"
 [req-006-fr-020]: REQ-006_backend-switch.md#fr-020-強制スイッチ "50b2e05a01c6 DLID-5xay6r1be1c5"
 [req-002-fr-030]: #fr-030-書き込まないdlidの発行 "9e89168c39ae dl-87eg0z"

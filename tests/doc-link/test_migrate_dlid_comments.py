@@ -34,6 +34,42 @@ class MigrationTest(unittest.TestCase):
         self.assertEqual(result.statistics["headings"], 2)
         self.assertFalse(result.issues)
 
+    def test_query_fragment_preserves_query_and_encoded_question_mark(self):
+        target = "# A dl-000001\n\n[self](?v=2#a-dl-000001)\n"
+        source = (
+            "[other](a.md?x=%23&v=1#a-dl-000001)\n\n[file]: a%3Fb.md?v=1#b-dl-000002\n"
+        )
+        result = migration.plan_migration(
+            {"a.md": target, "a?b.md": "# B dl-000002\n", "c.md": source}
+        )
+        self.assertFalse(result.issues)
+        self.assertIn("[self](?v=2#a)", result.outputs["a.md"])
+        self.assertEqual(
+            result.outputs["c.md"],
+            "[other](a.md?x=%23&v=1#a)\n\n[file]: a%3Fb.md?v=1#b\n",
+        )
+
+    def test_query_fragment_in_formal_reference_updates_hash(self):
+        target = "---\ndoc_link_id: dl-000001\n---\n# A dl-000002\n"
+        old = title_value(section_content_hashes(target)[0])
+        source = f'[r]: a.md?v=1#a-dl-000002 "{old} dl-000002"\n'
+        result = migration.plan_migration({"a.md": target, "b.md": source})
+        self.assertFalse(result.issues)
+        new = title_value(section_content_hashes(result.outputs["a.md"])[0])
+        self.assertEqual(result.outputs["b.md"], f'[r]: a.md?v=1#a "{new} dl-000002"\n')
+
+    def test_isolate_setext_when_last_line_contains_only_the_id(self):
+        bad = "A\ndl-000001\n===\n"
+        text = "# Good dl-000002\n\n" + bad + "\n[x](#good-dl-000002)\n"
+        result = migration.plan_migration({"a.md": text})
+        self.assertEqual(
+            result.outputs["a.md"],
+            "# Good <!-- dl-000002 -->\n\n" + bad + "\n[x](#good)\n",
+        )
+        self.assertEqual(
+            [(i.line, i.reason) for i in result.issues], [(4, "heading_position")]
+        )
+
     def test_inline_links_and_definitions_update_only_the_real_destinations(self):
         target = "# 章 dl-000001\n# 章 dl-000002\n# 章\n"
         text = (

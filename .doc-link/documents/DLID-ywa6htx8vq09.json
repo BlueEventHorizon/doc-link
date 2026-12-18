@@ -1,24 +1,24 @@
 {
-  "applied_hash": "691560b0e3c20db86a067a38d998d9242e9664d8e67c7732d0769f9befc92970",
-  "content_hash": "691560b0e3c20db86a067a38d998d9242e9664d8e67c7732d0769f9befc92970",
+  "applied_hash": "09dd19facd146d63500064f107cef6345603c7ef095afc44dec68143be9a6bda",
+  "content_hash": "09dd19facd146d63500064f107cef6345603c7ef095afc44dec68143be9a6bda",
   "doc_link_id": "DLID-ywa6htx8vq09",
   "keywords": [
+    "doc_link_id",
     "DLID",
-    "frontmatter",
-    "markdown-it-py",
     "セクション ID",
-    "アンカー",
+    "markdown-it-py",
     "内容ハッシュ",
     "SHA-256",
+    "リファレンスリンク",
+    "アンカー",
     "AI 生成フィールド",
-    "toc-updater",
-    "リファレンスリンク"
+    "toc-updater"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-008_content-rules.md",
-  "purpose": "文書 ID の読取りと書込み、Markdown 参照の解析、内容ハッシュの算出、AI 生成フィールドの上限と生成規則を定める設計書。",
+  "purpose": "Markdown の文書 ID・セクション ID の読取りと書込み、参照リンクの解析、アンカー生成、内容ハッシュの計算、AI 生成フィールドの上限と検証の規則を、設計として定める。",
   "references": [
     {
       "check": {
@@ -28,7 +28,7 @@
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "DES-005_indexing.md#3-変更集合の確定-dlid-ext9ze054hbx",
+      "recorded_path": "DES-005_indexing.md#3-変更集合の確定",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
       "target_section_id": "DLID-ext9ze054hbx"
@@ -41,7 +41,7 @@
       },
       "kind": "section",
       "position": 1,
-      "recorded_path": "DES-007_references-impact.md#1-正式な参照と検査根拠-dlid-pnrn5dyy7z05",
+      "recorded_path": "DES-007_references-impact.md#1-正式な参照と検査根拠",
       "source_section_id": null,
       "target_doc_id": "DLID-pr3jp4hzb8js",
       "target_section_id": "DLID-pnrn5dyy7z05"
@@ -54,7 +54,7 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-dlid-ytajmhsv2p1t",
+      "recorded_path": "DES-010_skill-composition.md#4-カスタム-agent-との受け渡し",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
       "target_section_id": "DLID-ytajmhsv2p1t"
@@ -67,7 +67,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-dlid-kp2w32mbpdb8",
+      "recorded_path": "../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-kp2w32mbpdb8"
@@ -80,7 +80,7 @@
       },
       "kind": "section",
       "position": 13,
-      "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク-dlid-99p6p9nf7npz",
+      "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-99p6p9nf7npz"
@@ -93,7 +93,7 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-dlid-z0g4zx0wr0cn",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
@@ -106,7 +106,7 @@
       },
       "kind": "section",
       "position": 5,
-      "recorded_path": "../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載-dlid-5h2et5v540gs",
+      "recorded_path": "../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5h2et5v540gs"
@@ -119,7 +119,7 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作-dlid-mkcvqte59nvc",
+      "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-mkcvqte59nvc"
@@ -132,7 +132,7 @@
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ-dlid-c3prh9y4nbzw",
+      "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-c3prh9y4nbzw"
@@ -145,7 +145,7 @@
       },
       "kind": "section",
       "position": 8,
-      "recorded_path": "../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限-dlid-afs68x15mq0n",
+      "recorded_path": "../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-afs68x15mq0n"
@@ -158,7 +158,7 @@
       },
       "kind": "section",
       "position": 10,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-dlid-zacf5tmy6x4x",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-zacf5tmy6x4x"
@@ -171,7 +171,7 @@
       },
       "kind": "section",
       "position": 11,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-dlid-jhkngqtfdnhn",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-jhkngqtfdnhn"
@@ -184,7 +184,7 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-dlid-5p5ms6a74w73",
+      "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-5p5ms6a74w73"
@@ -197,7 +197,7 @@
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-dlid-p7t2pht6h17a",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-p7t2pht6h17a"
@@ -205,57 +205,54 @@
   ],
   "sections": [
     {
-      "content_hash": "1d8ede342e29eb8a33b1da5f7831d57900641d6ae029a70acca73fb3fe32e532",
-      "heading": "4. [AI 生成フィールド]",
-      "position": 4,
-      "section_id": "DLID-7et3ryybpbag"
-    },
-    {
-      "content_hash": "69d001926d6d89e9dc94ca63086af4f8fc212af7e6615d2bef43f9741b7ddd7d",
-      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
-      "position": 0,
-      "section_id": "DLID-mmbyse75p9rr"
-    },
-    {
-      "content_hash": "7779d9f40e0f1885c7ffb562f2b35ceca463ddfec216326d680dfe27dbbf4d0e",
-      "heading": "1. [文書 ID]の読取りと書込み",
-      "position": 1,
-      "section_id": "DLID-cf1n0ndmf0fe"
-    },
-    {
-      "content_hash": "80f6735d096d84780bb0769e2e995bb724029294da7bea62d1eb6c54e53dd43e",
+      "content_hash": "79fac9007714bdf710851ca219f3dbbdb67793001e9860091b31c680e99fef6b",
       "heading": "3. 比較値とハッシュ",
       "position": 3,
       "section_id": "DLID-2f452e4mna91"
     },
     {
-      "content_hash": "89f7bbc99e64e998fa285171309b4dd6cccdf2ccae2c928b4567c3cdec2b1991",
+      "content_hash": "7f41970cfdcefc832e01c7b0a113fd3c2246b48cdcdf852b087acfb31b4affeb",
+      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
+      "position": 0,
+      "section_id": "DLID-mmbyse75p9rr"
+    },
+    {
+      "content_hash": "97476747c7dc0084d34ad3e485bac2c4933b7e4eda2bbd4067cb30a0c229b8f2",
+      "heading": "1. [文書 ID]の読取りと書込み",
+      "position": 1,
+      "section_id": "DLID-cf1n0ndmf0fe"
+    },
+    {
+      "content_hash": "d80840884fd1842cbefce4aa75677ff3da0a65b61c1b7bb2dec34f7221f42a27",
       "heading": "2. Markdown 参照と位置",
       "position": 2,
       "section_id": "DLID-7d2f9n4a3vry"
+    },
+    {
+      "content_hash": "db4f467580706675f4775e345987e916507d63a875ddcf63b1322df68d69824a",
+      "heading": "4. [AI 生成フィールド]",
+      "position": 4,
+      "section_id": "DLID-7et3ryybpbag"
     }
   ],
   "summary": [
-    "frontmatter の doc_link_id と見出し末尾から DLID を読み取り、書き込みは DLID だけに限る",
-    "書き込みは一時ファイルと os.replace で行い、markdown-it-py での再解析により差分を検証する",
-    "Markdown の構造解析は markdown-it-py で行い、リンクの解析規則を CommonMark に従って定める",
-    "見出しから生成するアンカーの規則と、セクション ID を付ける前後のアンカーの扱いを定める",
-    "内容ハッシュは原文の UTF-8 のバイト列の SHA-256 とし、title に記録する値は先頭 12 文字とする",
-    "リファレンスリンクの定義の行はハッシュの計算から除く",
-    "セクションの範囲は見出しから同じ階層以上の次の見出しの直前までとする",
-    "ハッシュ規則を確かめるテストベクトルの観点を示す",
-    "AI 生成フィールドの上限 L と検証器の拒否境界 H、要素数の下限を定める",
-    "toc-updater は生成した値を渡す前に本文と照らして見直す"
+    "frontmatter の doc_link_id の判定と、DLID の発行・認識（大文字小文字を区別し固定長の完全一致）の規則",
+    "見出し末尾の HTML コメント形式と旧形式のセクション ID の読取り、書込み位置と書込み後の再解析による検証、原本の置き換え手順",
+    "markdown-it-py による解析方針と、リファレンスリンクの定義の title の最後の語を DLID として正式な参照とする規則",
+    "リンク解析の規則 1〜10（ラベル照合、スキーム付き宛先、フラグメントとクエリの分離、画像・autolink の除外）",
+    "見出しから作るアンカーの規則（github-slugger v2.0.0 と同じ結果）と、セクション ID 付与前のアンカーの検査",
+    "内容ハッシュの定義（UTF-8 バイト列の SHA-256、title には先頭 12 文字を記録）と、リファレンスリンクの定義の行を除く計算",
+    "内容ハッシュのテストベクトルとして試す項目",
+    "AI 生成フィールドの上限 L と内部許容上限 H の検証、要素数の下限、toc-updater が渡す前に本文と照らして見直す規則"
   ],
   "tasks": [
-    "DLID の読取り・付与の実装",
-    "Markdown 参照の解析の実装",
-    "見出しアンカー生成の実装",
-    "内容ハッシュの算出の実装",
-    "AI 生成フィールドの検証器の実装",
-    "toc-updater の生成規則の確認",
-    "embed-dlid の実装・修正",
-    "ハッシュのテストベクトルの作成"
+    "DLID の読取り・書込みの実装や変更",
+    "見出し末尾のセクション ID（HTML コメント形式・旧形式）の処理の実装",
+    "Markdown のリファレンスリンクや title の解析の実装・レビュー",
+    "見出しアンカー生成の実装や check-links の検査の実装",
+    "内容ハッシュの計算とテストベクトルの作成",
+    "toc-updater が生成する AI 生成フィールドの検証器の実装",
+    "文書への書き込み境界の確認"
   ],
   "title": "DES-008 Markdown 解析・比較値・生成情報の規則"
 }

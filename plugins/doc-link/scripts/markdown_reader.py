@@ -516,7 +516,8 @@ def split_destination(href: str) -> tuple[str, str | None]:
     `#` が無ければフラグメントは `None`。パスが空なら参照元の文書自身を指す（規則 7・8）。
     """
     path, separator, fragment = href.partition("#")
-    return unquote(path), (unquote(fragment) if separator else None)
+    # ファイル名中の %3F は区切りではない。クエリはリンク先の照合に使わない。
+    return unquote(path.partition("?")[0]), (unquote(fragment) if separator else None)
 
 
 class AnchorGenerator:

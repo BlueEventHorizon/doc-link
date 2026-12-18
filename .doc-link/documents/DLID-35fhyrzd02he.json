@@ -1,6 +1,6 @@
 {
-  "applied_hash": "b1dd82402098505b779d6cb15ee25dfd5e8ae0c778735f3ff21052ad8f01b208",
-  "content_hash": "b1dd82402098505b779d6cb15ee25dfd5e8ae0c778735f3ff21052ad8f01b208",
+  "applied_hash": "4677e02ea97516647068f02eb6e06182b037d17650f1eb7f6f7a0a75ab9711d0",
+  "content_hash": "4677e02ea97516647068f02eb6e06182b037d17650f1eb7f6f7a0a75ab9711d0",
   "doc_link_id": "DLID-35fhyrzd02he",
   "keywords": [
     "プラグイン実装",
@@ -21,112 +21,112 @@
   "references": [],
   "sections": [
     {
-      "content_hash": "1f8c368bf2c974e40d5d6bec174888f06eed7e606962c9524b05f904503f603b",
-      "heading": "プラグイン実装ガイドライン",
-      "position": 0,
-      "section_id": "DLID-4px5jv1568w5"
-    },
-    {
-      "content_hash": "402559c2b716eadfc514d3b956afd71c79db63d42912468d409b6b4e7c7ab1bb",
-      "heading": "フォールバックを反射的に書かない [MANDATORY]",
-      "position": 10,
-      "section_id": "DLID-0em6bma15tg2"
-    },
-    {
-      "content_hash": "44a231efe251e8bd7e24ebe4c8fdc68af8620492f9de6b5950b0d4e57ee23ba5",
-      "heading": "スクリプトと文書の配置 [IMPORTANT]",
-      "position": 4,
-      "section_id": "DLID-jzpbdqs5tqrj"
-    },
-    {
-      "content_hash": "4509cc30d289ac71b6dc1402a522602d5f582ec7c2472c551f2e98e6b21f25cb",
-      "heading": "理由",
-      "position": 13,
-      "section_id": "DLID-mm983yy7b9wy"
-    },
-    {
-      "content_hash": "57cc4e45d61fb614376cb55e1ca59ac0c23a3fe29a678b362aee6b69df371e4d",
-      "heading": "編集しない対象",
-      "position": 15,
-      "section_id": "DLID-wwzecwvhss9v"
-    },
-    {
-      "content_hash": "5d98ac0ac8f1d80222e1104be5423abf1944099d7e096318299559d803df228e",
-      "heading": "配布物は開発用の文書を参照しない [MANDATORY]",
-      "position": 6,
-      "section_id": "DLID-mhrmweybjx9z"
-    },
-    {
-      "content_hash": "6d601b9157a2f7b9307765573c7876961db7f164ded4eb6f92b605d8a3595e7d",
-      "heading": "他のコンポーネントへの窓口は SKILL だけ [MANDATORY]",
-      "position": 7,
-      "section_id": "DLID-z6bcgfwrztj4"
-    },
-    {
-      "content_hash": "8100bdb88783cd1e8360e38da6be9bcff465c52f0531de912145fc35991e795d",
-      "heading": "判断の手順",
-      "position": 12,
-      "section_id": "DLID-hx3xzsgqyyjh"
-    },
-    {
-      "content_hash": "8e7cb287d655247cbbdb79b9a02521b76b9fdbcb0de08568fcb19748a21c2098",
-      "heading": "一時ファイルは `.temp/<plugin>/<skill>/` に `Write` ツールで書く [CRITICAL]",
-      "position": 5,
-      "section_id": "DLID-jej8f9m3vz0h"
-    },
-    {
-      "content_hash": "9072420d2ac1b6709e7d6c52bbe0d766f4a49595c0180775634b535e971e6347",
-      "heading": "理由",
-      "position": 17,
-      "section_id": "DLID-fmzrshbaygz4"
-    },
-    {
-      "content_hash": "9075d900f9362fd71cf8f587aeeea379951cc18120cd5c1c1a29715becaf2d31",
-      "heading": "AI が解釈する入力にスクリプトのパーサーを使わない [CRITICAL]",
-      "position": 9,
-      "section_id": "DLID-erqgzx68j9y4"
-    },
-    {
-      "content_hash": "ab98f57245c92ad11987c7b8c9a4aec084814721ffea3858709327f288e60d17",
-      "heading": "例外",
-      "position": 16,
-      "section_id": "DLID-n63xrv3gbzwp"
-    },
-    {
-      "content_hash": "acf58de6a39f7af0fb76080b0258e1b9126c328923495ca71ce8decaf98cea20",
-      "heading": "テスト [CRITICAL]",
-      "position": 2,
-      "section_id": "DLID-a1dqx3s6k9ba"
-    },
-    {
-      "content_hash": "b4a784fcb013453c59e30df59a9c1332ae6749677983429d889bfc6ab09a3c2a",
+      "content_hash": "08c7f36312cbf9c9f0bbdadb4dc1f9ea566cf719560a8601265d264d801dfafd",
       "heading": "使わないコードは削除する [IMPORTANT]",
       "position": 8,
       "section_id": "DLID-f93xz9akmt8b"
     },
     {
-      "content_hash": "b9c0836e770412d214493d57a04e5deefa089cf3ca5da5aa56a04740adc2949a",
-      "heading": "SKILL.md にインラインスクリプトを書かない [CRITICAL]",
-      "position": 3,
-      "section_id": "DLID-rty2ap6xgkfj"
+      "content_hash": "0e29db7d6933598ec6ae909da4e696200ddb0db99c7c76a34b4881f9387debed",
+      "heading": "例外",
+      "position": 16,
+      "section_id": "DLID-n63xrv3gbzwp"
     },
     {
-      "content_hash": "caf3645a23b8646663b71e1d79eb9d1a9d2272046fe8af39b88e0a2755326f3e",
-      "heading": "スクリプト言語と依存 [IMPORTANT]",
-      "position": 1,
-      "section_id": "DLID-c5bk0wjjp0bm"
+      "content_hash": "162810a1dd6408b21bb165d35ba9002dfc784d34ff0af725015951094a7b08d3",
+      "heading": "一時ファイルは `.temp/<plugin>/<skill>/` に `Write` ツールで書く [CRITICAL]",
+      "position": 5,
+      "section_id": "DLID-jej8f9m3vz0h"
     },
     {
-      "content_hash": "dded6bf9dac3a83cb331611688f3dd20f0e87e8e8416d5d86aadb60bf28715bd",
+      "content_hash": "1d603ebdf0d54f7a70525e24d5ba54adaeff4c05467aa3ec3d340b7b9243a50b",
+      "heading": "プラグイン実装ガイドライン",
+      "position": 0,
+      "section_id": "DLID-4px5jv1568w5"
+    },
+    {
+      "content_hash": "377f94c3206beb941756d0b2675c9fc9cf24255d12bb05ba692029f9e3fe1238",
+      "heading": "他のコンポーネントへの窓口は SKILL だけ [MANDATORY]",
+      "position": 7,
+      "section_id": "DLID-z6bcgfwrztj4"
+    },
+    {
+      "content_hash": "393bf15342e9a3103875a3244940ec192dc3f19362f96f637360e47d079ddc3f",
+      "heading": "理由",
+      "position": 13,
+      "section_id": "DLID-mm983yy7b9wy"
+    },
+    {
+      "content_hash": "39722ca808c3f915beed037c9230d9c8453f2f6d87bc510348e29a4eaa44396b",
+      "heading": "フォールバックを反射的に書かない [MANDATORY]",
+      "position": 10,
+      "section_id": "DLID-0em6bma15tg2"
+    },
+    {
+      "content_hash": "4216489ab7d1932f6d6395455331bbd73e9684badf9304bad9c7ed06e267a5ba",
+      "heading": "編集しない対象",
+      "position": 15,
+      "section_id": "DLID-wwzecwvhss9v"
+    },
+    {
+      "content_hash": "4a681902e502be5dccec2a2cf24a9103635cb4d0d9263851ec4667220fbcab72",
+      "heading": "スクリプトと文書の配置 [IMPORTANT]",
+      "position": 4,
+      "section_id": "DLID-jzpbdqs5tqrj"
+    },
+    {
+      "content_hash": "4c7ddc1e741d97afbb31426613dd090c95d17ed3e021e941e7c31f6c36c8ebe5",
+      "heading": "バージョン関連ファイルは通常の作業で編集しない [CRITICAL]",
+      "position": 14,
+      "section_id": "DLID-cas54zcbq420"
+    },
+    {
+      "content_hash": "543bbfe2d5d64a5698333d5a8caf5bfb93521f2df938674b7b3a8a3b62c927e9",
       "heading": "禁止するパターン",
       "position": 11,
       "section_id": "DLID-aj96vtgb3wg7"
     },
     {
-      "content_hash": "f502c1f17d535083c3f164fb4722e19322c41218a23b90dbd3ecd0d314ba0b96",
-      "heading": "バージョン関連ファイルは通常の作業で編集しない [CRITICAL]",
-      "position": 14,
-      "section_id": "DLID-cas54zcbq420"
+      "content_hash": "861f6a632fc6a5cb7b5bd7d65d928771000b9f33f4e26895605e308b30d3948f",
+      "heading": "配布物は開発用の文書を参照しない [MANDATORY]",
+      "position": 6,
+      "section_id": "DLID-mhrmweybjx9z"
+    },
+    {
+      "content_hash": "a4188f742f838706fbf1ee430db3e71b32516eb1aedf6616f205ae792176a7c7",
+      "heading": "スクリプト言語と依存 [IMPORTANT]",
+      "position": 1,
+      "section_id": "DLID-c5bk0wjjp0bm"
+    },
+    {
+      "content_hash": "aec1615594aaa60c9fc6bd01baa02aa2b72e4a0857119bbf8a4881a73e3caca0",
+      "heading": "判断の手順",
+      "position": 12,
+      "section_id": "DLID-hx3xzsgqyyjh"
+    },
+    {
+      "content_hash": "bc7e248bfec1a03c3698c33c6f679a616daf1ec1383429cd099ad3049514f171",
+      "heading": "テスト [CRITICAL]",
+      "position": 2,
+      "section_id": "DLID-a1dqx3s6k9ba"
+    },
+    {
+      "content_hash": "cbfc83dbbf2f91094f7cd3926fd91352d1e2c206cfa89e6f10cfa7b0cf670264",
+      "heading": "理由",
+      "position": 17,
+      "section_id": "DLID-fmzrshbaygz4"
+    },
+    {
+      "content_hash": "d2fc75de56b24265aa7652786f1347e284c4af9d63ddf428ee28011b2a64a58c",
+      "heading": "AI が解釈する入力にスクリプトのパーサーを使わない [CRITICAL]",
+      "position": 9,
+      "section_id": "DLID-erqgzx68j9y4"
+    },
+    {
+      "content_hash": "e4974f993c459491475715f54cc0845a2902e9bf65f34db9f74babe5a93fa70b",
+      "heading": "SKILL.md にインラインスクリプトを書かない [CRITICAL]",
+      "position": 3,
+      "section_id": "DLID-rty2ap6xgkfj"
     }
   ],
   "summary": [

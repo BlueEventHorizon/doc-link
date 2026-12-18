@@ -1,6 +1,6 @@
 {
-  "applied_hash": "f284eb1a1a80b548ba9be4ec82c262408f7e3afa22d2b885e9cdd555a0b04e74",
-  "content_hash": "f284eb1a1a80b548ba9be4ec82c262408f7e3afa22d2b885e9cdd555a0b04e74",
+  "applied_hash": "a0265234eeb5e6b8f8840a2f7ac193fbe0ce6e23d5b6e860c980a69c26d82ba7",
+  "content_hash": "a0265234eeb5e6b8f8840a2f7ac193fbe0ce6e23d5b6e860c980a69c26d82ba7",
   "doc_link_id": "DLID-2g3cgnnry3bm",
   "keywords": [
     "agent",
@@ -21,94 +21,94 @@
   "references": [],
   "sections": [
     {
-      "content_hash": "1f0f46ea63238d1d95f23bf4763cd3e3eda16838583633f3048c08ec729138d6",
-      "heading": "agent とのデータ受け渡し",
-      "position": 0,
-      "section_id": "DLID-p639bx95kvev"
-    },
-    {
-      "content_hash": "20a45b9f45053d6ace5f9ba79e357b5d909e650b430c17ada44272c2a08df011",
-      "heading": "確定してから書き、上書きしない",
-      "position": 9,
-      "section_id": "DLID-f7ma3cxc4we2"
-    },
-    {
-      "content_hash": "288a19adaa5d2faa2e4c6d59c80dda2344743cea559e34118ed7d2df75e6d76f",
-      "heading": "パスは絶対パスでよい",
-      "position": 12,
-      "section_id": "DLID-rerm67m9wrfj"
-    },
-    {
-      "content_hash": "4d56cde948a6e67c8ef8030c14e44978e2c2c016f9b60f4c44ab890311717728",
-      "heading": "形式の検証を置かない",
-      "position": 11,
-      "section_id": "DLID-2mrw6fbc9ns3"
-    },
-    {
-      "content_hash": "549766a6e75c45bac60cdac5287670858341638ac69f063857b7c667ce0962e5",
-      "heading": "基本原則",
-      "position": 3,
-      "section_id": "DLID-fzv410j82pcq"
-    },
-    {
-      "content_hash": "6ba0f01fb3476211fd88a17da488892be45491c0cbcef37dfbee9308efc9fe1a",
-      "heading": "終了の値で成否を表す",
-      "position": 10,
-      "section_id": "DLID-mf2dwgjrt3zt"
-    },
-    {
-      "content_hash": "6ed29577dd2f3016a802c5add5e14fcb25d68c205597e3026a6f8bc5a9508622",
-      "heading": "各機能が決めること",
-      "position": 14,
-      "section_id": "DLID-1qmnw1t0tgcm"
-    },
-    {
-      "content_hash": "94b5fef2c534c3fb12dca07dbd1fb555b9a4b04391921b2aa1953ea4f7e6a193",
-      "heading": "運ぶのは識別値だけ [MANDATORY]",
-      "position": 4,
-      "section_id": "DLID-v3fcy1fkkdpp"
-    },
-    {
-      "content_hash": "9d096a0024064f32edf306a423d5d46c7e67ed9443e19042178ca9e62d5f9042",
-      "heading": "書くのは script [MANDATORY]",
-      "position": 5,
-      "section_id": "DLID-t9zwxxys59vv"
-    },
-    {
-      "content_hash": "a08311fc8607935279dff590d94cfc794691f9ee80792f89aaf73a07cd3e4da5",
-      "heading": "読む側はパスを得て直接読む",
-      "position": 6,
-      "section_id": "DLID-ty1vvkgd97zy"
-    },
-    {
-      "content_hash": "ad437e29981b028d58342bdfd115eba736fdfe5c02db0f17a8e51f2ccac390fa",
-      "heading": "適用範囲",
-      "position": 1,
-      "section_id": "DLID-tb0f710nk973"
-    },
-    {
-      "content_hash": "b3ceebb9dfba6f55e1e11a7b8a04e89000c67069ec2be1beddd34cb5e4ec6c7d",
+      "content_hash": "082d5a040654ba44e1981b7f3bc1ab0f5a891edae776de6616f523fae7a93517",
       "heading": "終わったら削除する",
       "position": 13,
       "section_id": "DLID-zhdqh2wtg8qg"
     },
     {
-      "content_hash": "d5e18cbf0c0c5cd2005e86831ba55eeb8fc21c7ad66cbc7ee20fe288c227467f",
-      "heading": "意味は定義が持つ [MANDATORY]",
-      "position": 8,
-      "section_id": "DLID-x58macmsp71n"
+      "content_hash": "1cabf0164cfcd2bccbe6cf3da5106d583b4c33e248796e451947b1373e0f7a5f",
+      "heading": "確定してから書き、上書きしない",
+      "position": 9,
+      "section_id": "DLID-f7ma3cxc4we2"
     },
     {
-      "content_hash": "db17b954a692f556178829bdc3179be806cbc1d0161e633a4a47d5aba20e7cf0",
+      "content_hash": "2bbe5622beaca7d9ec151815e4babfddbd3aed094261d058af34cdd919d35f8e",
+      "heading": "運ぶのは識別値だけ [MANDATORY]",
+      "position": 4,
+      "section_id": "DLID-v3fcy1fkkdpp"
+    },
+    {
+      "content_hash": "2e6316418aa88dc4d1b116b9cefdc54206d94f05c34813072785dd91758de00d",
+      "heading": "パスは絶対パスでよい",
+      "position": 12,
+      "section_id": "DLID-rerm67m9wrfj"
+    },
+    {
+      "content_hash": "56878468b1ba0835ed1ca1d624014f3cbb6a6eee26f9a11b8ab7d9625260caaa",
+      "heading": "読む側はパスを得て直接読む",
+      "position": 6,
+      "section_id": "DLID-ty1vvkgd97zy"
+    },
+    {
+      "content_hash": "665d1e550ac6dda582da2ed8eeca99c4236c44aba5f517f4dc8c9fc469df4a98",
+      "heading": "基本原則",
+      "position": 3,
+      "section_id": "DLID-fzv410j82pcq"
+    },
+    {
+      "content_hash": "7c495467112f98d4e75e2d49a4a843a404f3b63d7b4410b42d02d61afa8065d5",
       "heading": "なぜ prompt と return value で運ばないか",
       "position": 2,
       "section_id": "DLID-4c3ekhtv3nfz"
     },
     {
-      "content_hash": "f1d9bb5c4eb451d7da2114cd8405b61e1e35db2083501607fb80c36207ede9f5",
+      "content_hash": "7d09752b4ff308b85661ac015c2753e16c0063c0d0ee504586f95296f41a3eed",
+      "heading": "書くのは script [MANDATORY]",
+      "position": 5,
+      "section_id": "DLID-t9zwxxys59vv"
+    },
+    {
+      "content_hash": "8d7d608b29914bedd14896c0491d0fbd6f74253f15b6bbb816eeeb66083a4b2b",
+      "heading": "適用範囲",
+      "position": 1,
+      "section_id": "DLID-tb0f710nk973"
+    },
+    {
+      "content_hash": "96b5087963ee79f8159bf86fa13a2e04ba000d5a4291829c3aa5549979206e2e",
+      "heading": "終了の値で成否を表す",
+      "position": 10,
+      "section_id": "DLID-mf2dwgjrt3zt"
+    },
+    {
+      "content_hash": "a1abc9a0f77f38a074fb83713bfa5aa1735d94b370c1ef2b639a7f983edeae51",
+      "heading": "形式の検証を置かない",
+      "position": 11,
+      "section_id": "DLID-2mrw6fbc9ns3"
+    },
+    {
+      "content_hash": "a51eff10ca6fc86b0df75c2951b525abd398efbe4d11155ee70da23e5b30202f",
+      "heading": "agent とのデータ受け渡し",
+      "position": 0,
+      "section_id": "DLID-p639bx95kvev"
+    },
+    {
+      "content_hash": "c17cc64f97c63a0ce4f81ef6a8f0c4ef16586f406d682a0fba91741a18b8a68c",
       "heading": "値は変形せずに届く",
       "position": 7,
       "section_id": "DLID-wmzmhv12nm27"
+    },
+    {
+      "content_hash": "cc186d0730fe4db3c645a3570ff45ba927ca6b4250f8b6419c6b469672394df2",
+      "heading": "意味は定義が持つ [MANDATORY]",
+      "position": 8,
+      "section_id": "DLID-x58macmsp71n"
+    },
+    {
+      "content_hash": "e42a0c190f659c2e2d1e2d8c48311079c3968a16422ef8366230856cc9e02e6c",
+      "heading": "各機能が決めること",
+      "position": 14,
+      "section_id": "DLID-1qmnw1t0tgcm"
     }
   ],
   "summary": [

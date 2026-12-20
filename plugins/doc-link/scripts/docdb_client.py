@@ -116,7 +116,7 @@ class HttpError(DocDbClientError):
         super().__init__(
             f"HTTP {status} ({url})",
             f"HttpError: HTTP {status} ({url})",
-            docdb_text=body.strip() if isinstance(body, str) else None,
+            docdb_text=body,
         )
         self.status = status
         self.body = body

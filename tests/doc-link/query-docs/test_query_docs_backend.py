@@ -719,6 +719,22 @@ class StartupPermissionTest(Base):
         self.assertEqual(result["cause"], "exited_early")
         self.assertNotIn("backend_switch", result)
 
+    def test_a_failed_start_report_carries_the_text_doc_db_returned(self):
+        # REQ-008: 接続の確認の失敗で doc-db が返した文は、検出した分類の後ろに、書き換えずに載る
+        self.build()
+        self.use_real_decide(
+            docdb_runtime.Availability(
+                docdb_runtime.STATUS_UNAVAILABLE,
+                "failed",
+                docdb_runtime.CAUSE_RECONNECT_FAILED,
+                "initialize の失敗。doc-db が返した文: session limit reached",
+            )
+        )
+        code, result = self.prepare("--docdb-startup", "start")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "docdb_startup_failed")
+        self.assertIn("doc-db が返した文: session limit reached", result["message"])
+
     def test_declining_continues_as_toc_with_the_notice_and_never_connects(self):
         self.build()
         self.use_real_decide(self.required())

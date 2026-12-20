@@ -180,7 +180,7 @@ class ClientTest(unittest.TestCase):
             {"key": "K", "series": "S", "documents": [{"path": "a.md"}]},
         )
 
-    def test_a_tool_error_carries_only_the_identifier_and_numeric_code(self):
+    def test_a_tool_error_detail_carries_only_the_identifier_and_numeric_code(self):
         error = {
             "jsonrpc": "2.0",
             "id": 2,
@@ -341,8 +341,11 @@ class DocdbTextTest(unittest.TestCase):
         self.assertIn("isError", str(empty))
 
     def test_the_http_error_body_is_the_text_doc_db_returned(self):
-        self.assertEqual(docdb_client.HttpError(500, " body\n", "u").docdb_text, "body")
+        self.assertEqual(
+            docdb_client.HttpError(500, " body\n", "u").docdb_text, " body\n"
+        )
         self.assertIsNone(docdb_client.HttpError(500, "", "u").docdb_text)
+        self.assertIsNone(docdb_client.HttpError(500, " \n", "u").docdb_text)
 
     def test_failures_we_detected_carry_no_text(self):
         for exc in (

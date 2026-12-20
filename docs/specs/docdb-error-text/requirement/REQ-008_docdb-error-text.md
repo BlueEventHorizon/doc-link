@@ -31,7 +31,7 @@ feature_note:
 
 [doc-db]は、プラグインへ返すエラーの文と警告の文に、認証情報（API キーと、その一部）を含めない。
 
-- 対象は、JSON-RPC のエラーの `message`、HTTP のエラーの応答の本文、同期ジョブの応答の `errors`、検索の応答の `warnings` である。
+- 対象は、JSON-RPC のエラーの `message`、ツールの呼び出しが失敗した結果（`isError`）の文、HTTP のエラーの応答の本文、同期ジョブの応答の `errors`、検索の応答の `warnings` である。
 - この契約は、[REQ-006 FR-028][DLID-w17kedmxgr9s] の契約に加わる。
 
 ## 受け入れ条件 <!-- dl-98n2x5 -->

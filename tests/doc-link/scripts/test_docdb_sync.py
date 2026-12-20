@@ -222,6 +222,20 @@ class RunSyncTest(Base):
             FakeClient([{"status": "failed", "code": "EMBEDDING_FAILED"}])
         )
         self.assertEqual(outcome.status, sync.STATUS_STOP)
+        # REQ-008: 失敗のジョブが doc-db の文（errors）を持つときは、書き換えずに添える
+        outcome = self.run_sync(
+            FakeClient(
+                [
+                    {
+                        "status": "failed",
+                        "code": "EMBEDDING_FAILED",
+                        "errors": ["embed: quota exceeded"],
+                    }
+                ]
+            )
+        )
+        self.assertEqual(outcome.status, sync.STATUS_STOP)
+        self.assertIn("doc-db が返した文: embed: quota exceeded", outcome.cause)
         outcome = self.run_sync(
             FakeClient([{"status": "failed", "code": "INTERNAL_ERROR"}])
         )
@@ -298,6 +312,11 @@ class RunSyncTest(Base):
             with self.subTest(identifier=identifier):
                 outcome = self.run_sync(FakeClient([], start=error(identifier)))
                 self.assertEqual(outcome.status, expected)
+                # REQ-008: doc-db が返した文（ToolError の message）は、どの分類でも書き換えずに添える
+                carried = (
+                    outcome.cause if expected == sync.STATUS_STOP else outcome.errors[0]
+                )
+                self.assertTrue(carried.endswith("。doc-db が返した文: m"), carried)
 
     def test_http_and_protocol_errors_are_faults(self):
         self.build()

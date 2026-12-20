@@ -29,7 +29,7 @@ DES-011 §5、REQ-006 FR-024・AC-043（D-069）を実装する。入口 script 
 | `stop`    | 切り替えず、止まって報告する（利用者が選ぶ）。`reason_code` は `docdb_no_response`（応答なし。1 回の再試行の後も）か `docdb_openai_failed`（OpenAI の失敗） |
 | `failed`  | 障害。止まって、原因を返す（S-06）。`errors` に原因                                                             |
 
-`cause` は、通知の「原因」に載せる文である。プラグインが組み立てた固定の語句に、[doc-db]が返した文（例外の
+`cause` は、止まって報告するときの「原因」に載せる文である。プラグインが組み立てた固定の語句に、[doc-db]が返した文（例外の
 `docdb_text`、ジョブの応答の `errors` の文字列）を、`docdb_client.append_docdb_text` で添える（DES-014・REQ-008）。
 `errors` の要素も同じである。
 """

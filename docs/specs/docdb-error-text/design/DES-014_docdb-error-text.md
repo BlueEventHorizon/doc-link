@@ -50,11 +50,12 @@ feature_note:
 - 文が複数あるときは、返された順に `/` でつなぐ。
 - 文は、書き換えず、切り詰めない。件数も絞らない。
 - 添える先は、止まって報告するときの「原因」（`cause`。[DES-011 §8.1][des-011-sec-8-1]）と、障害のときの `errors` の要素である。どちらも、組み立てる場所は[doc-db]の同期と検索の共通モジュールだけである。そこで添えるので、`index-docs` と `query-docs` の両方の報告に効く。
+- 接続の確認（`initialize`）の失敗で[doc-db]が文を返したときは、接続の失敗の分類の後ろに、同じ形で添える。起動したのに接続できなかったときの報告に出る。
 - 文が無いときは、何も添えない。従来の文のままである。
 - 再順位付けの失敗は、次のとおりになる（例）。
 
 ```text
-doc-db のリランクが失敗したため、検索結果を返さなかった。doc-db が返した文: rerank failed, kept merged order: 推論 API が HTTP 401 を返しました
+doc-db のリランクが失敗したため、検索結果を返さなかった。doc-db が返した文: rerank failed, kept merged order: 推論 API が HTTP 500 を返しました（type=server_error code=overloaded message=busy; key sk-***）
 ```
 
 - [ToC]で続けるときの通知（[DES-011 §8.2][des-011-sec-8-2]）は変えない。
@@ -62,7 +63,7 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 ## 確かめていない事項 <!-- dl-3sk328 -->
 
 - 同期で多くの文書が失敗したとき（OpenAI の失敗で全文書が失敗するなど）、ジョブの `errors` の件数が多く、報告が長くなる。件数を絞る上限は、量の実測が無いので設けない（TBD）。
-- [doc-db]が文に認証情報を含めないこと（[REQ-008][req-008] の契約）は、[doc-db]の実装を読んで確かめた。エラーの文言の `ApiStatus` は状態コードだけを持ち、OpenAI の応答の本文はログにだけ残す（伏せたうえで）。実機の失敗の応答では、確かめていない。
+- [doc-db]が文に認証情報を含めないこと（[REQ-008][req-008] の契約）は、[doc-db]の実装を読んで確かめた。推論 API のエラーの文言は状態コードだけを示す。再順位付けの失敗の警告には、OpenAI の応答の本文から取り出した要点（`error.type`・`error.code`・`error.message`）が添えられ、API キーと、`sk-` で始まるキーらしい文字列は伏せられる。本文の生の文字列は載らない。実機の失敗の応答では、確かめていない。
 
 [des-011]: ../../design/DES-011_backend-switch.md "bd75e9cdcfb9 DLID-dwtbdwda6d0e"
 [des-011-sec-2-3]: ../../design/DES-011_backend-switch.md#23-失敗の分類 "f98584129f17 DLID-2fn0zmfkgx72"

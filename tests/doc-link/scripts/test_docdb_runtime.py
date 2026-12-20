@@ -267,6 +267,18 @@ class EnsureAvailableTest(unittest.TestCase):
         result = self.run_ensure([error] * 1000, deadline=0.5, interval=0.25)
         self.assertNotIn("secret-message", result.detail)
 
+    def test_the_failure_detail_carries_the_text_doc_db_returned(self):
+        error = docdb_client.HttpError(
+            503, "service unavailable\n", "http://localhost:58081/mcp"
+        )
+        result = self.run_ensure([error] * 1000, deadline=0.5, interval=0.25)
+        self.assertIn("HTTP 503", result.detail)
+        self.assertIn("doc-db が返した文: service unavailable", result.detail)
+
+    def test_a_failure_without_doc_db_text_adds_nothing(self):
+        result = self.run_ensure([refused()] * 1000, deadline=0.5, interval=0.25)
+        self.assertNotIn("doc-db が返した文", result.detail)
+
 
 class SpawnServerTest(unittest.TestCase):
     def test_it_starts_a_new_session_without_arguments_or_inherited_streams(self):

@@ -119,13 +119,14 @@ def spawn_server(executable: str) -> subprocess.Popen:
 def probe(client_factory, timeout):
     """`initialize` を 1 回試み、`(Client または None, 失敗の分類または None)` を返す。
 
-    成功した Client は、そのまま使う（セッションを捨てて再接続しない）。失敗の分類は、例外の文言を含まない。
+    成功した Client は、そのまま使う（セッションを捨てて再接続しない）。失敗の分類は、プラグインが組み立てた例外の
+    文言を含まない。[doc-db]が返した文（例外の `docdb_text`）があれば、分類の後ろに添える（DES-014・REQ-008）。
     """
     client = client_factory(timeout)
     try:
         client.initialize()
     except docdb_client.DocDbClientError as exc:
-        return None, exc.detail
+        return None, docdb_client.append_docdb_text(exc.detail, exc.docdb_text)
     return client, None
 
 

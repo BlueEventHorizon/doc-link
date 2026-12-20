@@ -4,12 +4,14 @@ import io
 import json
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "migrations"))
+MIGRATIONS = Path(__file__).resolve().parent
+ROOT = MIGRATIONS.parents[1]
+sys.path.insert(0, str(MIGRATIONS))
 
 import migrate_dlid_comments as migration
 from content_hash import document_content_hash, section_content_hashes, title_value
@@ -315,6 +317,105 @@ class MigrationTest(unittest.TestCase):
                 migration.plan_migration(texts).outputs,
                 write=lambda *_: self.fail("writer was called"),
             )
+
+
+class ProjectMigrationTest(unittest.TestCase):
+    CONFIG = """\
+rules:
+  root_dirs: [docs/shared]
+  patterns:
+    target_glob: "**/keep*.md"
+specs:
+  root_dirs: ["docs/**/design/", docs/plan]
+  patterns:
+    exclude: [plan, archived/design]
+"""
+    ORIGINAL = "# A dl-000001\n"
+    MIGRATED = "# A <!-- dl-000001 -->\n"
+
+    def setUp(self):
+        project = TemporaryDirectory()
+        self.addCleanup(project.cleanup)
+        self.root = Path(project.name)
+        self.config = self.root / ".doc_structure.yaml"
+        self.config.write_text(self.CONFIG, encoding="utf-8")
+
+    def document(self, path, text=None):
+        file = self.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(self.ORIGINAL if text is None else text, encoding="utf-8")
+        return file
+
+    def invoke(self, answer=None):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with (
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+            patch.object(
+                migration.sys.stdin, "isatty", return_value=answer is not None
+            ),
+            patch("builtins.input", side_effect=answer) as prompt,
+        ):
+            status = migration.main([str(self.root)])
+            if answer is None:
+                prompt.assert_not_called()
+        return status, stdout.getvalue(), stderr.getvalue()
+
+    def test_project_alone_previews_and_applies_only_configured_documents(self):
+        included = [
+            self.document("docs/design/a.md"),
+            self.document("docs/feature/design/b.md", "# B dl-000002\n"),
+            self.document("docs/shared/keep.md", "# C dl-000003\n"),
+            self.document("docs/shared/plan/keep.md", "# D dl-000004\n"),
+        ]
+        excluded = [
+            self.document("docs/plan/a.md"),
+            self.document("docs/feature/archived/design/a.md"),
+            self.document("docs/shared/skip.md"),
+            self.document("README.md"),
+        ]
+        for answer in (None, lambda _: ""):
+            status, out, err = self.invoke(answer)
+            self.assertEqual((status, err), (0, ""))
+            self.assertIn("4 文書を検査、4 文書に変更予定", out)
+            self.assertNotIn("<!-- dl-", out)
+            self.assertNotIn("<!-- dl-", included[0].read_text())
+
+        status, out, err = self.invoke(["d", "y"])
+        self.assertEqual((status, err), (0, ""))
+        self.assertIn(f"+{self.MIGRATED}", out)
+        self.assertIn("適用完了: 4 文書", out)
+        self.assertTrue(all("<!-- dl-" in file.read_text() for file in included))
+        self.assertTrue(all(file.read_text() == self.ORIGINAL for file in excluded))
+        self.assertIn("0 文書に変更予定", self.invoke()[1])
+
+    def test_missing_or_invalid_config_does_not_fall_back_to_all(self):
+        doc = self.document("README.md")
+        self.config.unlink()
+        self.assertEqual(self.invoke()[0], 1)
+        self.config.write_text("specs: [", encoding="utf-8")
+        status, _, error = self.invoke()
+        self.assertEqual(status, 1)
+        self.assertIn("YAML", error)
+        self.assertEqual(doc.read_text(), self.ORIGINAL)
+
+    def test_rejects_configuration_or_files_changed_during_confirmation(self):
+        doc = self.document("docs/design/a.md")
+
+        def change_config(_):
+            self.config.write_text(self.CONFIG.replace("docs/plan", "docs/new"))
+            return "y"
+
+        def add_document(_):
+            self.document("docs/design/new.md", "# New\n")
+            return "y"
+
+        for change in (change_config, add_document):
+            self.config.write_text(self.CONFIG)
+            status, _, error = self.invoke(change)
+            self.assertEqual(status, 1)
+            self.assertIn("変わった", error)
+            self.assertEqual(doc.read_text(), self.ORIGINAL)
 
 
 if __name__ == "__main__":

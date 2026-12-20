@@ -275,6 +275,16 @@ class EnsureAvailableTest(unittest.TestCase):
         self.assertIn("HTTP 503", result.detail)
         self.assertIn("doc-db が返した文: service unavailable", result.detail)
 
+    def test_the_json_rpc_error_text_of_initialize_is_carried_too(self):
+        error = docdb_client.ProtocolError(
+            "initialize が失敗した",
+            "ProtocolError: initialize の失敗",
+            docdb_text="session limit reached",
+        )
+        result = self.run_ensure([error] * 1000, deadline=0.5, interval=0.25)
+        self.assertIn("ProtocolError: initialize の失敗", result.detail)
+        self.assertIn("doc-db が返した文: session limit reached", result.detail)
+
     def test_a_failure_without_doc_db_text_adds_nothing(self):
         result = self.run_ensure([refused()] * 1000, deadline=0.5, interval=0.25)
         self.assertNotIn("doc-db が返した文", result.detail)

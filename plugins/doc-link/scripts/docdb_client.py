@@ -328,8 +328,13 @@ class Client:
                 "initialize が空の応答を返した", "ProtocolError: initialize が空"
             )
         if "error" in response:
+            error = response["error"]
+            error = error if isinstance(error, dict) else {}
+            # [doc-db]が返した文（error.message）は、書き換えずに持つ（DES-014）。報告へは probe が添える
             raise ProtocolError(
-                "initialize が失敗した", "ProtocolError: initialize の失敗"
+                "initialize が失敗した",
+                "ProtocolError: initialize の失敗",
+                docdb_text=error.get("message"),
             )
         self.session_id = headers.get("mcp-session-id")
         self._initialized = True

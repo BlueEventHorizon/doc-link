@@ -372,6 +372,25 @@ class DocdbFailureTest(Base):
         self.assertEqual(result["reason_code"], "docdb_openai_failed")
         self.assertFalse(result["cause_presumed"])
 
+    def test_the_stop_report_carries_the_text_doc_db_returned(self):
+        error = docdb_client.ToolError(
+            "quota exceeded for the project",
+            code=-32603,
+            data={"code": "EMBEDDING_FAILED"},
+        )
+        code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertIn(
+            "doc-db が返した文: quota exceeded for the project", result["message"]
+        )
+
+    def test_the_stop_report_without_doc_db_text_has_no_such_line(self):
+        error = docdb_client.TransportError("x", "TransportError（OSError）")
+        error.retried = True
+        code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertNotIn("doc-db が返した文", result["message"])
+
     def test_an_internal_error_without_an_identifier_is_presumed_for_old_versions_only(
         self,
     ):

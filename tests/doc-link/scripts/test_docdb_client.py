@@ -137,6 +137,22 @@ class ClientTest(unittest.TestCase):
         client, _ = self.client([(None, {})])
         self.assertRaises(docdb_client.ProtocolError, client.initialize)
 
+    def test_the_initialize_error_text_is_the_text_doc_db_returned(self):
+        def failure(error):
+            client, _ = self.client([({"jsonrpc": "2.0", "id": 1, "error": error}, {})])
+            with self.assertRaises(docdb_client.ProtocolError) as raised:
+                client.initialize()
+            return raised.exception
+
+        self.assertEqual(
+            failure({"code": -1, "message": "session limit reached"}).docdb_text,
+            "session limit reached",
+        )
+        # 文が無い・空・文字列でない・error が dict でないとき、代わりの文を[doc-db]の文として作らない
+        for error in ({"code": -1}, {"message": " "}, {"message": 5}, "bad"):
+            with self.subTest(error=error):
+                self.assertIsNone(failure(error).docdb_text)
+
     def test_query_sends_the_documented_arguments(self):
         client, transport = self.client([INIT, ACK, tool_result({"results": []})])
         found = client.query("K", "S", "task", "all", 20)

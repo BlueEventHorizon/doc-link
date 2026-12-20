@@ -246,6 +246,16 @@ class SearchTest(unittest.TestCase):
             ],
         )
 
+    def test_only_the_rerank_failures_are_carried_in_the_order_returned(self):
+        first = "rerank failed, kept merged order: 推論 API が HTTP 500 を返しました"
+        second = "rerank failed, kept merged order: 推論 API が HTTP 429 を返しました"
+        other = "rerank fell back to local: HTTP 500"
+        with self.assertRaises(ds.DocdbSearchError) as raised:
+            self.search(FakeClient({"results": [], "warnings": [first, other, second]}))
+        (error,) = raised.exception.errors
+        self.assertTrue(error.endswith(f"doc-db が返した文: {first} / {second}"))
+        self.assertNotIn(other, error)
+
     def test_a_malformed_response_is_a_fault(self):
         with self.assertRaises(ds.DocdbSearchError) as raised:
             self.search(FakeClient({"results": "x"}))

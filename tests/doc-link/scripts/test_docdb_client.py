@@ -263,6 +263,96 @@ class ClientTest(unittest.TestCase):
         self.assertRaises(docdb_client.TransportError, client.initialize)
 
 
+class DocdbTextTest(unittest.TestCase):
+    """DES-014: doc-db が返した文を `docdb_text` に、書き換えずに持つ。プラグインが作った文は入れない。"""
+
+    def raised(self, reply):
+        client = docdb_client.Client(
+            58080, timeout=5, transport=FakeTransport([INIT, ACK, reply])
+        )
+        with self.assertRaises(docdb_client.ToolError) as raised:
+            client.query("K", "S", "t", "all", 1)
+        return raised.exception
+
+    def test_the_json_rpc_message_is_the_text_doc_db_returned(self):
+        message = (
+            "EMBEDDING_FAILED: 取得できませんでした。サーバーログを確認してください"
+        )
+        exc = self.raised(
+            (
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "error": {
+                        "code": -32603,
+                        "message": message,
+                        "data": {"code": "EMBEDDING_FAILED"},
+                    },
+                },
+                {},
+            )
+        )
+        self.assertEqual(exc.docdb_text, message)
+        self.assertEqual(exc.detail, "ToolError: EMBEDDING_FAILED")
+
+    def test_a_missing_or_blank_message_is_not_replaced_by_our_own_text(self):
+        for error in (
+            {"code": -32603},
+            {"code": -32603, "message": "  "},
+            {"code": -32603, "message": 1},
+        ):
+            with self.subTest(error=error):
+                exc = self.raised(({"jsonrpc": "2.0", "id": 2, "error": error}, {}))
+                self.assertIsNone(exc.docdb_text)
+                self.assertEqual(str(exc), "doc-db がエラーを返した")
+
+    def test_the_is_error_text_is_the_text_doc_db_returned(self):
+        def reply(content):
+            return (
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "result": {"isError": True, "content": content},
+                },
+                {},
+            )
+
+        self.assertEqual(
+            self.raised(reply([{"type": "text", "text": "boom"}])).docdb_text, "boom"
+        )
+        empty = self.raised(reply([]))
+        self.assertIsNone(empty.docdb_text)
+        self.assertIn("isError", str(empty))
+
+    def test_the_http_error_body_is_the_text_doc_db_returned(self):
+        self.assertEqual(docdb_client.HttpError(500, " body\n", "u").docdb_text, "body")
+        self.assertIsNone(docdb_client.HttpError(500, "", "u").docdb_text)
+
+    def test_failures_we_detected_carry_no_text(self):
+        for exc in (
+            docdb_client.TransportError("x", "TransportError（OSError）"),
+            docdb_client.ProtocolError("p"),
+            docdb_client.PortUnavailable("q"),
+        ):
+            with self.subTest(exc=type(exc).__name__):
+                self.assertIsNone(exc.docdb_text)
+
+
+class AppendDocdbTextTest(unittest.TestCase):
+    def test_texts_are_appended_as_returned_and_joined_in_order(self):
+        append = docdb_client.append_docdb_text
+        self.assertEqual(append("失敗した", "a"), "失敗した。doc-db が返した文: a")
+        self.assertEqual(
+            append("失敗した", ["a", "  ", "b"]), "失敗した。doc-db が返した文: a / b"
+        )
+
+    def test_nothing_is_appended_without_a_text(self):
+        append = docdb_client.append_docdb_text
+        for texts in (None, [], ["", " "], ""):
+            with self.subTest(texts=texts):
+                self.assertEqual(append("失敗した", texts), "失敗した")
+
+
 class TruncatedResponseTest(unittest.TestCase):
     """応答の本文が途中で切れた（`http.client.IncompleteRead`）のは、操作の途中の接続の断である（AC-051）。
 

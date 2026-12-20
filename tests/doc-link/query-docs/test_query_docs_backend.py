@@ -166,7 +166,11 @@ class DocdbSearchTest(Base):
         code, result = self.prepare()
         self.assertEqual(code, 1, result)
         self.assertIn("リランクが失敗", " ".join(result["errors"]))
-        self.assertNotIn("provider detail", json.dumps(result))
+        # REQ-008: doc-db が返した警告の文を、書き換えずに含める
+        self.assertIn(
+            "doc-db が返した文: rerank failed, kept merged order: provider detail",
+            " ".join(result["errors"]),
+        )
         self.assertNotIn("documents", result)
         self.assertEqual([query[3] for query in client.queried], ["rerank"])
 
@@ -436,7 +440,7 @@ class DocdbFailureTest(Base):
                     "m", code=-32603, data={"code": "INTERNAL_ERROR"}
                 )
             ),
-            FakeDocDb(query_error=docdb_client.HttpError(500, "secret body", "u")),
+            FakeDocDb(query_error=docdb_client.HttpError(500, "body text", "u")),
             FakeDocDb(query={"results": "broken"}),
         )
         for client in cases:
@@ -446,7 +450,39 @@ class DocdbFailureTest(Base):
                 self.assertNotIn("search_id", result)
                 self.assertNotIn("options", result)
                 self.assertNotIn("backend_switch", result)
-                self.assertNotIn("secret body", json.dumps(result, ensure_ascii=False))
+
+    def test_a_fault_report_carries_the_text_doc_db_returned(self):
+        # REQ-008: 障害の報告に、doc-db が返した文（同期の errors・エラーの message・HTTP の本文）を含める
+        cases = (
+            (
+                FakeDocDb(
+                    job={
+                        "status": "done",
+                        "errors": ['path "a.md": local_path を解決できません'],
+                    }
+                ),
+                'path "a.md": local_path を解決できません',
+            ),
+            (
+                FakeDocDb(
+                    query_error=docdb_client.ToolError(
+                        "KEY_TRASHED: ゴミ箱にある",
+                        code=-31002,
+                        data={"code": "KEY_TRASHED"},
+                    )
+                ),
+                "KEY_TRASHED: ゴミ箱にある",
+            ),
+            (
+                FakeDocDb(query_error=docdb_client.HttpError(500, "body text", "u")),
+                "body text",
+            ),
+        )
+        for client, text in cases:
+            with self.subTest(text=text):
+                code, result = self.stop_result(client)
+                self.assertEqual(code, 1, result)
+                self.assertIn(f"doc-db が返した文: {text}", " ".join(result["errors"]))
 
     def test_an_uninstalled_doc_db_continues_as_toc_without_a_notice(self):
         # AC-038: 未導入は利用者の状態。何も知らせず、ToC で続ける

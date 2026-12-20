@@ -181,7 +181,28 @@ class RunSyncTest(Base):
         self.assertEqual(outcome.reason_code, sync.REASON_OPENAI_FAILED)
         self.assertTrue(outcome.presumed)
         self.assertFalse(outcome.contract_met)
-        self.assertNotIn("failed", outcome.cause.replace("失敗", ""))
+        # REQ-008: ジョブの errors（doc-db が返した文）を、書き換えずに添える
+        self.assertTrue(
+            outcome.cause.endswith('。doc-db が返した文: path "a.md": embed: failed')
+        )
+
+    def test_job_texts_are_joined_in_order_and_non_strings_are_skipped(self):
+        self.build()
+        job = {
+            "status": "failed",
+            "code": "INTERNAL_ERROR",
+            "errors": ["first", None, "second"],
+        }
+        outcome = self.run_sync(FakeClient([job]))
+        self.assertEqual(outcome.status, sync.STATUS_FAILED)
+        self.assertTrue(
+            outcome.errors[0].endswith("。doc-db が返した文: first / second")
+        )
+
+    def test_a_job_without_texts_adds_nothing(self):
+        self.build()
+        outcome = self.run_sync(FakeClient([{"status": "done", "failed": 2}]))
+        self.assertNotIn("doc-db が返した文", outcome.errors[0])
 
     def test_identifiers_make_the_openai_failure_certain(self):
         self.build()
@@ -287,7 +308,13 @@ class RunSyncTest(Base):
             with self.subTest(exc=type(exc).__name__):
                 outcome = self.run_sync(FakeClient([], start=exc))
                 self.assertEqual(outcome.status, sync.STATUS_FAILED)
-                self.assertNotIn("body", " ".join(outcome.errors))
+        # DES-014: HTTP の本文は doc-db が返した文として添える。形式の誤りには添える文が無い
+        outcome = self.run_sync(
+            FakeClient([], start=docdb_client.HttpError(500, "body", "u"))
+        )
+        self.assertTrue(outcome.errors[0].endswith("。doc-db が返した文: body"))
+        outcome = self.run_sync(FakeClient([], start=docdb_client.ProtocolError("p")))
+        self.assertNotIn("doc-db が返した文", outcome.errors[0])
 
     def test_a_missing_job_id_is_a_fault(self):
         self.build()

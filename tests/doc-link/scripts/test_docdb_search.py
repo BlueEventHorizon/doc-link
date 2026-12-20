@@ -198,7 +198,53 @@ class SearchTest(unittest.TestCase):
                 raised = self.error(exc)
                 self.assertFalse(raised.stop)
                 self.assertTrue(raised.errors)
-                self.assertNotIn("body", " ".join(raised.errors))
+
+    def test_a_fault_carries_the_text_doc_db_returned(self):
+        # DES-014: doc-db が返した文（エラーの message・HTTP の本文）を添える。文の無い失敗には何も添えない
+        cases = (
+            (
+                docdb_client.ToolError(
+                    "m", code=-32603, data={"code": "INTERNAL_ERROR"}
+                ),
+                "m",
+            ),
+            (docdb_client.HttpError(500, "body", "u"), "body"),
+        )
+        for exc, text in cases:
+            with self.subTest(exc=type(exc).__name__):
+                raised = self.error(exc)
+                self.assertTrue(
+                    raised.errors[0].endswith(f"。doc-db が返した文: {text}")
+                )
+        raised = self.error(docdb_client.ProtocolError("p"))
+        self.assertNotIn("doc-db が返した文", " ".join(raised.errors))
+
+    def test_an_openai_failure_cause_carries_the_text_doc_db_returned(self):
+        exc = docdb_client.ToolError(
+            "EMBEDDING_FAILED: 取得できませんでした",
+            code=-32603,
+            data={"code": "EMBEDDING_FAILED", "http_status": 401},
+        )
+        raised = self.error(exc)
+        self.assertTrue(raised.stop)
+        self.assertIn("OpenAI の HTTP 401", raised.cause)
+        self.assertTrue(
+            raised.cause.endswith(
+                "。doc-db が返した文: EMBEDDING_FAILED: 取得できませんでした"
+            )
+        )
+
+    def test_a_rerank_failure_carries_the_warning_as_returned(self):
+        warning = "rerank failed, kept merged order: 推論 API が HTTP 401 を返しました"
+        with self.assertRaises(ds.DocdbSearchError) as raised:
+            self.search(FakeClient({"results": [], "warnings": [warning]}))
+        self.assertFalse(raised.exception.stop)
+        self.assertEqual(
+            raised.exception.errors,
+            [
+                f"doc-db のリランクが失敗したため、検索結果を返さなかった。doc-db が返した文: {warning}"
+            ],
+        )
 
     def test_a_malformed_response_is_a_fault(self):
         with self.assertRaises(ds.DocdbSearchError) as raised:

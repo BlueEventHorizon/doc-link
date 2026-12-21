@@ -205,6 +205,7 @@ import scope_registry  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
+import toc_change  # noqa: E402
 import toc_candidate  # noqa: E402
 import update_plan  # noqa: E402
 
@@ -600,7 +601,7 @@ def _prepare(
         )
     session.apply(bsm.EVENT_EXPAND_SCOPE, bsm.BuildFacts(scope_validated=True))
     try:
-        changes = cs.build_change_set(root, toc_key, expansion.files)
+        changes = toc_change.build_change_set(root, toc_key, expansion.files)
     except cs.ChangeFailure as exc:
         if exc.kind == cs.FAILURE_DOCUMENT_UNREADABLE:
             raise BuildFailed(STAGE_IDS, _change_problems(exc)) from exc

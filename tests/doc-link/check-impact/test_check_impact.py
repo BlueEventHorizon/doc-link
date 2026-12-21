@@ -17,15 +17,10 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import check_impact  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
-import change_set  # noqa: E402
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import state_fixtures  # noqa: E402
+import dlid_index  # noqa: E402
+import dlid_index_check  # noqa: E402
 import state_store  # noqa: E402
-import toc_candidate  # noqa: E402
-import toc_check  # noqa: E402
-from content_hash import document_content_hash, title_value  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
+from content_hash import title_value  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
@@ -34,7 +29,6 @@ ID_B = "DLID-abcdefghjkmn"
 S_A = "DLID-00000000s001"
 S_B1 = "DLID-00000000s002"
 S_B2 = "DLID-00000000s003"
-WHEN = "2026-11-13T00:00:00+00:00"
 ARGS = ("--key", KEY, "--paths", "a.md", "b.md")
 
 
@@ -79,53 +73,30 @@ class CheckImpactTestBase(unittest.TestCase):
         target.write_bytes(text.encode("utf-8"))
 
     def build(self, a=None, b=None, extra_paths=()):
-        """[文書情報]と[確定 ToC]を、index-docs が確定した状態として保存する。"""
+        """[DLID 索引]を、index-dlid が確定した状態にする（[ToC]は作らない）。"""
         files = {
-            "a.md": (ID_A, a if a is not None else a_text()),
-            "b.md": (ID_B, b if b is not None else b_text()),
+            "a.md": a if a is not None else a_text(),
+            "b.md": b if b is not None else b_text(),
         }
-        for path, (doc_id, text) in files.items():
+        for path, text in files.items():
             self.write(path, text)
-            state_fixtures.save_document(
-                self.root,
-                "test",
-                {
-                    "doc_link_id": doc_id,
-                    "path": path,
-                    "title": "t",
-                    "purpose": "p",
-                    "summary": [],
-                    "tasks": [],
-                    "keywords": [],
-                    "content_hash": document_content_hash(text),
-                },
-            )
         paths = [*files, *extra_paths]
         spec = TargetSpec(key=KEY, paths=tuple(paths))
-        cs = change_set.build_change_set(self.root, KEY, paths)
-        results = {
-            item.doc_link_id: check_document(
-                self.root,
-                item.path,
-                checked_at=WHEN,
-                scanner=DirectoryScanner(
-                    self.root, [doc.path for doc in cs.confirmed_documents]
-                ),
-            )
-            for item in cs.confirmed_documents
-        }
-        toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, results)
+        dlid_index.build(self.root, "test", spec, paths)
         self.spec = spec
 
     def hashes(self):
-        """title に書く値（[確定 ToC]の完全なハッシュの先頭 12 桁）。"""
-        toc = state_store.load_confirmed_toc(self.root, KEY)
+        """title に書く値（記録した完全なハッシュの先頭 12 桁）。"""
+        records = [
+            state_store.load_dlid_record(self.root, doc_id) for doc_id in (ID_A, ID_B)
+        ]
         return (
+            {r["doc_link_id"]: title_value(r["indexed_hash"]) for r in records},
             {
-                e["doc_link_id"]: title_value(e["applied_hash"])
-                for e in toc["documents"]
+                e["section_id"]: title_value(e["content_hash"])
+                for r in records
+                for e in r["sections"]
             },
-            {e["section_id"]: title_value(e["content_hash"]) for e in toc["sections"]},
         )
 
     def snapshot(self):
@@ -183,7 +154,6 @@ class ImpactResultTest(CheckImpactTestBase):
         self.assertEqual(second["target_kind"], "section")
         self.assertEqual(second["current_hash"], secs[S_B2])
         self.assertEqual(result["scope"]["toc_key"], KEY)
-        self.assertEqual(result["scope"]["toc_version"], 1)
         self.assertEqual(result["scope"]["scanned_document_count"], 1)
         self.assertEqual(result["scanned_documents"], ["a.md"])
         self.assertEqual(
@@ -196,8 +166,8 @@ class ImpactResultTest(CheckImpactTestBase):
         self.build()
         docs, secs = self.hashes()
         self.write("a.md", a_text(doc=docs[ID_B], sec=secs[S_B2]))
-        check = toc_check.check_toc(self.root, KEY, self.spec)
-        self.assertEqual(check.status, toc_check.STATUS_UP_TO_DATE)
+        check = dlid_index_check.check_dlid_index(self.root, self.spec)
+        self.assertEqual(check.status, dlid_index_check.STATUS_UP_TO_DATE)
         code, result = self.run_main(*ARGS)
         self.assertEqual(code, 0)
         self.assertEqual(result["changed_documents"], [])
@@ -237,7 +207,6 @@ class ImpactResultTest(CheckImpactTestBase):
             {
                 "status",
                 "toc_key",
-                "toc_version",
                 "changed_documents",
                 "scanned_documents",
                 "excluded",
@@ -294,26 +263,28 @@ class ImpactResultTest(CheckImpactTestBase):
         self.assertTrue(result["changed_documents"])
 
 
-class StaleTocTest(CheckImpactTestBase):
+class StaleIndexTest(CheckImpactTestBase):
     def test_stale_result_keeps_the_excluded_documents(self):
         self.write("c.md", "# C\n\nno document id\n")
         self.build(extra_paths=("c.md",))
         self.write("b.md", b_text(intro="changed"))
         code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md", "c.md")
         self.assertEqual(code, 0)
-        self.assertEqual(result["status"], "rebuild_needed")
+        self.assertEqual(result["status"], "update_needed")
         self.assertNotIn("changed_documents", result)
         self.assertEqual(len(result["excluded"]), 1)
 
-    def test_changed_document_returns_the_check_toc_result_without_candidates(self):
+    def test_changed_document_returns_the_check_dlid_index_result_without_candidates(
+        self,
+    ):
         self.build()
         self.write("b.md", b_text(intro="changed"))
         code, result = self.run_main(*ARGS)
-        check = toc_check.check_toc(self.root, KEY, self.spec)
+        check = dlid_index_check.check_dlid_index(self.root, self.spec)
         self.assertEqual(code, 0)
         self.assertNotIn("changed_documents", result)
-        self.assertEqual(result["status"], "rebuild_needed")
-        # 標準出力は check-toc の要約、明細ファイルは check-toc の明細と同じ項目である
+        self.assertEqual(result["status"], "update_needed")
+        # 標準出力は check-dlid-index の要約、明細ファイルは check-dlid-index の明細と同じ項目である
         path = result.pop("detail_path")
         self.assertEqual(result, {**check.to_detail(), **check.to_summary()})
         self.assertEqual(
@@ -324,7 +295,7 @@ class StaleTocTest(CheckImpactTestBase):
         self.assertNotIn("documents", stdout)
         self.assertNotIn("sections", stdout)
 
-    def test_not_built_returns_the_check_toc_result(self):
+    def test_not_built_returns_the_check_dlid_index_result(self):
         self.write("a.md", a_text())
         code, result = self.run_main(*ARGS)
         self.assertEqual(code, 0)
@@ -337,6 +308,27 @@ class StaleTocTest(CheckImpactTestBase):
         self.write("a.md", a_text(doc=docs[ID_B], sec=secs[S_B2]))
         _, result = self.run_main(*ARGS)
         self.assertEqual(result["status"], "up_to_date")
+
+
+class NoTocTest(CheckImpactTestBase):
+    """check-impact は[ToC]を読まない。[ToC]が無くても、壊れていても、結果は変わらない。"""
+
+    def test_works_without_any_toc(self):
+        self.build()
+        self.assertEqual(state_store.list_toc_keys(self.root), [])
+        code, result = self.run_main(*ARGS)
+        self.assertEqual((code, result["status"]), (0, "up_to_date"))
+        self.assertEqual(result["counts"]["changed_documents"], 1)
+
+    def test_a_broken_toc_does_not_matter(self):
+        self.build()
+        _, before = self.run_main(*ARGS)
+        toc = self.root / ".doc-link" / "toc" / f"{KEY}.json"
+        toc.parent.mkdir(parents=True)
+        toc.write_bytes(b"{broken")
+        _, after = self.run_main(*ARGS)
+        self.assertEqual(after["changed_documents"], before["changed_documents"])
+        self.assertEqual(toc.read_bytes(), b"{broken")
 
 
 class ReadOnlyTest(CheckImpactTestBase):
@@ -389,21 +381,22 @@ class FailureTest(CheckImpactTestBase):
         self.assertTrue(any("b.md" in line for line in result["errors"]), result)
         self.assertEqual(self.snapshot(), before)
 
-    def test_broken_confirmed_toc_is_an_error(self):
+    def test_broken_record_is_an_error(self):
         self.build()
-        state_store.confirmed_toc_path(self.root, KEY).write_bytes(b"{broken")
-        code, result = self.run_main(*ARGS)
-        self.assertEqual(code, 1)
-        self.assertNotIn("changed_documents", result)
-
-    def test_missing_document_info_is_an_error_without_candidates(self):
-        self.build()
-        state_store.dlid_record_path(self.root, ID_A).unlink()
-        before = self.snapshot()
+        state_store.dlid_record_path(self.root, ID_A).write_bytes(b"{broken")
         code, result = self.run_main(*ARGS)
         self.assertEqual(code, 1)
         self.assertNotIn("changed_documents", result)
         self.assertTrue(result["errors"])
+
+    def test_missing_record_is_stale_and_returns_no_candidates(self):
+        self.build()
+        state_store.dlid_record_path(self.root, ID_A).unlink()
+        before = self.snapshot()
+        code, result = self.run_main(*ARGS)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "update_needed")
+        self.assertNotIn("changed_documents", result)
         self.assertEqual(self.snapshot(), before)
 
     def test_unknown_argument_exits_2(self):

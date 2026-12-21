@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
-from change_set import build_change_set  # noqa: E402
+from toc_change import build_change_set  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"

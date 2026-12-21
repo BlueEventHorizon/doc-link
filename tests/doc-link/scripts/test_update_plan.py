@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import toc_change  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import state_fixtures  # noqa: E402
@@ -82,7 +83,7 @@ class Base(unittest.TestCase):
         )
 
     def plan(self, key, files):
-        cs = change_set.build_change_set(self.root, key, files)
+        cs = toc_change.build_change_set(self.root, key, files)
         return update_plan.build_update_plan(self.root, cs)
 
     def by_id(self, plan):
@@ -179,7 +180,7 @@ class PlanTest(Base):
     def test_unreadable_document_and_unreadable_info_are_reported_together(self):
         self.write("a.md", doc(ID_A, "# A"))
         self.write("b.md", doc(ID_B, "# B"))
-        cs = change_set.build_change_set(self.root, "main", ["a.md", "b.md"])
+        cs = toc_change.build_change_set(self.root, "main", ["a.md", "b.md"])
         # 変更集合を作った後に、a.md を読めなくし、B の[ToC]の文書ごとの情報を壊す
         (self.root / "a.md").write_bytes(b"\xff\xfe\x00")
         info_path = state_store.toc_document_path(self.root, ID_B)
@@ -195,7 +196,7 @@ class PlanTest(Base):
 
     def test_unreadable_document_alone_is_reported(self):
         self.write("a.md", doc(ID_A, "# A"))
-        cs = change_set.build_change_set(self.root, "main", ["a.md"])
+        cs = toc_change.build_change_set(self.root, "main", ["a.md"])
         (self.root / "a.md").write_bytes(b"\xff\xfe\x00")
         with self.assertRaises(change_set.ChangeFailure) as caught:
             update_plan.build_update_plan(self.root, cs)

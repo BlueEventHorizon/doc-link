@@ -6,7 +6,7 @@ REQ-001 D-026・D-027・D-036・D-039 を実装する。`check-toc` と `query-d
 読むだけである。
 
 使う部品: 対象指定の再解釈と展開は `target_spec`、変更集合（新規・離脱・パス変更・内容変更・参照記述の変更・
-セクション）は `change_set.build_change_set`、生成が必要な文書の件数は `update_plan.build_update_plan`、管理状態の
+セクション）は `toc_change.build_change_set`、生成が必要な文書の件数は `update_plan.build_update_plan`、管理状態の
 読取りは `state_store`。これらを再実装しない。
 
 ## 入力と出力
@@ -49,7 +49,7 @@ REQ-001 D-026・D-027・D-036・D-039 を実装する。`check-toc` と `query-d
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
-- 照合は `change_set.build_change_set` の判定をそのまま使う。[正式な参照]の title（D-039）を除いた[内容ハッシュ]と
+- 照合は `toc_change.build_change_set` の判定をそのまま使う。[正式な参照]の title（D-039）を除いた[内容ハッシュ]と
   参照記述の比較値（記録語を含まない）で比べるので、title の書き込み・書き換えだけでは差にならない。参照先の
   付け替えは、参照記述の比較値の差になる
 - 再構築必要の条件は、次のどれかがあること。
@@ -95,8 +95,8 @@ from change_set import (
     DocumentChange,
     ExcludedDocument,
     SectionChange,
-    build_change_set,
 )
+from toc_change import build_change_set
 from target_spec import TargetSpec, TargetSpecError
 
 STATUS_NOT_BUILT = "not_built"

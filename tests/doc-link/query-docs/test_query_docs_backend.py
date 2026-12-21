@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backend_select  # noqa: E402
 import change_set  # noqa: E402
+import toc_change  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
 
@@ -215,7 +216,7 @@ class DocdbSearchTest(Base):
         """[Index 対象文書]が 0 件の[確定 ToC]を、index-docs が確定した状態として保存する。"""
         (self.root / "empty").mkdir()
         spec = TargetSpec(key=KEY, dirs=("empty",))
-        cs = change_set.build_change_set(self.root, KEY, [])
+        cs = toc_change.build_change_set(self.root, KEY, [])
         toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, {})
 
     def prepare_empty(self):

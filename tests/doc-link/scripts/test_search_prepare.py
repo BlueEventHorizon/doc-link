@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import toc_change  # noqa: E402
 import search_prepare as sp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -99,7 +100,7 @@ class SearchTestBase(unittest.TestCase):
                 },
             )
         spec = TargetSpec(key=key, paths=tuple(paths))
-        cs = change_set.build_change_set(self.root, key, list(paths))
+        cs = toc_change.build_change_set(self.root, key, list(paths))
         results = {
             item.doc_link_id: check_document(
                 self.root,

@@ -11,6 +11,7 @@ SCRIPTS_DIR = PROJECT_ROOT / "plugins" / "doc-link" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import change_set  # noqa: E402
+import dlid_change  # noqa: E402
 import dlid_index  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -85,7 +86,7 @@ class Base(unittest.TestCase):
         target.write_bytes(text.encode("utf-8"))
 
     def prepare(self, files=("docs/a.md", "docs/b.md"), scope=None):
-        cs = change_set.build_change_set(self.root, "k", list(files))
+        cs = dlid_change.build_dlid_change_set(self.root, list(files))
         current = {}
         for item in cs.confirmed_documents:
             text = (self.root / item.path).read_text(encoding="utf-8")

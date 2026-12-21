@@ -10,6 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import toc_change  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import state_fixtures  # noqa: E402
@@ -109,7 +110,7 @@ class Base(unittest.TestCase):
             )
 
     def change_set(self, files=FILES, key=KEY):
-        return change_set.build_change_set(self.root, key, files)
+        return toc_change.build_change_set(self.root, key, files)
 
     def results(self, cs, scope=None):
         """参照の検査が読むのは[Index 対象リスト]（`scope`）の文書だけである。既定は、対象と docs/sub/y.md。"""

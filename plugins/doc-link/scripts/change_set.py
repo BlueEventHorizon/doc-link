@@ -65,7 +65,6 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-import state_store
 from content_hash import document_content_hash, section_content_hashes
 from dlid import KIND_DOCUMENT, find_duplicates
 from markdown_reader import read_document
@@ -328,19 +327,6 @@ class Baseline:
     departable: bool
 
 
-def build_change_set(
-    project_root: str | Path, toc_key: str, files: Iterable[str]
-) -> ChangeSet:
-    """[確定 ToC]を比べる元にして、変更集合を確定する。対象文書と管理状態を読むだけで、何も書き込まない。"""
-    return compare_documents(
-        project_root,
-        files,
-        lambda root, current_ids, excluded_ids: toc_baseline(
-            root, toc_key, current_ids, excluded_ids
-        ),
-    )
-
-
 def compare_documents(
     project_root: str | Path, files: Iterable[str], load_baseline
 ) -> ChangeSet:
@@ -447,23 +433,6 @@ def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:
     return texts
 
 
-def _state_failure(exc: state_store.StateStoreError) -> ChangeFailure:
-    return ChangeFailure(
-        FAILURE_STATE_UNREADABLE,
-        [Problem(str(exc.path) if exc.path else None, str(exc), exc.kind)],
-    )
-
-
-def _load_toc(root: Path, toc_key: str) -> dict | None:
-    """[確定 ToC]を読む。無い（初回構築）ときだけ `None`。読めない・壊れているは失敗にする。"""
-    try:
-        return state_store.load_confirmed_toc(root, toc_key)
-    except state_store.StateStoreError as exc:
-        if exc.kind == state_store.KIND_MISSING:
-            return None
-        raise _state_failure(exc) from exc
-
-
 def _check_ids(texts, documents):
     """ID 未付与と[文書 ID]の重複の文書を除外する。（確定の一覧、除外の一覧）を返す。"""
     duplicated = {
@@ -484,48 +453,6 @@ def _check_ids(texts, documents):
     return confirmed, excluded
 
 
-def toc_baseline(
-    root: Path, toc_key: str, current_ids: set[str], excluded_ids: set[str]
-) -> Baseline:
-    """[確定 ToC]を比べる元にする。`current_ids` は今回の[確定 Index 対象リスト]の[文書 ID]。"""
-    toc = _load_toc(root, toc_key)
-    if toc is None:
-        return Baseline({}, {}, {}, {}, first_build=True, departable=True)
-    hashes = {entry["doc_link_id"]: entry["applied_hash"] for entry in toc["documents"]}
-    paths = _recorded_paths(root, sorted(current_ids & set(hashes)))
-    references = {doc_id: _recorded_references(toc, doc_id) for doc_id in hashes}
-    sections = {
-        entry["section_id"]: SectionValue(
-            entry["doc_link_id"],
-            entry["position"],
-            entry["heading"],
-            entry["content_hash"],
-        )
-        for entry in toc["sections"]
-        if entry["doc_link_id"] not in excluded_ids
-    }
-    return Baseline(hashes, paths, references, sections, False, True)
-
-
-def _recorded_paths(root: Path, doc_ids: list[str]) -> dict[str, str]:
-    paths: dict[str, str] = {}
-    problems: list[Problem] = []
-    for doc_id in doc_ids:
-        try:
-            paths[doc_id] = state_store.load_dlid_record(root, doc_id)["path"]
-        except state_store.StateStoreError as exc:
-            problems.append(
-                Problem(
-                    str(exc.path) if exc.path else doc_id,
-                    f"[確定 ToC]の文書の[DLID 索引]の記録を読めない: {exc}",
-                    exc.kind,
-                )
-            )
-    if problems:
-        raise ChangeFailure(FAILURE_STATE_UNREADABLE, problems)
-    return paths
-
-
 def _reference_values(document) -> tuple[ReferenceValue, ...]:
     values = []
     for position, reference in enumerate(extract_from_document(document)):
@@ -533,21 +460,6 @@ def _reference_values(document) -> tuple[ReferenceValue, ...]:
         if reference.fragment is not None:
             recorded_path += "#" + reference.fragment
         values.append(ReferenceValue(position, reference.dlid, recorded_path))
-    return tuple(
-        sorted(values, key=lambda v: (v.position, v.target_dlid, v.recorded_path))
-    )
-
-
-def _recorded_references(toc: dict, doc_id: str) -> tuple[ReferenceValue, ...]:
-    values = [
-        ReferenceValue(
-            position=entry["position"],
-            target_dlid=entry["target_section_id"] or entry["target_doc_id"],
-            recorded_path=entry["recorded_path"],
-        )
-        for entry in toc["references"]
-        if entry["source_doc_id"] == doc_id
-    ]
     return tuple(
         sorted(values, key=lambda v: (v.position, v.target_dlid, v.recorded_path))
     )

@@ -15,7 +15,7 @@
 `DlidIndexCheck.status` は次の 4 つを区別する。「判定できなかった」を、ほかの 3 つのどれにも読み替えない。
 
 - `not_built`（未構築）: 対象の文書のどれにも、確定した[DLID 索引]の記録が無い
-- `up_to_date`（更新不要）: 照合して差が無い
+- `up_to_date`（更新不要）: 照合して差が無い。`confirmed` に、今回の[確定 Index 対象リスト]の文書を持つ
 - `update_needed`（更新必要）: 差がある（新規・パス変更・内容変更・参照記述の変更・セクションの変更）
 - `undeterminable`（判定不能）: 判定できなかった。`causes` に、判定できなかった対象と原因を持つ
 
@@ -42,6 +42,7 @@ from change_set import (
     REASON_DUPLICATE,
     REASON_MISSING,
     ChangeFailure,
+    ConfirmedDocument,
     DocumentChange,
     ExcludedDocument,
     SectionChange,
@@ -80,6 +81,7 @@ class DlidIndexCheck:
     documents: tuple[DocumentChange, ...] = ()
     sections: tuple[SectionChange, ...] = ()
     excluded: tuple[ExcludedDocument, ...] = ()
+    confirmed: tuple[ConfirmedDocument, ...] = ()
     counts: dict | None = None
     causes: tuple[Cause, ...] = ()
     problems: tuple[dict, ...] = ()
@@ -185,6 +187,7 @@ def check_dlid_index(project_root: str | Path, spec: TargetSpec) -> DlidIndexChe
         "documents": changed,
         "sections": change_set.sections,
         "excluded": change_set.excluded,
+        "confirmed": change_set.confirmed_documents,
         "counts": counts,
         "problems": tuple(problem.to_dict() for problem in expansion.problems),
         "warnings": tuple(expansion.warnings),

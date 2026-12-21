@@ -15,6 +15,8 @@ SKILL_SCRIPTS_DIR = (
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import check_links  # noqa: E402
+import scope_registry  # noqa: E402
+import target_spec  # noqa: E402
 from content_hash import (  # noqa: E402
     RECORD_LENGTH,
     document_content_hash,
@@ -552,6 +554,60 @@ class NonReferenceLinksTest(CheckLinksTestBase):
         self.assertEqual(finding["category"], "link_without_dlid")
         self.assertEqual(finding["line"], 7)
         self.assertEqual(finding["target"], "../ref/a.md")
+
+
+class RecordedScopeTest(CheckLinksTestBase):
+    """参照先を探す範囲は、対象と記録された[文書スコープ]である（AC-060）。"""
+
+    MAIN_ONLY = f'# M\n\n[ok]: ../ref/a.md "{DOC_A}"\n'
+
+    def setUp(self):
+        super().setUp()
+        self.write("ref/a.md", REF_A)
+        self.write("src/main.md", self.MAIN_ONLY)
+
+    def record(self, key, **spec):
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(
+                key=key, **{name: tuple(value) for name, value in spec.items()}
+            ),
+        )
+
+    def categories(self, result):
+        return [finding["category"] for finding in result["findings"]]
+
+    def test_a_reference_into_an_unrecorded_range_is_absent(self):
+        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.categories(result), ["absent"])
+        self.assertEqual(result["summary"]["matched_references"], 0)
+
+    def test_a_reference_into_another_recorded_key_matches(self):
+        self.record("ref", dirs=["ref"])
+        before = self.snapshot()
+        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.categories(result), [])
+        self.assertEqual(result["summary"]["matched_references"], 1)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_the_documents_of_the_recorded_range_are_not_checked_as_sources(self):
+        self.write("ref/b.md", f'# B\n\n[x]: ../nowhere/z.md "{DOC_GONE}"\n')
+        self.record("ref", dirs=["ref"])
+        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.categories(result), [])
+        self.assertNotIn("ref/b.md", json.dumps(result, ensure_ascii=False))
+
+    def test_a_corrupt_record_fails_before_the_check(self):
+        self.record("ref", dirs=["ref"])
+        (self.root / ".doc-link" / "scopes" / "ref.json").write_text("{")
+        code, result = self.run_stdout("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 1)
+        self.assertTrue(result["errors"])
+        self.assertEqual(self.work_files(), [])
 
 
 class CleanTest(CheckLinksTestBase):

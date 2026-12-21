@@ -251,10 +251,15 @@ class ApplyCommandTest(EntryTestBase):
             r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T<!-- dl-[0-9a-z]{6} -->\n\Z",
         )
 
-    def test_apply_does_not_touch_management_state(self):
+    def test_apply_writes_only_the_scope_record_to_management_state(self):
         self.write("a.md", "# T\n")
         self.run_main("apply", "--key", "k", "--paths", "a.md")
-        self.assertFalse((self.root / ".doc-link").exists())
+        state = sorted(
+            str(p.relative_to(self.root))
+            for p in (self.root / ".doc-link").rglob("*")
+            if p.is_file()
+        )
+        self.assertEqual(state, [".doc-link/scopes/k.json"])
 
     def test_apply_is_idempotent(self):
         self.write("a.md", "# T\n\n## U\n")
@@ -657,6 +662,154 @@ class IssuanceFormatTest(EntryTestBase):
         self.assertEqual(code, 1)
         self.assertIn("100", result["errors"][0])
         self.assertEqual(self.snapshot(), before)
+
+
+class ScopeRecordTest(EntryTestBase):
+    """成功した `apply` が[文書スコープ]を記録する（AC-060）。"""
+
+    RECORD = ".doc-link/scopes/k.json"
+
+    def test_apply_records_the_key_and_the_target_spec(self):
+        self.write("docs/a.md", "# T\n")
+        code, result = self.run_main(
+            "apply", "--key", "k", "--dirs", "docs", "--exclude", "docs/old"
+        )
+        self.assertEqual(code, 0, result)
+        self.assertEqual(
+            json.loads(self.read(self.RECORD)),
+            {"key": "k", "paths": [], "dirs": ["docs"], "exclude": ["docs/old"]},
+        )
+
+    def test_plan_does_not_record(self):
+        self.write("a.md", "# T\n")
+        self.run_main("plan", "--key", "k", "--paths", "a.md")
+        self.assertFalse((self.root / ".doc-link").exists())
+
+    def test_the_same_content_is_not_rewritten(self):
+        self.write("a.md", "# T\n")
+        self.run_main("apply", "--key", "k", "--paths", "a.md")
+        record = self.root / self.RECORD
+        os.utime(record, ns=(1_000_000_000, 1_000_000_000))
+        code, _ = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(record.stat().st_mtime_ns, 1_000_000_000)
+
+    def test_a_run_that_awaits_an_origin_does_not_record(self):
+        self.write("orig.md", DOC)
+        self.write("copy.md", DOC)
+        code, _ = self.run_main("apply", "--key", "k", "--paths", "orig.md", "copy.md")
+        self.assertEqual(code, 3)
+        self.assertFalse((self.root / ".doc-link").exists())
+
+    def test_a_failure_to_record_is_a_warning_and_the_run_still_completes(self):
+        self.write("a.md", "# T\n")
+        failure = embed_dlid.scope_registry.state_store.StateStoreError(
+            "write", "書けない"
+        )
+        with mock.patch.object(
+            embed_dlid.scope_registry.state_store,
+            "save_document_scope",
+            side_effect=failure,
+        ):
+            code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["state"], "完了")
+        self.assertTrue(any("書けない" in w for w in result["warnings"]))
+        self.assertIn("dl-", self.read("a.md"))
+
+
+class ReadScopeTest(EntryTestBase):
+    """読む範囲（対象 ∪ 記録された[文書スコープ]）は照合と警告に使い、書き込まない（AC-060）。"""
+
+    def record_rules(self, text=None):
+        self.write("rules/r.md", text or f"---\ndoc_link_id: {ID_A}\n---\n# R\n")
+        code, result = self.run_main("apply", "--key", "rules", "--dirs", "rules")
+        self.assertEqual(code, 0, result)
+
+    def test_a_candidate_equal_to_an_id_in_another_key_is_redrawn(self):
+        self.record_rules()
+        self.write("specs/a.md", "# T\n")
+        rules_before = self.read("rules/r.md")
+        with mock.patch.object(
+            embed_dlid, "issue_dlid", side_effect=[ID_A, ID_B, "DLID-zzzzzzzzzzzy"]
+        ):
+            code, result = self.run_main("apply", "--key", "specs", "--dirs", "specs")
+        self.assertEqual(code, 0, result)
+        self.assertNotIn(ID_A, self.read("specs/a.md"))
+        self.assertIn(ID_B, self.read("specs/a.md"))
+        self.assertEqual(self.read("rules/r.md"), rules_before)
+
+    def test_documents_of_an_unrecorded_range_are_not_read(self):
+        self.write("specs/a.md", "# T\n")
+        self.write("other/o.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
+        with mock.patch.object(
+            embed_dlid, "issue_dlid", side_effect=[ID_A, "DLID-zzzzzzzzzzzy"]
+        ):
+            code, _ = self.run_main("apply", "--key", "specs", "--dirs", "specs")
+        self.assertEqual(code, 0)
+        self.assertIn(ID_A, self.read("specs/a.md"))
+
+    def test_plan_collates_with_the_read_scope_but_writes_nothing(self):
+        self.record_rules()
+        self.write("specs/a.md", "# T\n")
+        before = self.snapshot()
+        with mock.patch.object(
+            embed_dlid, "issue_dlid", side_effect=[ID_A, ID_B, "DLID-zzzzzzzzzzzy"]
+        ) as issue:
+            code, _ = self.run_main("plan", "--key", "specs", "--dirs", "specs")
+        self.assertEqual(code, 0)
+        self.assertGreaterEqual(issue.call_count, 3)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_an_unreadable_document_of_the_read_scope_is_a_warning(self):
+        self.record_rules()
+        self.root.joinpath("rules/bad.md").write_bytes(b"\xff\xfe\x00")
+        self.write("specs/a.md", "# T\n")
+        code, result = self.run_main("apply", "--key", "specs", "--dirs", "specs")
+        self.assertEqual(code, 0, result)
+        self.assertTrue(any(w.startswith("rules/bad.md:") for w in result["warnings"]))
+        self.assertEqual(
+            self.root.joinpath("rules/bad.md").read_bytes(), b"\xff\xfe\x00"
+        )
+
+    def test_a_corrupt_record_stops_before_anything_is_written(self):
+        self.record_rules()
+        self.root.joinpath(".doc-link/scopes/rules.json").write_text("{")
+        self.write("specs/a.md", "# T\n")
+        before = self.snapshot()
+        code, result = self.run_main("apply", "--key", "specs", "--dirs", "specs")
+        self.assertEqual(code, 1)
+        self.assertTrue(result["errors"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_links_in_a_recorded_scope_are_counted_for_the_broken_link_warning(self):
+        anchor = f"example-{ID_B.lower()}"
+        self.write("docs/links.md", f"[x](a.md#{anchor})\n")
+        self.write("rules/r.md", f"[y](../docs/a.md#{anchor})\n")
+        self.write("docs/a.md", f"---\ndoc_link_id: dl-aaaaaa\n---\n# Example {ID_B}\n")
+        self.write("orig.md", f"---\ndoc_link_id: {ID_A}\n---\n# Example {ID_B}\n")
+        code, result = self.run_main("apply", "--key", "rules", "--dirs", "rules")
+        self.assertEqual(code, 0, result)
+        rules_before = self.read("rules/r.md")
+        code, result = self.run_main(
+            "apply",
+            "--key",
+            "docs",
+            "--paths",
+            "docs/a.md",
+            "orig.md",
+            "--origin",
+            ID_B,
+            "orig.md",
+            "section",
+            "4",
+        )
+        self.assertEqual(code, 0, result)
+        warnings = [w for w in result["warnings"] if "アンカーが変わり" in w]
+        self.assertEqual(len(warnings), 1)
+        # 対象の外の docs/links.md は記録が無いので読まない。記録された rules の r.md は読む
+        self.assertIn("1 件、1 文書", warnings[0])
+        self.assertEqual(self.read("rules/r.md"), rules_before)
 
 
 class SymlinkScopeTest(EntryTestBase):

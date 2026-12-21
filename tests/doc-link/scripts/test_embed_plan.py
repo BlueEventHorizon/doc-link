@@ -404,6 +404,28 @@ class UniqueIssuanceTest(PlanTestBase):
         plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
         self.assertEqual([i.dlid for i in plan.items], ["dl-aaaaaa", "dl-cccccc"])
 
+    def test_a_read_file_is_collated_and_not_planned(self):
+        self.write("a.md", "# T\n")
+        self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
+        issue = self.sequence(["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"])
+        plan = embed_plan.build_plan(
+            self.root, ["a.md"], issue=issue, read_files=["other/b.md"]
+        )
+        self.assertEqual([i.dlid for i in plan.items], ["dl-dddddd", "dl-eeeeee"])
+        self.assertEqual({i.path for i in plan.items}, {"a.md"})
+        self.assertEqual(plan.warnings, ())
+
+    def test_an_unreadable_read_file_becomes_a_plan_warning(self):
+        self.write("a.md", "# T\n")
+        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
+        issue = self.sequence(["dl-aaaaaa", "dl-bbbbbb"])
+        plan = embed_plan.build_plan(
+            self.root, ["a.md"], issue=issue, read_files=["bad.md"]
+        )
+        self.assertEqual(len(plan.items), 2)
+        self.assertEqual(len(plan.warnings), 1)
+        self.assertTrue(plan.warnings[0].startswith("bad.md:"))
+
     def test_values_adopted_in_the_same_plan_are_not_issued_again(self):
         self.write("a.md", "# T\n\n## S\n")
         issue = self.sequence(

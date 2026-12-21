@@ -9,23 +9,30 @@
 # ///
 """[DLID]を、どこにも書き込まずに発行して返す（issue-dlid の入口 script）。
 
-要件 REQ-002 FR-030、設計 DES-005 §2.2 を実装する。[Index 対象文書]・管理状態（`.doc-link/`）・設定ファイルに
+要件 REQ-002 FR-030・§6.1.9、設計 DES-005 §2.2・§2.3 を実装する。[Index 対象文書]・管理状態（`.doc-link/`）・設定ファイルに
 書き込まない。発行した値を記録しない。返した値を文書に書くのは呼び出し元である。
 
 ## 呼び出し方
 
-`issue_dlid.py [--project-root DIR] [--count N] --key K <対象指定の引数>`。`--project-root` の既定は現在のディレクトリ、
-`--count` の既定は 1。`--count` は 1 以上の整数である。対象指定の引数（`--paths`・`--dirs`・`--exclude` など。規則は
-`target_spec`）は、DLID 付与操作と同じである。対象の指定が無い実行（引数なしを含む）と、廃止した `--all` は、何も読まずに
-拒否する（終了コード 1）。
+`issue_dlid.py [--project-root DIR] [--count N] [--key K] [<対象指定の引数>]`。`--project-root` の既定は現在の
+ディレクトリ、`--count` の既定は 1。`--count` は 1 以上の整数である。対象指定の引数（`--paths`・`--dirs`・`--exclude`
+など。規則は `target_spec`）は、DLID 付与操作と同じで、任意である。廃止した `--all` は、何も読まずに拒否する
+（終了コード 1）。
+
+- 対象指定を渡したとき: 読む範囲は、その対象と、記録されたすべての[文書スコープ]の文書である
+- `--key` だけを渡したとき: 読む範囲は、そのキーの[文書スコープ]の文書だけである
+- どちらも渡さないとき: 読む範囲は、記録されたすべての[文書スコープ]の文書である
+- 記録された[文書スコープ]が使えない（1 つも無い。指定したキーの記録が無い）ときは、何も返さずに失敗し、記録の方法を案内する
+  （対象指定を渡したときを除く）。記録が読めない・壊れているときも、何も返さずに失敗する
 
 ## 処理
 
 - 発行する形式は、設定ファイルの `dlid_format`（`backend_config`）で決める
-- 候補は、対象文書（対象指定が示す文書から除外を引いたもの）の[DLID]と、同じ発行で採用した値と照合し、一致しない値
-  だけを採用する（D-076。照合は `dlid.UniqueIssuer`）。対象の外の文書・[確定 ToC]・管理状態は読まない
+- 候補は、読む範囲の文書（除外を引いたもの）の[DLID]と、同じ発行で採用した値と照合し、一致しない値だけを採用する
+  （D-076。照合は `dlid.UniqueIssuer`）。読む範囲を確定する `scope_registry` が読む管理状態は[文書スコープ]だけで、
+  [確定 ToC]などは読まない。読む範囲の外の文書は読まない
 - 対象文書が読めないとき（UTF-8 でない・権限がない）は、止めずに、読めた文書だけで照合し、`warnings` に載せる。
-  対象の展開で読めなかったディレクトリも `warnings` に載せる
+  読む範囲の文書が読めないとき、展開で読めなかったディレクトリも同じである
 
 ## 標準出力
 
@@ -41,7 +48,7 @@
 | code | 意味                                                                                         |
 | ---- | -------------------------------------------------------------------------------------------- |
 | 0    | 求められた個数を発行した                                                                     |
-| 1    | 区別のないエラー（対象指定の拒否、設定ファイルを受理できない、引き直しが上限を超えた。1 つも返さない） |
+| 1    | 区別のないエラー（対象指定の拒否、設定ファイルを受理できない、文書スコープが無い・読めない、引き直しが上限を超えた。1 つも返さない） |
 | 2    | 引数を受理できない（`argparse`。1 以上の整数でない `--count` を含む）                        |
 """
 
@@ -55,6 +62,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import backend_config  # noqa: E402
+import scope_registry  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 from dlid import IssuanceExhausted, UniqueIssuer, issue_dlid  # noqa: E402
@@ -95,35 +103,61 @@ def _read_targets(
 
 
 def issue(
-    root: Path, count: int, dlid_format: str, spec: target_spec.TargetSpec
+    root: Path,
+    count: int,
+    dlid_format: str,
+    spec: target_spec.TargetSpec | None,
+    key: str | None = None,
 ) -> dict:
-    """`count` 個の[DLID]を発行する。上限まで衝突したときは `IssuanceExhausted` を送出する。"""
-    expansion = target_spec.expand(spec, root)
-    texts, warnings = _read_targets(root, expansion.files)
-    warnings += [
-        f"{problem.path}: ディレクトリを読めないので、配下の文書を照合から外した"
-        for problem in expansion.problems
-        if problem.reason == target_spec.PROBLEM_UNREADABLE
-    ]
-    issuer = UniqueIssuer(root, partial(issue_dlid, dlid_format), texts)
+    """`count` 個の[DLID]を発行する。上限まで衝突したときは `IssuanceExhausted` を送出する。
+
+    `spec` があれば、読む範囲はその対象と記録されたすべての[文書スコープ]。無ければ、`key` のとき
+    そのキーの[文書スコープ]、`key` も無ければ記録されたすべての[文書スコープ]。後者は、使える記録が無いとき
+    `scope_registry.ScopeRegistryError` を送出する。
+    """
+    texts: list[tuple[str, str]] = []
+    warnings: list[str] = []
+    problems: list[dict] = []
+    if spec is not None:
+        expansion = target_spec.expand(spec, root)
+        texts, warnings = _read_targets(root, expansion.files)
+        warnings += [
+            f"{problem.path}: ディレクトリを読めないので、配下の文書を照合から外した"
+            for problem in expansion.problems
+            if problem.reason == target_spec.PROBLEM_UNREADABLE
+        ]
+        warnings = [*expansion.warnings, *warnings]
+        problems = [problem.to_dict() for problem in expansion.problems]
+        read_scope = scope_registry.resolve(root, expansion.files)
+    else:
+        read_scope = scope_registry.resolve(root, (), key=key, require_scope=True)
+    issuer = UniqueIssuer(
+        root, partial(issue_dlid, dlid_format), texts, read_scope.outside
+    )
     dlids = [issuer() for _ in range(count)]
     return {
         "dlids": dlids,
         "dlid_format": dlid_format,
-        "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": [*expansion.warnings, *warnings],
+        "problems": problems,
+        "warnings": [*warnings, *read_scope.warnings, *issuer.warnings],
     }
 
 
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = (
+            target_spec.parse_namespace(args, root)
+            if target_spec.has_target_arguments(args)
+            else None
+        )
         config = backend_config.load(root)
     except (target_spec.TargetSpecError, backend_config.BackendConfigError) as exc:
         return script_output.emit_error(exc.errors)
     try:
-        result = issue(root, args.count, config.dlid_format, spec)
+        result = issue(root, args.count, config.dlid_format, spec, args.key)
+    except scope_registry.ScopeRegistryError as exc:
+        return script_output.emit_error(exc.errors)
     except IssuanceExhausted as exc:
         return script_output.emit_error([str(exc)])
     return script_output.emit_result(result)

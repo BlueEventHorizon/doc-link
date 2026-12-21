@@ -41,6 +41,34 @@ class TreeTestCase(unittest.TestCase):
         return target_spec.expand(self.parse(**kwargs), self.root)
 
 
+class HasTargetArgumentsTest(unittest.TestCase):
+    """対象指定を受け取らなくてもよい操作が、対象指定なしの実行を見分ける。"""
+
+    def parse(self, *argv):
+        parser = argparse.ArgumentParser()
+        target_spec.add_target_arguments(parser)
+        return parser.parse_args(list(argv))
+
+    def test_only_the_key_is_not_a_target(self):
+        self.assertFalse(target_spec.has_target_arguments(self.parse()))
+        self.assertFalse(target_spec.has_target_arguments(self.parse("--key", "k")))
+
+    def test_every_target_argument_counts(self):
+        for argv in (
+            ("--paths", "a.md"),
+            ("--paths-json", "[]"),
+            ("--paths-file", "p.txt"),
+            ("--dirs", "docs"),
+            ("--dirs-json", "[]"),
+            ("--exclude", "x"),
+            ("--exclude-json", "[]"),
+            ("--target-file", "t.json"),
+            ("--all",),
+        ):
+            with self.subTest(argv=argv):
+                self.assertTrue(target_spec.has_target_arguments(self.parse(*argv)))
+
+
 class CombinationTest(TreeTestCase):
     def assertRejected(self, **kwargs):
         with self.assertRaises(TargetSpecError) as context:

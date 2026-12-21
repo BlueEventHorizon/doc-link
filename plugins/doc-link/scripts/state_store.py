@@ -8,6 +8,8 @@ script が PEP 723 の宣言とロックを持つ。保存と読取り、置き�
 
 - `.doc-link/documents/<符号化した文書 ID>.json`: [文書情報]。文書 ID ごとに 1 ファイル
 - `.doc-link/tocs/<符号化した ToC 識別キー>.json`: [確定 ToC]のうち、キーごとに決まる値。キーごとに 1 ファイル
+- `.doc-link/scopes/<符号化した ToC 識別キー>.json`: [文書スコープ]。キー・`paths`・`dirs`・`exclude` だけを持つ。
+  [確定 ToC]に依存せず、[確定 ToC]を持たないキーにも作れる（DES-003 §2、DES-005 §2.3）
 
 ## 保存の持ち方
 
@@ -73,6 +75,7 @@ from pathlib import Path
 STATE_DIR_NAME = ".doc-link"
 DOCUMENTS_DIR_NAME = "documents"
 TOCS_DIR_NAME = "tocs"
+SCOPES_DIR_NAME = "scopes"
 FILE_SUFFIX = ".json"
 TEMP_ROOT = (".temp", "doc-link")
 
@@ -164,6 +167,15 @@ def confirmed_toc_path(project_root: Path, toc_key: str) -> Path:
         / STATE_DIR_NAME
         / TOCS_DIR_NAME
         / (encode_name(toc_key) + FILE_SUFFIX)
+    )
+
+
+def document_scope_path(project_root: Path, key: str) -> Path:
+    return (
+        Path(project_root)
+        / STATE_DIR_NAME
+        / SCOPES_DIR_NAME
+        / (encode_name(key) + FILE_SUFFIX)
     )
 
 
@@ -291,6 +303,14 @@ _INFO_REFERENCE_FIELDS = {
 }
 _INFO_LAST_CHECK_FIELDS = {
     name: check for name, check in _LAST_CHECK_FIELDS.items() if name != "doc_link_id"
+}
+
+
+_SCOPE_FIELDS = {
+    "key": _is_str,
+    "paths": _is_str_list,
+    "dirs": _is_str_list,
+    "exclude": _is_str_list,
 }
 
 
@@ -801,3 +821,51 @@ def list_document_ids(project_root: Path) -> list[str]:
 def list_toc_keys(project_root: Path) -> list[str]:
     """保存済みの[確定 ToC]の[ToC 識別キー]を、ファイル名から昇順で返す。"""
     return _list_ids(Path(project_root) / STATE_DIR_NAME / TOCS_DIR_NAME)
+
+
+# --- 文書スコープ（DES-003 §2、DES-005 §2.3） ---------------------------------
+
+
+def validate_document_scope(scope) -> None:
+    """[文書スコープ]の形（`key`・`paths`・`dirs`・`exclude`）を検査する。不正は `corrupt` で失敗する。"""
+    _check_fields(scope, _SCOPE_FIELDS, "文書スコープ")
+    if scope["key"] == "":
+        raise StateStoreError(KIND_CORRUPT, "文書スコープの key が空である")
+
+
+def _normalize_scope(scope: dict) -> dict:
+    """集合として意味を持つ配列（`paths`・`dirs`・`exclude`）を、重複を除いて昇順に並べる。"""
+    return {
+        "key": scope["key"],
+        "paths": sorted(set(scope["paths"])),
+        "dirs": sorted(set(scope["dirs"])),
+        "exclude": sorted(set(scope["exclude"])),
+    }
+
+
+def save_document_scope(project_root: Path, skill: str, scope: dict) -> bool:
+    """[文書スコープ]を[ToC 識別キー]ごとのファイルへ保存する。書き換えたとき `True`。
+
+    同じ内容なら書き換えない。保存済みの同じキーの記録は、完全な desired state として置き換える。
+    """
+    try:
+        validate_document_scope(scope)
+    except StateStoreError as exc:
+        raise StateStoreError(KIND_INVALID, str(exc)) from exc
+    path = document_scope_path(project_root, scope["key"])
+    _check_existing_identity(path, "key", scope["key"])
+    return write_if_changed(
+        project_root, skill, path, serialize(_normalize_scope(scope))
+    )
+
+
+def load_document_scope(project_root: Path, key: str) -> dict:
+    """[文書スコープ]を読む。無い・読めない・壊れているは `StateStoreError` で区別して失敗する。"""
+    path = document_scope_path(project_root, key)
+    value = _load_validated(path, validate_document_scope, "key", key)
+    return _normalize_scope(value)
+
+
+def list_scope_keys(project_root: Path) -> list[str]:
+    """記録された[文書スコープ]の[ToC 識別キー]を、ファイル名から昇順で返す。記録が無ければ空。"""
+    return _list_ids(Path(project_root) / STATE_DIR_NAME / SCOPES_DIR_NAME)

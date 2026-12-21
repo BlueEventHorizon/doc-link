@@ -61,7 +61,7 @@ Run skills as `/doc-link:<name>`. Use `--key` to name an index and `--dirs` or `
 /doc-link:index-docs --key specs --dirs docs/specs/
 ```
 
-Use the same key and target selection when running skills against that index, such as `query-docs`, `check-toc`, or `check-impact`. `--key` and a target (`--paths` or `--dirs`) are required; use `--dirs .` to target the whole project. Runs without a target are rejected without reading or writing any document.
+Use the same key and target selection when running skills against that index, such as `query-docs`, `check-toc`, or `check-impact`. `--key` and a target (`--paths` or `--dirs`) are required; use `--dirs .` to target the whole project. Runs without a target are rejected without reading or writing any document (`issue-dlid` is the exception; see below). A successful `embed-dlid` or `index-docs` run records the key and target as a document scope in `.doc-link/scopes/`. doc-link reads the documents in recorded scopes, read-only, to check ID collisions and link targets. It writes only to the target you name.
 
 ### Document management
 
@@ -97,7 +97,7 @@ The default ID format is `dl-` followed by six lowercase letters or digits. Use 
 
 ![Path-based links can break when a file moves, while a DLID still identifies the same document.](docs/images/move-rename.en.svg)
 
-New IDs are checked against the documents you name as the target (plus the IDs issued in the same run) and retried on collision. Documents outside the target are never read, so name a target that includes the documents the IDs will be written to. `issue-dlid` does not reserve the ID after returning it, so run `check-dlid` to detect duplicates that might arise from concurrent edits across branches. Update all users of the project before issuing short DLIDs: older versions do not recognize the short format or accept the `dlid_format` setting.
+New IDs are checked against the documents you name as the target, the documents in every recorded document scope, and the IDs issued in the same run, and retried on collision. Documents outside these are never read. `issue-dlid` needs no target: it checks against every recorded scope (or only one key's scope with `--key`), and fails with guidance if no scope has been recorded yet; run `embed-dlid` or `index-docs` first. `issue-dlid` does not reserve the ID after returning it, so run `check-dlid` to detect duplicates that might arise from concurrent edits across branches. Update all users of the project before issuing short DLIDs: older versions do not recognize the short format or accept the `dlid_format` setting.
 
 ### Typical workflow
 
@@ -115,7 +115,7 @@ New IDs are checked against the documents you name as the target (plus the IDs i
 - If an installed doc-db fails to sync or search, doc-link does not silently switch to ToC. It retries once if there was no response. If the operation still fails, you can fix the cause and retry or choose ToC for that run. If there is no response after the 600-second operation timeout, doc-link reports that doc-db itself may have a problem.
 - When doc-db fails, the report includes the error text doc-db returned, such as `推論 API が HTTP 401 を返しました`, unchanged. doc-link adds no guesses of its own to that text. Keeping API keys out of that text is doc-db's responsibility.
 - To keep using ToC, run `/doc-link:config-backend --backend toc`. This writes `{"backend": "toc"}` to `.doc-link/config.json`. The supported values are `auto` (the default) and `toc`. Run `config-backend` without arguments to see the current setting. An invalid configuration stops indexing and search with an error. There is no per-call backend setting.
-- doc-link reads and writes only the files and directories you name (`--paths`, `--dirs`), minus `--exclude` and the fixed exclusions. Symlinks are skipped by default; run `/doc-link:config-backend --symlinks follow` to follow them (written as `{"symlinks": "follow"}`). Exclusions apply to both the link path and the real path.
+- doc-link reads and writes only the files and directories you name (`--paths`, `--dirs`), minus `--exclude` and the fixed exclusions. Symlinks are skipped by default; run `/doc-link:config-backend --symlinks follow` to follow them (written as `{"symlinks": "follow"}`). Exclusions apply to both the link path and the real path. Recorded document scopes are expanded with the same exclusions and are never written to.
 - Search and indexing do not write configuration. A Git-tracked `.doc-link/config.json` can affect everyone using the project.
 - **Run doc-db outside the sandbox.** A sandboxed Claude Code session can interfere with doc-db's OpenAI connection, for example through a TLS proxy. doc-link does not inspect or change sandbox settings.
 

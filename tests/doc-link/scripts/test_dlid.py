@@ -56,6 +56,34 @@ class UniqueIssuerTest(unittest.TestCase):
         # 対象（texts）の外の r.md にある ID_B は、照合しない
         self.assertEqual(issuer(), ID_B)
 
+    def test_read_files_are_collated_and_read_lazily(self):
+        (self.root / "r.md").write_text(f"# R {ID_B}\n", encoding="utf-8")
+        issuer = dlid.UniqueIssuer(
+            self.root,
+            self.sequence([ID_A, ID_B, ID_C]),
+            texts=[("t.md", f"# T {ID_A}\n")],
+            read_files=["r.md", "t.md"],
+        )
+        # 読む範囲の r.md の ID_B と、対象の ID_A を引き直す。t.md は対象なので、読み直さない
+        self.assertEqual(issuer(), ID_C)
+        self.assertEqual(issuer.warnings, ())
+
+    def test_read_files_are_not_read_before_the_first_issue(self):
+        issuer = dlid.UniqueIssuer(
+            self.root, self.sequence([ID_A]), read_files=["missing.md"]
+        )
+        self.assertEqual(issuer.warnings, ())
+
+    def test_an_unreadable_read_file_is_collated_out_with_a_warning(self):
+        (self.root / "bad.md").write_bytes(b"\xff\xfe\x00")
+        issuer = dlid.UniqueIssuer(
+            self.root, self.sequence([ID_A]), read_files=["bad.md", "gone.md"]
+        )
+        self.assertEqual(issuer(), ID_A)
+        self.assertEqual(len(issuer.warnings), 2)
+        self.assertTrue(issuer.warnings[0].startswith("bad.md:"))
+        self.assertTrue(issuer.warnings[1].startswith("gone.md:"))
+
     def test_raises_after_the_attempt_limit(self):
         issuer = dlid.UniqueIssuer(
             self.root,

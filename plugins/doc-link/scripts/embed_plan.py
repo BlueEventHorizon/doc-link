@@ -14,6 +14,8 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 - `origins`: 利用者が確定した原本の指定。重複した[DLID]の値から、原本とする箇所（`DlidLocation`。
   `DuplicateReport.locations` の要素そのもの）への対応。無ければ空
 - `issue`: [DLID]を 1 つ発行する関数（形式は呼び出し側が決める）。テストで固定値にできる
+- `read_files`: 発行する値との照合だけに読む文書のパス（読む範囲のうち対象文書の外。`scope_registry.resolve` の `outside`）。
+  書き込まない・重複の検出にも使わない。読めない文書は、照合から外して `EmbedPlan.warnings` に載せる
 
 `EmbedPlan.items` が発行計画（書き込む[DLID]と位置）、`EmbedPlan.duplicates` が重複の報告（すべての該当箇所と
 原本の候補）、`EmbedPlan.unresolved` が利用者の原本の指定をまだ受けていない重複である。`unresolved` が
@@ -58,8 +60,8 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
   `DuplicateReport.implied_by_reissue` を真にして、`unresolved` に含めない（`origin` は `None` のまま）。
   2 つ以上残る重複は、利用者の指定を求める。再発行する文書が決まるのは、その[文書 ID]の原本が指定されてからである
 - 発行する値は、計画を作る時点で `issue` で発行し、`dlid.UniqueIssuer` で照合する。候補が、対象文書・
-  同じ計画で採用した値のどれかと同じなら、その候補だけを引き直す（D-076）。対象の外の文書は、照合のためにも
-  読まない。`dlid.MAX_ISSUE_ATTEMPTS` 回続けて衝突したときは `PlanFailure`（`FAILURE_ISSUANCE`）にする。
+  `read_files` の文書・同じ計画で採用した値のどれかと同じなら、その候補だけを引き直す（D-076）。`read_files` の
+  外の文書は、照合のためにも読まない。`dlid.MAX_ISSUE_ATTEMPTS` 回続けて衝突したときは `PlanFailure`（`FAILURE_ISSUANCE`）にする。
   読めない対象文書は失敗である。管理状態の[DLID]とは照合しない（文書に無い[DLID]は、衝突として扱わない）
 - 同じパスの文書が `files` に複数回現れても、別の文書として数える（`dlid.find_duplicates` と同じ）
 - 文書は UTF-8 で厳密に読む。デコードできない・読めない文書は、すべて集めて `PlanFailure` にする
@@ -153,6 +155,8 @@ class DuplicateReport:
 class EmbedPlan:
     items: tuple[IssueItem, ...]
     duplicates: tuple[DuplicateReport, ...]
+    # 照合から外した文書とその原因（`read_files` の読めなかった文書）
+    warnings: tuple[str, ...] = ()
 
     @property
     def unresolved(self) -> tuple[DuplicateReport, ...]:
@@ -172,12 +176,13 @@ def build_plan(
     files: Iterable[str],
     origins: Mapping[str, DlidLocation] | None = None,
     issue: Callable[[], str] = issue_dlid,
+    read_files: Iterable[str] = (),
 ) -> EmbedPlan:
     """付与計画を作る。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
     paths = list(files)
     texts = _read_texts(root, paths)
-    issuer = UniqueIssuer(root, issue, texts)
+    issuer = UniqueIssuer(root, issue, texts, read_files)
     documents = {index: read_document(text) for index, (_, text) in enumerate(texts)}
 
     duplicates = find_duplicates(texts)
@@ -202,7 +207,9 @@ def build_plan(
             )
     except IssuanceExhausted as exc:
         raise PlanFailure(FAILURE_ISSUANCE, [Problem(None, str(exc))]) from exc
-    return EmbedPlan(items=tuple(items), duplicates=tuple(reports))
+    return EmbedPlan(
+        items=tuple(items), duplicates=tuple(reports), warnings=issuer.warnings
+    )
 
 
 def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:

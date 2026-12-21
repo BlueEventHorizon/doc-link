@@ -186,6 +186,27 @@ def add_target_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--target-file", default=None)
 
 
+def has_target_arguments(namespace: argparse.Namespace) -> bool:
+    """`--key` 以外の対象指定の引数が 1 つでも渡されたか。
+
+    廃止した `--all` と `--target-file` も、渡された対象指定として数える（`parse_namespace` が拒否・読取りする）。
+    対象指定を受け取らなくてもよい操作（書き込まない[DLID]の発行）が、対象指定なしの実行を見分けるために使う。
+    """
+    return namespace.all_targets or any(
+        getattr(namespace, name, None) is not None
+        for name in (
+            "target_file",
+            "paths",
+            "paths_json",
+            "paths_file",
+            "dirs",
+            "dirs_json",
+            "exclude",
+            "exclude_json",
+        )
+    )
+
+
 def parse_namespace(namespace: argparse.Namespace, root: str | Path) -> TargetSpec:
     """`add_target_arguments` で得た Namespace から `TargetSpec` を作る。
 
@@ -605,7 +626,7 @@ def expand(spec: TargetSpec, root: str | Path) -> Expansion:
         result.problems.append(Problem(path, PROBLEM_UNREADABLE))
 
     candidates = _apply_exclude(root, spec, candidates, result)
-    result.files = _dedupe_by_entity(root, sorted(candidates))
+    result.files = dedupe_by_entity(root, sorted(candidates))
     _add_warnings(candidates, result)
     return result
 
@@ -704,7 +725,8 @@ def _apply_exclude(
     return kept
 
 
-def _dedupe_by_entity(root: str, files: list[str]) -> list[str]:
+def dedupe_by_entity(root: str, files: list[str]) -> list[str]:
+    """同じ実体（シンボリックリンクの先を含む）は、入力の順で先のパス 1 つだけ残す。"""
     seen: set[str] = set()
     unique = []
     for file in files:

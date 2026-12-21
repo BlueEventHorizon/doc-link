@@ -10,7 +10,8 @@
 """対象文書へ[DLID]を付与する（embed-dlid の入口 script）。
 
 利用者の文書へ書き込む唯一の入口である。書き込むのは[DLID]だけで（frontmatter の `doc_link_id` と、見出しの
-行の末尾）、管理状態（`.doc-link/`）は書き換えない。対象は `index-docs` と同じ `--key` と[Index 対象指定]
+行の末尾）、管理状態（`.doc-link/`）は、`apply` が成功したときの[文書スコープ]の記録（`scope_registry.record`）
+のほかは書き換えない。対象は `index-docs` と同じ `--key` と[Index 対象指定]
 （`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
 付与計画は `embed_plan`、書き込みと検証・取消しは `dlid_writer`、遷移のガードは `embed_state_machine` を使う。
 
@@ -29,7 +30,10 @@ script は確認せず、AI が JSON を組み立てない。
 
 `--project-root` はプロジェクトルート（既定は現在のディレクトリ）。対象指定のパスは、ここからの相対パスである。
 対象の指定が無い実行（引数なしを含む）と、廃止した `--all` は、文書を読み書きせずに拒否する（終了コード 1）。
-読み書きするのは、対象指定が示す文書から除外を引いたものだけで、ID の衝突の照合も対象文書の範囲である。
+書き込むのは、対象指定が示す文書から除外を引いたものだけである。読むのは、その対象と、記録された[文書スコープ]を
+展開した文書（読む範囲。`scope_registry`）で、ID の衝突の照合と、付与で壊れるリンクの警告に使う。読む範囲の文書は
+書き込まない。`apply` が成功して完了したときは、`--key` と対象指定を[文書スコープ]として記録する（`plan` は記録しない）。
+読む範囲を確定できないとき（記録が読めない・壊れている）は、何も読み書きせずに拒否する（終了コード 1）。
 
 `apply` の各実行は `開始` から始まる。失敗した実行の再実行（E-07）は、新しい実行として文書を読み直し、
 書き込み済みの[DLID]を既存の[DLID]として付与計画を作り直す。
@@ -70,11 +74,13 @@ import dlid_writer  # noqa: E402
 import embed_plan  # noqa: E402
 import embed_state_machine as sm  # noqa: E402
 import link_anchor  # noqa: E402
+import scope_registry  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
 from markdown_reader import is_dlid  # noqa: E402
 
+SKILL = "embed-dlid"
 EXIT_AWAITING_ORIGIN = 3
 EXIT_NOT_WRITTEN = 4
 
@@ -262,9 +268,9 @@ def _broken_link_warnings(
         documents = len({link.source_path for link in scan.links})
         warnings.append(
             "[セクション ID]の付与または再発行で、アンカーが変わり、解決しなくなったリンクまたは別の見出しを指すようになったリンクがある"
-            f"（{len(scan.links)} 件、{documents} 文書）。付与の対象外の文書は読まないので数えていない。"
+            f"（{len(scan.links)} 件、{documents} 文書）。読む範囲（対象の文書と、記録された文書スコープの文書）の外の文書は読まないので数えていない。"
             "同じ対象指定で `check-links` を実行し、別の見出しに解決して一覧に出ないリンクや現在のアンカーが不明なリンクは書き込み差分を確認して、"
-            "[プロジェクト管理 AI]がリンクを直す。対象の外の文書からのリンクは、その文書を対象に含めて検査する"
+            "[プロジェクト管理 AI]がリンクを直す。読む範囲の外の文書からのリンクは、その文書を対象に含めて検査する"
         )
     if scan.unreadable:
         warnings.append(
@@ -309,7 +315,12 @@ def execute(args: argparse.Namespace) -> int:
 
     expansion = target_spec.expand(spec, root)
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
-    # 新しく発行する値は、対象文書と同じ発行で採用した値とだけ照合する。対象の外は読まない（D-076）。
+    try:
+        read_scope = scope_registry.resolve(root, expansion.files)
+    except scope_registry.ScopeRegistryError as exc:
+        run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
+        return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
+    # 新しく発行する値は、対象文書・読む範囲の文書・同じ発行で採用した値と照合する。読む範囲の外は読まない（D-076）。
     issue = partial(issue_dlid, config.dlid_format)
 
     try:
@@ -317,6 +328,7 @@ def execute(args: argparse.Namespace) -> int:
             root,
             expansion.files,
             issue=issue,
+            read_files=read_scope.outside,
         )
         if origins:
             plan = embed_plan.build_plan(
@@ -324,6 +336,7 @@ def execute(args: argparse.Namespace) -> int:
                 expansion.files,
                 origins=_resolve_origins(plan, origins),
                 issue=issue,
+                read_files=read_scope.outside,
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -348,7 +361,7 @@ def execute(args: argparse.Namespace) -> int:
 
     common = {
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": list(expansion.warnings),
+        "warnings": [*expansion.warnings, *read_scope.warnings, *plan.warnings],
         "duplicates": [_duplicate_to_dict(report) for report in plan.duplicates],
     }
 
@@ -389,7 +402,7 @@ def execute(args: argparse.Namespace) -> int:
         **common,
         "warnings": [
             *common["warnings"],
-            *_broken_link_warnings(root, texts_before, sorted(expansion.files)),
+            *_broken_link_warnings(root, texts_before, read_scope.files),
         ],
     }
     written_counts = _counts(
@@ -398,6 +411,13 @@ def execute(args: argparse.Namespace) -> int:
     )
     if result.succeeded:
         run.apply(sm.EVENT_WRITE, sm.Facts(written_and_verified=True))
+        common = {
+            **common,
+            "warnings": [
+                *common["warnings"],
+                *scope_registry.record(root, SKILL, spec),
+            ],
+        }
         return _emit(
             {"state": run.state, "written_counts": written_counts, **common},
             script_output.EXIT_OK,

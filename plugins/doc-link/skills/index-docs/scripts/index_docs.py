@@ -16,7 +16,8 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 対象の指定は `target_spec`、ID 確認と変更集合は `change_set`、更新計画と[文書情報]の保存は `update_plan`、
 生成結果の検証は `update_plan` が使う `ai_output_validator`、参照の検査は `reference_check`、候補の組み立て・検査・
 一括公開は `toc_candidate`、管理状態の書き込みは `state_store` を使う。このファイルは段階の処理を再実装せず、
-順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。
+順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。参照の検査が参照先を探す
+範囲（読む範囲）は `scope_registry` が確定し、構築を確定したときに `--key` と対象指定を[文書スコープ]として記録する。
 
 ## 検索基盤（DES-011、REQ-006）
 
@@ -200,6 +201,7 @@ from clock import utc_now  # noqa: E402
 import detail_file  # noqa: E402
 import docdb_contract  # noqa: E402
 import docdb_sync  # noqa: E402
+import scope_registry  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
@@ -868,7 +870,18 @@ def _finish(
     """
     session.apply(bsm.EVENT_ACQUIRE_INFO, bsm.BuildFacts(info_acquired=True))
     now = utc_now()
-    scanner = DirectoryScanner(root, expansion.files)
+    try:
+        read_scope = scope_registry.resolve(root, expansion.files)
+    except scope_registry.ScopeRegistryError as exc:
+        raise BuildFailed(
+            STAGE_REFERENCES,
+            [
+                toc_candidate.CandidateProblem(
+                    None, None, "references", "; ".join(exc.errors)
+                )
+            ],
+        ) from exc
+    scanner = DirectoryScanner(root, read_scope.files)
     results = {}
     problems: list[toc_candidate.CandidateProblem] = []
     for item in changes.confirmed_documents:
@@ -935,7 +948,11 @@ def _finish(
             for reason in (cs.REASON_MISSING, cs.REASON_DUPLICATE)
         },
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": list(expansion.warnings),
+        "warnings": [
+            *expansion.warnings,
+            *read_scope.warnings,
+            *scope_registry.record(root, SKILL, spec),
+        ],
     }
 
 

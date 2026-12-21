@@ -380,6 +380,92 @@ class ReadFailureTest(StoreTestCase):
         self.assertEqual(state_store.list_toc_keys(self.root), [])
 
 
+class DocumentScopeTest(StoreTestCase):
+    """[文書スコープ]の保存・読取り・一覧（DES-003 §2、AC-060）。"""
+
+    def scope(self, key="specs", **overrides):
+        value = {"key": key, "paths": [], "dirs": ["docs"], "exclude": []}
+        value.update(overrides)
+        return value
+
+    def test_save_then_load_returns_the_normalized_scope(self):
+        self.assertTrue(
+            state_store.save_document_scope(
+                self.root,
+                SKILL,
+                self.scope(paths=["b.md", "a.md", "a.md"], exclude=["z", "y"]),
+            )
+        )
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "specs"),
+            {
+                "key": "specs",
+                "paths": ["a.md", "b.md"],
+                "dirs": ["docs"],
+                "exclude": ["y", "z"],
+            },
+        )
+
+    def test_the_same_content_is_not_rewritten_and_a_change_is(self):
+        self.assertTrue(state_store.save_document_scope(self.root, SKILL, self.scope()))
+        self.assertFalse(
+            state_store.save_document_scope(
+                self.root, SKILL, self.scope(dirs=["docs", "docs"])
+            )
+        )
+        self.assertTrue(
+            state_store.save_document_scope(self.root, SKILL, self.scope(dirs=["x"]))
+        )
+
+    def test_the_record_lives_under_scopes_with_an_encoded_key(self):
+        state_store.save_document_scope(self.root, SKILL, self.scope(key="a/b"))
+        path = state_store.document_scope_path(self.root, "a/b")
+        self.assertEqual(path.parent, self.root / ".doc-link" / "scopes")
+        self.assertTrue(path.is_file())
+        self.assertEqual(state_store.list_scope_keys(self.root), ["a/b"])
+
+    def test_the_list_is_sorted_and_empty_without_records(self):
+        self.assertEqual(state_store.list_scope_keys(self.root), [])
+        for key in ("rules", "specs", "design"):
+            state_store.save_document_scope(self.root, SKILL, self.scope(key=key))
+        self.assertEqual(
+            state_store.list_scope_keys(self.root), ["design", "rules", "specs"]
+        )
+
+    def test_a_missing_record_is_missing(self):
+        with self.assertRaises(state_store.StateStoreError) as caught:
+            state_store.load_document_scope(self.root, "none")
+        self.assertEqual(caught.exception.kind, state_store.KIND_MISSING)
+
+    def test_a_broken_record_is_corrupt(self):
+        state_store.save_document_scope(self.root, SKILL, self.scope())
+        path = state_store.document_scope_path(self.root, "specs")
+        for text in (
+            "{",
+            '{"key": "specs"}',
+            '{"key": "other", "paths": [], "dirs": [], "exclude": []}',
+        ):
+            with self.subTest(text=text):
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(state_store.StateStoreError) as caught:
+                    state_store.load_document_scope(self.root, "specs")
+                self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
+
+    def test_an_invalid_scope_is_not_saved(self):
+        for scope in (
+            self.scope(key=""),
+            self.scope(paths="a.md"),
+            self.scope(dirs=[1]),
+            {"key": "k", "paths": [], "dirs": []},
+            {**self.scope(), "extra": 1},
+        ):
+            with self.subTest(scope=scope):
+                with self.assertRaises(state_store.StateStoreError) as caught:
+                    state_store.save_document_scope(self.root, SKILL, scope)
+                self.assertEqual(caught.exception.kind, state_store.KIND_INVALID)
+        self.assertEqual(state_store.list_scope_keys(self.root), [])
+
+
 class FileNameMappingTest(StoreTestCase):
     def test_roundtrip_for_awkward_ids(self):
         for value in ("a/b", "..", ".", "日本語", "A b%c", "con:x?*", "a\\b", "\x00"):

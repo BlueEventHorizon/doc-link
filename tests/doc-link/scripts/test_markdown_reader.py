@@ -278,8 +278,8 @@ class HeadingTest(unittest.TestCase):
 
     def test_comment_ids_preserve_visible_heading_and_anchor(self):
         headings = self.headings(
-            f"# Title\n\n## Title <!-- {SHORT_A} --> ##\n\n"
-            f"Three\nFour <!-- {ID_A} -->\n====\n\n# Title {ID_B}\n"
+            f"# Title\n\n## Title<!-- {SHORT_A} --> ##\n\n"
+            f"Three\nFour<!-- {ID_A} -->\n====\n\n# Title {ID_B}\n"
         )
         self.assertEqual([h.section_id for h in headings], [None, SHORT_A, ID_A, ID_B])
         self.assertEqual(
@@ -296,12 +296,49 @@ class HeadingTest(unittest.TestCase):
             ["title", "title-1", "threefour", f"title-{ID_B.lower()}"],
         )
 
+    def test_a_comment_after_a_separating_space_is_read_and_keeps_the_space_in_the_anchor(
+        self,
+    ):
+        # GitHub は見出しの末尾の空白を残し、アンカーの末尾に `-` が付く（Issue #53）
+        spaced = self.headings(f"# Title <!-- {SHORT_A} -->\n")[0]
+        glued = self.headings(f"# Title<!-- {SHORT_A} -->\n")[0]
+        plain = self.headings("# Title\n")[0]
+        for heading in (spaced, glued):
+            self.assertEqual(heading.section_id, SHORT_A)
+            self.assertEqual(heading.id_markup, f"<!-- {SHORT_A} -->")
+            self.assertEqual(heading.text_without_id, "Title")
+            self.assertEqual(heading.anchor_before_id, "title")
+        self.assertEqual(spaced.anchor, "title-")
+        self.assertEqual(glued.anchor, plain.anchor)
+
+    def test_the_anchor_of_each_heading_kind_is_the_same_as_without_the_id(self):
+        # 新しく書く表記（区切り空白なし）は、ATX・閉じ `#`・Setext・同名見出しのアンカーを変えない
+        cases = (
+            ("## 概要", f"## 概要<!-- {SHORT_A} -->"),
+            ("## 概要 ##", f"## 概要<!-- {SHORT_A} --> ##"),
+            ("Overview\n---", f"Overview<!-- {SHORT_A} -->\n---"),
+            ("Two\nLines\n===", f"Two\nLines<!-- {SHORT_A} -->\n==="),
+            ("> ## A", f"> ## A<!-- {SHORT_A} -->"),
+            ("## `code`", f"## `code`<!-- {SHORT_A} -->"),
+        )
+        for before, after in cases:
+            with self.subTest(after=after):
+                self.assertEqual(
+                    [h.anchor for h in self.headings(after)],
+                    [h.anchor for h in self.headings(before)],
+                )
+        before = "## A\n## A\n## A\n"
+        after = f"## A<!-- {SHORT_A} -->\n## A<!-- {SHORT_B} -->\n## A\n"
+        self.assertEqual(
+            [h.anchor for h in self.headings(after)],
+            [h.anchor for h in self.headings(before)],
+        )
+
     def test_only_a_trailing_dlid_comment_on_the_heading_counts(self):
         for text in (
             f"# Title\n\n<!-- {SHORT_A} -->\n",
             f"# Title `<!-- {SHORT_A} -->`\n",
             f"# Title \\<!-- {SHORT_A} -->\n",
-            f"# Title<!-- {SHORT_A} -->\n",
             f"# Title <!-- {SHORT_A} --> tail\n",
             f"# Title <!-- note: {SHORT_A} -->\n",
         ):

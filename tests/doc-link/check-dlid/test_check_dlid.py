@@ -347,7 +347,8 @@ class FailureTest(CheckTestBase):
 
     def test_broken_management_state_exits_1(self):
         self.write("a.md", "# T\n")
-        self.write(".doc-link/tocs/k.json", "{broken")
+        name = state_store.encode_name("DLID-0123456789ab") + ".json"
+        self.write(f".doc-link/documents/{name}", "{broken")
         before = self.snapshot()
         code, result = self.run_main("--key", "k", "--paths", "a.md")
         self.assertEqual(code, 1, result)

@@ -245,7 +245,7 @@
 ### AC-031
 
 - 文書とセクションの現在のパスが返り、セクションには見出しとアンカーが添えられる → `resolve-dlid/test_resolve_dlid.py::ResolvedTest::test_document_is_resolved_with_path_and_content_hash`、`resolve-dlid/test_resolve_dlid.py::ResolvedTest::test_section_is_resolved_with_heading_anchor_and_hash`
-- 解決済みに記録した[内容ハッシュ]が添えられる（文書、セクション、セクションの値が記録によって異なるとき、得られないとき） → `resolve-dlid/test_resolve_dlid.py::ContentHashTest::test_section_hash_differing_between_records`、`resolve-dlid/test_resolve_dlid.py::ContentHashTest::test_same_section_hash_in_several_records`、`resolve-dlid/test_resolve_dlid.py::ContentHashTest::test_unavailable_hash`
+- 解決済みに記録した[内容ハッシュ]が添えられる（文書、セクション、得られないとき） → `resolve-dlid/test_resolve_dlid.py::ContentHashTest::test_same_section_hash_in_several_records`、`resolve-dlid/test_resolve_dlid.py::ContentHashTest::test_unavailable_hash`
 - 移動後の再構築の前は「記録されたパスに無い」を返し、移動前のパスを返さない。再構築の後は移動後のパスが返る → `resolve-dlid/test_resolve_dlid.py::MovedDocumentTest::test_moved_document_is_not_resolved_until_rebuilt`、`scenarios/test_scenario_2_3_move_and_change.py::MoveScenarioTest::test_scenario_2_move_updates_current_path_without_regenerating`
 - 記録の無い[DLID]に「記録が無い」を返す → `resolve-dlid/test_resolve_dlid.py::NoRecordTest::test_unrecorded_dlid`、`resolve-dlid/test_resolve_dlid.py::NoRecordTest::test_no_state_directory_means_no_record`
 - 管理状態を読めないとき失敗し、「記録が無い」と取り違えない → `resolve-dlid/test_resolve_dlid.py::FailureTest::test_broken_state_is_a_failure_not_no_record`、`resolve-dlid/test_resolve_dlid.py::FailureTest::test_unreadable_state_is_a_failure`

@@ -235,31 +235,24 @@ def _state_failure(exc: state_store.StateStoreError) -> PlanFailure:
     )
 
 
-def _recorded_owners(root: Path) -> dict[str, set[str]]:
-    """全キーの[確定 ToC]に記録された[DLID]から、所属する文書の[文書 ID]の集合への対応。"""
+def _recorded_paths(root: Path) -> dict[str, tuple[str, ...]]:
+    """[DLID]から、その[DLID]を持つと記録された文書のパス（昇順）への対応。
+
+    確定した事実（[反映済みハッシュ]を持つ[文書情報]）の文書だけが、[DLID]の持ち主として記録される。
+    どの[ToC]に入っているかは問わない。
+    """
     owners: dict[str, set[str]] = {}
     try:
-        for key in state_store.list_toc_keys(root):
-            toc = state_store.load_confirmed_toc(root, key)
-            for entry in toc["documents"]:
-                owners.setdefault(entry["doc_link_id"], set()).add(entry["doc_link_id"])
-            for entry in toc["sections"]:
-                owners.setdefault(entry["section_id"], set()).add(entry["doc_link_id"])
+        infos = state_store.load_all_document_infos(root)
     except state_store.StateStoreError as exc:
         raise _state_failure(exc) from exc
-    return owners
-
-
-def _recorded_paths(root: Path, owner_ids: set[str]) -> tuple[str, ...]:
-    paths: set[str] = set()
-    for doc_id in owner_ids:
-        try:
-            paths.add(state_store.load_document_info(root, doc_id)["path"])
-        except state_store.StateStoreError as exc:
-            if exc.kind == state_store.KIND_MISSING:
-                continue  # [文書情報]が無い[DLID]は、記録されたパスが無い
-            raise _state_failure(exc) from exc
-    return tuple(sorted(paths))
+    for info in infos:
+        if info["applied_hash"] is None:
+            continue  # 確定した事実が無い文書は、[DLID]の持ち主として記録されていない
+        owners.setdefault(info["doc_link_id"], set()).add(info["path"])
+        for entry in info["sections"]:
+            owners.setdefault(entry["section_id"], set()).add(info["path"])
+    return {dlid: tuple(sorted(paths)) for dlid, paths in owners.items()}
 
 
 def _report_duplicates(
@@ -287,13 +280,13 @@ def _report_duplicates(
             )
     if not duplicates:
         # 管理状態は重複の記録のパスを得るためだけに読む。重複が無いときも、読めないことは失敗にする。
-        _recorded_owners(root)
+        _recorded_paths(root)
         return []
 
-    owners = _recorded_owners(root)
+    recorded = _recorded_paths(root)
     reports = []
     for duplicate in duplicates:
-        paths = _recorded_paths(root, owners.get(duplicate.dlid, set()))
+        paths = recorded.get(duplicate.dlid, ())
         reports.append(
             DuplicateReport(
                 dlid=duplicate.dlid,

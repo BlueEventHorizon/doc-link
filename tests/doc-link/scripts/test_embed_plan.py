@@ -1,5 +1,6 @@
 import sys
 import tempfile
+import shutil
 import unittest
 from pathlib import Path
 
@@ -37,7 +38,7 @@ class PlanTestBase(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(text.encode("utf-8"))
 
-    def record(self, key, doc_id, path, section_ids=(), previous_format=False):
+    def record(self, key, doc_id, path, section_ids=()):
         # 配列のフィールドには最小の 1 件を入れる（sections は走査しない[セクション ID]）。
         reference = {
             "source_doc_id": doc_id,
@@ -93,13 +94,7 @@ class PlanTestBase(unittest.TestCase):
             ],
             "last_checks": [{"doc_link_id": doc_id, "result": "unprocessed"}],
         }
-        if previous_format:
-            # ひとつ前の保存形式（文書ごとの値を[確定 ToC]のファイルが持つ）
-            toc_path = state_store.confirmed_toc_path(self.root, key)
-            toc_path.parent.mkdir(parents=True, exist_ok=True)
-            toc_path.write_bytes(state_store.serialize(toc))
-        else:
-            state_store.save_confirmed_toc(self.root, "embed-dlid", toc)
+        state_store.save_confirmed_toc(self.root, "embed-dlid", toc)
 
     def snapshot(self):
         return {
@@ -477,9 +472,9 @@ class FailureTest(PlanTestBase):
 
     def test_corrupt_state_fails_with_kind_kept(self):
         self.write("a.md", "# T\n")
-        tocs = self.root / ".doc-link" / "tocs"
-        tocs.mkdir(parents=True)
-        (tocs / "k.json").write_text("{not json", encoding="utf-8")
+        documents = self.root / ".doc-link" / "documents"
+        documents.mkdir(parents=True)
+        (documents / "k.json").write_text("{not json", encoding="utf-8")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md"])
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_STATE_UNREADABLE)
@@ -505,29 +500,51 @@ class FailureTest(PlanTestBase):
             caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
         )
 
-    def test_missing_document_info_means_no_recorded_path(self):
-        # ひとつ前の保存形式では、[確定 ToC]のファイルだけがあり[文書情報]が無い状態がありうる
-        text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
-        self.write("a.md", text)
-        self.write("b.md", text)
-        self.record("k", ID_A, "a.md", previous_format=True)
-        state_store.document_info_path(self.root, ID_A).unlink()
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
-        self.assertEqual(plan.duplicates[0].recorded_paths, ())
-        self.assertEqual(plan.duplicates[0].candidates, ())
-
-    def test_missing_document_info_of_a_toc_document_fails(self):
+    def test_toc_files_are_not_read(self):
+        # 原本の候補は[文書情報]の確定した事実だけで決まる。[ToC]のファイルの有無・状態に依らない
         text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
         self.write("a.md", text)
         self.write("b.md", text)
         self.record("k", ID_A, "a.md")
-        state_store.document_info_path(self.root, ID_A).unlink()
-        with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["a.md", "b.md"])
-        self.assertEqual(caught.exception.kind, embed_plan.FAILURE_STATE_UNREADABLE)
-        self.assertEqual(
-            caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
+        shutil.rmtree(self.root / ".doc-link" / "tocs")
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
+        self.assertEqual([c.path for c in plan.duplicates[0].candidates], ["a.md"])
+        tocs = self.root / ".doc-link" / "tocs"
+        tocs.mkdir()
+        (tocs / "broken.json").write_text("{not json", encoding="utf-8")
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
+
+    def test_document_info_without_confirmed_facts_has_no_recorded_path(self):
+        text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
+        self.write("a.md", text)
+        self.write("b.md", text)
+        state_store.save_document_info(
+            self.root,
+            "embed-dlid",
+            {
+                "doc_link_id": ID_A,
+                "path": "a.md",
+                "title": "t",
+                "purpose": "p",
+                "summary": [],
+                "tasks": [],
+                "keywords": [],
+                "content_hash": "h",
+            },
         )
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        self.assertEqual(plan.duplicates[0].recorded_paths, ())
+        self.assertEqual(plan.duplicates[0].candidates, ())
+
+    def test_section_id_candidates_come_from_the_recorded_sections(self):
+        self.write("a.md", f"# T {ID_B}\n")
+        self.write("b.md", f"# T {ID_B}\n")
+        self.record("k", ID_A, "b.md", section_ids=[ID_B])
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        report = next(d for d in plan.duplicates if d.dlid == ID_B)
+        self.assertEqual(report.recorded_paths, ("b.md",))
 
 
 class ReadOnlyTest(PlanTestBase):

@@ -94,40 +94,21 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import dlid_index
 import state_store
-from change_set import ChangeSet, ConfirmedDocument, current_sections
+from change_set import ChangeSet, ConfirmedDocument
 from markdown_reader import read_document
-from reference_check import STATUS_UNRESOLVED, ReferenceCheckResult
+from reference_check import ReferenceCheckResult
 from target_spec import TargetSpec
 
 STAGE_ASSEMBLY = "candidate_assembly"
 STAGE_VALIDATION = "candidate_validation"
 STAGE_PUBLISH = "publish"
 
-RESULT_SUCCESS = "success"
-RESULT_FAILURE = "failure"
-
-KIND_UNKNOWN = "unknown"
-
 FIRST_VERSION = 1
 
-
-@dataclass(frozen=True)
-class CandidateProblem:
-    """失敗の 1 件。対象の[文書 ID]・パス・フィールドが特定できなければ `None`。"""
-
-    doc_link_id: str | None
-    path: str | None
-    field: str | None
-    cause: str
-
-    def to_dict(self) -> dict:
-        return {
-            "doc_link_id": self.doc_link_id,
-            "path": self.path,
-            "field": self.field,
-            "cause": self.cause,
-        }
+# 失敗の 1 件は、[DLID 索引]の組み立てと同じ型で表す（[ToC]は[DLID 索引]に依存する）。
+CandidateProblem = dlid_index.IndexProblem
 
 
 @dataclass(frozen=True)
@@ -226,72 +207,6 @@ def _read_current(root: Path, toc_key: str, confirmed: Sequence[ConfirmedDocumen
     if problems:
         raise _failure(root, toc_key, STAGE_ASSEMBLY, problems)
     return current
-
-
-def _outside_section_owners(
-    root: Path, toc_key: str, member_ids: set[str], section_ids: set[str]
-) -> dict[str, str]:
-    """候補に入らない文書の[文書情報]から、[セクション ID]の所属文書を引く。1 つに決まるものだけを返す。"""
-    if not section_ids:
-        return {}
-    try:
-        infos = state_store.load_all_document_infos(root)
-    except state_store.StateStoreError as exc:
-        raise _failure(
-            root,
-            toc_key,
-            STAGE_ASSEMBLY,
-            [
-                CandidateProblem(
-                    None,
-                    str(exc.path) if exc.path else None,
-                    "references",
-                    f"[文書情報]を読めない（{exc.kind}）: {exc}",
-                )
-            ],
-        ) from exc
-    owners: dict[str, set[str]] = {}
-    for info in infos:
-        if info["doc_link_id"] in member_ids or info["applied_hash"] is None:
-            continue
-        for entry in info["sections"]:
-            if entry["section_id"] in section_ids:
-                owners.setdefault(entry["section_id"], set()).add(info["doc_link_id"])
-    return {
-        section_id: next(iter(found))
-        for section_id, found in owners.items()
-        if len(found) == 1
-    }
-
-
-def _reference_entry(
-    doc_id: str, position: int, result: ReferenceCheckResult, section_owner: dict
-) -> dict:
-    reference = result.reference
-    recorded_path = reference.path
-    if reference.fragment is not None:
-        recorded_path += "#" + reference.fragment
-    kind = result.target_kind or KIND_UNKNOWN
-    if kind == "section":
-        target_section_id = reference.dlid
-        target_doc_id = section_owner.get(reference.dlid, reference.dlid)
-    else:
-        target_section_id = None
-        target_doc_id = reference.dlid
-    return {
-        "source_doc_id": doc_id,
-        "source_section_id": None,
-        "position": position,
-        "target_doc_id": target_doc_id,
-        "target_section_id": target_section_id,
-        "recorded_path": recorded_path,
-        "kind": kind,
-        "check": {
-            "scope": result.directory or "",
-            "result": result.status,
-            "found_path": result.current_path,
-        },
-    }
 
 
 def _reverse_entries(references: list[dict]) -> list[dict]:
@@ -397,72 +312,10 @@ def assemble_candidate(
             {"doc_link_id": item.doc_link_id, "applied_hash": hashes[item.doc_link_id]}
         )
 
-    section_values = current_sections(current)
-    section_owner = {sid: value.doc_link_id for sid, value in section_values.items()}
-    member_ids = {item.doc_link_id for item in confirmed}
-    outside_ids = {
-        result.reference.dlid
-        for doc_id, results in reference_results.items()
-        if doc_id in member_ids
-        for result in results
-        if result.target_kind == "section"
-        and result.reference.dlid not in section_owner
-    }
-    section_owner = {
-        **_outside_section_owners(root, toc_key, member_ids, outside_ids),
-        **section_owner,
-    }
-    sections = [
-        {
-            "doc_link_id": value.doc_link_id,
-            "section_id": section_id,
-            "heading": value.heading,
-            "position": value.position,
-            "content_hash": value.content_hash,
-        }
-        for section_id, value in sorted(
-            section_values.items(), key=lambda kv: (kv[1].doc_link_id, kv[1].position)
-        )
-    ]
-
-    references: list[dict] = []
-    last_checks: list[dict] = []
-    for item in confirmed:
-        if item.doc_link_id not in reference_results:
-            problems.append(
-                CandidateProblem(
-                    item.doc_link_id,
-                    item.path,
-                    "references",
-                    "参照の検査結果が渡されていない",
-                )
-            )
-            continue
-        results = sorted(
-            reference_results[item.doc_link_id], key=lambda r: r.reference.line
-        )
-        mismatched = [r for r in results if r.source_path != item.path]
-        if mismatched:
-            problems.append(
-                CandidateProblem(
-                    item.doc_link_id,
-                    item.path,
-                    "references",
-                    f"参照の検査結果の参照元が文書のパスと違う: {mismatched[0].source_path}",
-                )
-            )
-            continue
-        for position, result in enumerate(results):
-            references.append(
-                _reference_entry(item.doc_link_id, position, result, section_owner)
-            )
-        failed = any(result.status == STATUS_UNRESOLVED for result in results)
-        last_checks.append(
-            {
-                "doc_link_id": item.doc_link_id,
-                "result": RESULT_FAILURE if failed else RESULT_SUCCESS,
-            }
-        )
+    try:
+        facts = dlid_index.assemble_facts(root, confirmed, current, reference_results)
+    except dlid_index.FactsFailure as exc:
+        problems += exc.problems
     if problems:
         raise _failure(root, toc_key, STAGE_ASSEMBLY, problems)
 
@@ -471,10 +324,10 @@ def assemble_candidate(
         "version": FIRST_VERSION,
         "target_spec": target_spec.to_dict(),
         "documents": documents,
-        "sections": sections,
-        "references": references,
-        "reverse_references": _reverse_entries(references),
-        "last_checks": last_checks,
+        "sections": facts["sections"],
+        "references": facts["references"],
+        "reverse_references": _reverse_entries(facts["references"]),
+        "last_checks": facts["last_checks"],
     }
     candidate["version"] = _next_version(root, toc_key, previous, candidate)
     return candidate

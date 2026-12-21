@@ -61,7 +61,7 @@ Run skills as `/doc-link:<name>`. Use `--key` to name an index and `--dirs` or `
 /doc-link:index-docs --key specs --dirs docs/specs/
 ```
 
-Use the same key and target selection when running skills against that index, such as `query-docs`, `check-toc`, or `check-impact`. `--key` and a target (`--paths` or `--dirs`) are required; use `--dirs .` to target the whole project. Runs without a target are rejected without reading or writing any document (`issue-dlid` is the exception; see below). A successful `embed-dlid` or `index-docs` run records the key and target as a document scope in `.doc-link/scopes/`. doc-link reads the documents in recorded scopes, read-only, to check ID collisions and link targets. It writes only to the target you name.
+Use the same key and target selection when running skills against that index, such as `query-docs`, `check-toc`, or `check-impact`. `--key` and a target (`--paths` or `--dirs`) are required for operations that write or build (`embed-dlid`, `index-dlid`, `index-docs`); use `--dirs .` to target the whole project. Read-only checks (`check-dlid`, `check-links`, `check-toc`, `check-dlid-index`, `check-impact`, `find-referrers`) also run with `--key` alone, using the key's recorded document scope; they fail without reading any document if no scope is recorded. Other runs without a target are rejected without reading or writing any document (`issue-dlid` is the exception; see below). A successful `embed-dlid`, `index-dlid` or `index-docs` run records the key and target as a document scope in `.doc-link/scopes/`. doc-link reads the documents in recorded scopes, read-only, to check ID collisions and link targets. It writes only to the target you name.
 
 ### Document management
 

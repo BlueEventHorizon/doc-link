@@ -69,6 +69,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 import detail_file  # noqa: E402
 import dlid_index_check  # noqa: E402
 import script_output  # noqa: E402
+import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
 
 SKILL = "check-dlid-index"
@@ -84,7 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 

@@ -82,7 +82,7 @@ SKILL は `/doc-link:<名前>` で呼ぶ。対象の文書は、ToC を分ける
 /doc-link:index-docs --key specs --dirs docs/specs/
 ```
 
-ToC を作ったときの `--key` と対象の指定は、その ToC を使う SKILL（`query-docs`、`check-toc`、`check-impact` など）にも同じものを渡す。`--key` と対象（`--paths` か `--dirs`）は必須で、プロジェクト全体は `--dirs .` と明示する。対象の無い実行は、文書を読み書きせずに拒否される（`issue-dlid` だけは例外。後述）。`embed-dlid` と `index-docs` が成功すると、そのときの `--key` と対象が「文書スコープ」として `.doc-link/scopes/` に記録される。doc-link は、記録された文書スコープの文書を、ID の衝突とリンク先の確認のために読むだけで、書き込まない。書き込むのは、指定した対象だけである。
+ToC を作ったときの `--key` と対象の指定は、その ToC を使う SKILL（`query-docs`、`check-toc`、`check-impact` など）にも同じものを渡す。書き込む・構築する SKILL（`embed-dlid`・`index-dlid`・`index-docs`）では `--key` と対象（`--paths` か `--dirs`）は必須で、プロジェクト全体は `--dirs .` と明示する。読み取りだけの検査（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`・`find-referrers`）は、`--key` だけでも動き、そのキーの記録された文書スコープを使う（記録が無いときは、文書を読まずに失敗する）。それ以外の対象の無い実行は、文書を読み書きせずに拒否される（`issue-dlid` だけは例外。後述）。`embed-dlid`・`index-dlid`・`index-docs` が成功すると、そのときの `--key` と対象が「文書スコープ」として `.doc-link/scopes/` に記録される。doc-link は、記録された文書スコープの文書を、ID の衝突とリンク先の確認のために読むだけで、書き込まない。書き込むのは、指定した対象だけである。
 
 ### 文書を管理する
 

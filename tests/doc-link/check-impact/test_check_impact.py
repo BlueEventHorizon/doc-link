@@ -353,6 +353,60 @@ class ReadOnlyTest(CheckImpactTestBase):
         )
 
 
+class KeyOnlyTest(CheckImpactTestBase):
+    """`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を対象指定として使う（要件 AC-064）。"""
+
+    def changed(self):
+        """a.md が記録なしで b.md を参照している状態（変更影響候補が返る）。"""
+        self.build()
+
+    def test_key_only_runs_on_the_recorded_scope_like_the_explicit_target(self):
+        self.changed()
+        _, explicit = self.run_main(*ARGS)
+        code, result = self.run_main("--key", KEY)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "up_to_date")
+        self.assertEqual(result["counts"], explicit["counts"])
+        self.assertEqual(self.pairs(result), self.pairs(explicit))
+        self.assertGreater(result["counts"]["changed_documents"], 0)
+
+    def test_the_used_target_is_shown_in_the_result(self):
+        self.changed()
+        _, result = self.run_main("--key", KEY)
+        target = result["scope"]["target"]
+        self.assertEqual(target["key"], KEY)
+        self.assertEqual(target["paths"], ["a.md", "b.md"])
+
+    def test_an_explicit_target_wins_over_the_record(self):
+        self.changed()
+        _, result = self.run_main("--key", KEY, "--paths", "a.md")
+        self.assertEqual(result["scope"]["target"]["paths"], ["a.md"])
+
+    def test_a_key_without_a_record_fails_with_guidance_and_writes_nothing(self):
+        self.changed()
+        before = self.snapshot()
+        code, result = self.run_stdout("--key", "no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("記録されていない", "".join(result["errors"]))
+        self.assertIn("index-dlid", "".join(result["errors"]))
+        self.assertNotIn("changed_documents", result)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_corrupt_record_fails_instead_of_being_ignored(self):
+        self.changed()
+        record = next((self.root / ".doc-link" / "scopes").glob("*.json"))
+        record.write_bytes(b"{broken")
+        code, result = self.run_stdout("--key", KEY)
+        self.assertEqual(code, 1)
+        self.assertTrue(result["errors"])
+
+    def test_nothing_is_written_but_the_detail_file(self):
+        self.changed()
+        before = self.snapshot()
+        self.run_main("--key", KEY)
+        self.assertEqual(self.snapshot(), before)
+
+
 class FailureTest(CheckImpactTestBase):
     def test_conflicting_target_arguments_exit_1(self):
         self.build()
@@ -360,7 +414,7 @@ class FailureTest(CheckImpactTestBase):
         for args in (
             ("--paths", "a.md"),
             ("--key", "all", "--paths", "a.md"),
-            ("--key", KEY),
+            ("--key", "all"),
             ("--key", KEY, "--all", "--paths", "a.md"),
         ):
             with self.subTest(args=args):

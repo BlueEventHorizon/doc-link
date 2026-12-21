@@ -12,8 +12,13 @@
 
 ## 記録
 
-`record` は、成功した操作（`embed-dlid` の書き込みの実行と `index-docs` の構築）が、`--key` と確定した対象指定を
-記録する。内容が同じなら書き換えない。記録に失敗しても、操作の結果は変えず、警告の文を返す。
+`record` は、成功した操作（`embed-dlid` の書き込みの実行・`index-dlid` と `index-docs` の構築）が、`--key` と
+確定した対象指定を記録する。内容が同じなら書き換えない。記録に失敗しても、操作の結果は変えず、警告の文を返す。
+
+## `--key` だけの実行
+
+読み取りだけの検査は、`--key` だけを渡したとき、そのキーの記録を[Index 対象指定]として使う（`parse_namespace`。
+要件 REQ-002 §6.1.9）。呼び出し元が対象指定を書き写さなくてよい。書き込む操作は、この入口を使わない。
 
 ## 失敗
 
@@ -37,7 +42,7 @@ import state_store
 import target_spec
 
 RECORD_GUIDANCE = (
-    "`embed-dlid`（書き込みの実行）か `index-docs` を `--key` と対象指定で実行して範囲を記録するか、"
+    "`embed-dlid`（書き込みの実行）・`index-dlid`・`index-docs` のいずれかを `--key` と対象指定で実行して範囲を記録するか、"
     "`--key` と `--paths`・`--dirs` で対象を指定する"
 )
 
@@ -163,3 +168,40 @@ def _to_spec(root: str, scope: dict, follow: bool) -> target_spec.TargetSpec:
             ],
             state_store.KIND_CORRUPT,
         ) from exc
+
+
+def parse_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
+    """読み取りだけの検査の[Index 対象指定]を作る。
+
+    `--key` だけを渡したときは、そのキーの記録された[文書スコープ]を使う。それ以外（対象の指定を併せて渡した、
+    `--target-file`、`--all`、`--key` なし、`--key all`）は、`target_spec.parse_namespace` に任せる。反する指定は
+    そちらが拒否する。記録が無い・受理できないときは、何も読まずに `TargetSpecError` で失敗する。
+    """
+    key = getattr(namespace, "key", None)
+    if key not in (
+        None,
+        "",
+        target_spec.RESERVED_KEY,
+    ) and not target_spec.has_target_arguments(namespace):
+        return recorded_spec(root, key)
+    return target_spec.parse_namespace(namespace, root)
+
+
+def recorded_spec(root: str | Path, key: str) -> target_spec.TargetSpec:
+    """`key` の記録された[文書スコープ]を、引数で渡した指定と同じ規則で検証し直して返す。"""
+    root = os.path.abspath(root)
+    follow = target_spec.load_follow_symlinks(root)
+    try:
+        scope = state_store.load_document_scope(Path(root), key)
+    except state_store.StateStoreError as exc:
+        if exc.kind == state_store.KIND_MISSING:
+            raise target_spec.TargetSpecError(
+                [
+                    f"[ToC 識別キー] {key!r} の文書スコープが記録されていない。{RECORD_GUIDANCE}"
+                ]
+            ) from exc
+        raise target_spec.TargetSpecError([str(exc)]) from exc
+    try:
+        return _to_spec(root, scope, follow)
+    except ScopeRegistryError as exc:
+        raise target_spec.TargetSpecError(list(exc.errors)) from exc

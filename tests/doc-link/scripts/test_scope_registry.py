@@ -202,6 +202,81 @@ class ResolveTest(RegistryBase):
         self.assertTrue(scope.warnings[0].startswith("locked:"))
 
 
+class ParseNamespaceTest(RegistryBase):
+    """`--key` だけの実行は、記録された指定を使う（AC-064）。それ以外は `target_spec` に任せる。"""
+
+    def namespace(self, *argv):
+        import argparse
+
+        parser = argparse.ArgumentParser()
+        target_spec.add_target_arguments(parser)
+        return parser.parse_args(list(argv))
+
+    def parse(self, *argv):
+        return scope_registry.parse_namespace(self.namespace(*argv), self.root)
+
+    def test_a_key_alone_uses_the_recorded_spec(self):
+        self.write("docs/a.md")
+        self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])
+        spec = self.parse("--key", "specs")
+        self.assertEqual(spec.key, "specs")
+        self.assertEqual(spec.paths, ("docs/a.md",))
+        self.assertEqual(spec.dirs, ("docs",))
+        self.assertEqual(spec.exclude, ("x",))
+
+    def test_an_explicit_target_is_used_as_given(self):
+        self.record("specs", dirs=["docs"])
+        spec = self.parse("--key", "specs", "--paths", "docs/b.md")
+        self.assertEqual(spec.paths, ("docs/b.md",))
+        self.assertEqual(spec.dirs, ())
+
+    def test_a_key_without_a_record_fails_with_guidance(self):
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
+            self.parse("--key", "specs")
+        self.assertIn("記録されていない", "".join(caught.exception.errors))
+        self.assertIn("index-dlid", "".join(caught.exception.errors))
+
+    def test_a_corrupt_record_fails(self):
+        self.record("specs", dirs=["docs"])
+        self.record_path("specs").write_bytes(b"{broken")
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse("--key", "specs")
+
+    def test_the_removed_forms_are_still_rejected(self):
+        self.record("specs", dirs=["docs"])
+        for argv in (
+            (),
+            ("--all",),
+            ("--key", "all"),
+            ("--key", "specs", "--all"),
+            ("--dirs", "docs"),
+            ("--key", "specs", "--exclude", "x"),
+        ):
+            with self.subTest(argv=argv):
+                with self.assertRaises(target_spec.TargetSpecError):
+                    self.parse(*argv)
+
+    def test_a_target_file_is_not_combined_with_a_key(self):
+        self.record("specs", dirs=["docs"])
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse("--key", "specs", "--target-file", "x.json")
+
+    def test_nothing_is_written(self):
+        self.record("specs", dirs=["docs"])
+        before = {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in self.root.rglob("*")
+            if p.is_file()
+        }
+        self.parse("--key", "specs")
+        after = {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in self.root.rglob("*")
+            if p.is_file()
+        }
+        self.assertEqual(before, after)
+
+
 class SymlinkTest(RegistryBase):
     def link(self):
         self.write("real/a.md")

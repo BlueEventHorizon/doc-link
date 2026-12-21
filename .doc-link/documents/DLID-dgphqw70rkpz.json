@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dgphqw70rkpz",
-  "indexed_hash": "b5c98b26ee14a195e3e6a7bd4b927f7fd21d5c76afbb013d2e79fc231e0282a0",
+  "indexed_hash": "0a3447ed20dfacc2738fba419944c419c87a0ac27eca30c8a912b093c65cd807",
   "last_check": {
     "result": "success"
   },
@@ -365,12 +365,6 @@
       "section_id": "DLID-ext9ze054hbx"
     },
     {
-      "content_hash": "5cec9398371b62a5fed9cb78c252f962feb62525b9d548a938dee824687946a0",
-      "heading": "2. 対象確定・ID 確認と DLID 付与",
-      "position": 2,
-      "section_id": "DLID-6b3d2nqzpw75"
-    },
-    {
       "content_hash": "67507b8bafa851cc800250a5112eeb360f5cfed2bd4b44645ed6edf514f45828",
       "heading": "2.2 書き込まない発行",
       "position": 4,
@@ -389,10 +383,16 @@
       "section_id": "DLID-kxx8fczbwref"
     },
     {
-      "content_hash": "ef2833e4c2cb611c36b056d1cf37a9510e54430714309aec661eaa48d0bd69f5",
+      "content_hash": "a7010143061259d8f1261fe4636774c4424b7350ce52ee258ff2c767a1de5106",
       "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
       "position": 0,
       "section_id": "DLID-yhb7552z92k6"
+    },
+    {
+      "content_hash": "f1b3dcc94e8eda4716dac13633c943b202b35404421b7223d668918b950cfd27",
+      "heading": "2. 対象確定・ID 確認と DLID 付与",
+      "position": 2,
+      "section_id": "DLID-6b3d2nqzpw75"
     },
     {
       "content_hash": "f63b66eac0f037fd4e7848d0088bb973ac74d7102c4c7efd57a93aa2e254c1b5",

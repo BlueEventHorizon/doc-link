@@ -13,10 +13,10 @@ REQ-001 D-026・D-027・D-036・D-039 を実装する。`check-toc` と `query-d
 
 `check_toc(project_root, toc_key=None, spec=None)` が `TocCheck` を返す。
 
-- `toc_key`: [ToC 識別キー]。省略時は予約キー `all`（単体モード）
+- `toc_key`: [ToC 識別キー]。省略時は `spec.key`。どちらも無いときは `ValueError`
 - `spec`: 呼び出し元が渡す完全な[Index 対象指定]（`TargetSpec`）。渡されたときは、[確定 ToC]に保存した指定より
   優先して現在の一覧を走査する。渡されないときは、保存した `target_spec` を `TargetSpec.from_dict` で再解釈する。
-  `spec` と `toc_key` が対応しない（`all` モードのキーは `all`、`targets` モードの `spec.key` は `toc_key`）ときは
+  `spec` と `toc_key` が対応しない（`spec.key` が `toc_key` と違う）ときは
   `ValueError` である（呼び出し側の誤り）
 - `TocCheck.status` は次の 4 つを区別する。「判定できなかった」を、ほかの 3 つのどれにも読み替えない
   - `not_built`（未構築）: 指定キーの[確定 ToC]が無い
@@ -109,8 +109,6 @@ SPEC_SOURCE_SAVED = "saved"
 
 CAUSE_TARGET_SPEC = "target_spec"
 CAUSE_EXPANSION = "expansion"
-
-DEFAULT_KEY = target_spec_module.RESERVED_KEY
 
 
 @dataclass(frozen=True)
@@ -224,13 +222,9 @@ def _failure_causes(failure: ChangeFailure) -> list[Cause]:
 def _check_key_and_spec(toc_key: str, spec: TargetSpec | None) -> None:
     if spec is None:
         return
-    if spec.mode == target_spec_module.MODE_ALL:
-        consistent = toc_key == DEFAULT_KEY
-    else:
-        consistent = spec.key == toc_key
-    if not consistent:
+    if spec.key != toc_key:
         raise ValueError(
-            f"対象指定が[ToC 識別キー]と対応しない: key={toc_key!r}, spec.mode={spec.mode!r}, spec.key={spec.key!r}"
+            f"対象指定が[ToC 識別キー]と対応しない: key={toc_key!r}, spec.key={spec.key!r}"
         )
 
 
@@ -253,7 +247,9 @@ def check_toc(
 ) -> TocCheck:
     """[確定 ToC]と現物を照合する。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
-    key = DEFAULT_KEY if toc_key is None else toc_key
+    key = toc_key if toc_key is not None else (spec.key if spec is not None else None)
+    if key is None:
+        raise ValueError("[ToC 識別キー]が必要である（キーも対象指定も渡されていない）")
     _check_key_and_spec(key, spec)
 
     try:
@@ -270,7 +266,9 @@ def check_toc(
         used, source = spec, SPEC_SOURCE_GIVEN
     else:
         try:
-            used = TargetSpec.from_dict(toc["target_spec"])
+            used = TargetSpec.from_dict(
+                toc["target_spec"], target_spec_module.load_follow_symlinks(root)
+            )
         except (TargetSpecError, KeyError, TypeError, AttributeError) as exc:
             reason = (
                 "; ".join(exc.errors)

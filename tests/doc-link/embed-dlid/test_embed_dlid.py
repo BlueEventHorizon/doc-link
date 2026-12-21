@@ -99,10 +99,21 @@ class PlanCommandTest(EntryTestBase):
         )
         self.assertEqual(self.snapshot(), before)
 
-    def test_all_mode_without_arguments(self):
+    def test_no_target_is_rejected_and_nothing_is_written(self):
+        self.write("docs/a.md", "# T\n")
+        before = self.snapshot()
+        for command in ("plan", "apply"):
+            for args in ((), ("--all",)):
+                with self.subTest(command=command, args=args):
+                    code, result = self.run_main(command, *args)
+                    self.assertEqual(code, 1)
+                    self.assertIn("--dirs .", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_directory_dot_skips_the_fixed_excluded_directories(self):
         self.write("docs/a.md", "# T\n")
         self.write(".temp/x/ignored.md", "# I\n")
-        code, result = self.run_main("plan")
+        code, result = self.run_main("plan", "--key", "k", "--dirs", ".")
         self.assertEqual(code, 0)
         # .temp 配下は対象に入らないので、docs/a.md の 1 文書・1 見出しだけを数える
         self.assertEqual(result["planned_counts"], counts(1, 1))
@@ -448,7 +459,7 @@ class BrokenLinkWarningTest(EntryTestBase):
         body = "# Example<!-- dl-123456 -->\n\n[second](#example)\n"
         self.write_duplicate_section(body)
         self.write("b.md", "[second]: a.md?view=1#example\n")
-        code, result = self.apply("orig.md", *self.ORIGIN)
+        code, result = self.apply("orig.md", "b.md", *self.ORIGIN)
         self.assertEqual(code, 0, result)
         warnings = self.link_warnings(result)
         self.assertEqual(len(warnings), 1)
@@ -456,14 +467,16 @@ class BrokenLinkWarningTest(EntryTestBase):
         self.assertIn("別の見出し", warnings[0])
         self.assertTrue(self.read("a.md").endswith(body))
 
-    def test_legacy_reissue_counts_broken_links_inside_and_outside_the_target(self):
+    def test_legacy_reissue_counts_broken_links_in_the_target_only(self):
         self_link = f"\n[self](#{self.LEGACY_ANCHOR})\n"
         other_links = (
+            "---\ndoc_link_id: dl-bbbbbb\n---\n"
             f"[x](a.md#{self.LEGACY_ANCHOR}) and [y](a.md#{self.LEGACY_ANCHOR})\n"
         )
         self.write_duplicate_section(self_link)
         self.write("b.md", other_links)
-        code, result = self.apply("orig.md", *self.ORIGIN)
+        self.write("outside.md", other_links)
+        code, result = self.apply("orig.md", "b.md", *self.ORIGIN)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
         rewritten = self.read("a.md")
@@ -472,8 +485,22 @@ class BrokenLinkWarningTest(EntryTestBase):
         self.assertEqual(self.read("b.md"), other_links)
         warnings = self.link_warnings(result)
         self.assertEqual(len(warnings), 1)
+        # 対象の a.md（自分の文書の中の 1 件）と b.md（2 件）だけを数える。outside.md は読まない
         self.assertIn("3 件、2 文書", warnings[0])
         self.assertIn("check-links", warnings[0])
+
+    def test_a_document_outside_the_target_is_not_read_for_links(self):
+        self.write_duplicate_section()
+        self.write("outside.md", f"[x](a.md#{self.LEGACY_ANCHOR})\n")
+        with mock.patch.object(
+            embed_dlid.link_anchor,
+            "find_broken_links",
+            wraps=embed_dlid.link_anchor.find_broken_links,
+        ) as scan:
+            code, result = self.apply("orig.md", *self.ORIGIN)
+        self.assertEqual(code, 0, result)
+        self.assertNotIn("outside.md", scan.call_args.args[2])
+        self.assertEqual(self.link_warnings(result), [])
 
     def test_the_other_documents_are_not_written(self):
         self.write("a.md", "# A\n\n## Example\n")
@@ -514,8 +541,11 @@ class BrokenLinkWarningTest(EntryTestBase):
 
     def test_a_source_that_cannot_be_read_is_reported_as_not_inspected(self):
         self.write_duplicate_section()
-        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
-        code, result = self.apply("orig.md", *self.ORIGIN)
+        unreadable = embed_dlid.link_anchor.BrokenLinkScan((), ("b.md",))
+        with mock.patch.object(
+            embed_dlid.link_anchor, "find_broken_links", return_value=unreadable
+        ):
+            code, result = self.apply("orig.md", *self.ORIGIN)
         self.assertEqual(code, 0, result)
         self.assertTrue(
             any("リンクを調べるために読めなかった" in w for w in result["warnings"])
@@ -535,7 +565,7 @@ class BrokenLinkWarningTest(EntryTestBase):
 
 
 class IssuanceFormatTest(EntryTestBase):
-    """発行する形式は設定ファイルが決め（既定は短縮形式）、照合はプロジェクト全体で行う（D-076・D-077）。"""
+    """発行する形式は設定ファイルが決め（既定は短縮形式）、照合は対象文書の範囲で行う（D-076・D-077）。"""
 
     SHORT = re.compile(r"dl-[0-9a-z]{6}")
     LONG = re.compile(r"DLID-[0-9a-z]{12}")
@@ -588,24 +618,32 @@ class IssuanceFormatTest(EntryTestBase):
         self.assertIn("dlid_format", result["errors"][0])
         self.assertEqual(self.snapshot(), before)
 
-    def test_a_candidate_equal_to_an_id_outside_the_target_is_redrawn(self):
+    def test_a_candidate_equal_to_an_id_in_another_target_is_redrawn(self):
         self.write("a.md", "# T\n")
-        self.write("other.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
+        self.write("other.md", f"---\ndoc_link_id: {ID_A}\n---\n")
         with mock.patch.object(
             embed_dlid, "issue_dlid", side_effect=[ID_A, ID_B, "DLID-zzzzzzzzzzzy"]
         ):
-            code, _ = self.run_main("apply", "--key", "k", "--paths", "a.md")
+            code, _ = self.run_main(
+                "apply", "--key", "k", "--paths", "a.md", "other.md"
+            )
         self.assertEqual(code, 0)
         self.assertIn(ID_B, self.read("a.md"))
         self.assertNotIn(ID_A, self.read("a.md"))
         self.assertIn(ID_A, self.read("other.md"))
 
-    def test_an_unreadable_document_only_used_for_checking_is_a_warning(self):
+    def test_a_document_outside_the_target_is_not_read_for_checking_ids(self):
         self.write("a.md", "# T\n")
+        self.write("other.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
         self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
-        code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        with mock.patch.object(
+            embed_dlid, "issue_dlid", side_effect=[ID_A, "DLID-zzzzzzzzzzzy"]
+        ):
+            code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
         self.assertEqual(code, 0)
-        self.assertTrue(any(w.startswith("bad.md:") for w in result["warnings"]))
+        # 対象の外の other.md は照合に使わないので、ID_A が採用される。bad.md は読まない
+        self.assertIn(ID_A, self.read("a.md"))
+        self.assertEqual(result["warnings"], [])
         self.assertEqual(self.root.joinpath("bad.md").read_bytes(), b"\xff\xfe\x00")
 
     def test_failing_to_issue_writes_nothing(self):
@@ -613,9 +651,71 @@ class IssuanceFormatTest(EntryTestBase):
         self.write("other.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
         before = self.snapshot()
         with mock.patch.object(embed_dlid, "issue_dlid", return_value=ID_A):
-            code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
+            code, result = self.run_main(
+                "apply", "--key", "k", "--paths", "a.md", "other.md"
+            )
         self.assertEqual(code, 1)
         self.assertIn("100", result["errors"][0])
+        self.assertEqual(self.snapshot(), before)
+
+
+class SymlinkScopeTest(EntryTestBase):
+    """設定 `symlinks` が `skip`（既定）ならリンクへ書かず、`follow` ならリンクの実体へ書く。"""
+
+    def setUp(self):
+        super().setUp()
+        self.write("real/a.md", "# T\n")
+        (self.root / "link").symlink_to(self.root / "real", target_is_directory=True)
+        (self.root / "file_link.md").symlink_to(self.root / "real" / "a.md")
+
+    def follow(self):
+        self.write(".doc-link/config.json", '{"symlinks": "follow"}')
+
+    def test_links_are_neither_read_nor_written_by_default(self):
+        before = self.snapshot()
+        code, result = self.run_main("apply", "--key", "k", "--dirs", ".")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["problems"], [])
+        self.assertTrue((self.root / "link").is_symlink())
+        self.assertTrue((self.root / "file_link.md").is_symlink())
+        # 書かれたのは実体の real/a.md だけ（リンク経由では 2 回書かれず、通常ファイルへの置き換えも無い）
+        self.assertEqual(self.read("real/a.md").count("doc_link_id"), 1)
+        self.assertNotEqual(self.snapshot(), before)
+
+    def test_a_directly_named_link_is_reported_and_left_untouched(self):
+        code, result = self.run_main("apply", "--key", "k", "--paths", "file_link.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            result["problems"], [{"path": "file_link.md", "reason": "symlink_skipped"}]
+        )
+        self.assertEqual(self.read("real/a.md"), "# T\n")
+        self.assertTrue((self.root / "file_link.md").is_symlink())
+
+    def test_following_writes_to_the_real_file_and_keeps_the_link(self):
+        self.follow()
+        code, _ = self.run_main("apply", "--key", "k", "--paths", "file_link.md")
+        self.assertEqual(code, 0)
+        self.assertTrue((self.root / "file_link.md").is_symlink())
+        self.assertIn("doc_link_id", self.read("real/a.md"))
+
+    def test_following_does_not_write_a_document_whose_real_path_is_excluded(self):
+        self.follow()
+        before = self.read("real/a.md")
+        code, result = self.run_main(
+            "apply", "--key", "k", "--paths", "file_link.md", "--exclude", "real"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            result["problems"], [{"path": "file_link.md", "reason": "excluded"}]
+        )
+        self.assertEqual(self.read("real/a.md"), before)
+
+    def test_an_unacceptable_setting_fails_before_any_document_is_touched(self):
+        self.write(".doc-link/config.json", '{"symlinks": "maybe"}')
+        before = self.snapshot()
+        code, result = self.run_main("apply", "--key", "k", "--dirs", ".")
+        self.assertEqual(code, 1)
+        self.assertIn("symlinks", "".join(result["errors"]))
         self.assertEqual(self.snapshot(), before)
 
 

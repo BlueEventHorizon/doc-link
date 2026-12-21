@@ -87,7 +87,7 @@
 - `detail_path`: 明細ファイルの絶対パス。検出が 0 件でも書く
 
 明細ファイル（`.temp/doc-link/check-links/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]の次の実行が
-置き換える。`--all` と引数なしは `all`）
+置き換える）
 
 - `findings`・`unverified_links`・`unreadable_documents`: 上の検出事項と、検査できなかったものの全件
 - `directories`: 参照先を探して走査したディレクトリ
@@ -529,7 +529,7 @@ def execute(args: argparse.Namespace) -> int:
         return script_output.emit_error(exc.errors)
 
     expansion = target_spec.expand(spec, root)
-    scanner = reference_check.DirectoryScanner(root)
+    scanner = reference_check.DirectoryScanner(root, expansion.files)
     targets = _Targets(str(root))
     checked_at = utc_now()
 

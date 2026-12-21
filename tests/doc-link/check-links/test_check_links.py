@@ -123,7 +123,16 @@ class CategoriesTest(CheckLinksTestBase):
         super().setUp()
         self.make_fixture()
         self.before = self.snapshot()
-        self.code, self.result = self.run_main("--key", "k", "--paths", "src/main.md")
+        # 参照先のディレクトリも対象に含める（対象外の文書は読まれない）
+        self.code, self.result = self.run_main(
+            "--key",
+            "k",
+            "--paths",
+            "src/main.md",
+            "ref/a.md",
+            "ref/sub/b.md",
+            "ref/plain.md",
+        )
         self.by_category = {}
         for finding in self.result["findings"]:
             self.by_category.setdefault(finding["category"], []).append(finding)
@@ -308,7 +317,7 @@ class SuggestedTitleTest(CheckLinksTestBase):
         found, _ = self.findings_of("# M\n\n[r]: ../ref/a.md\n")
         title = found["../ref/a.md"]["suggested_title"]
         self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md "{title}"\n')
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
@@ -318,7 +327,7 @@ class SuggestedTitleTest(CheckLinksTestBase):
         found, _ = self.findings_of(f"# M\n\n[r]: ../ref/a.md#{anchor}\n")
         title = found[f"../ref/a.md#{anchor}"]["suggested_title"]
         self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md#{anchor} "{title}"\n')
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
@@ -377,7 +386,7 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
         title = found[0]["suggested_title"]
         anchor = found[0]["current_anchor"]
         self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md#{anchor} "{title}"\n')
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
@@ -550,7 +559,7 @@ class CleanTest(CheckLinksTestBase):
         self.write("ref/a.md", REF_A)
         self.write("src/m.md", f'# M\n\n[x]: ../ref/a.md "{HASH} {DOC_A}"\n')
         before = self.snapshot()
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["guidance"], [])
@@ -559,11 +568,22 @@ class CleanTest(CheckLinksTestBase):
 
     def test_directory_target_and_all_mode(self):
         self.make_fixture()
-        for args in (("--key", "k", "--dirs", "src"), ()):
+        for args in (
+            ("--key", "k", "--dirs", "src"),
+            ("--key", "k", "--dirs", "."),
+        ):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 0)
                 self.assertTrue(result["findings"])
+
+    def test_no_target_is_rejected(self):
+        self.make_fixture()
+        for args in ((), ("--all",)):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("--dirs .", "".join(result["errors"]))
 
     def test_missing_target_is_reported_and_processing_continues(self):
         self.write("ref/a.md", REF_A)

@@ -13,8 +13,8 @@ import change_set  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import RECORD_LENGTH, document_content_hash, section_content_hashes  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "main"
 OTHER_KEY = "other"
@@ -30,7 +30,7 @@ S3 = "DLID-00000000s003"
 RECORD = "c" * RECORD_LENGTH
 WHEN = "2026-11-13T00:00:00+00:00"
 FILES = ["docs/a.md", "docs/b.md"]
-SPEC = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=tuple(FILES))
+SPEC = TargetSpec(key=KEY, paths=tuple(FILES))
 
 A_TEXT = f"""---
 doc_link_id: {ID_A}
@@ -108,19 +108,30 @@ class Base(unittest.TestCase):
     def change_set(self, files=FILES, key=KEY):
         return change_set.build_change_set(self.root, key, files)
 
-    def results(self, cs):
+    def results(self, cs, scope=None):
+        """参照の検査が読むのは[Index 対象リスト]（`scope`）の文書だけである。既定は、対象と docs/sub/y.md。"""
+        scope = (
+            [*(doc.path for doc in cs.confirmed_documents), "docs/sub/y.md"]
+            if scope is None
+            else scope
+        )
         return {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(self.root, scope),
+            )
             for item in cs.confirmed_documents
         }
 
-    def inputs(self, files=FILES, key=KEY):
+    def inputs(self, files=FILES, key=KEY, scope=None):
         self.save_infos(files)
         cs = self.change_set(files, key)
-        return cs, self.results(cs)
+        return cs, self.results(cs, scope)
 
-    def assemble(self, files=FILES, key=KEY):
-        cs, results = self.inputs(files, key)
+    def assemble(self, files=FILES, key=KEY, scope=None):
+        cs, results = self.inputs(files, key, scope)
         return toc_candidate.assemble_candidate(self.root, key, SPEC, cs, results)
 
     def publish(self, files=FILES, key=KEY, skill="test"):
@@ -733,7 +744,8 @@ class DocumentValuesTest(Base):
     def test_section_owner_is_found_in_a_document_info_outside_the_candidate(self):
         # 参照先のセクションの所属文書が、別のキーにだけ所属する
         self.publish(files=["docs/b.md"], key=OTHER_KEY)
-        candidate = self.assemble(files=["docs/a.md"])
+        # docs/b.md は[Index 対象リスト]にあるが、この候補の確定した文書ではない
+        candidate = self.assemble(files=["docs/a.md"], scope=["docs/a.md", "docs/b.md"])
         (entry,) = [r for r in candidate["references"] if r["target_section_id"] == S3]
         self.assertEqual(entry["kind"], "section")
         self.assertEqual(entry["target_doc_id"], ID_B)
@@ -748,7 +760,7 @@ class DocumentValuesTest(Base):
         )
 
     def test_section_owner_without_any_record_stays_the_section_id(self):
-        candidate = self.assemble(files=["docs/a.md"])
+        candidate = self.assemble(files=["docs/a.md"], scope=["docs/a.md", "docs/b.md"])
         (entry,) = [r for r in candidate["references"] if r["target_section_id"] == S3]
         self.assertEqual(entry["target_doc_id"], S3)
 
@@ -756,8 +768,15 @@ class DocumentValuesTest(Base):
         self.publish(files=["docs/b.md"], key=OTHER_KEY)
         state_store.document_info_path(self.root, ID_B).write_bytes(b"{broken")
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            self.assemble(files=["docs/a.md"])
+            self.assemble(files=["docs/a.md"], scope=["docs/a.md", "docs/b.md"])
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_ASSEMBLY)
+
+    def test_a_section_in_a_document_outside_the_target_list_is_not_found(self):
+        self.publish(files=["docs/b.md"], key=OTHER_KEY)
+        candidate = self.assemble(files=["docs/a.md"])
+        refs = [r for r in candidate["references"] if r["recorded_path"] == "b.md"]
+        # docs/b.md は[Index 対象リスト]の外なので読まれず、参照先は見つからない
+        self.assertEqual({r["check"]["result"] for r in refs}, {"absent"})
 
 
 class ReportTest(unittest.TestCase):

@@ -14,8 +14,8 @@ import docdb_sync as sync  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -81,10 +81,17 @@ class Base(unittest.TestCase):
                     "content_hash": document_content_hash(TEXTS[path]),
                 },
             )
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=tuple(paths))
+        spec = TargetSpec(key=KEY, paths=tuple(paths))
         cs = change_set.build_change_set(self.root, KEY, list(paths))
         results = {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(
+                    self.root, [doc.path for doc in cs.confirmed_documents]
+                ),
+            )
             for item in cs.confirmed_documents
         }
         toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, results)

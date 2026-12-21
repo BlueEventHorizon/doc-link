@@ -42,7 +42,7 @@ class SkillMdTest(unittest.TestCase):
 
     def test_declares_scope_and_does_not_call_itself(self):
         self.assertIn(
-            "このスキルは検索基盤の強制スイッチと DLID の発行形式の設定の読み書きのみを行う。親が依頼している他の作業を引き継いではならない",
+            "このスキルは検索基盤の強制スイッチと DLID の発行形式とシンボリックリンクの扱いの設定の読み書きのみを行う。親が依頼している他の作業を引き継いではならない",
             self.body,
         )
         self.assertIn("自身を Skill ツールで呼ばない", self.body)
@@ -65,7 +65,7 @@ class SkillMdTest(unittest.TestCase):
     def test_passes_the_project_root_and_only_the_setting_arguments(self):
         self.assertIn('--project-root "${CLAUDE_PROJECT_DIR}"', self.body)
         self.assertIn(
-            "任意の `--backend`（`auto` か `toc`）と、任意の `--dlid-format`（`short` か `long`）だけ",
+            "任意の `--backend`（`auto` か `toc`）と、任意の `--dlid-format`（`short` か `long`）と、任意の `--symlinks`（`skip` か `follow`）だけ",
             self.body,
         )
         self.assertNotIn("$ARGUMENTS", self.body)

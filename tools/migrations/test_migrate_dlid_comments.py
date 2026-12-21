@@ -296,7 +296,7 @@ class MigrationTest(unittest.TestCase):
 
     def test_trial_token_covers_unchanged_files_and_newly_discovered_files(self):
         original = {"a.md": "# A dl-000001", "b.md": "# B"}
-        spec = migration.TargetSpec(mode=migration.MODE_ALL)
+        spec = migration.TargetSpec(key="k", dirs=(".",))
 
         def token(texts):
             return migration._fingerprint(
@@ -313,7 +313,7 @@ class MigrationTest(unittest.TestCase):
         def invoke(*args):
             output = io.StringIO()
             with redirect_stdout(output):
-                result = migration.main(["--all", *args])
+                result = migration.main(["--dirs", ".", *args])
             return result, json.loads(output.getvalue())
 
         original = {"a.md": "# A dl-000001"}
@@ -332,7 +332,7 @@ class MigrationTest(unittest.TestCase):
 
     def test_apply_preflight_rejects_a_changed_input_before_writing(self):
         texts = {"a.md": "# A dl-000001\n"}
-        spec = migration.TargetSpec(mode=migration.MODE_ALL)
+        spec = migration.TargetSpec(key="k", dirs=(".",))
         with (
             patch.object(
                 migration, "_snapshot", return_value=({"a.md": "# A\n"}, [], [])

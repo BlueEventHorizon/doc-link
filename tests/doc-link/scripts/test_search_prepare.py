@@ -14,8 +14,8 @@ import state_store  # noqa: E402
 import target_spec  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -95,10 +95,17 @@ class SearchTestBase(unittest.TestCase):
                     ),
                 },
             )
-        spec = TargetSpec(mode=MODE_TARGETS, key=key, paths=tuple(paths))
+        spec = TargetSpec(key=key, paths=tuple(paths))
         cs = change_set.build_change_set(self.root, key, list(paths))
         results = {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(
+                    self.root, [doc.path for doc in cs.confirmed_documents]
+                ),
+            )
             for item in cs.confirmed_documents
         }
         toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
@@ -1338,7 +1345,7 @@ class ConfirmRebuildDetailTest(SearchTestBase):
 
     def test_target_file_holds_the_given_spec_when_one_is_given(self):
         self.build()
-        given = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=("a.md",))
+        given = TargetSpec(key=KEY, paths=("a.md",))
         payload = sp.prepare(self.root, KEY, given, TASK)
         self.assertEqual(payload["action"], sp.ACTION_CONFIRM_REBUILD)
         self.assertEqual(

@@ -45,6 +45,12 @@ class IssueTestBase(unittest.TestCase):
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
+        if "--key" not in args:
+            # 対象の指定が無い実行は拒否される。既定ではプロジェクト全体を明示する
+            args = (*args, "--key", "k", "--dirs", ".")
+        return self.run_raw(*args)
+
+    def run_raw(self, *args):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = entry.main(["--project-root", str(self.root), *args])
@@ -79,7 +85,10 @@ class CountTest(IssueTestBase):
                     contextlib.redirect_stderr(io.StringIO()),
                     self.assertRaises(SystemExit) as caught,
                 ):
-                    entry.main(["--project-root", str(self.root), "--count", value])
+                    entry.main(
+                        ["--project-root", str(self.root), "--count", value]
+                        + ["--key", "k", "--dirs", "."]
+                    )
                 self.assertEqual(caught.exception.code, 2)
 
 
@@ -107,16 +116,55 @@ class FormatTest(IssueTestBase):
         self.assertNotIn("dlids", result)
 
 
+class TargetRequiredTest(IssueTestBase):
+    def test_no_target_is_rejected_and_nothing_is_read_or_written(self):
+        self.write("a.md", "# A dl-aaaaaa\n")
+        before = self.snapshot()
+        for args in ((), ("--all",), ("--count", "2")):
+            with self.subTest(args=args):
+                code, result = self.run_raw(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("--dirs .", "".join(result["errors"]))
+                self.assertNotIn("dlids", result)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_target_without_a_key_is_rejected(self):
+        code, result = self.run_raw("--dirs", ".")
+        self.assertEqual(code, 1)
+        self.assertNotIn("dlids", result)
+
+
 class CollisionTest(IssueTestBase):
-    def test_values_in_any_markdown_under_the_root_are_not_returned(self):
-        # 索引に入っていない文書、別の[ToC 識別キー]になりうるディレクトリの文書を含む
+    def test_values_in_the_target_documents_are_not_returned(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# A dl-bbbbbb\n")
         self.write("other/deep/b.md", "# B dl-cccccc\n")
         values = ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc", "dl-dddddd"]
         with mock.patch.object(entry, "issue_dlid", sequence(values)):
-            code, result = self.run_main()
+            code, result = self.run_raw("--key", "k", "--dirs", ".")
         self.assertEqual(code, 0)
         self.assertEqual(result["dlids"], ["dl-dddddd"])
+
+    def test_documents_outside_the_target_are_not_read(self):
+        self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# A dl-bbbbbb\n")
+        self.write("other/deep/b.md", "# B dl-cccccc\n")
+        self.write("other/bad.md", "")
+        self.root.joinpath("other/bad.md").write_bytes(b"\xff\xfe\x00")
+        values = ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
+        with mock.patch.object(entry, "issue_dlid", sequence(values)):
+            code, result = self.run_raw("--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        # 対象の外の b.md の dl-cccccc は照合しない。読まないので bad.md の警告も無い
+        self.assertEqual(result["dlids"], ["dl-cccccc"])
+        self.assertEqual(result["warnings"], [])
+
+    def test_an_excluded_document_is_not_collated(self):
+        self.write("a.md", "# A dl-aaaaaa\n")
+        self.write("old/b.md", "# B dl-bbbbbb\n")
+        values = ["dl-aaaaaa", "dl-bbbbbb"]
+        with mock.patch.object(entry, "issue_dlid", sequence(values)):
+            code, result = self.run_raw("--key", "k", "--dirs", ".", "--exclude", "old")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["dlids"], ["dl-bbbbbb"])
 
     def test_values_adopted_in_the_same_call_are_not_returned_again(self):
         values = ["dl-aaaaaa", "dl-aaaaaa", "dl-bbbbbb"]
@@ -126,7 +174,7 @@ class CollisionTest(IssueTestBase):
         self.assertEqual(result["dlids"], ["dl-aaaaaa", "dl-bbbbbb"])
 
     def test_fixed_exclusions_are_not_collated(self):
-        # 照合の範囲は --all と同じ走査であり、固定の除外の配下は読まない
+        # 固定の除外の配下は、対象に入らないので読まない
         self.write("node_modules/x.md", "# X dl-aaaaaa\n")
         with mock.patch.object(entry, "issue_dlid", sequence(["dl-aaaaaa"])):
             code, result = self.run_main()
@@ -193,7 +241,7 @@ class WrittenValuesTest(IssueTestBase):
             "a.md",
             f"---\ndoc_link_id: {doc_id}\n---\n# A {section_id}\n\n## 付けていない見出し\n",
         )
-        plan = embed_plan.build_plan(self.root, ["a.md"], reserved_files=["a.md"])
+        plan = embed_plan.build_plan(self.root, ["a.md"])
         self.assertEqual(plan.duplicates, ())
         self.assertEqual(
             [(i.kind, i.replaces) for i in plan.items], [("section", None)]

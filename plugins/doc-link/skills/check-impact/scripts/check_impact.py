@@ -12,7 +12,7 @@
 [Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。[確定 ToC]・[文書情報]・参照元の文書を読むだけで、通知の
 状態を持たない。書くのは、結果の明細の作業ファイル（`.temp/doc-link/check-impact/`）だけである。判断・修正・title の
 [内容ハッシュ]の書き換えは[プロジェクト管理 AI]が行い、この script は行わない。対象は `index-docs` と同じ `--key` と
-[Index 対象指定]（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、引数の検証と展開は共通モジュール
+[Index 対象指定]（`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール
 `target_spec` を使う。[ToC]が最新かの確認は共通モジュール `toc_check`（`check-toc` と同じもの）、列挙は共通モジュール
 `impact_candidates` が行い、このファイルはそれらを再実装しない。
 
@@ -151,8 +151,7 @@ def execute(args: argparse.Namespace) -> int:
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
-    toc_key = spec.key if spec.mode == target_spec.MODE_TARGETS else None
-    check = toc_check.check_toc(root, toc_key, spec)
+    check = toc_check.check_toc(root, spec.key, spec)
     if check.status == toc_check.STATUS_UNDETERMINABLE:
         return script_output.emit_error(
             ["[ToC]の鮮度を判定できないので、変更影響候補を返さない"]

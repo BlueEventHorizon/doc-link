@@ -12,8 +12,8 @@ import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 import toc_check  # noqa: E402
 from content_hash import RECORD_LENGTH, document_content_hash  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_ALL, MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "main"
 ID_A = "DLID-0123456789ab"
@@ -26,7 +26,7 @@ RECORD = "c" * RECORD_LENGTH
 RECORD2 = "d" * RECORD_LENGTH
 WHEN = "2026-11-13T00:00:00+00:00"
 FILES = ["docs/a.md", "docs/b.md"]
-SPEC = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=tuple(FILES))
+SPEC = TargetSpec(key=KEY, paths=tuple(FILES))
 
 
 def a_text(record=RECORD, body="body", target=ID_B):
@@ -103,7 +103,14 @@ class Base(unittest.TestCase):
             self.save_info(path, doc_id)
         cs = change_set.build_change_set(self.root, key, files)
         results = {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(
+                    self.root, [doc.path for doc in cs.confirmed_documents]
+                ),
+            )
             for item in cs.confirmed_documents
         }
         toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
@@ -134,11 +141,15 @@ class StatusTest(Base):
         self.assertEqual(result.sections, ())
         self.assertIsNone(result.scale)
 
-    def test_default_key_is_all(self):
-        self.build(spec=TargetSpec(mode=MODE_ALL), key="all")
-        result = toc_check.check_toc(self.root)
-        self.assertEqual(result.toc_key, "all")
+    def test_the_key_defaults_to_the_spec_key(self):
+        self.build()
+        result = toc_check.check_toc(self.root, None, SPEC)
+        self.assertEqual(result.toc_key, KEY)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
+
+    def test_neither_key_nor_spec_is_a_caller_error(self):
+        with self.assertRaises(ValueError):
+            toc_check.check_toc(self.root)
 
     def test_rebuild_needed_carries_the_scale(self):
         self.build()
@@ -165,7 +176,9 @@ class StatusTest(Base):
         with self.assertRaises(ValueError):
             toc_check.check_toc(self.root, "other", SPEC)
         with self.assertRaises(ValueError):
-            toc_check.check_toc(self.root, KEY, TargetSpec(mode=MODE_ALL))
+            toc_check.check_toc(
+                self.root, KEY, TargetSpec(key="other", paths=("a.md",))
+            )
 
 
 class ChangeListTest(Base):
@@ -178,7 +191,7 @@ class ChangeListTest(Base):
 
     def test_new_document(self):
         self.write("docs/c.md", C_TEXT)
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/c.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/c.md"))
         result = self.check(spec)
         self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
         self.assertEqual(self.kinds(result), {ID_C: {change_set.CHANGE_NEW}})
@@ -188,13 +201,13 @@ class ChangeListTest(Base):
     def test_new_document_with_verified_info_is_not_counted_for_ai(self):
         self.write("docs/c.md", C_TEXT)
         self.save_info("docs/c.md", ID_C)
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/c.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/c.md"))
         result = self.check(spec)
         self.assertEqual(result.scale.new, 1)
         self.assertEqual(result.scale.ai_generation, 0)
 
     def test_departed_document_by_spec_and_by_removal(self):
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=("docs/a.md",))
+        spec = TargetSpec(key=KEY, paths=("docs/a.md",))
         result = self.check(spec)
         self.assertEqual(self.kinds(result), {ID_B: {change_set.CHANGE_DEPARTED}})
         (self.root / "docs/b.md").unlink()
@@ -206,9 +219,7 @@ class ChangeListTest(Base):
 
     def test_moved_document(self):
         (self.root / "docs/b.md").rename(self.root / "docs/moved.md")
-        spec = TargetSpec(
-            mode=MODE_TARGETS, key=KEY, paths=("docs/a.md", "docs/moved.md")
-        )
+        spec = TargetSpec(key=KEY, paths=("docs/a.md", "docs/moved.md"))
         result = self.check(spec)
         self.assertEqual(self.kinds(result), {ID_B: {change_set.CHANGE_PATH}})
         self.assertEqual(result.scale.path_changed, 1)
@@ -253,7 +264,6 @@ class ChangeListTest(Base):
         (self.root / "docs/b.md").rename(self.root / "docs/moved.md")
         self.write("docs/c.md", C_TEXT)
         spec = TargetSpec(
-            mode=MODE_TARGETS,
             key=KEY,
             paths=("docs/a.md", "docs/moved.md", "docs/c.md"),
         )
@@ -272,7 +282,7 @@ class ChangeListTest(Base):
 
     def test_given_spec_takes_priority_over_the_saved_one(self):
         self.write("docs/c.md", C_TEXT)
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/c.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/c.md"))
         given = self.check(spec)
         saved = self.check()
         self.assertEqual(given.spec_source, toc_check.SPEC_SOURCE_GIVEN)
@@ -286,7 +296,7 @@ class ExcludedTest(Base):
     def test_duplicate_of_a_confirmed_document_is_not_overlooked(self):
         self.build()
         self.write("docs/copy.md", a_text())
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/copy.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/copy.md"))
         result = toc_check.check_toc(self.root, KEY, spec)
         self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
         self.assertEqual(result.documents, ())
@@ -299,7 +309,7 @@ class ExcludedTest(Base):
 
     def test_missing_id_outside_the_toc_does_not_make_it_stale(self):
         self.write("docs/noid.md", "# No id\n")
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/noid.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/noid.md"))
         self.build(spec=spec)
         result = toc_check.check_toc(self.root, KEY, spec)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
@@ -310,7 +320,7 @@ class ExcludedTest(Base):
         self.build()
         self.write("docs/noid.md", "# No id\n")
         self.write("docs/a.md", a_text(body="changed"))
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/noid.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/noid.md"))
         result = toc_check.check_toc(self.root, KEY, spec)
         self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
         self.assertEqual(result.scale.missing_id, 1)
@@ -333,9 +343,7 @@ class TargetSpecChangeTest(Base):
     def test_different_spec_with_the_same_documents_needs_a_rebuild(self):
         self.build()
         self.write("docs/empty/.keep", "")
-        spec = TargetSpec(
-            mode=MODE_TARGETS, key=KEY, paths=tuple(FILES), dirs=("docs/empty",)
-        )
+        spec = TargetSpec(key=KEY, paths=tuple(FILES), dirs=("docs/empty",))
         result = toc_check.check_toc(self.root, KEY, spec)
         self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
         self.assertTrue(result.target_spec_changed)
@@ -386,9 +394,7 @@ class TargetSpecChangeTest(Base):
     def test_a_rebuild_with_the_new_spec_ends_the_difference(self):
         self.build()
         self.write("docs/empty/.keep", "")
-        spec = TargetSpec(
-            mode=MODE_TARGETS, key=KEY, paths=tuple(FILES), dirs=("docs/empty",)
-        )
+        spec = TargetSpec(key=KEY, paths=tuple(FILES), dirs=("docs/empty",))
         self.build(spec=spec)
         result = toc_check.check_toc(self.root, KEY, spec)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
@@ -397,7 +403,7 @@ class TargetSpecChangeTest(Base):
 
 class DirectoryDisappearedTest(Base):
     def test_vanished_target_directory_is_departure_not_undeterminable(self):
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, dirs=("docs",))
+        spec = TargetSpec(key=KEY, dirs=("docs",))
         self.build(spec=spec)
         for path in (self.root / "docs").iterdir():
             path.unlink()
@@ -468,7 +474,7 @@ class UndeterminableTest(Base):
     def test_unreadable_subdirectory_is_undeterminable_not_departure(self):
         if os.geteuid() == 0:
             self.skipTest("root は権限で読めなくならない")
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, dirs=("docs",))
+        spec = TargetSpec(key=KEY, dirs=("docs",))
         self.build(spec=spec)
         self.write("docs/locked/c.md", C_TEXT)
         locked = self.root / "docs" / "locked"
@@ -502,7 +508,7 @@ class ReadOnlyTest(Base):
         self.write("docs/a.md", a_text(body="changed"))
         self.write("docs/c.md", C_TEXT)
         self.write(".doc-link/note.txt", "state")
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/c.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/c.md"))
         before = self.snapshot()
         for given in (None, spec):
             toc_check.check_toc(self.root, KEY, given)
@@ -558,7 +564,7 @@ class AiFieldsTest(Base):
     def test_a_new_document_is_needed_but_not_unfilled(self):
         self.build()
         self.write("docs/c.md", C_TEXT)
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=(*FILES, "docs/c.md"))
+        spec = TargetSpec(key=KEY, paths=(*FILES, "docs/c.md"))
         result = toc_check.check_toc(self.root, KEY, spec)
         self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
         self.assertEqual((result.ai_needed, result.ai_unfilled), (1, 0))

@@ -35,17 +35,26 @@ class UniqueIssuerTest(unittest.TestCase):
         text = f'---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n\n[x][y]\n\n[y]: a.md "{ID_C}"\n'
         self.assertEqual(dlid.dlids_of(text), {ID_A, ID_B})
 
-    def test_skips_values_in_texts_reserved_files_and_already_adopted(self):
-        (self.root / "r.md").write_text(f"# R {ID_B}\n", encoding="utf-8")
+    def test_skips_values_in_texts_and_already_adopted(self):
         issuer = dlid.UniqueIssuer(
             self.root,
-            self.sequence([ID_A, ID_B, ID_C, ID_C, "DLID-zzzzzzzzzzzz"]),
+            self.sequence([ID_A, ID_B, ID_B, ID_C, "DLID-zzzzzzzzzzzz"]),
             texts=[("t.md", f"# T {ID_A}\n")],
-            reserved_files=["r.md"],
         )
+        self.assertEqual(issuer(), ID_B)
         self.assertEqual(issuer(), ID_C)
         self.assertEqual(issuer(), "DLID-zzzzzzzzzzzz")
-        self.assertEqual(issuer.warnings, ())
+
+    def test_documents_outside_the_texts_are_not_read(self):
+        (self.root / "r.md").write_text(f"# R {ID_B}\n", encoding="utf-8")
+        (self.root / "bad.md").write_bytes(b"\xff\xfe\x00")
+        issuer = dlid.UniqueIssuer(
+            self.root,
+            self.sequence([ID_B]),
+            texts=[("t.md", f"# T {ID_A}\n")],
+        )
+        # 対象（texts）の外の r.md にある ID_B は、照合しない
+        self.assertEqual(issuer(), ID_B)
 
     def test_raises_after_the_attempt_limit(self):
         issuer = dlid.UniqueIssuer(
@@ -55,29 +64,6 @@ class UniqueIssuerTest(unittest.TestCase):
         )
         with self.assertRaises(dlid.IssuanceExhausted):
             issuer()
-
-    def test_unreadable_files_and_directories_become_warnings(self):
-        (self.root / "bad.md").write_bytes(b"\xff\xfe\x00")
-        issuer = dlid.UniqueIssuer(
-            self.root,
-            self.sequence([ID_A]),
-            reserved_files=["bad.md", "gone.md"],
-            unreadable_dirs=["locked"],
-        )
-        self.assertEqual(issuer(), ID_A)
-        self.assertEqual(
-            [w.split(":", 1)[0] for w in issuer.warnings],
-            ["bad.md", "gone.md", "locked"],
-        )
-
-    def test_nothing_is_read_before_the_first_issue(self):
-        issuer = dlid.UniqueIssuer(
-            self.root,
-            self.sequence([]),
-            reserved_files=["gone.md"],
-            unreadable_dirs=["x"],
-        )
-        self.assertEqual(issuer.warnings, ())
 
 
 class IssueTest(unittest.TestCase):

@@ -11,7 +11,7 @@
 
 利用者の文書へ書き込む唯一の入口である。書き込むのは[DLID]だけで（frontmatter の `doc_link_id` と、見出しの
 行の末尾）、管理状態（`.doc-link/`）は書き換えない。対象は `index-docs` と同じ `--key` と[Index 対象指定]
-（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
+（`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
 付与計画は `embed_plan`、書き込みと検証・取消しは `dlid_writer`、遷移のガードは `embed_state_machine` を使う。
 
 ## 呼び出し方
@@ -28,6 +28,8 @@ script は確認せず、AI が JSON を組み立てない。
   原本の指定を求める重複が残るとき、何も書き込まず、終了コード 3 で返す
 
 `--project-root` はプロジェクトルート（既定は現在のディレクトリ）。対象指定のパスは、ここからの相対パスである。
+対象の指定が無い実行（引数なしを含む）と、廃止した `--all` は、文書を読み書きせずに拒否する（終了コード 1）。
+読み書きするのは、対象指定が示す文書から除外を引いたものだけで、ID の衝突の照合も対象文書の範囲である。
 
 `apply` の各実行は `開始` から始まる。失敗した実行の再実行（E-07）は、新しい実行として文書を読み直し、
 書き込み済みの[DLID]を既存の[DLID]として付与計画を作り直す。
@@ -260,9 +262,9 @@ def _broken_link_warnings(
         documents = len({link.source_path for link in scan.links})
         warnings.append(
             "[セクション ID]の付与または再発行で、アンカーが変わり、解決しなくなったリンクまたは別の見出しを指すようになったリンクがある"
-            f"（{len(scan.links)} 件、{documents} 文書）。付与の対象外の文書も検査対象に含む。"
-            "プロジェクト全体（`--all`）で `check-links` を実行し、別の見出しに解決して一覧に出ないリンクや現在のアンカーが不明なリンクは書き込み差分を確認して、"
-            "[プロジェクト管理 AI]がリンクを直す"
+            f"（{len(scan.links)} 件、{documents} 文書）。付与の対象外の文書は読まないので数えていない。"
+            "同じ対象指定で `check-links` を実行し、別の見出しに解決して一覧に出ないリンクや現在のアンカーが不明なリンクは書き込み差分を確認して、"
+            "[プロジェクト管理 AI]がリンクを直す。対象の外の文書からのリンクは、その文書を対象に含めて検査する"
         )
     if scan.unreadable:
         warnings.append(
@@ -307,13 +309,7 @@ def execute(args: argparse.Namespace) -> int:
 
     expansion = target_spec.expand(spec, root)
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
-    # 新しく発行する値は、対象の外も含むプロジェクトの全 Markdown と照合する（D-076）。
-    reserved = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
-    reserved_unreadable = [
-        problem.path
-        for problem in reserved.problems
-        if problem.reason == target_spec.PROBLEM_UNREADABLE
-    ]
+    # 新しく発行する値は、対象文書と同じ発行で採用した値とだけ照合する。対象の外は読まない（D-076）。
     issue = partial(issue_dlid, config.dlid_format)
 
     try:
@@ -321,8 +317,6 @@ def execute(args: argparse.Namespace) -> int:
             root,
             expansion.files,
             issue=issue,
-            reserved_files=reserved.files,
-            reserved_unreadable=reserved_unreadable,
         )
         if origins:
             plan = embed_plan.build_plan(
@@ -330,8 +324,6 @@ def execute(args: argparse.Namespace) -> int:
                 expansion.files,
                 origins=_resolve_origins(plan, origins),
                 issue=issue,
-                reserved_files=reserved.files,
-                reserved_unreadable=reserved_unreadable,
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -356,7 +348,7 @@ def execute(args: argparse.Namespace) -> int:
 
     common = {
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": [*expansion.warnings, *plan.warnings],
+        "warnings": list(expansion.warnings),
         "duplicates": [_duplicate_to_dict(report) for report in plan.duplicates],
     }
 
@@ -397,9 +389,7 @@ def execute(args: argparse.Namespace) -> int:
         **common,
         "warnings": [
             *common["warnings"],
-            *_broken_link_warnings(
-                root, texts_before, sorted({*expansion.files, *reserved.files})
-            ),
+            *_broken_link_warnings(root, texts_before, sorted(expansion.files)),
         ],
     }
     written_counts = _counts(

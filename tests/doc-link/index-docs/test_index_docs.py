@@ -404,10 +404,12 @@ doc_link_id: {ID_A}
         self.assertEqual(result["excluded_counts"]["duplicate"], 2)
         self.assertEqual(result["reference_check"], {"summary": {"duplicate": 1}})
 
-    def test_single_mode_uses_reserved_key(self):
-        code, result = self.run_main("advance")
-        self.assertEqual(code, 0)
-        self.assertEqual(result["toc_key"], "all")
+    def test_no_target_is_rejected_without_building(self):
+        for args in (("advance",), ("advance", "--all")):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("--dirs .", "".join(result["errors"]))
 
 
 class IdempotenceTest(Base):

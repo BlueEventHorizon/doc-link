@@ -13,7 +13,7 @@
 書くのは、結果の明細の作業ファイル（`.temp/doc-link/check-toc/`）だけである。[確定 ToC]と現物を照合して、未構築・
 再構築不要・再構築必要・判定不能を区別し、再構築が必要なときは変更の件数と再構築の規模の件数を返す。照合は共通モジュール
 `toc_check`（`query-docs` の検索前検査と同じもの）が行う。対象は `index-docs` と同じ `--key` と[Index 対象指定]
-（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
+（`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
 渡した完全な対象指定は、[確定 ToC]に保存した指定より優先して比較される。
 
 ## 呼び出し方
@@ -95,8 +95,7 @@ def execute(args: argparse.Namespace) -> int:
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
-    toc_key = spec.key if spec.mode == target_spec.MODE_TARGETS else None
-    result = toc_check.check_toc(root, toc_key, spec)
+    result = toc_check.check_toc(root, spec.key, spec)
     if result.status == toc_check.STATUS_UNDETERMINABLE:
         return script_output.emit_error(
             ["[ToC]の鮮度を判定できない"]

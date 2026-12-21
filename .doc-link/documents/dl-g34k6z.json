@@ -1,39 +1,43 @@
 {
-  "applied_hash": "be561916a42582ad574dd4e6dbeb5bd877f339e631d3d6adba0400e4f1f90497",
-  "content_hash": "be561916a42582ad574dd4e6dbeb5bd877f339e631d3d6adba0400e4f1f90497",
+  "applied_hash": "cf30d94dc8987bf73349ed4e5b97b0f439016d4384a0205e6c3987c2adfb7a63",
+  "content_hash": "cf30d94dc8987bf73349ed4e5b97b0f439016d4384a0205e6c3987c2adfb7a63",
   "doc_link_id": "dl-g34k6z",
   "keywords": [
     "セクション ID",
     "移行",
     "試行",
-    "アンカー",
+    "区切り空白",
+    "見出しアンカー",
+    "HTML アンカー",
     "内容ハッシュ",
-    "正式な参照"
+    "正式な参照",
+    "DLID",
+    "索引の再構築"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/dlid-comment/requirement/REQ-007_dlid-comment.md",
-  "purpose": "旧形式のセクション ID を保持したままコメント形式へ移行する要件を定める。",
+  "purpose": "セクション ID の旧形式を新形式へ一度限りで移行する際の、試行と適用、アンカー修正、内容ハッシュ更新の要件を定める。",
   "references": [],
   "sections": [
     {
-      "content_hash": "061ed581458758f50be792ec2816c2d557296ff818af33114e4f665648da9a8c",
+      "content_hash": "24ede6d6c5477e4d0593b6e25c7a1e92936ccf8fe96784b1b4cbe3fab0a41d8b",
       "heading": "移行に伴うアンカーの修正",
       "position": 2,
       "section_id": "dl-d27wxk"
     },
     {
-      "content_hash": "085f1fdc5583b68cfe4936ab5d1289910933b1fdb81dc6fed269b2793fd09eda",
-      "heading": "REQ-007 セクション ID の移行",
-      "position": 0,
-      "section_id": "dl-1xqc52"
-    },
-    {
-      "content_hash": "5df5eaa05fa960dfc54bdb75533e807c91f65c21d606f780965f12f648aaae6e",
+      "content_hash": "87feda71559137cb940af9b0ab169b2326f80cc92d7f2a8519ef933035d24018",
       "heading": "移行対象の試行と適用",
       "position": 1,
       "section_id": "dl-kve7bz"
+    },
+    {
+      "content_hash": "e6efa2b9e12905d0d38f118b0e359dd69da5f713edc8561c268c87226284531d",
+      "heading": "REQ-007 セクション ID の移行",
+      "position": 0,
+      "section_id": "dl-1xqc52"
     },
     {
       "content_hash": "ecdda2a1e2b91dcf5d16ef01fcf2dfe99e4c7dc5de77b66381e5bff9cad03d3c",
@@ -43,16 +47,24 @@
     }
   ],
   "summary": [
-    "移行手段を通常のプラグインから分離する",
-    "試行で変更予定と手動確認箇所を示す",
-    "同名見出しの連番を含めてリンクの到達先を保つ",
-    "明示アンカーと曖昧なリンクを変更しない",
-    "移行前に一致した正式な参照の内容ハッシュだけを引き継ぐ",
-    "適用後に DLID とリンクを検査して索引を再構築する"
+    "通常のプラグインとは別の一度限りの移行手段を提供する",
+    "試行では文書を変更せず、変更予定と自動修正できない箇所を示す",
+    "適用では既存のセクション ID の値を保ったまま旧形式を新形式に置き換える",
+    "区切り空白のあるコメント形式も、値を保ち空白を除いて新形式にする",
+    "明示的な HTML アンカーは書き換えない",
+    "移行で変わる見出しアンカーへの移行対象内のリンクを、同じ節を指すよう直す",
+    "解決できないリンクや参照先を一意に確定できないリンクは書き換えず報告する",
+    "内容ハッシュの算出規則は変えず、条件を満たす正式な参照のハッシュだけ更新する",
+    "既に古い記録や記録の無い参照は確認済みとして扱わない",
+    "適用後に DLID とリンクを検査し、索引を再構築する"
   ],
   "tasks": [
-    "移行計画の作成",
-    "移行結果の確認"
+    "セクション ID 移行の試行・適用の実装",
+    "旧形式コメントの新形式への置き換え",
+    "移行に伴う見出しアンカーのリンク修正",
+    "参照の title の内容ハッシュ更新の実装",
+    "移行後の DLID・リンク検査と索引再構築",
+    "移行機能の要件レビュー"
   ],
   "title": "REQ-007 セクション ID の移行"
 }

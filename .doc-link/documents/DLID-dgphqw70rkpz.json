@@ -1,29 +1,29 @@
 {
-  "applied_hash": "18211dc550a5b9ce70f8033d2eaefc40a731680e6970e95cb633d7152ab9e2cc",
-  "content_hash": "18211dc550a5b9ce70f8033d2eaefc40a731680e6970e95cb633d7152ab9e2cc",
+  "applied_hash": "901316ef85637f03b2e19f9614eacfca705c0b00b37d0fe5bbe8ff6edd3f33d1",
+  "content_hash": "901316ef85637f03b2e19f9614eacfca705c0b00b37d0fe5bbe8ff6edd3f33d1",
   "doc_link_id": "DLID-dgphqw70rkpz",
   "keywords": [
-    "対象確定",
-    "DLID 付与",
-    "書き込まない発行",
     "ToC 構築",
+    "DLID 付与",
+    "Index 対象指定",
+    "書き込まない発行",
+    "文書スコープ",
+    "読む範囲",
     "変更集合",
-    "セクション ID",
-    "明細ファイル",
-    "issuance_failed",
-    "os.replace",
-    "dlid_format"
+    "確定 ToC",
+    "index-docs",
+    "embed-dlid"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-005_indexing.md",
-  "purpose": "対象確定、ID 確認、DLID 付与操作、書き込まない発行、変更集合の確定、ToC 候補の確定と書き込みの単位、完了と再実行の設計を定める。",
+  "purpose": "ToC 識別キーと Index 対象指定からの対象確定、DLID 付与操作、書き込まない発行、文書スコープの記録、変更集合の確定、ToC 候補の確定・公開の設計を定める。",
   "references": [
     {
       "check": {
         "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -49,7 +49,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-008_content-rules.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -62,7 +62,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -75,7 +75,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -88,7 +88,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -101,7 +101,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -114,7 +114,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -127,7 +127,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -140,7 +140,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -153,7 +153,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -166,7 +166,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -179,7 +179,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -192,7 +192,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -205,7 +205,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -218,7 +218,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -231,7 +231,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -244,7 +244,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -257,7 +257,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -270,7 +270,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -283,7 +283,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -296,7 +296,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -309,7 +309,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -322,7 +322,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -335,7 +335,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -348,31 +348,37 @@
   ],
   "sections": [
     {
-      "content_hash": "3253374885fd92fd005ab3deb5a728caaa1ba99b332bfe987ef84c38ca7218cb",
+      "content_hash": "5cec9398371b62a5fed9cb78c252f962feb62525b9d548a938dee824687946a0",
       "heading": "2. 対象確定・ID 確認と DLID 付与",
       "position": 2,
       "section_id": "DLID-6b3d2nqzpw75"
     },
     {
-      "content_hash": "4788d868df220eb813f42750636ece655faf00b3935b7b26cfdc0b0235fa42e8",
-      "heading": "2.1 DLID 付与操作",
-      "position": 3,
-      "section_id": "DLID-kxx8fczbwref"
-    },
-    {
-      "content_hash": "7262f1ff661822a80e11551cc22b14f2c9be456ddb05e48463434e314047d819",
-      "heading": "4. 必要情報の取得と候補確定",
-      "position": 6,
-      "section_id": "DLID-dfsegbf7p2q9"
-    },
-    {
-      "content_hash": "81664c9d4a439f0a1007289a3d1b2db046c58378dba6bdf29970ec35fd70e919",
+      "content_hash": "67507b8bafa851cc800250a5112eeb360f5cfed2bd4b44645ed6edf514f45828",
       "heading": "2.2 書き込まない発行",
       "position": 4,
       "section_id": "dl-zn44qp"
     },
     {
-      "content_hash": "bf9dceff2d51f2b6725c3e5ecee878d0bd964c2d848963b932992beb97c29ce0",
+      "content_hash": "6e41c3ef36d239d5a1abc406e5ab8da6a9e1670cdc479987bc2022f33234efde",
+      "heading": "2.3 [文書スコープ]の記録と[読む範囲]",
+      "position": 5,
+      "section_id": "dl-aaqmhe"
+    },
+    {
+      "content_hash": "7262f1ff661822a80e11551cc22b14f2c9be456ddb05e48463434e314047d819",
+      "heading": "4. 必要情報の取得と候補確定",
+      "position": 7,
+      "section_id": "DLID-dfsegbf7p2q9"
+    },
+    {
+      "content_hash": "75e57dd7dda79d9f9625ad4e340036490f8fe73f01abf3e478ca42b8b98942bc",
+      "heading": "2.1 DLID 付与操作",
+      "position": 3,
+      "section_id": "DLID-kxx8fczbwref"
+    },
+    {
+      "content_hash": "b097fe800dde3a658d4fa744679e450e511bdccdb78e1f7f20c8dc8c6d65af7d",
       "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
       "position": 0,
       "section_id": "DLID-yhb7552z92k6"
@@ -380,19 +386,19 @@
     {
       "content_hash": "d484e8e53510ef53c5b8c3144485bc994157631321801d73365ebd330a0b372e",
       "heading": "3. 変更集合の確定",
-      "position": 5,
+      "position": 6,
       "section_id": "DLID-ext9ze054hbx"
     },
     {
       "content_hash": "ec1d3e3f37b44f42c4a5c7e1f705efd51d1f43a8bdf7f7ea8f7a542332910893",
       "heading": "5. 書き込みの単位",
-      "position": 7,
+      "position": 8,
       "section_id": "DLID-hs82xgzwkpyz"
     },
     {
       "content_hash": "f687f7836a72f8d485cb7d92fd45d7761d3f50e6b71ef9063a08de29c51c9131",
       "heading": "6. 完了と再実行",
-      "position": 8,
+      "position": 9,
       "section_id": "DLID-y2hq26s4zws0"
     },
     {
@@ -403,23 +409,25 @@
     }
   ],
   "summary": [
-    "入出力と実行境界。構築は Index 対象文書を書き換えない",
-    "対象確定の引数規則、パターン展開、除外、パスの正規化とシンボリックリンクの扱い",
-    "ID 確認。ID 未付与・重複の文書を除外して報告し、構築を続ける",
-    "DLID 付与操作で重複の原本を確定し、再発行で解決できなくなるリンクや別の見出しに移るリンクを警告する",
-    "書き込まない発行。dlid_format を読み、既存 DLID と照合して配列で返す",
-    "新規候補の照合は使用済み DLID の集合で行い、引き直しは 100 回まで",
-    "変更集合の確定。文書の変更種別、セクション ID によるセクション単位の変更検出、移動の記録",
-    "必要情報の取得と候補確定。完了結果は件数だけを標準出力へ返し、明細はファイルに書く",
-    "書き込みの単位は一時ファイルから os.replace で置き換える",
-    "失敗時の診断と、再実行で収束する扱い"
+    "入出力と実行境界: 構築は Index 対象文書を書き換えず、完了結果は件数のみ標準出力へ返し明細はファイルへ書く",
+    "対象確定: --key と desired state の検証、引数の組み合わせ規則、--target-file、拒否条件",
+    "展開と除外: ディレクトリ・パターンの展開、固定の除外、パス正規化、Markdown 判定、シンボリックリンクの扱い",
+    "ID 確認: 全対象の doc_link_id を読み、ID 未付与・重複の文書を確定リストから除外して構築を続ける",
+    "DLID 付与操作: 重複の原本確定、新規 ID と セクション ID の発行、書き込み範囲の限定、書き込み差分の検証、壊れるリンクの警告",
+    "書き込まない発行: 個数分の DLID を発行して返す。dlid_format を読み、読む範囲との照合で衝突を避け、引き直しが上限を超えれば issuance_failed",
+    "文書スコープの記録と読む範囲: scope_registry が成功時だけ記録し、読む範囲を展開して ID 照合などに使う",
+    "変更集合の確定: 新規・離脱・パス変更・内容ハッシュ変更の検出、セクション単位の変更種別、移動の記録",
+    "必要情報の取得と候補確定: 変更のない文書の生成情報の再利用、AI 生成の対象、候補検査、完了結果と明細ファイル",
+    "書き込みの単位・完了と再実行: 一時ファイルから os.replace で置き換え、失敗時は確定 ToC を置き換えず再実行で収束する"
   ],
   "tasks": [
-    "ToC 構築・再構築の処理を設計・実装する",
-    "DLID 付与操作を実装・変更する",
-    "書き込まない発行を実装・変更する",
-    "対象指定の引数や展開規則を確認する",
-    "変更検出や完了結果の項目を確認する"
+    "index-docs の構築処理の設計・実装・修正",
+    "DLID 付与操作（embed-dlid）の設計・実装・修正",
+    "書き込まない DLID 発行の設計・実装・修正",
+    "Index 対象指定の展開・除外規則の確認",
+    "文書スコープの記録と読む範囲の確認",
+    "変更集合・変更検出の確認と実装",
+    "ToC 候補の確定・公開処理のレビュー"
   ],
   "title": "DES-005 対象確定・DLID 付与・[ToC]構築設計"
 }

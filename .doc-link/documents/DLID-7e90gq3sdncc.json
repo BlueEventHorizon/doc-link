@@ -1,24 +1,24 @@
 {
-  "applied_hash": "31775c853f608f18b273d3906f3b4ff9d8cedbcedd0dce80941ab2e6de230b1f",
-  "content_hash": "31775c853f608f18b273d3906f3b4ff9d8cedbcedd0dce80941ab2e6de230b1f",
+  "applied_hash": "acc7a2dbd726da48c3983117f893d6523d0ba278ac73f254f72248b978330382",
+  "content_hash": "acc7a2dbd726da48c3983117f893d6523d0ba278ac73f254f72248b978330382",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
     "SKILL",
-    "カスタム Agent",
     "toc-updater",
     "query-worker",
+    "embed-dlid",
     "index-docs",
     "query-docs",
-    "embed-dlid",
     "check-impact",
-    "シーケンス図",
-    "データ受け渡し"
+    "resolve-dlid",
+    "issue-dlid",
+    "find-referrers"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-010_skill-composition.md",
-  "purpose": "doc-link を構成する 11 の SKILL と 2 つのカスタム Agent の責務、ユースケース、SKILL ごとのシーケンス、Agent との受け渡しを、設計として定める。",
+  "purpose": "doc-link を構成する 11 の SKILL と 2 つのカスタム Agent の責務、ユースケース、SKILL ごとのシーケンス、Agent との受け渡しを定める。",
   "references": [
     {
       "check": {
@@ -36,7 +36,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -49,7 +49,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -62,7 +62,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-004_state-machines.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -75,7 +75,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-004_state-machines.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -88,7 +88,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -101,7 +101,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -114,7 +114,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -127,7 +127,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -140,7 +140,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -153,7 +153,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -166,7 +166,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -179,7 +179,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -192,7 +192,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -205,7 +205,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -218,7 +218,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -231,7 +231,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -244,7 +244,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -257,7 +257,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -270,7 +270,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-008_content-rules.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -283,7 +283,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-008_content-rules.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -296,7 +296,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -309,7 +309,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -322,7 +322,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -335,7 +335,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -348,7 +348,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -361,7 +361,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -374,7 +374,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -387,7 +387,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -400,7 +400,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -413,7 +413,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -426,7 +426,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -439,7 +439,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -452,7 +452,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -465,7 +465,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -478,7 +478,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -491,7 +491,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -504,7 +504,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -517,7 +517,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -530,7 +530,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -543,7 +543,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -556,7 +556,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -569,7 +569,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -582,7 +582,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -595,7 +595,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -608,7 +608,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -621,7 +621,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -634,7 +634,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -647,7 +647,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -660,7 +660,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -673,7 +673,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -686,7 +686,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -699,7 +699,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -712,7 +712,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -725,7 +725,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -738,7 +738,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -763,6 +763,12 @@
     }
   ],
   "sections": [
+    {
+      "content_hash": "017516c55e26919b749a9f64dfcf8e477f7f604e90ff9012f8aaf08e2ca0efac",
+      "heading": "1.1 操作と照会の SKILL の責務",
+      "position": 2,
+      "section_id": "DLID-qd4t2gvpvqfw"
+    },
     {
       "content_hash": "1144a5d34570850b118ca8379dc3ee074a5a1e0690c14c0a35695d98b0698f8b",
       "heading": "3.10 config-backend",
@@ -806,7 +812,7 @@
       "section_id": "DLID-ryhengxjsv39"
     },
     {
-      "content_hash": "5c1b8fbbb8ab989656b9df46d5af880a1d1362415c7e838ddbacac211f42dd97",
+      "content_hash": "5564907774b42877dbcd1fe733af1277f6d10a289bbcee9ae73c6234153fc2cb",
       "heading": "DES-010 SKILL と Agent の構成",
       "position": 0,
       "section_id": "DLID-gf7dehdq4tpd"
@@ -836,7 +842,13 @@
       "section_id": "DLID-7abvxracbbba"
     },
     {
-      "content_hash": "8b7c42fd6b7dd157f3c402f7d816db931bdfc0c9e055f0d4a5a594dc4e864c38",
+      "content_hash": "7cead1ada0109198f9088f3cc57121b08a3bf1d2a087dce302807adebe65df5b",
+      "heading": "3. SKILL ごとのシーケンス",
+      "position": 5,
+      "section_id": "DLID-av4127n5ws5j"
+    },
+    {
+      "content_hash": "911b248dc59ffc3f1e03918d5531ddeb74a245212e424aa9b933e709a27fd73c",
       "heading": "1. 構成",
       "position": 1,
       "section_id": "DLID-154xfxg7rkzy"
@@ -854,13 +866,7 @@
       "section_id": "DLID-venmkyh8532z"
     },
     {
-      "content_hash": "a7fb6c9156e13f3175354adade52867f32c8d6d1f152a27eea7e9ca8de81e0ae",
-      "heading": "3. SKILL ごとのシーケンス",
-      "position": 5,
-      "section_id": "DLID-av4127n5ws5j"
-    },
-    {
-      "content_hash": "b344751204f5b82df101c543ebfc4a082b80bfcfd96f04957ecc3fc4e5e891af",
+      "content_hash": "e9e7d9f159a923ee2fcb757a98d98a25f430c95c68989ebd04ae63b329a1eacf",
       "heading": "3.11 issue-dlid",
       "position": 16,
       "section_id": "dl-61j80m"
@@ -870,33 +876,27 @@
       "heading": "3.4 check-dlid",
       "position": 9,
       "section_id": "DLID-sxtd5pf1atkb"
-    },
-    {
-      "content_hash": "fed5507d5f566e9152b3cda718e353fd83c0d065518ba3713d299b183b0cc267",
-      "heading": "1.1 操作と照会の SKILL の責務",
-      "position": 2,
-      "section_id": "DLID-qd4t2gvpvqfw"
     }
   ],
   "summary": [
-    "11 の SKILL と 2 つのカスタム Agent（toc-updater・query-worker）の一覧と、書き込み・管理状態の書き換えの有無",
-    "操作・照会の SKILL（embed-dlid・index-docs・query-docs・resolve-dlid・issue-dlid・find-referrers・config-backend）の責務",
-    "検査の SKILL（check-dlid・check-links・check-toc・check-impact）が検出する状態と、検出事項の扱い",
-    "check-impact が返す変更影響候補の形と、プロジェクト管理 AI が行う判断・修正・title の書き換えの手順",
-    "利用者・プロジェクト管理 AI・呼び出し元スキルから見たユースケース図",
-    "各 SKILL のシーケンス図（§3.1〜§3.12）と、導入と変更後で共通の運用の流れ（§3.9）",
-    "検索基盤が doc-db か ToC かによる index-docs・query-docs の動きの違いと、失敗時の扱い",
-    "SKILL とカスタム Agent の間の依頼・結果の受け渡し（識別値、置き場、終了の値、script の検査、削除の時点）"
+    "SKILL 11 個の一覧と、Index 対象文書への書き込み・管理状態の書き換えの有無",
+    "カスタム Agent の toc-updater と query-worker の責務と起動元",
+    "操作と照会の SKILL（embed-dlid、index-docs、query-docs、resolve-dlid、issue-dlid、find-referrers、config-backend）の責務",
+    "検査の SKILL（check-dlid、check-links、check-toc、check-impact）が検出する状態と検出事項の扱い",
+    "check-impact が変更された文書ごとに参照元をまとめて返す契約と、返した後の動き",
+    "ユースケース図と、利用者・プロジェクト管理 AI・呼び出し元スキルの関わり",
+    "SKILL ごとのシーケンス図（§3.1〜§3.12）",
+    "導入と変更後で共通の運用の流れ（check-dlid から index-docs、check-impact まで）",
+    "カスタム Agent との受け渡し（識別値、依頼、結果、エラー値、削除する時点）"
   ],
   "tasks": [
-    "SKILL の追加・変更・設計レビュー",
-    "toc-updater や query-worker の実装・変更",
-    "index-docs の構築手順の実装",
-    "query-docs の検索手順の実装",
-    "check-dlid・check-links・check-toc・check-impact の実装",
-    "embed-dlid・resolve-dlid・issue-dlid・find-referrers・config-backend の実装",
-    "SKILL とカスタム Agent の間のデータ受け渡しの確認",
-    "doc-link を使う呼び出し元スキルの運用手順の確認"
+    "SKILL の追加・変更の設計",
+    "カスタム Agent の責務の確認",
+    "index-docs と toc-updater の連携の実装",
+    "query-docs と query-worker の連携の実装",
+    "検査の SKILL の実装・検証",
+    "SKILL の運用の流れの確認",
+    "Agent との受け渡しの実装"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

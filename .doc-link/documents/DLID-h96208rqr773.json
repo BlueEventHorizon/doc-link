@@ -1,14 +1,14 @@
 {
-  "applied_hash": "12d38ee686472cef58865803b060f4518e1f69379f885703b03f4df4c050061d",
-  "content_hash": "12d38ee686472cef58865803b060f4518e1f69379f885703b03f4df4c050061d",
+  "applied_hash": "9e5d0fa7d17bbb0719935c7d8ff15bc9f19d9cf05a3017d6280900e4268b2610",
+  "content_hash": "9e5d0fa7d17bbb0719935c7d8ff15bc9f19d9cf05a3017d6280900e4268b2610",
   "doc_link_id": "DLID-h96208rqr773",
   "keywords": [
     "文書検索",
     "FR-006",
     "ToC",
+    "再構築",
+    "本文の照合",
     "取りこぼし",
-    "本文照合",
-    "再構築確認",
     "対象指定ファイル",
     "検索結果",
     "AC-019",
@@ -18,12 +18,12 @@
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-004_search.md",
-  "purpose": "検索基盤が ToC のときの文書検索の要件を定める。取りこぼしを出さない検索、タスクの語と本文の照合、検索前の再構築確認、検索結果の項目を規定する。",
+  "purpose": "検索基盤が ToC のときの文書検索の要件を定める。取りこぼしを出さない検索、タスクの語と本文の照合、検索前の ToC 再構築確認、検索結果の内容を規定する。",
   "references": [
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -36,7 +36,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -49,7 +49,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -75,28 +75,22 @@
   ],
   "sections": [
     {
-      "content_hash": "093a0400bb4ec8c31ca45ba942bba4115ef48bea3c0cd71d89be47fa965c604f",
-      "heading": "FR-006 文書検索",
-      "position": 2,
-      "section_id": "DLID-481cwc8365a3"
-    },
-    {
       "content_hash": "30a746bcb1c74bcfa543719487b8eea0688b37f1f905b8eeec25b0bf2803b8d7",
       "heading": "AC-052 タスクの語と本文の照合",
       "position": 5,
       "section_id": "DLID-cmd4kkw7c34y"
     },
     {
-      "content_hash": "7c235c8a847f6ba4de3762b8efba4f24101cd315f11f2f4983497c7c5db33a4e",
-      "heading": "12. 文書検索",
-      "position": 1,
-      "section_id": "DLID-r6j09pswcpzg"
-    },
-    {
-      "content_hash": "8bf359b3642c3f3e487c5a44845ba5a3dcfe36ae2421511b9286f1127b14d526",
+      "content_hash": "42856c10f4485a9a2eeb3f0b76c8c03a2efe84186736d8d3a6db080d2200224f",
       "heading": "doc-link 要件定義書 — 文書検索",
       "position": 0,
       "section_id": "DLID-tc02dcf51xb4"
+    },
+    {
+      "content_hash": "6ea1f2d78ee1a9e9e1a9d9d8cf04c65109c34027c5c39d60ca9ad2cad3154941",
+      "heading": "12. 文書検索",
+      "position": 1,
+      "section_id": "DLID-r6j09pswcpzg"
     },
     {
       "content_hash": "cb2c132c98d9519d758bc1719cae114e42eb4e0e471c2337259aa48c62bfd7b6",
@@ -109,27 +103,33 @@
       "heading": "AC-019 検索前の[ToC]再構築確認",
       "position": 4,
       "section_id": "DLID-36g5pqvaxrh9"
+    },
+    {
+      "content_hash": "e4dc799406865b4e36ed6029d4a2530409aef75a3a6adf1972e95c2d584b91b7",
+      "heading": "FR-006 文書検索",
+      "position": 2,
+      "section_id": "DLID-481cwc8365a3"
     }
   ],
   "summary": [
-    "FR-006 文書検索: 与えられたタスクに関連する文書を検索する",
-    "取りこぼしを出さないことを優先し、迷う文書は結果に含める（D-056）",
-    "タスクの語を ToC 所属文書の本文と照合し、関連判断の材料にする（D-074）",
-    "引用符で囲まれた語句が本文に無い文書は yes としない",
-    "--key 指定のキーの ToC を検索し、省略時は予約キー all を検索する",
-    "ToC が未構築なら初回構築が必要と返し、既存 ToC は検索前に再構築要否を検査する",
-    "再構築が必要なときは二択（再構築してから検索 / 既存 ToC のまま検索）を示す（D-010）",
-    "確認時に対象指定ファイルのパスと、再構築の規模の件数を返す（D-063）",
-    "検索結果に文書 ID・パス・理由・該当セクション・ToC の状態を含める",
-    "受け入れ条件 AC-019 と AC-052"
+    "FR-006 タスクに関連する文書の検索",
+    "取りこぼしを出さないことを優先する方針",
+    "タスクの語と文書本文との照合規則と、引用符で囲まれた語句の扱い",
+    "--key による ToC の指定と、未構築時の初回構築の要求",
+    "検索前の再構築要否の検査と二択の確認",
+    "AI 生成フィールドが未生成・古いときは二択を示さず構築する",
+    "対象指定ファイルによる検査対象と再構築対象の一致の保証",
+    "再構築要否を判定できないときの検索の停止",
+    "既存の ToC のまま検索するときの通知",
+    "検索結果の内容、受け入れ条件 AC-019・AC-052"
   ],
   "tasks": [
-    "文書検索の挙動の設計・実装",
-    "検索前の ToC 再構築要否の検査の実装",
-    "タスクの語と本文の照合の実装・検証",
-    "検索結果の項目の設計",
-    "検索の受け入れテストの作成",
-    "検索 AI の判断規則の作成"
+    "文書検索の実装・検証",
+    "検索前の ToC 再構築確認の実装",
+    "タスクの語と本文の照合の実装",
+    "検索結果の形式の確認",
+    "対象指定ファイルの扱いの確認",
+    "検索の受け入れ条件の確認"
   ],
   "title": "doc-link 要件定義書 — 文書検索"
 }

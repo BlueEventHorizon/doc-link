@@ -26,6 +26,7 @@ from scenario_support import (  # noqa: E402
     state_store,
 )
 
+import dlid_index  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import title_value  # noqa: E402
 from reference_check import ReferenceCheckError  # noqa: E402
@@ -178,7 +179,7 @@ class ReferenceScanFailureScenarioTest(FailureScenarioBase):
 
     def scan_failure(self):
         return mock.patch.object(
-            index_docs,
+            dlid_index,
             "check_document",
             side_effect=ReferenceCheckError("参照元を読めない"),
         )

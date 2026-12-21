@@ -13,6 +13,11 @@
   `None`）記録を作り、あれば確定した事実を保つ。文書の移動を、事実を確定する前に記録するために使う
 - `publish_records(...)`: 組み立てた事実を、[確定 Index 対象リスト]の文書ごとに記録として書く。[索引済みハッシュ]を
   確定した[内容ハッシュ]にする。書き込みの失敗は `FactsFailure`
+- `check_references(...)`: [確定 Index 対象リスト]の全文書の参照を検査する（参照先は、記録された[文書スコープ]の文書も
+  読む）。不在の参照は、[Index 対象リスト]の文書の中から探し直す。失敗は `ReferenceFailure`
+- `reference_report(...)`: 参照検査の結果の、分類ごとの件数と、一致以外の検出事項の全件
+- `build(...)`: [DLID 索引]の構築（対象の照合・参照検査・事実の組み立て・記録の公開・文書スコープの記録）。
+  `index-dlid` の本体である。失敗は `BuildFailure`
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -50,9 +55,28 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import scope_registry
 import state_store
-from change_set import ConfirmedDocument, current_sections
-from reference_check import STATUS_UNRESOLVED, ReferenceCheckResult
+from change_set import (
+    ChangeFailure,
+    ChangeSet,
+    ConfirmedDocument,
+    current_sections,
+)
+from clock import utc_now
+from dlid_change import build_dlid_change_set
+from markdown_reader import read_document
+from reference_check import (
+    STATUS_ABSENT,
+    STATUS_MATCH,
+    STATUS_UNRESOLVED,
+    DirectoryScanner,
+    ReferenceCheckError,
+    ReferenceCheckResult,
+    build_index,
+    check_document,
+    relocate,
+)
 
 RESULT_SUCCESS = "success"
 RESULT_FAILURE = "failure"
@@ -337,3 +361,194 @@ def publish_records(
                 ]
             ) from exc
     return written
+
+
+# --- 参照検査 ------------------------------------------------------------------
+
+
+class ReferenceFailure(Exception):
+    """参照を検査できなかった。`problems` は失敗の一覧。"""
+
+    def __init__(self, problems: Sequence[IndexProblem]):
+        self.problems = tuple(problems)
+        super().__init__(
+            "; ".join(
+                f"{p.doc_link_id or p.path or '-'}: {p.cause}" for p in self.problems
+            )
+        )
+
+
+def _relocate_absent(root: Path, files, results: dict) -> dict:
+    """指定ディレクトリ内に不在だった参照を、[Index 対象リスト]の文書の中から探し直す（要件 D-062）。
+
+    ID 未付与・ID 重複で[ToC]に入れなかった文書も、[Index 対象リスト]の文書なので探す対象である。
+    不在の参照が 1 件も無ければ、対象文書を読み直さない。
+    """
+    if not any(
+        result.status == STATUS_ABSENT for found in results.values() for result in found
+    ):
+        return results
+    index = build_index(root, files)
+    return {
+        doc_id: [relocate(result, index) for result in found]
+        for doc_id, found in results.items()
+    }
+
+
+def check_references(
+    project_root: str | Path,
+    files: Sequence[str],
+    confirmed: Sequence[ConfirmedDocument],
+) -> tuple[dict, list[str]]:
+    """[確定 Index 対象リスト]の全文書の参照を検査する。`(文書 ID ごとの検査結果, 警告)` を返す。何も書き込まない。"""
+    root = Path(project_root)
+    try:
+        read_scope = scope_registry.resolve(root, files)
+    except scope_registry.ScopeRegistryError as exc:
+        raise ReferenceFailure(
+            [IndexProblem(None, None, "references", "; ".join(exc.errors))]
+        ) from exc
+    scanner = DirectoryScanner(root, read_scope.files)
+    now = utc_now()
+    results = {}
+    problems: list[IndexProblem] = []
+    for item in confirmed:
+        try:
+            results[item.doc_link_id] = check_document(
+                root, item.path, checked_at=now, scanner=scanner
+            )
+        except ReferenceCheckError as exc:
+            problems.append(
+                IndexProblem(item.doc_link_id, item.path, "references", str(exc))
+            )
+    if problems:
+        raise ReferenceFailure(problems)
+    return _relocate_absent(root, files, results), list(read_scope.warnings)
+
+
+def reference_report(results) -> tuple[dict, list[dict]]:
+    """参照検査結果の（分類ごとの件数、一致以外の検出事項の全件）を返す。
+
+    件数は標準出力へ、検出事項は明細ファイルへ出す（検出事項は件数に比例して大きくなるため）。
+    """
+    summary: dict[str, int] = {}
+    findings = []
+    for found in results.values():
+        for result in found:
+            summary[result.status] = summary.get(result.status, 0) + 1
+            if result.status != STATUS_MATCH:
+                findings.append(result.to_dict())
+    findings.sort(
+        key=lambda item: (
+            item["source_path"],
+            item["reference"]["line"],
+            item["reference"]["dlid"],
+        )
+    )
+    return dict(sorted(summary.items())), findings
+
+
+# --- 構築 ----------------------------------------------------------------------
+
+STAGE_CHANGES = "change_set"
+STAGE_REFERENCES = "reference_check"
+STAGE_ASSEMBLY = "facts_assembly"
+STAGE_PUBLISH = "publish"
+
+
+class BuildFailure(Exception):
+    """[DLID 索引]を構築できなかった。`stage` は失敗した段階、`problems` は失敗の一覧。確定済みの記録は戻らない。"""
+
+    def __init__(self, stage: str, problems: Sequence[IndexProblem]):
+        self.stage = stage
+        self.problems = tuple(problems)
+        super().__init__(
+            f"{stage}: "
+            + "; ".join(
+                f"{p.doc_link_id or p.path or '-'}: {p.cause}" for p in self.problems
+            )
+        )
+
+
+@dataclass(frozen=True)
+class BuildResult:
+    """構築の結果。`changes` は、構築前の[DLID 索引]との差（公開した記録の差）である。"""
+
+    changes: ChangeSet
+    reference_summary: dict
+    reference_findings: list
+    written: bool
+    warnings: tuple[str, ...]
+
+
+def _change_problems(exc: ChangeFailure) -> list[IndexProblem]:
+    return [
+        IndexProblem(
+            None,
+            problem.path,
+            None,
+            problem.reason
+            + (f"（{problem.state_kind}）" if problem.state_kind else ""),
+        )
+        for problem in exc.problems
+    ]
+
+
+def build(
+    project_root: str | Path,
+    skill: str,
+    spec,
+    files: Sequence[str],
+) -> BuildResult:
+    """[DLID 索引]を構築する。`spec` は完全な[Index 対象指定]、`files` はその展開した[Index 対象リスト]。
+
+    対象を[DLID 索引]と照合し、参照を検査して、記録を公開し、最後に[文書スコープ]を記録する。
+    [ToC]を読まない・書かない。利用者の文書へは書き込まない。失敗は `BuildFailure`（確定済みの記録は戻さない）。
+    """
+    root = Path(project_root)
+    try:
+        changes = build_dlid_change_set(root, files)
+    except ChangeFailure as exc:
+        raise BuildFailure(STAGE_CHANGES, _change_problems(exc)) from exc
+    try:
+        results, warnings = check_references(root, files, changes.confirmed_documents)
+    except ReferenceFailure as exc:
+        raise BuildFailure(STAGE_REFERENCES, exc.problems) from exc
+
+    confirmed = changes.confirmed_documents
+    texts = {}
+    problems: list[IndexProblem] = []
+    for item in confirmed:
+        try:
+            text = (root / item.path).read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            problems.append(
+                IndexProblem(item.doc_link_id, item.path, None, f"読めない: {exc}")
+            )
+            continue
+        texts[item.doc_link_id] = (item.path, read_document(text), text)
+    if problems:
+        raise BuildFailure(STAGE_ASSEMBLY, problems)
+    hashes = {
+        change.doc_link_id: change.new_hash
+        for change in changes.documents
+        if change.new_hash is not None
+    }
+    try:
+        facts = assemble_facts(root, confirmed, texts, results)
+        written = publish_records(root, skill, confirmed, hashes, facts)
+    except FactsFailure as exc:
+        stage = (
+            STAGE_PUBLISH
+            if exc.problems and exc.problems[0].field == "record"
+            else STAGE_ASSEMBLY
+        )
+        raise BuildFailure(stage, exc.problems) from exc
+    summary, findings = reference_report(results)
+    return BuildResult(
+        changes=changes,
+        reference_summary=summary,
+        reference_findings=findings,
+        written=written,
+        warnings=tuple([*warnings, *scope_registry.record(root, skill, spec)]),
+    )

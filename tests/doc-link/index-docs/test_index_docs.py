@@ -18,6 +18,7 @@ SKILL_SCRIPTS_DIR = (
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import backend_select  # noqa: E402
+import dlid_index  # noqa: E402
 import index_docs  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
 
@@ -430,7 +431,7 @@ class IdempotenceTest(Base):
         self.build("k", ALL)
         state_before = self.state_snapshot()
         with mock.patch.object(
-            index_docs, "utc_now", return_value="2099-01-01T00:00:00+00:00"
+            dlid_index, "utc_now", return_value="2099-01-01T00:00:00+00:00"
         ):
             code, result = self.advance("k", ALL)
         self.assertEqual(code, 0)

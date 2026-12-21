@@ -308,13 +308,49 @@ def _reference_dicts(values: tuple[ReferenceValue, ...] | None) -> list[dict] | 
     return None if values is None else [value.to_dict() for value in values]
 
 
+@dataclass(frozen=True)
+class Baseline:
+    """変更を比べる元の記録。比べる元は、[確定 ToC]（`toc_baseline`）か[DLID 索引]（`dlid_change`）である。
+
+    - `hashes`: [文書 ID]から、記録した[内容ハッシュ]への対応。ここに無い文書は新規である
+    - `paths`: 今回の[確定 Index 対象リスト]にあり、`hashes` に持つ文書の、記録したパス
+    - `references`: `hashes` の文書ごとの、記録した参照
+    - `sections`: 記録したセクション。除外した文書のものを含めない
+    - `first_build`: 記録が無く、初回の構築として扱うとき真
+    - `departable`: `hashes` にあり今回の一覧に無い文書を、対象離脱として判定するとき真
+    """
+
+    hashes: dict[str, str]
+    paths: dict[str, str]
+    references: dict[str, tuple[ReferenceValue, ...]]
+    sections: dict[str, SectionValue]
+    first_build: bool
+    departable: bool
+
+
 def build_change_set(
     project_root: str | Path, toc_key: str, files: Iterable[str]
 ) -> ChangeSet:
-    """変更集合を確定する。対象文書と管理状態を読むだけで、何も書き込まない。"""
+    """[確定 ToC]を比べる元にして、変更集合を確定する。対象文書と管理状態を読むだけで、何も書き込まない。"""
+    return compare_documents(
+        project_root,
+        files,
+        lambda root, current_ids, excluded_ids: toc_baseline(
+            root, toc_key, current_ids, excluded_ids
+        ),
+    )
+
+
+def compare_documents(
+    project_root: str | Path, files: Iterable[str], load_baseline
+) -> ChangeSet:
+    """今回の[Index 対象リスト]を、比べる元（`Baseline`）と照合する。何も書き込まない。
+
+    `load_baseline(root, 文書 ID の集合, 除外した文書 ID の集合)` が `Baseline` を返す。
+    [確定 ToC]との照合と[DLID 索引]との照合は、比べる元だけが違い、この 1 つの実装を使う。
+    """
     root = Path(project_root)
     texts = _read_texts(root, list(files))
-    toc = _load_toc(root, toc_key)
 
     documents = [read_document(text) for _, text in texts]
     confirmed, excluded = _check_ids(texts, documents)
@@ -328,15 +364,14 @@ def build_change_set(
             current[doc_id] = (path, document, text)
     confirmed_documents = tuple(confirmed)
 
-    recorded = _recorded_documents(toc)
-    recorded_paths = _recorded_paths(root, sorted(set(current) & set(recorded)))
+    baseline = load_baseline(root, set(current), excluded_ids)
 
     changes: list[DocumentChange] = []
     for item in confirmed_documents:
         path, document, text = current[item.doc_link_id]
         new_hash = document_content_hash(text)
         new_references = _reference_values(document)
-        if toc is None or item.doc_link_id not in recorded:
+        if baseline.first_build or item.doc_link_id not in baseline.hashes:
             changes.append(
                 DocumentChange(
                     doc_link_id=item.doc_link_id,
@@ -350,9 +385,9 @@ def build_change_set(
                 )
             )
             continue
-        old_path = recorded_paths[item.doc_link_id]
-        old_hash = recorded[item.doc_link_id]
-        old_references = _recorded_references(toc, item.doc_link_id)
+        old_path = baseline.paths[item.doc_link_id]
+        old_hash = baseline.hashes[item.doc_link_id]
+        old_references = baseline.references[item.doc_link_id]
         kinds = []
         if path != old_path:
             kinds.append(CHANGE_PATH)
@@ -372,27 +407,27 @@ def build_change_set(
                 new_references=new_references,
             )
         )
-    for doc_id in sorted(set(recorded) - set(current) - excluded_ids):
-        changes.append(
-            DocumentChange(
-                doc_link_id=doc_id,
-                kinds=(CHANGE_DEPARTED,),
-                old_path=None,
-                new_path=None,
-                old_hash=recorded[doc_id],
-                new_hash=None,
-                old_references=_recorded_references(toc, doc_id),
-                new_references=None,
+    if baseline.departable:
+        for doc_id in sorted(set(baseline.hashes) - set(current) - excluded_ids):
+            changes.append(
+                DocumentChange(
+                    doc_link_id=doc_id,
+                    kinds=(CHANGE_DEPARTED,),
+                    old_path=None,
+                    new_path=None,
+                    old_hash=baseline.hashes[doc_id],
+                    new_hash=None,
+                    old_references=baseline.references[doc_id],
+                    new_references=None,
+                )
             )
-        )
 
-    sections = _section_changes(toc, current, excluded_ids)
     return ChangeSet(
         confirmed_documents=confirmed_documents,
         excluded=tuple(excluded),
         documents=tuple(changes),
-        sections=sections,
-        first_build=toc is None,
+        sections=_section_changes(baseline.sections, current),
+        first_build=baseline.first_build,
     )
 
 
@@ -449,11 +484,27 @@ def _check_ids(texts, documents):
     return confirmed, excluded
 
 
-def _recorded_documents(toc: dict | None) -> dict[str, str]:
-    """[確定 ToC]の[文書 ID]から `applied_hash` への対応。"""
+def toc_baseline(
+    root: Path, toc_key: str, current_ids: set[str], excluded_ids: set[str]
+) -> Baseline:
+    """[確定 ToC]を比べる元にする。`current_ids` は今回の[確定 Index 対象リスト]の[文書 ID]。"""
+    toc = _load_toc(root, toc_key)
     if toc is None:
-        return {}
-    return {entry["doc_link_id"]: entry["applied_hash"] for entry in toc["documents"]}
+        return Baseline({}, {}, {}, {}, first_build=True, departable=True)
+    hashes = {entry["doc_link_id"]: entry["applied_hash"] for entry in toc["documents"]}
+    paths = _recorded_paths(root, sorted(current_ids & set(hashes)))
+    references = {doc_id: _recorded_references(toc, doc_id) for doc_id in hashes}
+    sections = {
+        entry["section_id"]: SectionValue(
+            entry["doc_link_id"],
+            entry["position"],
+            entry["heading"],
+            entry["content_hash"],
+        )
+        for entry in toc["sections"]
+        if entry["doc_link_id"] not in excluded_ids
+    }
+    return Baseline(hashes, paths, references, sections, False, True)
 
 
 def _recorded_paths(root: Path, doc_ids: list[str]) -> dict[str, str]:
@@ -518,19 +569,10 @@ def current_sections(current) -> dict[str, SectionValue]:
     return sections
 
 
-def _section_changes(toc, current, excluded_ids) -> tuple[SectionChange, ...]:
+def _section_changes(
+    before: dict[str, SectionValue], current
+) -> tuple[SectionChange, ...]:
     now = current_sections(current)
-    before: dict[str, SectionValue] = {}
-    if toc is not None:
-        for entry in toc["sections"]:
-            if entry["doc_link_id"] in excluded_ids:
-                continue
-            before[entry["section_id"]] = SectionValue(
-                entry["doc_link_id"],
-                entry["position"],
-                entry["heading"],
-                entry["content_hash"],
-            )
     changes: list[SectionChange] = []
     for section_id in sorted(set(now) | set(before)):
         old, new = before.get(section_id), now.get(section_id)

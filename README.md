@@ -65,15 +65,17 @@ Use the same key and target selection when running skills against that index, su
 
 ### Document management
 
-| Skill          | What it does                                                                   |
-| -------------- | ------------------------------------------------------------------------------ |
-| `check-dlid`   | Finds missing or duplicate document and section IDs without editing documents. |
-| `embed-dlid`   | Adds DLIDs to Markdown frontmatter and headings.                               |
-| `index-docs`   | Builds or rebuilds an index.                                                   |
-| `check-toc`    | Checks whether the index matches the current documents without editing them.   |
-| `query-docs`   | Checks index freshness, then finds documents relevant to a task.               |
-| `resolve-dlid` | Resolves a DLID to the current path and content hash without writing anything. |
-| `issue-dlid`   | Issues new DLIDs without writing to documents or managed state.                |
+| Skill              | What it does                                                                   |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `check-dlid`       | Finds missing or duplicate document and section IDs without editing documents. |
+| `embed-dlid`       | Adds DLIDs to Markdown frontmatter and headings.                               |
+| `index-dlid`       | Builds the DLID index (paths, hashes, sections, references) without a ToC.     |
+| `check-dlid-index` | Checks whether the DLID index matches the current documents.                   |
+| `index-docs`       | Builds or rebuilds an index.                                                   |
+| `check-toc`        | Checks whether the index matches the current documents without editing them.   |
+| `query-docs`       | Checks index freshness, then finds documents relevant to a task.               |
+| `resolve-dlid`     | Resolves a DLID to the current path and content hash without writing anything. |
+| `issue-dlid`       | Issues new DLIDs without writing to documents or managed state.                |
 
 ### Reference management
 

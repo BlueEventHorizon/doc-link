@@ -16,9 +16,14 @@ import dlid_index  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
+import target_spec  # noqa: E402
 from content_hash import document_content_hash, section_content_hashes  # noqa: E402
 from markdown_reader import read_document  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
+from reference_check import (  # noqa: E402
+    DirectoryScanner,
+    ReferenceCheckError,
+    check_document,
+)
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -377,6 +382,106 @@ class RecordsTest(unittest.TestCase):
         (problem,) = caught.exception.problems
         self.assertEqual((problem.doc_link_id, problem.path), (ID_A, "docs/a.md"))
         self.assertEqual(problem.field, "record")
+
+
+class BuildTest(Base):
+    """[DLID 索引]の構築。[ToC]なしで、記録の公開と文書スコープの記録までを行う。"""
+
+    def spec(self):
+        return target_spec.TargetSpec(key="k", dirs=("docs",))
+
+    def build(self, files=("docs/a.md", "docs/b.md")):
+        return dlid_index.build(self.root, "t", self.spec(), list(files))
+
+    def test_publishes_every_record_and_the_scope_without_a_toc(self):
+        result = self.build()
+        self.assertTrue(result.written)
+        self.assertEqual(
+            sorted(state_store.list_dlid_ids(self.root)), sorted([ID_A, ID_B])
+        )
+        record = state_store.load_dlid_record(self.root, ID_A)
+        self.assertEqual(record["indexed_hash"], document_content_hash(A_TEXT))
+        self.assertEqual({e["section_id"] for e in record["sections"]}, {S1, S2})
+        self.assertTrue(state_store.document_scope_path(self.root, "k").is_file())
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
+        self.assertEqual(state_store.list_toc_keys(self.root), [])
+
+    def test_the_first_result_is_the_difference_from_nothing(self):
+        result = self.build()
+        self.assertTrue(result.changes.first_build)
+        self.assertEqual(
+            result.changes.summary()["documents"][change_set.CHANGE_NEW], 2
+        )
+        self.assertEqual(result.reference_summary, {"absent": 1, "match": 2})
+
+    def test_a_second_build_changes_nothing(self):
+        self.build()
+        before = {
+            p: p.read_bytes()
+            for p in (self.root / ".doc-link").rglob("*")
+            if p.is_file()
+        }
+        result = self.build()
+        self.assertFalse(result.written)
+        self.assertFalse(result.changes.first_build)
+        self.assertEqual(result.changes.summary()["documents"]["unchanged"], 2)
+        after = {
+            p: p.read_bytes()
+            for p in (self.root / ".doc-link").rglob("*")
+            if p.is_file()
+        }
+        self.assertEqual(before, after)
+
+    def test_a_change_is_reported_against_the_previous_index(self):
+        self.build()
+        self.write("docs/b.md", B_TEXT + "\n追記\n")
+        result = self.build()
+        self.assertTrue(result.written)
+        self.assertEqual(
+            result.changes.summary()["documents"][change_set.CHANGE_CONTENT], 1
+        )
+        self.assertEqual(
+            state_store.load_dlid_record(self.root, ID_B)["indexed_hash"],
+            document_content_hash(B_TEXT + "\n追記\n"),
+        )
+
+    def test_an_unreadable_reference_source_fails_before_any_record_is_written(self):
+        with unittest.mock.patch.object(
+            dlid_index, "check_document", side_effect=ReferenceCheckError("読めない")
+        ):
+            with self.assertRaises(dlid_index.BuildFailure) as caught:
+                self.build()
+        self.assertEqual(caught.exception.stage, dlid_index.STAGE_REFERENCES)
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
+        self.assertFalse(state_store.document_scope_path(self.root, "k").exists())
+
+    def test_a_write_failure_is_a_publish_failure_and_records_no_scope(self):
+        with unittest.mock.patch("state_store.os.replace", side_effect=OSError("boom")):
+            with self.assertRaises(dlid_index.BuildFailure) as caught:
+                self.build()
+        self.assertEqual(caught.exception.stage, dlid_index.STAGE_PUBLISH)
+        self.assertFalse(state_store.document_scope_path(self.root, "k").exists())
+
+    def test_a_broken_record_fails_in_the_change_stage(self):
+        self.build()
+        state_store.dlid_record_path(self.root, ID_A).write_bytes(b"{broken")
+        with self.assertRaises(dlid_index.BuildFailure) as caught:
+            self.build()
+        self.assertEqual(caught.exception.stage, dlid_index.STAGE_CHANGES)
+
+    def test_documents_without_an_id_are_excluded_and_not_recorded(self):
+        self.write("docs/c.md", "# C\n")
+        result = self.build(("docs/a.md", "docs/b.md", "docs/c.md"))
+        self.assertEqual(
+            [(e.path, e.reason) for e in result.changes.excluded],
+            [("docs/c.md", change_set.REASON_MISSING)],
+        )
+        self.assertEqual(len(state_store.list_dlid_ids(self.root)), 2)
+
+    def test_reference_report_counts_by_status_and_lists_the_findings(self):
+        result = self.build()
+        self.assertEqual(len(result.reference_findings), 1)
+        self.assertEqual(result.reference_findings[0]["status"], "absent")
 
 
 class DependencyDirectionTest(unittest.TestCase):

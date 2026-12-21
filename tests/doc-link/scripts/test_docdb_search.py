@@ -67,6 +67,13 @@ class MapResultsTest(unittest.TestCase):
             ],
         )
 
+    def test_a_comment_glued_to_the_heading_text_is_read(self):
+        found = self.map([hit("docs/a.md", f"文書の題 > 詳細<!-- {SEC_A2} -->")])
+        self.assertEqual(
+            found.documents[0]["sections"],
+            [{"section_id": SEC_A2, "heading": "詳細"}],
+        )
+
     def test_a_dlid_the_document_does_not_have_falls_back_to_the_document(self):
         # コードブロックの内側の `#` の行が見出しとして分割され、実際の見出しと食い違う場合など
         for heading_path in (

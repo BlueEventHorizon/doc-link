@@ -31,7 +31,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/issue_dlid.py" --project-root "${CL
 
 返った DLID を文書に書くのは、呼び出し元（プロジェクト管理 AI、呼び出し元のスキル）である。このスキルは書かない。
 
-- 文書 ID は frontmatter の `doc_link_id` に書く。セクション ID は見出しと同じ行でテキストの後に空白で区切り、ID だけを持つ HTML コメントで書く（例: `## 見出し <!-- dl-3n8q2v -->`）。ATX 見出しに閉じ `#` があればその前、Setext 見出しではテキストの最終行に書く
+- 文書 ID は frontmatter の `doc_link_id` に書く。セクション ID は見出しと同じ行でテキストの直後に、区切り空白を置かず、ID だけを持つ HTML コメントで書く（例: `## 見出し<!-- dl-3n8q2v -->`。空白を置くと GitHub のアンカーが変わる）。ATX 見出しに閉じ `#` があればその前、Setext 見出しではテキストの最終行に書く
 - 1 つの値は、1 か所にだけ書く。使わなかった値は捨ててよい。別の機会に取っておかない
 - 書いた DLID は、doc-link が付けた DLID と同じに扱われる。`check-dlid` は検出せず、`embed-dlid` は書き換えない
 - 書いた後は、いつもの流れ（`check-dlid` → 必要なら `embed-dlid` → `check-links` → `index-docs`）で ToC に入れる。ToC に入るまで、その DLID を `resolve-dlid` に渡すと「記録が無い」が返る

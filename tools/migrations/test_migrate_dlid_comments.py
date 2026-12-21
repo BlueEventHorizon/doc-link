@@ -29,11 +29,40 @@ class MigrationTest(unittest.TestCase):
         result = migration.plan_migration({"a.md": text})
         self.assertEqual(
             result.outputs["a.md"],
-            text.replace("ATX dl-000002", "ATX <!-- dl-000002 -->").replace(
-                "最後の行 DLID-000000000003", "最後の行 <!-- DLID-000000000003 -->"
-            ),
+            text.replace("ATX dl-000002", "ATX<!-- dl-000002 -->")
+            .replace("最後の行 DLID-000000000003", "最後の行<!-- DLID-000000000003 -->")
+            .replace("Existing <!--", "Existing<!--"),
         )
-        self.assertEqual(result.statistics["headings"], 2)
+        self.assertEqual(result.statistics["headings"], 3)
+        self.assertFalse(result.issues)
+
+    def test_a_separating_space_before_a_comment_is_removed_and_the_id_is_kept(self):
+        # Issue #53: 直前の空白があると、GitHub のアンカーの末尾に `-` が付く
+        text = (
+            "# 概要 <!-- dl-000001 -->\n\n## 閉じ <!-- dl-000002 --> ##\n\n"
+            "Setext <!-- dl-000003 -->\n---\n\n## 済み<!-- dl-000004 -->\n\n"
+            "## 同名 <!-- dl-000005 -->\n\n## 同名 <!-- dl-000006 -->\n"
+        )
+        result = migration.plan_migration({"a.md": text})
+        self.assertEqual(
+            result.outputs["a.md"],
+            text.replace("概要 <!--", "概要<!--")
+            .replace("閉じ <!--", "閉じ<!--")
+            .replace("Setext <!--", "Setext<!--")
+            .replace("同名 <!--", "同名<!--"),
+        )
+        self.assertEqual(result.statistics["headings"], 5)
+        self.assertFalse(result.issues)
+
+    def test_links_to_the_original_anchor_resolve_after_removing_the_space(self):
+        target = (
+            "# 概要 <!-- dl-000001 -->\n\n## 手順 <!-- dl-000002 -->\n\n[c](#概要)\n"
+        )
+        source = "[a](a.md#概要) [b](a.md#手順-)\n"
+        result = migration.plan_migration({"a.md": target, "b.md": source})
+        # 元の形のリンクは書き換えず、解決できないリンクとして報告もしない。空白付きのアンカーで
+        # 書かれたリンクは、同じ見出しを指すように直す
+        self.assertEqual(result.outputs["b.md"], "[a](a.md#概要) [b](a.md#手順)\n")
         self.assertFalse(result.issues)
 
     def test_query_fragment_preserves_query_and_encoded_question_mark(self):
@@ -66,7 +95,7 @@ class MigrationTest(unittest.TestCase):
         result = migration.plan_migration({"a.md": text})
         self.assertEqual(
             result.outputs["a.md"],
-            "# Good <!-- dl-000002 -->\n\n" + bad + "\n[x](#good)\n",
+            "# Good<!-- dl-000002 -->\n\n" + bad + "\n[x](#good)\n",
         )
         self.assertEqual(
             [(i.line, i.reason) for i in result.issues], [(4, "heading_position")]
@@ -103,7 +132,7 @@ class MigrationTest(unittest.TestCase):
         actual = migration.plan_migration({"a.md": text}).outputs["a.md"]
         self.assertEqual(
             actual,
-            "## [同じ章](#同じ章) <!-- dl-000001 -->\n\n> [a](#同じ章)\n",
+            "## [同じ章](#同じ章)<!-- dl-000001 -->\n\n> [a](#同じ章)\n",
         )
 
     def test_fragment_preserves_mixed_literal_and_encoded_spelling(self):
@@ -129,8 +158,8 @@ class MigrationTest(unittest.TestCase):
         result = migration.plan_migration({"a.md": text})
         self.assertEqual(
             result.outputs["a.md"],
-            text.replace("# A dl-000001", "# A <!-- dl-000001 -->").replace(
-                "# B dl-000002", "# B <!-- dl-000002 -->"
+            text.replace("# A dl-000001", "# A<!-- dl-000001 -->").replace(
+                "# B dl-000002", "# B<!-- dl-000002 -->"
             ),
         )
         self.assertCountEqual(
@@ -296,7 +325,7 @@ class MigrationTest(unittest.TestCase):
             self.assertEqual(status, 0)
             self.assertEqual(result["statistics"]["changed_documents"], 1)
             self.assertIn("-# A dl-000001\n\\ No newline", result["diff"]["a.md"])
-            self.assertIn("+# A <!-- dl-000001 -->\n", result["diff"]["a.md"])
+            self.assertIn("+# A<!-- dl-000001 -->\n", result["diff"]["a.md"])
             status, _ = invoke("--apply", result["trial_token"] + "0")
             self.assertEqual(status, 1)
             writer.assert_not_called()
@@ -331,7 +360,7 @@ specs:
     exclude: [plan, archived/design]
 """
     ORIGINAL = "# A dl-000001\n"
-    MIGRATED = "# A <!-- dl-000001 -->\n"
+    MIGRATED = "# A<!-- dl-000001 -->\n"
 
     def setUp(self):
         project = TemporaryDirectory()

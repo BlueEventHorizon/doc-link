@@ -345,10 +345,12 @@ def _migrate_headings(path, source, issues):
         return source, 0
     count = 0
     for index, (heading, markup) in enumerate(zip(expected, markups)):
-        if not heading.section_id or heading.id_markup != heading.section_id:
+        plain = heading.id_markup == heading.section_id
+        if not heading.section_id or not (plain or heading.id_is_separated):
             continue
         if (
-            not markup.startswith("#")
+            plain
+            and not markup.startswith("#")
             and heading.text.rsplit("\n", 1)[-1].strip() == heading.section_id
         ):
             issues.append(
@@ -371,11 +373,10 @@ def _migrate_headings(path, source, issues):
             continue
         lines[line] = changed
         comment = md.heading_id_comment(heading.section_id)
-        expected[index] = replace(
-            heading,
-            id_markup=comment,
-            text=heading.text[: -len(heading.id_markup)] + comment,
-        )
+        before_id = heading.text[: -len(heading.id_markup)]
+        if before_id.strip():
+            before_id = before_id.rstrip(" \t")
+        expected[index] = replace(heading, id_markup=comment, text=before_id + comment)
         count += 1
     if not count:
         return source, 0
@@ -403,6 +404,14 @@ def _fragment_change(fragment, before, after):
     if not fragment:
         return fragment, None
     hits = before.fragment_targets(fragment)
+    if not hits:
+        # 直前に空白のあるコメント形式は、GitHub のアンカーの末尾に `-` が付く。元の形で書かれたリンクは、
+        # 空白を除く移行の後に同じ見出しへ解決するので、同じ見出しを一意に指すときだけ書き換えずに残す。
+        hits = [
+            index
+            for index, heading in enumerate(before.doc.headings)
+            if heading.id_is_separated and heading.anchor_before_id == fragment
+        ]
     if not hits:
         return fragment, "fragment_unresolved"
     if len(hits) != 1:

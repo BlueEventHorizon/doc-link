@@ -199,7 +199,7 @@ class FirstTimeScenarioTest(ScenarioBase):
             (section["status"], section["kind"], section["path"]),
             ("resolved", "section", "docs/a.md"),
         )
-        self.assertEqual(section["heading"], f"Part <!-- {section_part} -->")
+        self.assertEqual(section["heading"], f"Part<!-- {section_part} -->")
         self.assertEqual(section["anchor"], "part")
         self.assertEqual(self.snapshot("docs"), docs_before)
         self.assertEqual(self.state_snapshot(), state_before)

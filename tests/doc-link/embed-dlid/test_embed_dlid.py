@@ -237,7 +237,7 @@ class ApplyCommandTest(EntryTestBase):
         self.assertNotIn("written", result)
         self.assertRegex(
             self.read("a.md"),
-            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T <!-- dl-[0-9a-z]{6} -->\n\Z",
+            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T<!-- dl-[0-9a-z]{6} -->\n\Z",
         )
 
     def test_apply_does_not_touch_management_state(self):
@@ -445,7 +445,7 @@ class BrokenLinkWarningTest(EntryTestBase):
         self.assertEqual(self.link_warnings(result), [])
 
     def test_reissue_redirect_warns_when_another_heading_takes_the_anchor(self):
-        body = "# Example <!-- dl-123456 -->\n\n[second](#example)\n"
+        body = "# Example<!-- dl-123456 -->\n\n[second](#example)\n"
         self.write_duplicate_section(body)
         self.write("b.md", "[second]: a.md?view=1#example\n")
         code, result = self.apply("orig.md", *self.ORIGIN)
@@ -467,7 +467,7 @@ class BrokenLinkWarningTest(EntryTestBase):
         self.assertEqual(code, 0, result)
         self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
         rewritten = self.read("a.md")
-        self.assertRegex(rewritten, r"\n# Example <!-- dl-[0-9a-z]{6} -->\n")
+        self.assertRegex(rewritten, r"\n# Example<!-- dl-[0-9a-z]{6} -->\n")
         self.assertTrue(rewritten.endswith(self_link))
         self.assertEqual(self.read("b.md"), other_links)
         warnings = self.link_warnings(result)
@@ -549,7 +549,7 @@ class IssuanceFormatTest(EntryTestBase):
         self.assertEqual(code, 0)
         self.assertRegex(
             self.read("a.md"),
-            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T <!-- dl-[0-9a-z]{6} -->\n\Z",
+            r"\A---\ndoc_link_id: dl-[0-9a-z]{6}\n---\n\n# T<!-- dl-[0-9a-z]{6} -->\n\Z",
         )
 
     def test_long_format_setting_issues_the_long_format(self):
@@ -559,7 +559,7 @@ class IssuanceFormatTest(EntryTestBase):
         self.assertEqual(code, 0)
         self.assertRegex(
             self.read("a.md"),
-            r"\A---\ndoc_link_id: DLID-[0-9a-z]{12}\n---\n\n# T <!-- DLID-[0-9a-z]{12} -->\n\Z",
+            r"\A---\ndoc_link_id: DLID-[0-9a-z]{12}\n---\n\n# T<!-- DLID-[0-9a-z]{12} -->\n\Z",
         )
 
     def test_existing_dlids_are_kept_when_formats_are_mixed(self):

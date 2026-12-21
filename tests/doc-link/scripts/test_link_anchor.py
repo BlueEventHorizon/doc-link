@@ -110,7 +110,7 @@ class AnchorChangesTest(unittest.TestCase):
 
     def test_reissued_legacy_id_changes_the_anchor(self):
         old = "# Foo dl-aaaaaa\n# Foo\n# Foo\n"
-        new = "# Foo <!-- dl-bbbbbb -->\n# Foo\n# Foo\n"
+        new = "# Foo<!-- dl-bbbbbb -->\n# Foo\n# Foo\n"
         self.assertEqual(
             link_anchor.anchor_changes(old, new),
             {"foo-dl-aaaaaa": "foo", "foo": "foo-1", "foo-1": "foo-2"},
@@ -170,7 +170,7 @@ class FindBrokenLinksTest(unittest.TestCase):
 
     def test_a_link_to_a_reissued_legacy_id_is_found(self):
         before = "# Foo dl-aaaaaa\n"
-        after = "# Foo <!-- dl-bbbbbb -->\n"
+        after = "# Foo<!-- dl-bbbbbb -->\n"
         self.write("docs/a.md", after + "\n[self](#foo-dl-aaaaaa)\n")
         scan = self.scan(
             ["docs/a.md"], {"docs/a.md": link_anchor.anchor_changes(before, after)}

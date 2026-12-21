@@ -50,7 +50,7 @@ FIXED = {
 
 # 付与された DLID の形式（短縮形式 `dl-` + 6 文字、長い形式 `DLID-` + 12 文字。REQ-002 FR-001）
 _ISSUED = r"(?:dl-[0-9a-z]{6}|DLID-[0-9a-z]{12})"
-_SECTION_COMMENT = rf" <!-- ({_ISSUED}) -->$"
+_SECTION_COMMENT = rf"<!-- ({_ISSUED}) -->$"
 _DLID_AT_LINE_END = re.compile(rf"^(#+ .*){_SECTION_COMMENT}", re.MULTILINE)
 _DLID_FRONTMATTER = re.compile(rf"\A---\ndoc_link_id: {_ISSUED}\n---\n\n?")
 

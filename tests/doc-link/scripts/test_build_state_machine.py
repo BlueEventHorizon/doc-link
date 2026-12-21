@@ -7,6 +7,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import build_state_machine as sm  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 from build_state_machine import BuildFacts, PublicationFacts  # noqa: E402
 
@@ -347,7 +350,7 @@ class ConfirmedTocUnchangedByRejectionTest(unittest.TestCase):
     def test_rejections_leave_bytes_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            state_store.save_confirmed_toc(root, "test", self.toc())
+            state_fixtures.save_confirmed_toc(root, "test", self.toc())
             path = state_store.confirmed_toc_path(root, "main")
             before = path.read_bytes()
             listing = sorted(p for p in root.rglob("*"))

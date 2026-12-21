@@ -73,7 +73,7 @@ class LoadTest(unittest.TestCase):
         import state_store
 
         self.write(b'{"backend": "toc"}')
-        self.assertEqual(state_store.list_document_ids(self.root), [])
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
         self.assertEqual(state_store.list_toc_keys(self.root), [])
 
 

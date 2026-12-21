@@ -408,14 +408,14 @@ def _document_info_problems(
     for entry in candidate["documents"]:
         doc_id = entry["doc_link_id"]
         try:
-            info = state_store.load_document_info(root, doc_id)
+            info = state_store.load_toc_document(root, doc_id)
         except state_store.StateStoreError as exc:
             problems.append(
                 CandidateProblem(
                     doc_id,
                     paths.get(doc_id),
                     "document_info",
-                    f"[文書情報]を読めない（{exc.kind}）: {exc}",
+                    f"[ToC]の文書ごとの情報を読めない（{exc.kind}）: {exc}",
                 )
             )
             continue
@@ -425,7 +425,7 @@ def _document_info_problems(
                     doc_id,
                     paths.get(doc_id),
                     "document_info",
-                    "[文書情報]の[内容ハッシュ]が[反映済みハッシュ]と一致しない",
+                    "[ToC]の文書ごとの情報の[内容ハッシュ]が[反映済みハッシュ]と一致しない",
                 )
             )
     return problems
@@ -464,17 +464,39 @@ def validate_candidate(
 # --- 公開 --------------------------------------------------------------------
 
 
-def publish_candidate(project_root: str | Path, skill: str, candidate: dict) -> bool:
-    """検査済みの候補を公開する。[文書情報]か[確定 ToC]のファイルを書き換えたとき真。
+def publish_candidate(
+    project_root: str | Path,
+    skill: str,
+    candidate: dict,
+    confirmed_documents: Iterable[ConfirmedDocument],
+) -> bool:
+    """検査済みの候補を公開する。[DLID 索引]の記録・[ToC]の文書ごとの情報・[確定 ToC]のファイルのどれかを
+    書き換えたとき真。
 
-    文書ごとの値を[文書情報]へ書いてから、[確定 ToC]のファイルを置き換える。失敗したときは `CandidateFailure`
+    文書ごとの事実を[DLID 索引]の記録へ書き（`dlid_index.publish_records`）、反映済みハッシュを[ToC]の
+    文書ごとの情報へ書いてから、[確定 ToC]のファイルを置き換える。失敗したときは `CandidateFailure`
     （段階 `publish`）で、[確定 ToC]のファイルは置き換わらない。
     """
     root = Path(project_root)
+    toc_key = candidate.get("toc_key") if isinstance(candidate, dict) else None
     try:
-        return state_store.save_confirmed_toc(root, skill, candidate)
+        state_store.validate_confirmed_toc(candidate)
+        hashes = {
+            entry["doc_link_id"]: entry["applied_hash"]
+            for entry in candidate["documents"]
+        }
+        written = dlid_index.publish_records(
+            root, skill, tuple(confirmed_documents), hashes, candidate
+        )
+        return state_store.save_confirmed_toc(root, skill, candidate) or written
+    except dlid_index.FactsFailure as exc:
+        raise _failure(
+            root,
+            toc_key if isinstance(toc_key, str) else "",
+            STAGE_PUBLISH,
+            list(exc.problems),
+        ) from exc
     except state_store.StateStoreError as exc:
-        toc_key = candidate.get("toc_key") if isinstance(candidate, dict) else None
         raise _failure(
             root,
             toc_key if isinstance(toc_key, str) else "",
@@ -503,5 +525,7 @@ def build_and_publish(
         project_root, toc_key, target_spec, change_set, reference_results
     )
     validate_candidate(project_root, candidate, change_set.confirmed_documents)
-    written = publish_candidate(project_root, skill, candidate)
+    written = publish_candidate(
+        project_root, skill, candidate, change_set.confirmed_documents
+    )
     return PublishResult(candidate, written)

@@ -14,7 +14,7 @@
 設定ファイルの書式は、共通モジュール `backend_config` だけが知る。この script は、書式を知らない。
 
 書くのは設定ファイル（`.doc-link/config.json`）だけである。[Index 対象文書]と管理状態（`.doc-link/documents/`・
-`.doc-link/tocs/`）には、何も書き込まない。設定を変えてよいかの確認は、この script を呼ぶ側が行う。この script は、
+`.doc-link/toc/`）には、何も書き込まない。設定を変えてよいかの確認は、この script を呼ぶ側が行う。この script は、
 渡された値を書き込みの指示として扱い、利用者に確認しない。
 
 ## 呼び出し方

@@ -2,12 +2,17 @@
 
 [DLID 索引]は[ToC]に依存しない。このモジュールは[ToC]のモジュール（`toc_candidate` など）を import せず、
 [ToC]の所属や[反映済みハッシュ]を知らない。[ToC]の側が、このモジュールの結果を読んで使う（依存は
-[ToC]→[DLID 索引]の一方向）。入口 script ではないので、PEP 723 とロックは持たない。何も書き込まない。
+[ToC]→[DLID 索引]の一方向）。入口 script ではないので、PEP 723 とロックは持たない。
 
 ## 操作
 
 - `assemble_facts(...)`: [確定 Index 対象リスト]の各文書について、セクションエントリ・参照エントリ・最終検査状態を
-  組み立てる。同じ入力から常に同じ結果を返す。失敗は `FactsFailure`
+  組み立てる。同じ入力から常に同じ結果を返す。何も書き込まない。失敗は `FactsFailure`
+- `recorded_path(...)`: 記録のパスを返す。記録が無ければ `None`
+- `record_path(...)`: 文書のパスだけを[DLID 索引]の記録へ書く。記録が無ければ、確定した事実を持たない（`indexed_hash` が
+  `None`）記録を作り、あれば確定した事実を保つ。文書の移動を、事実を確定する前に記録するために使う
+- `publish_records(...)`: 組み立てた事実を、[確定 Index 対象リスト]の文書ごとに記録として書く。[索引済みハッシュ]を
+  確定した[内容ハッシュ]にする。書き込みの失敗は `FactsFailure`
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -92,7 +97,7 @@ def _outside_section_owners(
     if not section_ids:
         return {}
     try:
-        infos = state_store.load_all_document_infos(root)
+        records = state_store.load_all_dlid_records(root)
     except state_store.StateStoreError as exc:
         raise FactsFailure(
             [
@@ -100,17 +105,17 @@ def _outside_section_owners(
                     None,
                     str(exc.path) if exc.path else None,
                     "references",
-                    f"[文書情報]を読めない（{exc.kind}）: {exc}",
+                    f"[DLID 索引]の記録を読めない（{exc.kind}）: {exc}",
                 )
             ]
         ) from exc
     owners: dict[str, set[str]] = {}
-    for info in infos:
-        if info["doc_link_id"] in member_ids or info["applied_hash"] is None:
+    for record in records:
+        if record["doc_link_id"] in member_ids or record["indexed_hash"] is None:
             continue
-        for entry in info["sections"]:
+        for entry in record["sections"]:
             if entry["section_id"] in section_ids:
-                owners.setdefault(entry["section_id"], set()).add(info["doc_link_id"])
+                owners.setdefault(entry["section_id"], set()).add(record["doc_link_id"])
     return {
         section_id: next(iter(found))
         for section_id, found in owners.items()
@@ -231,3 +236,104 @@ def assemble_facts(
     if problems:
         raise FactsFailure(problems)
     return {"sections": sections, "references": references, "last_checks": last_checks}
+
+
+def _unconfirmed_record(doc_link_id: str, path: str) -> dict:
+    return {
+        "doc_link_id": doc_link_id,
+        "path": path,
+        "indexed_hash": None,
+        "sections": [],
+        "references": [],
+        "last_check": None,
+    }
+
+
+def recorded_path(project_root: str | Path, doc_link_id: str) -> str | None:
+    """[DLID 索引]の記録のパス。記録が無ければ `None`。読めない・壊れた記録は `StateStoreError` で失敗する。"""
+    try:
+        return state_store.load_dlid_record(Path(project_root), doc_link_id)["path"]
+    except state_store.StateStoreError as exc:
+        if exc.kind == state_store.KIND_MISSING:
+            return None
+        raise
+
+
+def record_path(
+    project_root: str | Path, skill: str, doc_link_id: str, path: str
+) -> bool:
+    """文書のパスだけを[DLID 索引]の記録へ書く。書き換えたとき `True`。
+
+    記録が無ければ、確定した事実を持たない記録を作る。あれば確定した事実を保つ。
+    読めない・壊れた記録は、新しい記録で置き換えず、`state_store.StateStoreError` のまま失敗する。
+    """
+    root = Path(project_root)
+    try:
+        record = state_store.load_dlid_record(root, doc_link_id)
+    except state_store.StateStoreError as exc:
+        if exc.kind != state_store.KIND_MISSING:
+            raise
+        record = _unconfirmed_record(doc_link_id, path)
+    else:
+        record["path"] = path
+    return state_store.save_dlid_record(root, skill, record)
+
+
+def _record_of(entry_id: str, path: str, hash_: str, facts: dict) -> dict:
+    return {
+        "doc_link_id": entry_id,
+        "path": path,
+        "indexed_hash": hash_,
+        "sections": [
+            {k: v for k, v in entry.items() if k != "doc_link_id"}
+            for entry in facts["sections"]
+            if entry["doc_link_id"] == entry_id
+        ],
+        "references": [
+            {k: v for k, v in entry.items() if k != "source_doc_id"}
+            for entry in facts["references"]
+            if entry["source_doc_id"] == entry_id
+        ],
+        "last_check": next(
+            (
+                {k: v for k, v in entry.items() if k != "doc_link_id"}
+                for entry in facts["last_checks"]
+                if entry["doc_link_id"] == entry_id
+            ),
+            None,
+        ),
+    }
+
+
+def publish_records(
+    project_root: str | Path,
+    skill: str,
+    confirmed: Sequence[ConfirmedDocument],
+    hashes: Mapping[str, str],
+    facts: dict,
+) -> bool:
+    """[確定 Index 対象リスト]の文書ごとに、事実を[DLID 索引]の記録として書く。書き換えたとき `True`。
+
+    `hashes` は[文書 ID]から、確定した[内容ハッシュ]（[索引済みハッシュ]になる）への対応、`facts` は
+    `assemble_facts` の結果。文書ごとに書き、途中で失敗したときは、書き終えた記録を戻さない。
+    """
+    root = Path(project_root)
+    written = False
+    for item in confirmed:
+        record = _record_of(
+            item.doc_link_id, item.path, hashes[item.doc_link_id], facts
+        )
+        try:
+            written |= state_store.save_dlid_record(root, skill, record)
+        except state_store.StateStoreError as exc:
+            raise FactsFailure(
+                [
+                    IndexProblem(
+                        item.doc_link_id,
+                        item.path,
+                        "record",
+                        f"[DLID 索引]の記録を書けない（{exc.kind}）: {exc}",
+                    )
+                ]
+            ) from exc
+    return written

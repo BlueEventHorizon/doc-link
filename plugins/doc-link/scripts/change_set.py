@@ -461,12 +461,12 @@ def _recorded_paths(root: Path, doc_ids: list[str]) -> dict[str, str]:
     problems: list[Problem] = []
     for doc_id in doc_ids:
         try:
-            paths[doc_id] = state_store.load_document_info(root, doc_id)["path"]
+            paths[doc_id] = state_store.load_dlid_record(root, doc_id)["path"]
         except state_store.StateStoreError as exc:
             problems.append(
                 Problem(
                     str(exc.path) if exc.path else doc_id,
-                    f"[確定 ToC]の文書の[文書情報]を読めない: {exc}",
+                    f"[確定 ToC]の文書の[DLID 索引]の記録を読めない: {exc}",
                     exc.kind,
                 )
             )

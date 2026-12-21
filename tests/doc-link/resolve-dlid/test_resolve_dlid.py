@@ -17,6 +17,8 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import resolve_dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 
 DOC_A = "DLID-0123456789ab"
@@ -43,7 +45,7 @@ class Base(unittest.TestCase):
         target.write_bytes(text.encode("utf-8"))
 
     def save_info(self, doc_id, path, content_hash="doc-hash"):
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "index-docs",
             {
@@ -86,7 +88,7 @@ class Base(unittest.TestCase):
         }
 
     def save_toc(self, key, sections, *, applied_hash="applied-hash-extra"):
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root, "index-docs", self.toc_of(key, sections, applied_hash)
         )
 
@@ -288,7 +290,7 @@ class IndependentOfTocTest(Base):
 
     def test_resolves_without_any_toc(self):
         self.basic_state()
-        shutil.rmtree(self.root / ".doc-link" / "tocs")
+        shutil.rmtree(self.root / ".doc-link" / "toc")
         for dlid in (DOC_A, SEC_1):
             with self.subTest(dlid=dlid):
                 item, _ = self.one(dlid)

@@ -138,10 +138,10 @@ def _load_toc(root: Path, toc_key: str) -> dict:
 
 def _document_path(root: Path, doc_link_id: str) -> str:
     try:
-        return state_store.load_document_info(root, doc_link_id)["path"]
+        return state_store.load_dlid_record(root, doc_link_id)["path"]
     except state_store.StateStoreError as exc:
         raise ImpactFailure(
-            [f"[文書情報]を読めない（{doc_link_id}、{exc.kind}）: {exc}"]
+            [f"[DLID 索引]の記録を読めない（{doc_link_id}、{exc.kind}）: {exc}"]
         ) from exc
 
 
@@ -209,18 +209,18 @@ class _Targets:
         """検査するキーに所属しない文書の、確定した値。最初に要るときに 1 回だけ読む。"""
         if self._outside is None:
             try:
-                infos = state_store.load_all_document_infos(self._root)
+                infos = state_store.load_all_dlid_records(self._root)
             except state_store.StateStoreError as exc:
                 raise ImpactFailure(
-                    [f"[文書情報]を読めない（{exc.kind}）: {exc}"]
+                    [f"[DLID 索引]の記録を読めない（{exc.kind}）: {exc}"]
                 ) from exc
             sections: dict[str, list[dict]] = {}
             applied: dict[str, str] = {}
             for info in infos:
                 doc_id = info["doc_link_id"]
-                if doc_id in self._applied or info["applied_hash"] is None:
+                if doc_id in self._applied or info["indexed_hash"] is None:
                     continue
-                applied[doc_id] = info["applied_hash"]
+                applied[doc_id] = info["indexed_hash"]
                 for entry in info["sections"]:
                     sections.setdefault(entry["section_id"], []).append(
                         {"doc_link_id": doc_id, **entry}

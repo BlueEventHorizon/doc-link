@@ -19,6 +19,7 @@ FIXED = _base.FIXED
 ID_A, ID_B, ID_C = _base.ID_A, _base.ID_B, _base.ID_C
 index_docs = _base.index_docs
 state_store = _base.state_store
+_state_fixtures = _base.state_fixtures
 
 FORBIDDEN = ("1.3", "260", "余白", "許容")
 
@@ -155,7 +156,7 @@ class DeliverTest(ExchangeBase):
         code, result = self.advance("k", ALL, "--build-id", build_id)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "done")
-        info = state_store.load_document_info(self.root, ID_A)
+        info = _state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info["purpose"], values["purpose"])
         self.assertEqual(info["keywords"], values["keywords"])
 
@@ -272,7 +273,7 @@ class DeliverTest(ExchangeBase):
             self.deliver(build_id, other)
         self.advance("k", ALL, "--build-id", build_id)
         self.assertEqual(
-            state_store.load_document_info(self.root, doc_id)["purpose"],
+            _state_fixtures.load_document(self.root, doc_id)["purpose"],
             FIXED["purpose"],
         )
 

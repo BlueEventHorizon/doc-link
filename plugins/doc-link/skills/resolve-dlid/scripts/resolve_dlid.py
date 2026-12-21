@@ -39,16 +39,16 @@
   を持つ[文書情報]）のセクションに同じ[セクション ID]があれば、セクションとする。どちらにも無ければ `no_record`。
   どの[ToC]に入っているかは問わず、[ToC]は読まない
 - セクションの候補は、そのセクションを持つ確定した事実の文書すべて（文書 ID の昇順）。記録されたパスは
-  候補ごとにその[文書情報]の `path`
+  候補ごとにその[DLID 索引]の記録の `path`
 - 候補を順に、記録されたパスの現物と照合し、最初に一致した候補だけを解決済みにする。文書は frontmatter の
   `doc_link_id`、セクションは見出しの行の末尾の[DLID]（同じ文書に同じ[DLID]の見出しが複数あれば最初の
   もの）と照合する。ファイルが無い・読めない・UTF-8 でない・プロジェクトルートの外を指す・[DLID]が
   一致しない場合は不一致であり、どの候補も一致しなければ `not_at_recorded_path`
-- [内容ハッシュ]は現物から計算しない。文書は[文書情報]の `applied_hash`、セクションは一致した候補の
-  [文書情報]の `sections` の `content_hash` を使う。文書の要約を生成した時点の `content_hash` は使わない。
+- [内容ハッシュ]は現物から計算しない。文書は[DLID 索引]の記録の `indexed_hash`、セクションは一致した候補の
+  記録の `sections` の `content_hash` を使う。文書の要約を生成した時点の `content_hash` は使わない。
   値が得られないときは `null` と `unavailable`、値が得られたときは `recorded`
 - 管理状態を読めない（`StateStoreError` の `missing` 以外の `kind`）ときは、全体を失敗にして終了コード 1 で
-  `kind` と対象を返す。「無い」（`.doc-link/` や[文書情報]が存在しない）は `no_record` であり、失敗ではない
+  `kind` と対象を返す。「無い」（`.doc-link/` や[DLID 索引]の記録が存在しない）は `no_record` であり、失敗ではない
 
 ## 終了コード
 
@@ -86,7 +86,7 @@ class _Records:
     def __init__(self, root: Path) -> None:
         self.infos: dict[str, dict] = {
             info["doc_link_id"]: info
-            for info in state_store.load_all_document_infos(root)
+            for info in state_store.load_all_dlid_records(root)
         }
 
     def document_info(self, doc_id: str) -> dict | None:
@@ -97,7 +97,7 @@ class _Records:
         return [
             doc_id
             for doc_id, info in sorted(self.infos.items())
-            if info["applied_hash"] is not None
+            if info["indexed_hash"] is not None
             and any(entry["section_id"] == section_id for entry in info["sections"])
         ]
 
@@ -150,7 +150,7 @@ def _resolve_document(
     document = documents.read(info["path"])
     if document is None or document.frontmatter.doc_link_id != dlid:
         return _not_at_path(dlid, "document", [info["path"]])
-    recorded = info["applied_hash"]
+    recorded = info["indexed_hash"]
     return {
         "dlid": dlid,
         "kind": "document",

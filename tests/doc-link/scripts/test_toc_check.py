@@ -8,6 +8,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 import toc_check  # noqa: E402
@@ -76,7 +79,7 @@ class Base(unittest.TestCase):
 
     def save_info(self, path, doc_id):
         text = (self.root / path).read_text(encoding="utf-8")
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "test",
             {
@@ -432,7 +435,7 @@ class UndeterminableTest(Base):
         for spec in ({}, {"mode": "weird"}, {"mode": "targets", "paths": 5}):
             with self.subTest(spec=spec):
                 toc["target_spec"] = spec
-                state_store.save_confirmed_toc(self.root, "test", toc)
+                state_fixtures.save_confirmed_toc(self.root, "test", toc)
                 result = toc_check.check_toc(self.root, KEY)
                 self.assert_undeterminable(result)
         self.assertTrue(path.exists())
@@ -441,7 +444,7 @@ class UndeterminableTest(Base):
         self.build()
         toc = state_store.load_confirmed_toc(self.root, KEY)
         toc["target_spec"] = {}
-        state_store.save_confirmed_toc(self.root, "test", toc)
+        state_fixtures.save_confirmed_toc(self.root, "test", toc)
         result = toc_check.check_toc(self.root, KEY, SPEC)
         # 渡された指定で走査でき（判定不能にしない）、解釈できない保存済みの指定は、違うものとして扱う
         self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
@@ -487,7 +490,7 @@ class UndeterminableTest(Base):
 
     def test_missing_document_info_of_a_confirmed_document(self):
         self.build()
-        state_store.document_info_path(self.root, ID_B).unlink()
+        state_store.toc_document_path(self.root, ID_B).unlink()
         # [確定 ToC]が無い（未構築）とは判定しない
         self.assert_undeterminable(
             toc_check.check_toc(self.root, KEY), state_store.KIND_CORRUPT
@@ -496,7 +499,7 @@ class UndeterminableTest(Base):
     def test_corrupt_document_info_while_rebuild_is_needed(self):
         self.build()
         self.write("docs/a.md", a_text(body="changed"))
-        state_store.document_info_path(self.root, ID_A).write_bytes(b"{broken")
+        state_store.toc_document_path(self.root, ID_A).write_bytes(b"{broken")
         self.assert_undeterminable(
             toc_check.check_toc(self.root, KEY), state_store.KIND_CORRUPT
         )
@@ -524,7 +527,7 @@ class AiFieldsTest(Base):
     """[AI 生成フィールド]が要る文書の件数（`ai_needed`・`ai_unfilled`。DES-011 §9）。"""
 
     def unfill(self, path, doc_id):
-        info = state_store.load_document_info(self.root, doc_id)
+        info = state_fixtures.load_document(self.root, doc_id)
         info.update(
             {
                 "purpose": "",
@@ -534,7 +537,7 @@ class AiFieldsTest(Base):
                 "content_hash": "",
             }
         )
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
 
     def test_a_filled_up_to_date_toc_needs_none(self):
         self.build()
@@ -554,9 +557,9 @@ class AiFieldsTest(Base):
 
     def test_stale_ai_fields_are_needed_but_not_unfilled(self):
         self.build()
-        info = state_store.load_document_info(self.root, ID_B)
+        info = state_fixtures.load_document(self.root, ID_B)
         info["content_hash"] = "0" * 64
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         result = toc_check.check_toc(self.root, KEY)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
         self.assertEqual((result.ai_needed, result.ai_unfilled), (1, 0))

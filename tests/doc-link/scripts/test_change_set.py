@@ -7,6 +7,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 from content_hash import RECORD_LENGTH, document_content_hash, section_content_hashes  # noqa: E402
 from markdown_reader import read_document  # noqa: E402
@@ -48,7 +51,7 @@ class ChangeSetTestBase(unittest.TestCase):
             documents.append(
                 {"doc_link_id": doc_id, "applied_hash": document_content_hash(text)}
             )
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -102,7 +105,7 @@ class ChangeSetTestBase(unittest.TestCase):
                         },
                     }
                 )
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root,
             "test",
             {
@@ -313,7 +316,7 @@ class FirstBuildAndFailureTest(ChangeSetTestBase):
     def test_missing_document_info_fails(self):
         self.write("a.md", doc(ID_A, "# A"))
         self.commit(["a.md"])
-        state_store.document_info_path(self.root, ID_A).unlink()
+        state_store.dlid_record_path(self.root, ID_A).unlink()
         with self.assertRaises(change_set.ChangeFailure) as caught:
             self.build(["a.md"])
         self.assertEqual(caught.exception.kind, change_set.FAILURE_STATE_UNREADABLE)
@@ -323,7 +326,7 @@ class FirstBuildAndFailureTest(ChangeSetTestBase):
         )
         self.assertEqual(
             caught.exception.problems[0].path,
-            str(state_store.document_info_path(self.root, ID_A)),
+            str(state_store.dlid_record_path(self.root, ID_A)),
         )
 
     def test_unreadable_documents_stop_and_are_all_reported(self):

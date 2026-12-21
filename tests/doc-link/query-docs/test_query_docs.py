@@ -22,6 +22,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 import backend_select  # noqa: E402
 import change_set  # noqa: E402
 import search_prepare  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
@@ -72,7 +75,7 @@ class QueryTestBase(unittest.TestCase):
         self.write("a.md", A_TEXT)
         self.write("b.md", B_TEXT)
         for path, doc_id in (("a.md", ID_A), ("b.md", ID_B)):
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {

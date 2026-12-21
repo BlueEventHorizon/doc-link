@@ -509,13 +509,18 @@ def _fix(
     try:
         toc = state_store.load_confirmed_toc(root, toc_key)
         infos = {
-            entry["doc_link_id"]: state_store.load_document_info(
-                root, entry["doc_link_id"]
-            )
+            entry["doc_link_id"]: {
+                **state_store.load_toc_document(root, entry["doc_link_id"]),
+                "path": state_store.load_dlid_record(root, entry["doc_link_id"])[
+                    "path"
+                ],
+            }
             for entry in toc["documents"]
         }
     except state_store.StateStoreError as exc:
-        raise SearchError([f"[ToC]・[文書情報]を読めない: {exc}"]) from exc
+        raise SearchError(
+            [f"[ToC]・[ToC]の文書ごとの情報・[DLID 索引]の記録を読めない: {exc}"]
+        ) from exc
 
     # 検索 AI は ID を見ず、書かない。セクションは見出しの名前で答え、名前から ID への対応は、固定した状態に持つ
     sections: dict[str, list[dict]] = {doc_id: [] for doc_id in infos}

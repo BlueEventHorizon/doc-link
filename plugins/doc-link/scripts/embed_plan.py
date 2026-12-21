@@ -46,8 +46,8 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
   「記録されたパス」を得るために読む。対象文書に 1 箇所しかない[DLID]は、管理状態の記録のパスと違っても
   重複とせず、報告しない（文書の移動・セクションの移動は変更集合の仕事であり、付与操作の対象ではない）
 - 管理状態の[DLID]の収集は、全キーの[確定 ToC]の `documents` の `doc_link_id` と `sections` の `section_id` である。
-  [セクション ID]のパスは、その `doc_link_id` の文書のパスである。パスは[文書情報]（`state_store.load_document_info`
-  の `path`）から得る。[文書情報]が無い（`missing`）か、記録の無い[DLID]は「記録されたパスが無い」とする。
+  [セクション ID]のパスは、その `doc_link_id` の文書のパスである。パスは[DLID 索引]の記録（`state_store.load_dlid_record`
+  の `path`）から得る。記録が無い（`missing`）か、記録の無い[DLID]は「記録されたパスが無い」とする。
   それ以外の管理状態の読取りの失敗は、`kind` を保って失敗にする。管理状態のキーが 1 件も無いことは、失敗でない
 - 原本の候補は、記録されたパスのどれかと一致するパスの箇所である。候補が 1 つに絞れても、利用者が原本を指定する
   まで計画は確定しない（D-029、E-03 → E-04）。計画は候補を示すだけで、原本を決めない
@@ -238,16 +238,16 @@ def _state_failure(exc: state_store.StateStoreError) -> PlanFailure:
 def _recorded_paths(root: Path) -> dict[str, tuple[str, ...]]:
     """[DLID]から、その[DLID]を持つと記録された文書のパス（昇順）への対応。
 
-    確定した事実（[反映済みハッシュ]を持つ[文書情報]）の文書だけが、[DLID]の持ち主として記録される。
+    確定した事実（[索引済みハッシュ]を持つ[DLID 索引]の記録）の文書だけが、[DLID]の持ち主として記録される。
     どの[ToC]に入っているかは問わない。
     """
     owners: dict[str, set[str]] = {}
     try:
-        infos = state_store.load_all_document_infos(root)
+        infos = state_store.load_all_dlid_records(root)
     except state_store.StateStoreError as exc:
         raise _state_failure(exc) from exc
     for info in infos:
-        if info["applied_hash"] is None:
+        if info["indexed_hash"] is None:
             continue  # 確定した事実が無い文書は、[DLID]の持ち主として記録されていない
         owners.setdefault(info["doc_link_id"], set()).add(info["path"])
         for entry in info["sections"]:

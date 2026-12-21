@@ -3,6 +3,7 @@ import dataclasses
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -11,6 +12,9 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 import change_set  # noqa: E402
 import dlid_index  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 from content_hash import document_content_hash, section_content_hashes  # noqa: E402
 from markdown_reader import read_document  # noqa: E402
@@ -153,7 +157,7 @@ class AssembleFactsTest(Base):
 
     def test_section_owner_outside_the_targets_comes_from_recorded_facts(self):
         # b.md は今回の対象に入らない。その節の所属は、確定した事実として記録された値から引く
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "test",
             {
@@ -237,6 +241,142 @@ class IndexProblemTest(unittest.TestCase):
             problem.to_dict(),
             {"doc_link_id": "id", "path": "p.md", "field": "f", "cause": "原因"},
         )
+
+
+class RecordsTest(unittest.TestCase):
+    """[DLID 索引]の記録の書き込み（パスの記録と、確定した事実の公開）。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def facts(self):
+        return {
+            "sections": [
+                {
+                    "doc_link_id": ID_A,
+                    "section_id": S1,
+                    "heading": "A",
+                    "position": 0,
+                    "content_hash": "c" * 64,
+                }
+            ],
+            "references": [
+                {
+                    "source_doc_id": ID_A,
+                    "source_section_id": None,
+                    "position": 0,
+                    "target_doc_id": ID_B,
+                    "target_section_id": None,
+                    "recorded_path": "b.md",
+                    "kind": "document",
+                    "check": {"scope": "docs", "result": "match", "found_path": None},
+                }
+            ],
+            "last_checks": [{"doc_link_id": ID_A, "result": "success"}],
+        }
+
+    def confirmed(self):
+        return (
+            change_set.ConfirmedDocument(ID_A, "docs/a.md"),
+            change_set.ConfirmedDocument(ID_B, "docs/b.md"),
+        )
+
+    def test_the_path_of_an_unknown_document_makes_a_record_without_facts(self):
+        self.assertIsNone(dlid_index.recorded_path(self.root, ID_A))
+        self.assertTrue(dlid_index.record_path(self.root, "t", ID_A, "docs/a.md"))
+        record = state_store.load_dlid_record(self.root, ID_A)
+        self.assertEqual(
+            record,
+            {
+                "doc_link_id": ID_A,
+                "path": "docs/a.md",
+                "indexed_hash": None,
+                "sections": [],
+                "references": [],
+                "last_check": None,
+            },
+        )
+        self.assertEqual(dlid_index.recorded_path(self.root, ID_A), "docs/a.md")
+
+    def test_recording_the_path_keeps_the_confirmed_facts(self):
+        dlid_index.publish_records(
+            self.root,
+            "t",
+            self.confirmed(),
+            {ID_A: "a" * 64, ID_B: "b" * 64},
+            self.facts(),
+        )
+        self.assertTrue(dlid_index.record_path(self.root, "t", ID_A, "moved/a.md"))
+        record = state_store.load_dlid_record(self.root, ID_A)
+        self.assertEqual(record["path"], "moved/a.md")
+        self.assertEqual(record["indexed_hash"], "a" * 64)
+        self.assertEqual(len(record["sections"]), 1)
+        self.assertFalse(dlid_index.record_path(self.root, "t", ID_A, "moved/a.md"))
+
+    def test_a_broken_record_is_not_replaced_by_the_path(self):
+        dlid_index.record_path(self.root, "t", ID_A, "docs/a.md")
+        state_store.dlid_record_path(self.root, ID_A).write_bytes(b"{broken")
+        with self.assertRaises(state_store.StateStoreError) as caught:
+            dlid_index.record_path(self.root, "t", ID_A, "docs/a.md")
+        self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
+        with self.assertRaises(state_store.StateStoreError):
+            dlid_index.recorded_path(self.root, ID_A)
+
+    def test_publishing_writes_each_documents_facts_and_the_indexed_hash(self):
+        self.assertTrue(
+            dlid_index.publish_records(
+                self.root,
+                "t",
+                self.confirmed(),
+                {ID_A: "a" * 64, ID_B: "b" * 64},
+                self.facts(),
+            )
+        )
+        a = state_store.load_dlid_record(self.root, ID_A)
+        self.assertEqual((a["path"], a["indexed_hash"]), ("docs/a.md", "a" * 64))
+        self.assertEqual([s["section_id"] for s in a["sections"]], [S1])
+        self.assertEqual(a["references"][0]["target_doc_id"], ID_B)
+        self.assertNotIn("source_doc_id", a["references"][0])
+        self.assertEqual(a["last_check"], {"result": "success"})
+        b = state_store.load_dlid_record(self.root, ID_B)
+        self.assertEqual((b["sections"], b["references"]), ([], []))
+        self.assertIsNone(b["last_check"])
+        self.assertFalse(
+            dlid_index.publish_records(
+                self.root,
+                "t",
+                self.confirmed(),
+                {ID_A: "a" * 64, ID_B: "b" * 64},
+                self.facts(),
+            )
+        )
+
+    def test_publishing_needs_no_toc(self):
+        dlid_index.publish_records(
+            self.root,
+            "t",
+            self.confirmed(),
+            {ID_A: "a" * 64, ID_B: "b" * 64},
+            self.facts(),
+        )
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
+        self.assertEqual(state_store.list_toc_keys(self.root), [])
+
+    def test_a_write_failure_is_a_facts_failure_for_that_document(self):
+        with unittest.mock.patch("state_store.os.replace", side_effect=OSError("boom")):
+            with self.assertRaises(dlid_index.FactsFailure) as caught:
+                dlid_index.publish_records(
+                    self.root,
+                    "t",
+                    self.confirmed(),
+                    {ID_A: "a" * 64, ID_B: "b" * 64},
+                    self.facts(),
+                )
+        (problem,) = caught.exception.problems
+        self.assertEqual((problem.doc_link_id, problem.path), (ID_A, "docs/a.md"))
+        self.assertEqual(problem.field, "record")
 
 
 class DependencyDirectionTest(unittest.TestCase):

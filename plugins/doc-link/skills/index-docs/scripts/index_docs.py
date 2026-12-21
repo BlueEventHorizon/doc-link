@@ -925,7 +925,9 @@ def _finish(
         root, toc_key, candidate["version"], reported, generated, reference_findings
     )
     try:
-        written = toc_candidate.publish_candidate(root, SKILL, candidate)
+        written = toc_candidate.publish_candidate(
+            root, SKILL, candidate, changes.confirmed_documents
+        )
     except toc_candidate.CandidateFailure as exc:
         raise _candidate_failed(exc) from exc
     session.apply(bsm.EVENT_COMMIT, bsm.BuildFacts(commit_succeeded=True))

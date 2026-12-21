@@ -4,7 +4,8 @@ DES-005 §4・§5、DES-003 §2・§4、DES-004 §3（B-04・B-08）、DES-008 �
 REQ-001 D-024・D-044 を実装する。入口 script ではないので、PEP 723 とロックは持たない。AI の起動・依頼の組み立て・
 Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公開（TASK-012）は持たない。
 
-使う部品: 変更集合は `change_set.ChangeSet`、[文書情報]の保存・読取りは `state_store`、生成結果の検証は
+使う部品: 変更集合は `change_set.ChangeSet`、[ToC]の文書ごとの情報の保存・読取りは `state_store`、文書のパスの記録は
+`dlid_index`（パスは[DLID 索引]の値であり、ここでは持たない）、生成結果の検証は
 `ai_output_validator.validate_generated_fields`、文書の解析は `markdown_reader.read_document`。再実装しない。
 
 ## 入力と出力
@@ -29,15 +30,16 @@ Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公
 | `applicable_tasks`  | `tasks`     |
 | `keywords`          | `keywords`  |
 
-機械取得の `doc_link_id`・`path`・`content_hash` は、計画（変更集合から引き継いだ値）から書く。
-この処理が書くのは要約の 8 項目だけである。構築が確定した値（`applied_hash`・`sections`・`references`・
-`last_check`）は、`state_store.save_document_info` が保存済みの値を保ち、[ToC 候補]の公開が書く。
+機械取得の `doc_link_id`・`content_hash` は、計画（変更集合から引き継いだ値）から書く。
+この処理が[ToC]の文書ごとの情報へ書くのは要約の 7 項目だけである。`applied_hash` は、`state_store.save_toc_document` が
+保存済みの値を保ち、[ToC 候補]の公開が書く。文書のパスは、`dlid_index.record_path` が[DLID 索引]の記録へ書く
+（構築が確定した事実は、記録に保たれ、[ToC 候補]の公開が書く）。
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
 更新計画（文書ごとの `action`）:
 
-- 対象は変更集合の[確定 Index 対象リスト]の文書。各文書について `state_store.load_document_info` を読み、次で決める
+- 対象は変更集合の[確定 Index 対象リスト]の文書。各文書について `state_store.load_toc_document` と、必要なら `dlid_index.recorded_path` を読み、次で決める
   - `missing`（[文書 ID]自体が新規、または[文書情報]が無い）: `generate`（理由 `new_document`）
   - 読めた[文書情報]の `content_hash` が現在の[内容ハッシュ]と違う: `generate`（理由 `content_changed`）
   - 同じ: AI に生成させない。`path` が現在のパスと違えば `update_path`（現在パスだけを更新）、同じなら `reuse`
@@ -82,6 +84,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+import dlid_index
 import state_store
 from ai_output_validator import ARRAY_LIMIT, PURPOSE_LIMIT, validate_generated_fields
 from change_set import (
@@ -235,6 +238,14 @@ def _h1_title(text: str) -> str | None:
     return None
 
 
+def _state_problem(exc: state_store.StateStoreError, doc_link_id: str) -> Problem:
+    return Problem(
+        str(exc.path) if exc.path else doc_link_id,
+        f"[ToC]の文書ごとの情報か[DLID 索引]の記録を読めない: {exc}",
+        exc.kind,
+    )
+
+
 def build_update_plan(project_root: str | Path, change_set: ChangeSet) -> UpdatePlan:
     """変更集合から更新計画を作る。文書と[文書情報]を読むだけで、何も書き込まない。"""
     root = Path(project_root)
@@ -253,26 +264,26 @@ def build_update_plan(project_root: str | Path, change_set: ChangeSet) -> Update
             continue
         title = _h1_title(text)
         try:
-            info = state_store.load_document_info(root, item.doc_link_id)
+            info = state_store.load_toc_document(root, item.doc_link_id)
         except state_store.StateStoreError as exc:
             if exc.kind != state_store.KIND_MISSING:
-                state_problems.append(
-                    Problem(
-                        str(exc.path) if exc.path else item.doc_link_id,
-                        f"[文書情報]を読めない: {exc}",
-                        exc.kind,
-                    )
-                )
+                state_problems.append(_state_problem(exc, item.doc_link_id))
                 continue
             info = None
         if info is None:
             action, reason = ACTION_GENERATE, REASON_NEW_DOCUMENT
         elif info["content_hash"] != change.new_hash:
             action, reason = ACTION_GENERATE, REASON_CONTENT_CHANGED
-        elif info["path"] != item.path:
-            action, reason = ACTION_UPDATE_PATH, None
         else:
-            action, reason = ACTION_REUSE, None
+            try:
+                recorded = dlid_index.recorded_path(root, item.doc_link_id)
+            except state_store.StateStoreError as exc:
+                state_problems.append(_state_problem(exc, item.doc_link_id))
+                continue
+            if recorded != item.path:
+                action, reason = ACTION_UPDATE_PATH, None
+            else:
+                action, reason = ACTION_REUSE, None
         generate_fields: tuple[str, ...] = ()
         if action == ACTION_GENERATE:
             generate_fields = tuple(
@@ -311,9 +322,22 @@ def _failed(plan_doc: DocumentPlan, kind: str, failures) -> StoreOutcome:
     )
 
 
-def _save(project_root: Path, skill: str, plan_doc: DocumentPlan, info: dict):
+def _store(
+    project_root: Path,
+    skill: str,
+    plan_doc: DocumentPlan,
+    info: dict | None,
+    record_path: bool,
+) -> StoreOutcome:
+    """[ToC]の文書ごとの情報（`info` があれば）と、[DLID 索引]の記録のパス（`record_path` なら）を保存する。"""
+    written = False
     try:
-        written = state_store.save_document_info(project_root, skill, info)
+        if info is not None:
+            written |= state_store.save_toc_document(project_root, skill, info)
+        if record_path:
+            written |= dlid_index.record_path(
+                project_root, skill, plan_doc.doc_link_id, plan_doc.path
+            )
     except state_store.StateStoreError as exc:
         return _failed(plan_doc, exc.kind, [FieldFailure(None, str(exc))])
     status = STATUS_SAVED if written else STATUS_UNCHANGED
@@ -323,34 +347,27 @@ def _save(project_root: Path, skill: str, plan_doc: DocumentPlan, info: dict):
 def apply_path_updates(
     project_root: str | Path, skill: str, plan: UpdatePlan
 ) -> list[StoreOutcome]:
-    """パスだけの変更の文書について、現在パスだけを更新して[文書情報]を保存する。
+    """パスだけの変更の文書について、現在パスだけを[DLID 索引]の記録へ書く。
 
-    要約などの AI 生成情報は既存のまま。文書ごとに保存し、失敗しても残りを続ける。
+    要約などの AI 生成情報は変えない。文書ごとに保存し、失敗しても残りを続ける。
     """
     root = Path(project_root)
-    outcomes: list[StoreOutcome] = []
-    for plan_doc in plan.documents:
-        if plan_doc.action != ACTION_UPDATE_PATH:
-            continue
-        try:
-            info = state_store.load_document_info(root, plan_doc.doc_link_id)
-        except state_store.StateStoreError as exc:
-            outcomes.append(_failed(plan_doc, exc.kind, [FieldFailure(None, str(exc))]))
-            continue
-        info["path"] = plan_doc.path
-        outcomes.append(_save(root, skill, plan_doc, info))
-    return outcomes
+    return [
+        _store(root, skill, plan_doc, None, True)
+        for plan_doc in plan.documents
+        if plan_doc.action == ACTION_UPDATE_PATH
+    ]
 
 
 def apply_unfilled(
     project_root: str | Path, skill: str, plan: UpdatePlan
 ) -> list[StoreOutcome]:
-    """[doc-db]を使う構築で、生成対象の文書の[文書情報]を、AI に生成させずに整える（モジュールの docstring を参照）。"""
+    """[doc-db]を使う構築で、生成対象の文書の[ToC]の文書ごとの情報を、AI に生成させずに整える（モジュールの docstring を参照）。"""
     root = Path(project_root)
     outcomes: list[StoreOutcome] = []
     for plan_doc in plan.generation_targets:
         try:
-            info = state_store.load_document_info(root, plan_doc.doc_link_id)
+            state_store.load_toc_document(root, plan_doc.doc_link_id)
         except state_store.StateStoreError as exc:
             if exc.kind != state_store.KIND_MISSING:
                 outcomes.append(
@@ -359,7 +376,6 @@ def apply_unfilled(
                 continue
             info = {
                 "doc_link_id": plan_doc.doc_link_id,
-                "path": plan_doc.path,
                 "title": plan_doc.title or "",
                 "purpose": "",
                 "summary": [],
@@ -368,8 +384,8 @@ def apply_unfilled(
                 "content_hash": UNFILLED_CONTENT_HASH,
             }
         else:
-            info["path"] = plan_doc.path
-        outcomes.append(_save(root, skill, plan_doc, info))
+            info = None
+        outcomes.append(_store(root, skill, plan_doc, info, True))
     return outcomes
 
 
@@ -384,7 +400,7 @@ def store_generated(
     plan: UpdatePlan,
     generated: Mapping[str, object],
 ) -> list[StoreOutcome]:
-    """生成対象の文書の結果を検証し、通ったものを[文書情報]として文書ごとに保存する。
+    """生成対象の文書の結果を検証し、通ったものを[ToC]の文書ごとの情報として文書ごとに保存する。
 
     `generated` は[文書 ID]から生成結果（検証器のキー名の対応）への対応。結果は計画の生成対象の順に返し、
     計画にない[文書 ID]・生成対象でない文書の結果は、末尾に失敗として並べる。
@@ -417,13 +433,12 @@ def store_generated(
             continue
         info = {
             "doc_link_id": plan_doc.doc_link_id,
-            "path": plan_doc.path,
             "content_hash": plan_doc.content_hash,
             **{
                 info_name: result[name] for name, info_name in GENERATED_TO_INFO.items()
             },
         }
-        outcomes.append(_save(root, skill, plan_doc, info))
+        outcomes.append(_store(root, skill, plan_doc, info, True))
     for doc_id in generated:
         if doc_id not in targets:
             outcomes.append(

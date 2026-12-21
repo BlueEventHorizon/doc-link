@@ -8,6 +8,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import embed_plan  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 from dlid import (  # noqa: E402
     KIND_DOCUMENT,
@@ -54,7 +57,7 @@ class PlanTestBase(unittest.TestCase):
                 "found_path": None,
             },
         }
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "embed-dlid",
             {
@@ -94,7 +97,7 @@ class PlanTestBase(unittest.TestCase):
             ],
             "last_checks": [{"doc_link_id": doc_id, "result": "unprocessed"}],
         }
-        state_store.save_confirmed_toc(self.root, "embed-dlid", toc)
+        state_fixtures.save_confirmed_toc(self.root, "embed-dlid", toc)
 
     def snapshot(self):
         return {
@@ -492,7 +495,7 @@ class FailureTest(PlanTestBase):
         self.write("a.md", text)
         self.write("b.md", text)
         self.record("k", ID_A, "a.md")
-        info = state_store.document_info_path(self.root, ID_A)
+        info = state_store.dlid_record_path(self.root, ID_A)
         info.write_text("{broken", encoding="utf-8")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md", "b.md"])
@@ -506,7 +509,7 @@ class FailureTest(PlanTestBase):
         self.write("a.md", text)
         self.write("b.md", text)
         self.record("k", ID_A, "a.md")
-        shutil.rmtree(self.root / ".doc-link" / "tocs")
+        shutil.rmtree(self.root / ".doc-link" / "toc")
         plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
         self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
         self.assertEqual([c.path for c in plan.duplicates[0].candidates], ["a.md"])
@@ -520,7 +523,7 @@ class FailureTest(PlanTestBase):
         text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
         self.write("a.md", text)
         self.write("b.md", text)
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "embed-dlid",
             {

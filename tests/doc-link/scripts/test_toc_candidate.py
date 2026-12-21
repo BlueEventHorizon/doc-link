@@ -10,6 +10,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import RECORD_LENGTH, document_content_hash, section_content_hashes  # noqa: E402
@@ -90,7 +93,7 @@ class Base(unittest.TestCase):
         for path in files:
             text = self.read(path)
             doc_id = state_store_doc_id(text)
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -144,8 +147,8 @@ class Base(unittest.TestCase):
 
     def info_bytes(self):
         return {
-            doc_id: state_store.document_info_path(self.root, doc_id).read_bytes()
-            for doc_id in state_store.list_document_ids(self.root)
+            doc_id: state_store.toc_document_path(self.root, doc_id).read_bytes()
+            for doc_id in state_store.list_dlid_ids(self.root)
         }
 
     def snapshot(self):
@@ -385,7 +388,7 @@ class VersionTest(Base):
 
     def test_non_integer_previous_version_fails_assembly(self):
         candidate = self.assemble()
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root, "test", {**candidate, "version": "release-1"}
         )
         cs, results = self.inputs()
@@ -399,7 +402,7 @@ class VersionTest(Base):
     def test_corrupt_previous_toc_fails_assembly(self):
         cs, results = self.inputs()
         path = state_store.confirmed_toc_path(self.root, KEY)
-        path.parent.mkdir(parents=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("{", encoding="utf-8")
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
             toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, results)
@@ -508,15 +511,15 @@ class ValidateTest(Base):
         self.assertIn("必須フィールド", report.problems[0].cause)
 
     def test_missing_document_info_rejected(self):
-        state_store.document_info_path(self.root, ID_B).unlink()
+        state_store.toc_document_path(self.root, ID_B).unlink()
         report = self.fails(self.candidate, "document_info")
         self.assertEqual(report.problems[0].doc_link_id, ID_B)
         self.assertEqual(report.problems[0].path, "docs/b.md")
 
     def test_document_info_with_other_hash_rejected(self):
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         info["content_hash"] = "0" * 64
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         self.fails(self.candidate, "document_info")
 
     def test_validation_does_not_write(self):
@@ -580,7 +583,7 @@ class PublishTest(Base):
         # 確定済みの[文書情報]は戻らない（追記後の[内容ハッシュ]のまま）
         self.assertEqual(self.info_bytes(), infos)
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_B)["content_hash"],
+            state_fixtures.load_document(self.root, ID_B)["content_hash"],
             document_content_hash(B_TEXT + "\n追記\n"),
         )
         leftovers = list((self.root / ".temp").rglob("*.tmp"))
@@ -611,9 +614,9 @@ class PublishTest(Base):
         self.assertEqual(self.toc_bytes(), old)
 
         # 検査の失敗（[文書情報]の[内容ハッシュ]が[反映済みハッシュ]と一致しない）
-        info = state_store.load_document_info(self.root, ID_B)
+        info = state_fixtures.load_document(self.root, ID_B)
         info["content_hash"] = "0" * 64
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
             toc_candidate.build_and_publish(self.root, "test", KEY, SPEC, cs, results)
         report = caught.exception.report
@@ -630,7 +633,7 @@ class PublishTest(Base):
         candidate = state_store.load_confirmed_toc(self.root, KEY)
         del candidate["documents"]
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.publish_candidate(self.root, "test", candidate)
+            toc_candidate.publish_candidate(self.root, "test", candidate, ())
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_PUBLISH)
         self.assertEqual(self.toc_bytes(), old)
 
@@ -665,7 +668,7 @@ class DocumentValuesTest(Base):
         candidate = self.publish().candidate
         applied = {d["doc_link_id"]: d["applied_hash"] for d in candidate["documents"]}
         for doc_id in (ID_A, ID_B):
-            info = state_store.load_document_info(self.root, doc_id)
+            info = state_fixtures.load_document(self.root, doc_id)
             self.assertEqual(info["applied_hash"], applied[doc_id])
             self.assertEqual(
                 sorted(s["section_id"] for s in info["sections"]),
@@ -692,19 +695,21 @@ class DocumentValuesTest(Base):
         real = os.replace
         calls = []
 
-        def fail_on_second(src, dst):
+        def fail_on_fourth(src, dst):
+            # 書く順は、[DLID 索引]の記録 A・B、[ToC]の文書ごとの情報 A・B、[確定 ToC]のファイル。
+            # 4 つ目（B の文書ごとの情報）で失敗させると、A は 2 つとも書き終え、B は記録だけが新しい
             calls.append(dst)
-            if len(calls) == 2:
+            if len(calls) == 4:
                 raise OSError("boom")
             real(src, dst)
 
-        with mock.patch("state_store.os.replace", side_effect=fail_on_second):
+        with mock.patch("state_store.os.replace", side_effect=fail_on_fourth):
             with self.assertRaises(toc_candidate.CandidateFailure) as caught:
                 toc_candidate.build_and_publish(
                     self.root, "test", KEY, SPEC, cs, results
                 )
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_PUBLISH)
-        # [確定 ToC]のファイルは置き換わっていない。書き終えた[文書情報]は戻らない
+        # [確定 ToC]のファイルは置き換わっていない。書き終えた記録・文書ごとの情報は戻らない
         self.assertEqual(self.toc_bytes(), old)
         # 残りは、次の検査が変更として検出し、やり直すと収束する
         remaining = self.change_set()
@@ -764,9 +769,9 @@ class DocumentValuesTest(Base):
         (entry,) = [r for r in candidate["references"] if r["target_section_id"] == S3]
         self.assertEqual(entry["target_doc_id"], S3)
 
-    def test_broken_document_info_outside_the_candidate_fails_the_assembly(self):
+    def test_broken_record_outside_the_candidate_fails_the_assembly(self):
         self.publish(files=["docs/b.md"], key=OTHER_KEY)
-        state_store.document_info_path(self.root, ID_B).write_bytes(b"{broken")
+        state_store.dlid_record_path(self.root, ID_B).write_bytes(b"{broken")
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
             self.assemble(files=["docs/a.md"], scope=["docs/a.md", "docs/b.md"])
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_ASSEMBLY)

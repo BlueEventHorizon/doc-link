@@ -20,6 +20,9 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import backend_select  # noqa: E402
 import index_docs  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from change_set import build_change_set  # noqa: E402
@@ -315,7 +318,7 @@ class FirstBuildTest(Base):
         values = {**FIXED, "keywords": ["--backend", "-x", "k3", "k4", "k5"]}
         code, result = self.build("k", ALL, values)
         self.assertEqual(code, 0, result)
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info["keywords"], ["--backend", "-x", "k3", "k4", "k5"])
 
     def test_fixed_values_confirm_the_toc(self):
@@ -333,7 +336,7 @@ class FirstBuildTest(Base):
         self.assertEqual(
             sorted(d["doc_link_id"] for d in toc["documents"]), [ID_A, ID_B, ID_C]
         )
-        info = state_store.load_document_info(self.root, ID_B)
+        info = state_fixtures.load_document(self.root, ID_B)
         self.assertEqual(info["title"], "B")
         self.assertEqual(info["purpose"], FIXED["purpose"])
         self.assertEqual(info["tasks"], FIXED["applicable_tasks"])
@@ -453,14 +456,14 @@ class IdempotenceTest(Base):
 
     def test_moved_document_updates_path_only(self):
         self.build("k", ALL)
-        info_before = state_store.load_document_info(self.root, ID_C)
+        info_before = state_fixtures.load_document(self.root, ID_C)
         (self.root / "docs" / "sub").mkdir()
         (self.root / "docs" / "c.md").rename(self.root / "docs" / "sub" / "c.md")
         paths = ["docs/a.md", "docs/b.md", "docs/sub/c.md"]
         code, result = self.advance("k", paths)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "done")
-        info = state_store.load_document_info(self.root, ID_C)
+        info = state_fixtures.load_document(self.root, ID_C)
         self.assertEqual(info["path"], "docs/sub/c.md")
         self.assertEqual(info["purpose"], info_before["purpose"])
 
@@ -774,7 +777,7 @@ class OldVersionKeptTest(Base):
         self.assertEqual(self.toc_bytes("k"), toc_before)
         # 確定済みの[文書情報]は戻らない
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_B)["purpose"],
+            state_fixtures.load_document(self.root, ID_B)["purpose"],
             FIXED["purpose"],
         )
         # 再実行（B-09）で、生成せずに確定する
@@ -819,7 +822,7 @@ class OldVersionKeptTest(Base):
     def test_rejected_generation_fails_build_and_keeps_old_toc_and_saved_info(self):
         self.build("k", ALL)
         toc_before = self.toc_bytes("k")
-        info_c_before = state_store.load_document_info(self.root, ID_C)
+        info_c_before = state_fixtures.load_document(self.root, ID_C)
         self.write("docs/b.md", B_TEXT + "\nmore\n")
         self.write("docs/c.md", C_TEXT + "\nmore\n")
         new_values = {**FIXED, "purpose": "新しい目的"}
@@ -846,9 +849,9 @@ class OldVersionKeptTest(Base):
         self.assertEqual(self.toc_bytes("k"), toc_before)
         # 検証に通った B の[文書情報]は保存されたまま、通らなかった C は旧版のまま
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_B)["purpose"], "新しい目的"
+            state_fixtures.load_document(self.root, ID_B)["purpose"], "新しい目的"
         )
-        self.assertEqual(state_store.load_document_info(self.root, ID_C), info_c_before)
+        self.assertEqual(state_fixtures.load_document(self.root, ID_C), info_c_before)
         # 作業状態は削除される
         self.assertEqual(
             list((self.root / ".temp" / "doc-link" / "index-docs").glob("BUILD-*")),
@@ -953,7 +956,7 @@ class MultipleKeysTest(Base):
         self.assertEqual(applied["two"][ID_B], applied["one"][ID_B])
         self.assertEqual(
             applied["two"][ID_B],
-            state_store.load_document_info(self.root, ID_B)["content_hash"],
+            state_fixtures.load_document(self.root, ID_B)["content_hash"],
         )
         # two の再構築は、内容が同じなので版を変えず、何も書き換えない
         state_before = self.state_snapshot()
@@ -1093,11 +1096,11 @@ class PremiseTest(Base):
     def test_submit_twice_is_rejected_and_does_not_overwrite(self):
         build_id = self.advance("k", ALL)[1]["build_id"]
         self.assertEqual(self.submit("k", ALL, build_id, ID_A)[0], 0)
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         other = {**FIXED, "purpose": "別の目的"}
         code, _ = self.submit("k", ALL, build_id, ID_A, other)
         self.assertEqual(code, 1)
-        self.assertEqual(state_store.load_document_info(self.root, ID_A), info)
+        self.assertEqual(state_fixtures.load_document(self.root, ID_A), info)
 
     def test_submit_without_advance_is_rejected(self):
         code, _ = self.submit("k", ALL, "BUILD-12345678", ID_A)
@@ -1239,7 +1242,7 @@ class EntryScriptWithUvTest(Base):
         completed = self.uv_run("advance", *common, "--build-id", build_id)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertEqual(json.loads(completed.stdout)["action"], "done")
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info["purpose"], values["purpose"])
         self.assertEqual(info["keywords"], values["keywords"])
 

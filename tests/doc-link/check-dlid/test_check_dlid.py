@@ -18,6 +18,8 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import check_dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
@@ -52,7 +54,7 @@ class CheckTestBase(unittest.TestCase):
 
     def record(self, key, doc_id, path, section_ids):
         """管理状態に、文書とその[セクション ID]を記録する（`state_store` の検証を通る最小の内容）。"""
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "embed-dlid",
             {
@@ -66,7 +68,7 @@ class CheckTestBase(unittest.TestCase):
                 "content_hash": "h",
             },
         )
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root,
             "embed-dlid",
             {

@@ -9,16 +9,18 @@ from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[3] / "plugins" / "doc-link" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 
 SKILL = "test-skill"
 
 
-def make_info(doc_id="ABCDEFGH1234", **overrides):
+def make_toc_info(doc_id="ABCDEFGH1234", **overrides):
+    """[ToC]の文書ごとの情報（要約の 7 項目。`applied_hash` は保存時に補う）。"""
     info = {
         "doc_link_id": doc_id,
-        "path": "docs/a.md",
         "title": "題",
         "purpose": "目的",
         "summary": ["概要1", "概要2"],
@@ -28,6 +30,20 @@ def make_info(doc_id="ABCDEFGH1234", **overrides):
     }
     info.update(overrides)
     return info
+
+
+def make_record(doc_id="ABCDEFGH1234", **overrides):
+    """[DLID 索引]の記録（確定した事実を持たない）。"""
+    record = {
+        "doc_link_id": doc_id,
+        "path": "docs/a.md",
+        "indexed_hash": None,
+        "sections": [],
+        "references": [],
+        "last_check": None,
+    }
+    record.update(overrides)
+    return record
 
 
 def make_toc(key="main", **overrides):
@@ -88,39 +104,59 @@ class StoreTestCase(unittest.TestCase):
         base = self.root / ".temp"
         return [p for p in base.rglob("*") if p.is_file()] if base.exists() else []
 
-    def save_infos(self, toc, root=None):
-        """[確定 ToC]に入れる文書の[文書情報]を保存する（[確定 ToC]の保存の前提）。"""
+    def save_members(self, toc, root=None):
+        """[確定 ToC]に入れる文書の[ToC]の文書ごとの情報と記録を保存する（[確定 ToC]の保存の前提）。"""
         for entry in toc["documents"]:
-            state_store.save_document_info(
-                root or self.root, SKILL, make_info(entry["doc_link_id"])
+            state_store.save_toc_document(
+                root or self.root, SKILL, make_toc_info(entry["doc_link_id"])
+            )
+            state_store.save_dlid_record(
+                root or self.root, SKILL, make_record(entry["doc_link_id"])
             )
 
     def save_toc(self, toc=None, root=None):
+        """文書ごとの事実を記録へ、残りを[確定 ToC]へ保存する（本番の公開と同じ順）。"""
         toc = make_toc() if toc is None else toc
-        self.save_infos(toc, root)
-        return state_store.save_confirmed_toc(root or self.root, SKILL, toc)
+        self.save_members(toc, root)
+        return state_fixtures.save_confirmed_toc(root or self.root, SKILL, toc)
 
 
 class SaveLoadTest(StoreTestCase):
-    def test_document_info_roundtrip_one_file_per_document(self):
-        state_store.save_document_info(self.root, SKILL, make_info("ID1"))
-        state_store.save_document_info(self.root, SKILL, make_info("ID2"))
+    def test_record_roundtrip_one_file_per_document(self):
+        state_store.save_dlid_record(self.root, SKILL, make_record("ID1"))
+        state_store.save_dlid_record(self.root, SKILL, make_record("ID2"))
         self.assertEqual(
-            state_store.load_document_info(self.root, "ID1")["doc_link_id"], "ID1"
+            state_store.load_dlid_record(self.root, "ID1")["doc_link_id"], "ID1"
         )
         files = sorted(
             p.name for p in (self.root / ".doc-link" / "documents").iterdir()
         )
         self.assertEqual(files, ["ID1.json", "ID2.json"])
-        self.assertEqual(state_store.list_document_ids(self.root), ["ID1", "ID2"])
+        self.assertEqual(state_store.list_dlid_ids(self.root), ["ID1", "ID2"])
+        self.assertEqual(
+            [r["doc_link_id"] for r in state_store.load_all_dlid_records(self.root)],
+            ["ID1", "ID2"],
+        )
+
+    def test_toc_document_roundtrip_one_file_per_document(self):
+        state_store.save_toc_document(self.root, SKILL, make_toc_info("ID1"))
+        state_store.save_toc_document(self.root, SKILL, make_toc_info("ID2"))
+        loaded = state_store.load_toc_document(self.root, "ID1")
+        self.assertEqual(loaded["title"], "題")
+        self.assertIsNone(loaded["applied_hash"])
+        files = sorted(
+            p.name for p in (self.root / ".doc-link" / "toc" / "documents").iterdir()
+        )
+        self.assertEqual(files, ["ID1.json", "ID2.json"])
+        self.assertEqual(state_store.list_toc_document_ids(self.root), ["ID1", "ID2"])
 
     def test_confirmed_toc_roundtrip_one_file_per_key(self):
         self.save_toc(make_toc("k1"))
         self.save_toc(make_toc("k2"))
         loaded = state_store.load_confirmed_toc(self.root, "k1")
         self.assertEqual(loaded["toc_key"], "k1")
-        files = sorted(p.name for p in (self.root / ".doc-link" / "tocs").iterdir())
-        self.assertEqual(files, ["k1.json", "k2.json"])
+        files = sorted(p.name for p in (self.root / ".doc-link" / "toc").iterdir())
+        self.assertEqual(files, ["documents", "k1.json", "k2.json"])
         self.assertEqual(state_store.list_toc_keys(self.root), ["k1", "k2"])
 
     def test_confirmed_toc_with_empty_arrays_roundtrips(self):
@@ -152,34 +188,40 @@ class SaveLoadTest(StoreTestCase):
                         )
                     self.assertEqual(ctx.exception.kind, "invalid")
 
-    def test_document_info_not_inside_toc_and_unknown_fields_rejected(self):
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.save_document_info(self.root, SKILL, make_info(extra="x"))
-        self.assertEqual(ctx.exception.kind, "invalid")
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.save_confirmed_toc(
-                self.root, SKILL, make_toc(document_infos=[])
-            )
-        self.assertEqual(ctx.exception.kind, "invalid")
+    def test_unknown_fields_are_rejected(self):
+        for save, value in (
+            (state_store.save_dlid_record, make_record(extra="x")),
+            (state_store.save_toc_document, make_toc_info(extra="x")),
+            (state_store.save_confirmed_toc, make_toc(document_infos=[])),
+        ):
+            with self.subTest(save=save.__name__):
+                with self.assertRaises(state_store.StateStoreError) as ctx:
+                    save(self.root, SKILL, value)
+                self.assertEqual(ctx.exception.kind, "invalid")
 
     def test_missing_field_rejected(self):
-        info = make_info()
+        info = make_toc_info()
         del info["title"]
         with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.save_document_info(self.root, SKILL, info)
+            state_store.save_toc_document(self.root, SKILL, info)
+        self.assertEqual(ctx.exception.kind, "invalid")
+        record = make_record()
+        del record["path"]
+        with self.assertRaises(state_store.StateStoreError) as ctx:
+            state_store.save_dlid_record(self.root, SKILL, record)
         self.assertEqual(ctx.exception.kind, "invalid")
 
 
 class DeterminismTest(StoreTestCase):
     def test_second_save_does_not_rewrite(self):
-        self.assertTrue(state_store.save_document_info(self.root, SKILL, make_info()))
-        path = state_store.document_info_path(self.root, "ABCDEFGH1234")
+        self.assertTrue(state_store.save_dlid_record(self.root, SKILL, make_record()))
+        path = state_store.dlid_record_path(self.root, "ABCDEFGH1234")
         os.utime(path, ns=(1_000_000_000, 1_000_000_000))
         before = path.stat().st_mtime_ns
-        self.assertFalse(state_store.save_document_info(self.root, SKILL, make_info()))
+        self.assertFalse(state_store.save_dlid_record(self.root, SKILL, make_record()))
         self.assertEqual(path.stat().st_mtime_ns, before)
         self.assertTrue(
-            state_store.save_document_info(self.root, SKILL, make_info(title="別"))
+            state_store.save_dlid_record(self.root, SKILL, make_record(path="別.md"))
         )
         self.assertNotEqual(path.stat().st_mtime_ns, before)
 
@@ -189,16 +231,16 @@ class DeterminismTest(StoreTestCase):
 
     def test_same_bytes_regardless_of_order(self):
         other = Path(tempfile.mkdtemp(dir=self.root))
-        a = make_info("A")
-        b = make_info("B")
-        state_store.save_document_info(self.root, SKILL, a)
-        state_store.save_document_info(self.root, SKILL, b)
-        state_store.save_document_info(other, SKILL, dict(reversed(list(b.items()))))
-        state_store.save_document_info(other, SKILL, dict(reversed(list(a.items()))))
+        a = make_toc_info("A")
+        b = make_toc_info("B")
+        state_store.save_toc_document(self.root, SKILL, a)
+        state_store.save_toc_document(self.root, SKILL, b)
+        state_store.save_toc_document(other, SKILL, dict(reversed(list(b.items()))))
+        state_store.save_toc_document(other, SKILL, dict(reversed(list(a.items()))))
         for name in ("A", "B"):
             self.assertEqual(
-                state_store.document_info_path(self.root, name).read_bytes(),
-                state_store.document_info_path(other, name).read_bytes(),
+                state_store.toc_document_path(self.root, name).read_bytes(),
+                state_store.toc_document_path(other, name).read_bytes(),
             )
 
     def test_toc_set_lists_are_order_independent(self):
@@ -211,6 +253,18 @@ class DeterminismTest(StoreTestCase):
             state_store.confirmed_toc_path(self.root, "main").read_bytes(),
             state_store.confirmed_toc_path(other, "main").read_bytes(),
         )
+
+    def test_record_set_lists_are_order_independent(self):
+        other = Path(tempfile.mkdtemp(dir=self.root))
+        toc = make_toc()
+        extra = {**toc["references"][0], "position": 9, "recorded_path": "c.md"}
+        self.save_toc(make_toc(references=[*toc["references"], extra]))
+        self.save_toc(make_toc(references=[extra, *toc["references"]]), other)
+        for name in ("A", "B"):
+            self.assertEqual(
+                state_store.dlid_record_path(self.root, name).read_bytes(),
+                state_store.dlid_record_path(other, name).read_bytes(),
+            )
 
     def test_last_checks_order_does_not_change_the_bytes(self):
         other = Path(tempfile.mkdtemp(dir=self.root))
@@ -226,13 +280,13 @@ class DeterminismTest(StoreTestCase):
         )
         for name in ("A", "B"):
             self.assertEqual(
-                state_store.document_info_path(self.root, name).read_bytes(),
-                state_store.document_info_path(other, name).read_bytes(),
+                state_store.dlid_record_path(self.root, name).read_bytes(),
+                state_store.dlid_record_path(other, name).read_bytes(),
             )
 
     def test_output_format(self):
-        state_store.save_document_info(self.root, SKILL, make_info(title="日本語"))
-        raw = state_store.document_info_path(self.root, "ABCDEFGH1234").read_bytes()
+        state_store.save_toc_document(self.root, SKILL, make_toc_info(title="日本語"))
+        raw = state_store.toc_document_path(self.root, "ABCDEFGH1234").read_bytes()
         text = raw.decode("utf-8")
         self.assertIn("日本語", text)
         self.assertTrue(text.endswith("}\n"))
@@ -245,18 +299,18 @@ class DeterminismTest(StoreTestCase):
 
 class AtomicWriteTest(StoreTestCase):
     def test_replace_failure_keeps_old_file_and_leaves_no_temp(self):
-        state_store.save_document_info(self.root, SKILL, make_info())
-        path = state_store.document_info_path(self.root, "ABCDEFGH1234")
+        state_store.save_dlid_record(self.root, SKILL, make_record())
+        path = state_store.dlid_record_path(self.root, "ABCDEFGH1234")
         old = path.read_bytes()
         with mock.patch("state_store.os.replace", side_effect=OSError("boom")):
             with self.assertRaises(state_store.StateStoreError) as ctx:
-                state_store.save_document_info(self.root, SKILL, make_info(title="新"))
+                state_store.save_dlid_record(self.root, SKILL, make_record(path="新"))
         self.assertEqual(ctx.exception.kind, "write")
         self.assertEqual(path.read_bytes(), old)
         self.assertEqual(self.temp_files(), [])
 
     def test_write_failure_midway_leaves_no_temp_and_no_target(self):
-        self.save_infos(make_toc())
+        self.save_members(make_toc())
         with mock.patch("state_store.os.fsync", side_effect=OSError("disk")):
             with self.assertRaises(state_store.StateStoreError) as ctx:
                 state_store.save_confirmed_toc(self.root, SKILL, make_toc())
@@ -273,21 +327,22 @@ class AtomicWriteTest(StoreTestCase):
             real_replace(src, dst)
 
         with mock.patch("state_store.os.replace", side_effect=spy):
-            state_store.save_document_info(self.root, SKILL, make_info())
+            state_store.save_dlid_record(self.root, SKILL, make_record())
         self.assertEqual(seen[0].parent, self.root / ".temp" / "doc-link" / SKILL)
         self.assertEqual(self.temp_files(), [])
 
     def test_invalid_skill_name_rejected(self):
         for bad in ("", "../x", "a/b", ".hidden"):
             with self.assertRaises(state_store.StateStoreError) as ctx:
-                state_store.save_document_info(self.root, bad, make_info())
+                state_store.save_dlid_record(self.root, bad, make_record())
             self.assertEqual(ctx.exception.kind, "invalid")
 
 
 class ReadFailureTest(StoreTestCase):
     def test_missing(self):
         for load, key in (
-            (state_store.load_document_info, "X"),
+            (state_store.load_dlid_record, "X"),
+            (state_store.load_toc_document, "X"),
             (state_store.load_confirmed_toc, "X"),
         ):
             with self.assertRaises(state_store.StateStoreError) as ctx:
@@ -295,20 +350,20 @@ class ReadFailureTest(StoreTestCase):
             self.assertEqual(ctx.exception.kind, "missing")
 
     def test_corrupt_json(self):
-        state_store.save_document_info(self.root, SKILL, make_info())
-        path = state_store.document_info_path(self.root, "ABCDEFGH1234")
+        state_store.save_dlid_record(self.root, SKILL, make_record())
+        path = state_store.dlid_record_path(self.root, "ABCDEFGH1234")
         path.write_bytes(b"{not json")
         with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.load_document_info(self.root, "ABCDEFGH1234")
+            state_store.load_dlid_record(self.root, "ABCDEFGH1234")
         self.assertEqual(ctx.exception.kind, "corrupt")
 
     def test_corrupt_utf8(self):
-        state_store.save_document_info(self.root, SKILL, make_info())
-        state_store.document_info_path(self.root, "ABCDEFGH1234").write_bytes(
+        state_store.save_toc_document(self.root, SKILL, make_toc_info())
+        state_store.toc_document_path(self.root, "ABCDEFGH1234").write_bytes(
             b"\xff\xfe"
         )
         with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.load_document_info(self.root, "ABCDEFGH1234")
+            state_store.load_toc_document(self.root, "ABCDEFGH1234")
         self.assertEqual(ctx.exception.kind, "corrupt")
 
     def test_corrupt_schema(self):
@@ -329,8 +384,8 @@ class ReadFailureTest(StoreTestCase):
                     state_store.save_confirmed_toc(self.root, SKILL, toc)
                 self.assertEqual(ctx.exception.kind, "invalid")
                 self.save_toc()
-                # 最終検査状態は、その文書の[文書情報]のファイルにある
-                path = state_store.document_info_path(self.root, "A")
+                # 最終検査状態は、その文書の[DLID 索引]の記録のファイルにある
+                path = state_store.dlid_record_path(self.root, "A")
                 text = path.read_text(encoding="utf-8").replace(
                     '"result": "unprocessed"', f'"result": {json.dumps(bad)}'
                 )
@@ -339,44 +394,60 @@ class ReadFailureTest(StoreTestCase):
                     state_store.load_confirmed_toc(self.root, "main")
                 self.assertEqual(ctx.exception.kind, "corrupt")
 
+    def test_a_record_in_the_old_layout_says_it_needs_the_migration(self):
+        old_form = {
+            **make_record("A"),
+            **make_toc_info("A"),
+            "applied_hash": None,
+        }
+        path = state_store.dlid_record_path(self.root, "A")
+        path.parent.mkdir(parents=True)
+        path.write_bytes(state_store.serialize(old_form))
+        with self.assertRaises(state_store.StateStoreError) as ctx:
+            state_store.load_dlid_record(self.root, "A")
+        self.assertEqual(ctx.exception.kind, "corrupt")
+        self.assertIn("移行", str(ctx.exception))
+
     def test_corrupt_id_mismatch(self):
-        state_store.save_document_info(self.root, SKILL, make_info("A"))
-        state_store.document_info_path(self.root, "B").parent.mkdir(exist_ok=True)
-        state_store.document_info_path(self.root, "B").write_bytes(
-            state_store.document_info_path(self.root, "A").read_bytes()
+        state_store.save_dlid_record(self.root, SKILL, make_record("A"))
+        state_store.dlid_record_path(self.root, "B").write_bytes(
+            state_store.dlid_record_path(self.root, "A").read_bytes()
         )
         with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.load_document_info(self.root, "B")
+            state_store.load_dlid_record(self.root, "B")
         self.assertEqual(ctx.exception.kind, "corrupt")
 
     def test_unreadable_when_path_is_directory(self):
-        path = state_store.document_info_path(self.root, "D")
+        path = state_store.dlid_record_path(self.root, "D")
         path.mkdir(parents=True)
         with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.load_document_info(self.root, "D")
+            state_store.load_dlid_record(self.root, "D")
         self.assertEqual(ctx.exception.kind, "unreadable")
 
     @unittest.skipIf(os.geteuid() == 0, "root は権限で拒否されない")
     def test_unreadable_when_permission_denied(self):
-        state_store.save_document_info(self.root, SKILL, make_info())
-        path = state_store.document_info_path(self.root, "ABCDEFGH1234")
+        state_store.save_dlid_record(self.root, SKILL, make_record())
+        path = state_store.dlid_record_path(self.root, "ABCDEFGH1234")
         path.chmod(0)
         self.addCleanup(path.chmod, stat.S_IRUSR | stat.S_IWUSR)
         with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.load_document_info(self.root, "ABCDEFGH1234")
+            state_store.load_dlid_record(self.root, "ABCDEFGH1234")
         self.assertEqual(ctx.exception.kind, "unreadable")
 
     def test_list_ignores_files_that_are_not_json(self):
-        self.assertEqual(state_store.list_document_ids(self.root), [])
-        state_store.save_document_info(self.root, SKILL, make_info("ID1"))
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
+        state_store.save_dlid_record(self.root, SKILL, make_record("ID1"))
+        state_store.save_toc_document(self.root, SKILL, make_toc_info("ID1"))
         for directory in (
             self.root / ".doc-link" / "documents",
-            self.root / ".doc-link" / "tocs",
+            self.root / ".doc-link" / "toc",
+            self.root / ".doc-link" / "toc" / "documents",
         ):
             directory.mkdir(parents=True, exist_ok=True)
             for name in (".DS_Store", "stray.txt", "x.json.orig"):
                 (directory / name).write_text("x")
-        self.assertEqual(state_store.list_document_ids(self.root), ["ID1"])
+        self.assertEqual(state_store.list_dlid_ids(self.root), ["ID1"])
+        self.assertEqual(state_store.list_toc_document_ids(self.root), ["ID1"])
         self.assertEqual(state_store.list_toc_keys(self.root), [])
 
 
@@ -476,11 +547,11 @@ class FileNameMappingTest(StoreTestCase):
     def test_injective_and_safe_for_save(self):
         ids = ["a/b", "a%2Fb", "..", "日本語"]
         for doc_id in ids:
-            state_store.save_document_info(self.root, SKILL, make_info(doc_id))
-        self.assertEqual(sorted(state_store.list_document_ids(self.root)), sorted(ids))
+            state_store.save_dlid_record(self.root, SKILL, make_record(doc_id))
+        self.assertEqual(sorted(state_store.list_dlid_ids(self.root)), sorted(ids))
         for doc_id in ids:
             self.assertEqual(
-                state_store.load_document_info(self.root, doc_id)["doc_link_id"], doc_id
+                state_store.load_dlid_record(self.root, doc_id)["doc_link_id"], doc_id
             )
         self.assertEqual(
             [p.parent for p in (self.root / ".doc-link" / "documents").iterdir()],
@@ -494,20 +565,20 @@ class FileNameMappingTest(StoreTestCase):
             self.assertEqual(ctx.exception.kind, "invalid")
 
     def test_case_collision_is_not_silently_overwritten(self):
-        state_store.save_document_info(self.root, SKILL, make_info("abc"))
-        path_lower = state_store.document_info_path(self.root, "abc")
+        state_store.save_dlid_record(self.root, SKILL, make_record("abc"))
+        path_lower = state_store.dlid_record_path(self.root, "abc")
         # 大文字小文字を区別しない環境を模す: 別 ID の要求が既存ファイルに当たる
-        with mock.patch("state_store.document_info_path", return_value=path_lower):
+        with mock.patch("state_store.dlid_record_path", return_value=path_lower):
             with self.assertRaises(state_store.StateStoreError) as ctx:
-                state_store.save_document_info(self.root, SKILL, make_info("ABC"))
+                state_store.save_dlid_record(self.root, SKILL, make_record("ABC"))
         self.assertEqual(ctx.exception.kind, "invalid")
         self.assertEqual(
-            state_store.load_document_info(self.root, "abc")["doc_link_id"], "abc"
+            state_store.load_dlid_record(self.root, "abc")["doc_link_id"], "abc"
         )
 
 
-class DocumentFactsTest(StoreTestCase):
-    """文書ごとに決まる値は[文書情報]が持ち、[確定 ToC]のファイルはキーごとに決まる値だけを持つ。"""
+class SplitStorageTest(StoreTestCase):
+    """[DLID 索引]の記録・[ToC]の文書ごとの情報・[確定 ToC]のファイルは、それぞれ自分の値だけを持つ。"""
 
     def test_toc_file_holds_only_key_level_values(self):
         self.save_toc()
@@ -515,19 +586,16 @@ class DocumentFactsTest(StoreTestCase):
             state_store.confirmed_toc_path(self.root, "main").read_text("utf-8")
         )
         self.assertEqual(
-            sorted(stored),
-            ["documents", "reverse_references", "target_spec", "toc_key", "version"],
+            sorted(stored), ["documents", "target_spec", "toc_key", "version"]
         )
         self.assertEqual(stored["documents"], ["A", "B"])
-        self.assertEqual(stored["reverse_references"], make_toc()["reverse_references"])
 
-    def test_document_values_are_stored_in_the_document_info(self):
-        toc = make_toc()
-        self.save_toc(toc)
-        info_a = state_store.load_document_info(self.root, "A")
-        self.assertEqual(info_a["applied_hash"], "a" * 64)
+    def test_the_record_holds_the_facts(self):
+        self.save_toc()
+        record_a = state_store.load_dlid_record(self.root, "A")
+        self.assertEqual(record_a["indexed_hash"], "a" * 64)
         self.assertEqual(
-            info_a["sections"],
+            record_a["sections"],
             [
                 {
                     "section_id": "S1",
@@ -537,26 +605,71 @@ class DocumentFactsTest(StoreTestCase):
                 }
             ],
         )
-        self.assertEqual(len(info_a["references"]), 1)
-        self.assertNotIn("source_doc_id", info_a["references"][0])
-        self.assertEqual(info_a["references"][0]["target_doc_id"], "B")
-        self.assertEqual(info_a["last_check"], {"result": "unprocessed"})
-        info_b = state_store.load_document_info(self.root, "B")
-        self.assertEqual(info_b["applied_hash"], "b" * 64)
-        self.assertEqual(info_b["sections"], [])
-        self.assertEqual(info_b["references"], [])
-        self.assertIsNone(info_b["last_check"])
+        self.assertEqual(len(record_a["references"]), 1)
+        self.assertNotIn("source_doc_id", record_a["references"][0])
+        self.assertEqual(record_a["references"][0]["target_doc_id"], "B")
+        self.assertEqual(record_a["last_check"], {"result": "unprocessed"})
+        record_b = state_store.load_dlid_record(self.root, "B")
+        self.assertEqual(record_b["indexed_hash"], "b" * 64)
+        self.assertEqual(record_b["sections"], [])
+        self.assertEqual(record_b["references"], [])
+        self.assertIsNone(record_b["last_check"])
 
-    def test_loaded_toc_is_assembled_from_the_document_infos(self):
+    def test_the_toc_document_holds_the_applied_hash_and_no_facts(self):
+        self.save_toc()
+        info = state_store.load_toc_document(self.root, "A")
+        self.assertEqual(info["applied_hash"], "a" * 64)
+        self.assertEqual(
+            sorted(info),
+            sorted(
+                [
+                    "doc_link_id",
+                    "title",
+                    "purpose",
+                    "summary",
+                    "tasks",
+                    "keywords",
+                    "content_hash",
+                    "applied_hash",
+                ]
+            ),
+        )
+
+    def test_the_record_is_readable_without_any_toc(self):
+        state_store.save_dlid_record(self.root, SKILL, make_record("N"))
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
+        self.assertEqual(
+            state_store.load_dlid_record(self.root, "N")["path"], "docs/a.md"
+        )
+
+    def test_loaded_toc_is_assembled_from_the_infos_and_records(self):
         toc = make_toc()
         self.save_toc(toc)
         loaded = state_store.load_confirmed_toc(self.root, "main")
         self.assertEqual(sorted(loaded), sorted(state_store.CONFIRMED_TOC_FIELDS))
         for name in ("documents", "sections", "references", "last_checks"):
             self.assertCountEqual(loaded[name], toc[name])
-        self.assertEqual(loaded["reverse_references"], toc["reverse_references"])
         self.assertEqual(loaded["version"], 1)
         self.assertEqual(loaded["target_spec"], toc["target_spec"])
+
+    def test_reverse_references_are_derived_from_the_references(self):
+        bogus = make_toc(
+            reverse_references=[
+                {
+                    "target_doc_id": "X",
+                    "target_section_id": None,
+                    "source_doc_id": "Y",
+                    "source_section_id": None,
+                }
+            ]
+        )
+        self.save_toc(bogus)
+        loaded = state_store.load_confirmed_toc(self.root, "main")
+        self.assertEqual(loaded["reverse_references"], make_toc()["reverse_references"])
+        self.assertEqual(
+            state_store.derive_reverse_references(make_toc()["references"]),
+            make_toc()["reverse_references"],
+        )
 
     def test_value_of_a_shared_document_is_the_same_from_every_key(self):
         self.save_toc(make_toc("one"))
@@ -568,7 +681,7 @@ class DocumentFactsTest(StoreTestCase):
             reverse_references=[],
             last_checks=[],
         )
-        state_store.save_confirmed_toc(self.root, SKILL, two)
+        state_fixtures.save_confirmed_toc(self.root, SKILL, two)
         for key in ("one", "two"):
             loaded = state_store.load_confirmed_toc(self.root, key)
             applied = {d["doc_link_id"]: d["applied_hash"] for d in loaded["documents"]}
@@ -580,40 +693,52 @@ class DocumentFactsTest(StoreTestCase):
         one = state_store.load_confirmed_toc(self.root, "one")
         self.assertEqual(sorted(d["doc_link_id"] for d in one["documents"]), ["A", "B"])
 
-    def test_saving_summary_fields_keeps_the_confirmed_values(self):
+    def test_saving_summary_fields_keeps_the_applied_hash(self):
         self.save_toc()
-        state_store.save_document_info(self.root, SKILL, make_info("A", title="新"))
-        info = state_store.load_document_info(self.root, "A")
+        state_store.save_toc_document(self.root, SKILL, make_toc_info("A", title="新"))
+        info = state_store.load_toc_document(self.root, "A")
         self.assertEqual(info["title"], "新")
         self.assertEqual(info["applied_hash"], "a" * 64)
-        self.assertEqual(len(info["sections"]), 1)
-        self.assertEqual(len(info["references"]), 1)
 
-    def test_document_info_not_yet_in_any_toc_has_no_confirmed_values(self):
-        state_store.save_document_info(self.root, SKILL, make_info("N"))
-        info = state_store.load_document_info(self.root, "N")
-        for name, value in state_store.UNCONFIRMED_FACTS.items():
-            self.assertEqual(info[name], value)
+    def test_saving_the_path_keeps_the_facts(self):
+        self.save_toc()
+        record = state_store.load_dlid_record(self.root, "A")
+        record["path"] = "moved/a.md"
+        state_store.save_dlid_record(self.root, SKILL, record)
+        loaded = state_store.load_dlid_record(self.root, "A")
+        self.assertEqual(loaded["path"], "moved/a.md")
+        self.assertEqual(loaded["indexed_hash"], "a" * 64)
+        self.assertEqual(len(loaded["sections"]), 1)
 
-    def test_partial_confirmed_values_are_rejected(self):
-        info = make_info("P", applied_hash="a" * 64)
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.save_document_info(self.root, SKILL, info)
-        self.assertEqual(ctx.exception.kind, "invalid")
+    def test_a_toc_document_not_yet_in_any_toc_has_no_applied_hash(self):
+        state_store.save_toc_document(self.root, SKILL, make_toc_info("N"))
+        self.assertIsNone(state_store.load_toc_document(self.root, "N")["applied_hash"])
 
-    def test_saving_a_toc_without_the_document_info_fails_and_writes_nothing(self):
-        state_store.save_document_info(self.root, SKILL, make_info("A"))
-        before = state_store.document_info_path(self.root, "A").read_bytes()
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.save_confirmed_toc(self.root, SKILL, make_toc())
-        self.assertEqual(ctx.exception.kind, "invalid")
-        self.assertFalse(state_store.confirmed_toc_path(self.root, "main").exists())
-        self.assertEqual(
-            state_store.document_info_path(self.root, "A").read_bytes(), before
-        )
+    def test_saving_a_toc_without_a_members_files_fails_and_writes_nothing(self):
+        for missing in ("toc_document", "record"):
+            with self.subTest(missing=missing):
+                root = Path(tempfile.mkdtemp(dir=self.root))
+                if missing == "toc_document":
+                    state_store.save_dlid_record(root, SKILL, make_record("A"))
+                else:
+                    state_store.save_toc_document(root, SKILL, make_toc_info("A"))
+                with self.assertRaises(state_store.StateStoreError) as ctx:
+                    state_store.save_confirmed_toc(
+                        root,
+                        SKILL,
+                        make_toc(
+                            documents=[{"doc_link_id": "A", "applied_hash": "a" * 64}],
+                            sections=[],
+                            references=[],
+                            reverse_references=[],
+                            last_checks=[],
+                        ),
+                    )
+                self.assertEqual(ctx.exception.kind, "invalid")
+                self.assertFalse(state_store.confirmed_toc_path(root, "main").exists())
 
     def test_values_of_a_document_outside_the_toc_are_rejected(self):
-        self.save_infos(make_toc())
+        self.save_members(make_toc())
         for name, entry in (
             ("sections", {**make_toc()["sections"][0], "doc_link_id": "X"}),
             ("references", {**make_toc()["references"][0], "source_doc_id": "X"}),
@@ -630,7 +755,7 @@ class DocumentFactsTest(StoreTestCase):
                 self.assertEqual(ctx.exception.kind, "invalid")
         self.assertFalse(state_store.confirmed_toc_path(self.root, "main").exists())
 
-    def test_failure_while_writing_document_infos_keeps_the_old_toc_file(self):
+    def test_failure_while_writing_keeps_the_old_toc_file(self):
         self.save_toc()
         old = state_store.confirmed_toc_path(self.root, "main").read_bytes()
         changed = make_toc(
@@ -649,225 +774,42 @@ class DocumentFactsTest(StoreTestCase):
         )
         self.assertEqual(self.temp_files(), [])
 
-    def test_missing_info_of_a_member_is_not_reported_as_an_unbuilt_toc(self):
+    def test_a_missing_file_of_a_member_is_not_reported_as_an_unbuilt_toc(self):
+        for victim, path_of in (
+            ("toc_document", state_store.toc_document_path),
+            ("record", state_store.dlid_record_path),
+        ):
+            with self.subTest(victim=victim):
+                root = Path(tempfile.mkdtemp(dir=self.root))
+                self.save_toc(root=root)
+                path_of(root, "B").unlink()
+                with self.assertRaises(state_store.StateStoreError) as ctx:
+                    state_store.load_confirmed_toc(root, "main")
+                self.assertEqual(ctx.exception.kind, "corrupt")
+                self.assertEqual(ctx.exception.path, path_of(root, "B"))
+
+    def test_member_without_an_applied_hash_is_corrupt(self):
         self.save_toc()
-        state_store.document_info_path(self.root, "B").unlink()
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.load_confirmed_toc(self.root, "main")
-        self.assertEqual(ctx.exception.kind, "corrupt")
-        self.assertEqual(
-            ctx.exception.path, state_store.document_info_path(self.root, "B")
-        )
-
-    def test_member_without_confirmed_values_is_corrupt(self):
-        self.save_toc()
-        path = state_store.document_info_path(self.root, "B")
-        path.unlink()
-        state_store.save_document_info(self.root, SKILL, make_info("B"))
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.load_confirmed_toc(self.root, "main")
-        self.assertEqual(ctx.exception.kind, "corrupt")
-
-    def test_load_all_document_infos(self):
-        self.save_toc()
-        state_store.save_document_info(self.root, SKILL, make_info("N"))
-        infos = state_store.load_all_document_infos(self.root)
-        self.assertEqual([info["doc_link_id"] for info in infos], ["A", "B", "N"])
-
-
-class PreviousFormatTest(StoreTestCase):
-    """ひとつ前の保存形式（文書ごとの値を[確定 ToC]のファイルが持つ）を読み、保存で現在の形式に書き直す。"""
-
-    def write_previous(self, toc):
-        for entry in toc["documents"]:
-            path = state_store.document_info_path(self.root, entry["doc_link_id"])
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(state_store.serialize(make_info(entry["doc_link_id"])))
-        path = state_store.confirmed_toc_path(self.root, toc["toc_key"])
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(state_store.serialize(toc))
-
-    def test_previous_format_is_read_as_it_is(self):
-        toc = make_toc()
-        self.write_previous(toc)
-        loaded = state_store.load_confirmed_toc(self.root, "main")
-        self.assertEqual(loaded, toc)
-        info = state_store.load_document_info(self.root, "A")
-        self.assertEqual(info["title"], "題")
-        for name, value in state_store.UNCONFIRMED_FACTS.items():
-            self.assertEqual(info[name], value)
-
-    def test_saving_rewrites_the_previous_format_into_the_current_one(self):
-        toc = make_toc()
-        self.write_previous(toc)
-        loaded = state_store.load_confirmed_toc(self.root, "main")
-        self.assertTrue(state_store.save_confirmed_toc(self.root, SKILL, loaded))
-        stored = json.loads(
-            state_store.confirmed_toc_path(self.root, "main").read_text("utf-8")
-        )
-        self.assertEqual(stored["documents"], ["A", "B"])
-        self.assertNotIn("sections", stored)
-        self.assertEqual(
-            state_store.load_document_info(self.root, "A")["applied_hash"], "a" * 64
-        )
-        reloaded = state_store.load_confirmed_toc(self.root, "main")
-        for name in ("documents", "sections", "references", "last_checks"):
-            self.assertCountEqual(reloaded[name], toc[name])
-        self.assertFalse(state_store.save_confirmed_toc(self.root, SKILL, reloaded))
-
-    def test_previous_format_with_a_broken_entry_is_corrupt(self):
-        toc = make_toc(sections=[{"doc_link_id": "A"}])
-        self.write_previous(toc)
+        info = state_store.load_toc_document(self.root, "B")
+        info["applied_hash"] = None
+        state_store.save_toc_document(self.root, SKILL, info)
         with self.assertRaises(state_store.StateStoreError) as ctx:
             state_store.load_confirmed_toc(self.root, "main")
         self.assertEqual(ctx.exception.kind, "corrupt")
 
-
-class LegacyCheckTimeTest(StoreTestCase):
-    """旧形式の記録にある検査の時点（`checked_at`）は、読むときに無視し、書くときは持たせない。"""
-
-    TIME = "2026-01-01T00:00:00Z"
-
-    def legacy_info(self):
-        return make_info(
-            "A",
-            applied_hash="a" * 64,
-            sections=[],
-            references=[
-                {
-                    "source_section_id": None,
-                    "position": 0,
-                    "target_doc_id": "B",
-                    "target_section_id": None,
-                    "recorded_path": "b.md",
-                    "kind": "document",
-                    "check": {
-                        "scope": "docs",
-                        "checked_at": self.TIME,
-                        "result": "match",
-                        "found_path": None,
-                    },
-                }
-            ],
-            last_check={"checked_at": self.TIME, "result": "success"},
-        )
-
-    def write_legacy(self):
-        path = state_store.document_info_path(self.root, "A")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(state_store.serialize(self.legacy_info()))
-        return path
-
-    def test_legacy_time_is_ignored_when_reading(self):
-        self.write_legacy()
-        info = state_store.load_document_info(self.root, "A")
-        self.assertEqual(info["last_check"], {"result": "success"})
-        self.assertNotIn("checked_at", info["references"][0]["check"])
-
-    def test_saving_with_a_time_is_rejected(self):
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.save_document_info(self.root, SKILL, self.legacy_info())
-        self.assertEqual(ctx.exception.kind, "invalid")
-
-    def test_saving_a_loaded_legacy_record_rewrites_it_once(self):
-        path = self.write_legacy()
-        info = state_store.load_document_info(self.root, "A")
-        self.assertTrue(state_store.save_document_info(self.root, SKILL, info))
-        self.assertNotIn("checked_at", path.read_text("utf-8"))
-        self.assertFalse(state_store.save_document_info(self.root, SKILL, info))
-
-    def test_previous_format_toc_with_legacy_times_is_read(self):
-        toc = make_toc()
-        reference = toc["references"][0]
-        legacy = make_toc(
-            references=[
-                {**reference, "check": {**reference["check"], "checked_at": self.TIME}}
-            ],
-            last_checks=[
-                {"doc_link_id": "A", "checked_at": None, "result": "unprocessed"}
-            ],
-        )
-        for entry in legacy["documents"]:
-            path = state_store.document_info_path(self.root, entry["doc_link_id"])
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(state_store.serialize(make_info(entry["doc_link_id"])))
-        path = state_store.confirmed_toc_path(self.root, "main")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(state_store.serialize(legacy))
-        self.assertEqual(state_store.load_confirmed_toc(self.root, "main"), toc)
-
-
-class LegacyRecordedHashTest(StoreTestCase):
-    """旧形式の参照記述にある title の記録（`recorded_content_hash`）は、読むときに無視し、書くときは持たせない。"""
-
-    RECORD = "e" * 12
-
-    def reference(self, **extra):
-        return {
-            "source_section_id": None,
-            "position": 0,
-            "target_doc_id": "B",
-            "target_section_id": None,
-            "recorded_path": "b.md",
-            "kind": "document",
-            "check": {"scope": "docs", "result": "match", "found_path": None},
-            **extra,
-        }
-
-    def legacy_info(self):
-        return make_info(
-            "A",
-            applied_hash="a" * 64,
-            sections=[],
-            references=[self.reference(recorded_content_hash=self.RECORD)],
-            last_check={"result": "success"},
-        )
-
-    def write_legacy(self):
-        path = state_store.document_info_path(self.root, "A")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(state_store.serialize(self.legacy_info()))
-        return path
-
-    def test_legacy_record_is_ignored_when_reading(self):
-        self.write_legacy()
-        info = state_store.load_document_info(self.root, "A")
-        self.assertEqual(info["references"], [self.reference()])
-
-    def test_legacy_record_without_a_value_is_ignored_too(self):
-        info = self.legacy_info()
-        info["references"] = [self.reference(recorded_content_hash=None)]
-        path = state_store.document_info_path(self.root, "A")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(state_store.serialize(info))
-        loaded = state_store.load_document_info(self.root, "A")
-        self.assertEqual(loaded["references"], [self.reference()])
-
-    def test_saving_with_a_record_is_rejected(self):
-        with self.assertRaises(state_store.StateStoreError) as ctx:
-            state_store.save_document_info(self.root, SKILL, self.legacy_info())
-        self.assertEqual(ctx.exception.kind, "invalid")
-
-    def test_saving_a_loaded_legacy_record_rewrites_it_once(self):
-        path = self.write_legacy()
-        info = state_store.load_document_info(self.root, "A")
-        self.assertTrue(state_store.save_document_info(self.root, SKILL, info))
-        self.assertNotIn("recorded_content_hash", path.read_text("utf-8"))
-        self.assertFalse(state_store.save_document_info(self.root, SKILL, info))
-
-    def test_toc_whose_document_info_has_legacy_records_is_read(self):
+    def test_load_all_dlid_records_includes_documents_outside_every_toc(self):
         self.save_toc()
-        path = state_store.document_info_path(self.root, "A")
-        stored = json.loads(path.read_text("utf-8"))
-        self.assertTrue(stored["references"])
-        stored["references"] = [
-            {**reference, "recorded_content_hash": self.RECORD}
-            for reference in stored["references"]
-        ]
-        path.write_bytes(state_store.serialize(stored))
-        loaded = state_store.load_confirmed_toc(self.root, "main")
-        for name in ("documents", "sections", "references", "last_checks"):
-            self.assertCountEqual(loaded[name], make_toc()[name])
+        state_store.save_dlid_record(self.root, SKILL, make_record("N"))
+        records = state_store.load_all_dlid_records(self.root)
+        self.assertEqual([r["doc_link_id"] for r in records], ["A", "B", "N"])
+        self.assertIsNone(records[-1]["indexed_hash"])
+
+    def test_a_broken_record_fails_the_whole_listing(self):
+        self.save_toc()
+        state_store.dlid_record_path(self.root, "B").write_bytes(b"{broken")
+        with self.assertRaises(state_store.StateStoreError) as ctx:
+            state_store.load_all_dlid_records(self.root)
+        self.assertEqual(ctx.exception.kind, "corrupt")
 
 
 if __name__ == "__main__":

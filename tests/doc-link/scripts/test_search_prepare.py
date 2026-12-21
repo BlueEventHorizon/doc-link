@@ -10,6 +10,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
 import search_prepare as sp  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
 import toc_candidate  # noqa: E402
@@ -79,7 +82,7 @@ class SearchTestBase(unittest.TestCase):
             ("a.md", ID_A, titles[0]),
             ("b.md", ID_B, titles[1]),
         ):
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -266,9 +269,9 @@ class FixTest(SearchTestBase):
     def test_documents_of_a_worker_are_in_ascending_path_order(self):
         # 並びは[文書 ID]ではなく、記録されたパスの昇順
         self.build()
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         info["path"] = "z.md"
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         payload = sp._fix(self.root, KEY, TASK, sp.FRESHNESS_CURRENT, "up_to_date")
         fixed = self.fixed_state(payload["search_id"])
         self.assertEqual(list(fixed["workers"].values()), [[ID_B, ID_A]])
@@ -352,7 +355,7 @@ class FixTest(SearchTestBase):
 
     def test_unreadable_document_info_is_an_error(self):
         self.build()
-        state_store.document_info_path(self.root, ID_B).write_bytes(b"{broken")
+        state_store.toc_document_path(self.root, ID_B).write_bytes(b"{broken")
         with self.assertRaises(sp.SearchError):
             sp._fix(self.root, KEY, TASK, sp.FRESHNESS_CURRENT, "up_to_date")
 

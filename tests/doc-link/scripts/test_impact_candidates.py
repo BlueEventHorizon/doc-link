@@ -8,6 +8,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
 import impact_candidates  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 import toc_check  # noqa: E402
@@ -59,7 +62,7 @@ class ImpactTestBase(unittest.TestCase):
         """`files` は {パス: (文書 ID, 本文)}。[文書情報]と[確定 ToC]を index-docs が確定した状態にする。"""
         for path, (doc_id, text) in files.items():
             self.write(path, text)
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -354,7 +357,7 @@ class OtherKeyTargetTest(ImpactTestBase):
     def test_document_info_not_yet_in_any_toc_is_not_compared(self):
         # 要約だけが保存され、どの[確定 ToC]にもまだ入っていない文書は、確定した値を持たない
         self.build({"a.md": (ID_A, a_text())}, key="one")
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "test",
             {
@@ -387,7 +390,7 @@ class OtherKeyTargetTest(ImpactTestBase):
 
     def test_broken_document_info_outside_the_key_fails(self):
         self.build_two_keys()
-        state_store.document_info_path(self.root, ID_B).write_bytes(b"{broken")
+        state_store.dlid_record_path(self.root, ID_B).write_bytes(b"{broken")
         with self.assertRaises(impact_candidates.ImpactFailure) as caught:
             self.enumerate("one")
         self.assertTrue(any("corrupt" in line for line in caught.exception.errors))
@@ -420,7 +423,7 @@ class FailureTest(ImpactTestBase):
 
     def test_missing_document_info_fails(self):
         self.build({"a.md": (ID_A, a_text()), "b.md": (ID_B, b_text())})
-        state_store.document_info_path(self.root, ID_A).unlink()
+        state_store.dlid_record_path(self.root, ID_A).unlink()
         with self.assertRaises(impact_candidates.ImpactFailure):
             self.enumerate()
 

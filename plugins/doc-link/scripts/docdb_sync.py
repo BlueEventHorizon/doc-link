@@ -105,8 +105,8 @@ def build_document_list(project_root: str | Path, toc_key: str) -> DocumentList:
     toc = state_store.load_confirmed_toc(root, toc_key)
     entries: list[tuple[str, str]] = []
     for member in toc["documents"]:
-        info = state_store.load_document_info(root, member["doc_link_id"])
-        entries.append((info["path"], member["doc_link_id"]))
+        record = state_store.load_dlid_record(root, member["doc_link_id"])
+        entries.append((record["path"], member["doc_link_id"]))
     entries.sort()
     documents: list[dict] = []
     path_to_doc: dict[str, str] = {}

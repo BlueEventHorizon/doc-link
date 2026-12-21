@@ -1,12 +1,14 @@
 """[doc-db]で検索し、結果を[文書 ID]・[セクション ID]へ対応づけて、[ToC]の検索結果と同じ形にする共通モジュール。
 
-DES-011 §7.2〜§7.4、REQ-006 FR-025・AC-044 を実装する。入口 script ではないので、PEP 723 とロックは持たない。
-何も書き込まない。
+DES-011 §7.2〜§7.4・§8.3・§8.4、REQ-006 FR-021・FR-025・AC-044 を実装する。入口 script ではないので、PEP 723 と
+ロックは持たない。何も書き込まない。
 
 ## 検索（DES-011 §7.2）
 
 検索のタスクをそのまま `rerank` モードで渡す。再順位付けが失敗し、元の順序で返ったことを示す警告があれば、
 検索を失敗とする。`TOP_N` は実測で決める暫定値である。検索 tool のエラーは `docdb_contract.classify_tool_error` で分類する。
+失敗の報告の文には、[doc-db]が返した文（例外の `docdb_text`、再順位付けの失敗を示す警告の文そのもの）を
+`docdb_client.append_docdb_text` で添える（DES-011 §8.4）。
 
 ## 対応づけ（DES-011 §7.3）
 
@@ -59,7 +61,7 @@ NOTICE_PATH = (
 class DocdbSearchError(Exception):
     """検索を完了できない。`stop` が真のとき、切り替えず、止まって報告する（利用者が選ぶ）。
 
-    `reason_code`（`docdb_no_response`・`docdb_openai_failed`）・`cause`（固定の語句）・`presumed`（原因が推定か）・
+    `reason_code`（`docdb_no_response`・`docdb_openai_failed`）・`cause`（固定の語句に、[doc-db]が返した文を添えた文）・`presumed`（原因が推定か）・
     `timed_out`・`retried`（応答なしのとき。待ち時間の超過か、再試行の後の失敗か）・`errors`（障害のときの自然文）を持つ。
     """
 
@@ -187,15 +189,27 @@ def search(
             raise DocdbSearchError(
                 stop=True,
                 reason_code=docdb_sync.REASON_OPENAI_FAILED,
-                cause=f"検索が OpenAI の失敗で失敗した（{exc.detail}）",
+                cause=docdb_client.append_docdb_text(
+                    f"検索が OpenAI の失敗で失敗した（{exc.detail}）", exc.docdb_text
+                ),
                 presumed=presumed,
             ) from exc
         raise DocdbSearchError(
-            stop=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
+            stop=False,
+            errors=[
+                docdb_client.append_docdb_text(
+                    f"doc-db の検索が失敗した（{exc.detail}）", exc.docdb_text
+                )
+            ],
         ) from exc
     except docdb_client.DocDbClientError as exc:
         raise DocdbSearchError(
-            stop=False, errors=[f"doc-db の検索が失敗した（{exc.detail}）"]
+            stop=False,
+            errors=[
+                docdb_client.append_docdb_text(
+                    f"doc-db の検索が失敗した（{exc.detail}）", exc.docdb_text
+                )
+            ],
         ) from exc
     try:
         warnings = response.get("warnings", []) if isinstance(response, dict) else []
@@ -203,8 +217,18 @@ def search(
             isinstance(warning, str) for warning in warnings
         ):
             raise ValueError("doc-db の検索の応答の warnings が文字列の配列でない")
-        if any(warning.startswith(RERANK_FAILURE_WARNING) for warning in warnings):
-            raise ValueError("doc-db のリランクが失敗したため、検索結果を返さなかった")
+        rerank_failures = [
+            warning
+            for warning in warnings
+            if warning.startswith(RERANK_FAILURE_WARNING)
+        ]
+        if rerank_failures:
+            raise ValueError(
+                docdb_client.append_docdb_text(
+                    "doc-db のリランクが失敗したため、検索結果を返さなかった",
+                    rerank_failures,
+                )
+            )
         return map_results(response, path_to_doc, paths, sections)
     except ValueError as exc:
         raise DocdbSearchError(stop=False, errors=[str(exc)]) from exc

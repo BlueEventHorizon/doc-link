@@ -181,7 +181,28 @@ class RunSyncTest(Base):
         self.assertEqual(outcome.reason_code, sync.REASON_OPENAI_FAILED)
         self.assertTrue(outcome.presumed)
         self.assertFalse(outcome.contract_met)
-        self.assertNotIn("failed", outcome.cause.replace("失敗", ""))
+        # REQ-006 FR-021: ジョブの errors（doc-db が返した文）を、書き換えずに添える
+        self.assertTrue(
+            outcome.cause.endswith('。doc-db が返した文: path "a.md": embed: failed')
+        )
+
+    def test_job_texts_are_joined_in_order_and_non_strings_are_skipped(self):
+        self.build()
+        job = {
+            "status": "failed",
+            "code": "INTERNAL_ERROR",
+            "errors": ["first", None, "second"],
+        }
+        outcome = self.run_sync(FakeClient([job]))
+        self.assertEqual(outcome.status, sync.STATUS_FAILED)
+        self.assertTrue(
+            outcome.errors[0].endswith("。doc-db が返した文: first / second")
+        )
+
+    def test_a_job_without_texts_adds_nothing(self):
+        self.build()
+        outcome = self.run_sync(FakeClient([{"status": "done", "failed": 2}]))
+        self.assertNotIn("doc-db が返した文", outcome.errors[0])
 
     def test_identifiers_make_the_openai_failure_certain(self):
         self.build()
@@ -201,6 +222,20 @@ class RunSyncTest(Base):
             FakeClient([{"status": "failed", "code": "EMBEDDING_FAILED"}])
         )
         self.assertEqual(outcome.status, sync.STATUS_STOP)
+        # REQ-006 FR-021: 失敗のジョブが doc-db の文（errors）を持つときは、書き換えずに添える
+        outcome = self.run_sync(
+            FakeClient(
+                [
+                    {
+                        "status": "failed",
+                        "code": "EMBEDDING_FAILED",
+                        "errors": ["embed: quota exceeded"],
+                    }
+                ]
+            )
+        )
+        self.assertEqual(outcome.status, sync.STATUS_STOP)
+        self.assertIn("doc-db が返した文: embed: quota exceeded", outcome.cause)
         outcome = self.run_sync(
             FakeClient([{"status": "failed", "code": "INTERNAL_ERROR"}])
         )
@@ -277,6 +312,11 @@ class RunSyncTest(Base):
             with self.subTest(identifier=identifier):
                 outcome = self.run_sync(FakeClient([], start=error(identifier)))
                 self.assertEqual(outcome.status, expected)
+                # REQ-006 FR-021: doc-db が返した文（ToolError の message）は、どの分類でも書き換えずに添える
+                carried = (
+                    outcome.cause if expected == sync.STATUS_STOP else outcome.errors[0]
+                )
+                self.assertTrue(carried.endswith("。doc-db が返した文: m"), carried)
 
     def test_http_and_protocol_errors_are_faults(self):
         self.build()
@@ -287,7 +327,13 @@ class RunSyncTest(Base):
             with self.subTest(exc=type(exc).__name__):
                 outcome = self.run_sync(FakeClient([], start=exc))
                 self.assertEqual(outcome.status, sync.STATUS_FAILED)
-                self.assertNotIn("body", " ".join(outcome.errors))
+        # DES-011 §8.4: HTTP の本文は doc-db が返した文として添える。形式の誤りには添える文が無い
+        outcome = self.run_sync(
+            FakeClient([], start=docdb_client.HttpError(500, "body", "u"))
+        )
+        self.assertTrue(outcome.errors[0].endswith("。doc-db が返した文: body"))
+        outcome = self.run_sync(FakeClient([], start=docdb_client.ProtocolError("p")))
+        self.assertNotIn("doc-db が返した文", outcome.errors[0])
 
     def test_a_missing_job_id_is_a_fault(self):
         self.build()

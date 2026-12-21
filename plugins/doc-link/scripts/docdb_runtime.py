@@ -27,7 +27,7 @@ DES-011 §2.2、REQ-006 FR-027・AC-047 を実装する。入口 script では�
 監視をしない。OS の自動起動・サービスへの登録もしない。環境変数は、呼び出し元から引き継ぐ（doc-link は読まない）。
 起動の直後は待受の前なので、期限内に一定の間隔で `initialize` を繰り返す。無期限には再試行しない。
 
-## 原因（`cause`。通知の「原因」の分類。固定の語句で、利用者向けの出力に載せてよい）
+## 原因（`cause`。止まって報告するときの「原因」の分類。固定の語句で、利用者向けの出力に載せてよい）
 
 | `cause`              | 意味                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------- |
@@ -37,7 +37,9 @@ DES-011 §2.2、REQ-006 FR-027・AC-047 を実装する。入口 script では�
 | `exited_early`       | 起動したプロセスが、接続の前に終了した。1 回だけ再接続を試した後も接続できなかった    |
 | `reconnect_failed`   | 起動したが、期限内に接続できなかった                                                  |
 
-情報保護: 例外の文言を載せない。載せるのは、失敗の分類・終了コード・HTTP の状態コード・URL だけである。
+情報保護: プラグインが組み立てる語句に載せるのは、失敗の分類・終了コード・HTTP の状態コード・URL だけである
+（例外の文言は載せない）。[doc-db]が返した文は、書き換えずに、接続の失敗の分類（`detail`）の後ろへ添える（DES-011 §8.4）。
+文に認証情報を含めないのは、[doc-db]の契約である（REQ-006 FR-028）。
 
 ## テスト境界
 
@@ -119,13 +121,14 @@ def spawn_server(executable: str) -> subprocess.Popen:
 def probe(client_factory, timeout):
     """`initialize` を 1 回試み、`(Client または None, 失敗の分類または None)` を返す。
 
-    成功した Client は、そのまま使う（セッションを捨てて再接続しない）。失敗の分類は、例外の文言を含まない。
+    成功した Client は、そのまま使う（セッションを捨てて再接続しない）。失敗の分類は、プラグインが組み立てた例外の
+    文言を含まない。[doc-db]が返した文（例外の `docdb_text`）があれば、分類の後ろに添える（DES-011 §8.4、REQ-006 FR-021）。
     """
     client = client_factory(timeout)
     try:
         client.initialize()
     except docdb_client.DocDbClientError as exc:
-        return None, exc.detail
+        return None, docdb_client.append_docdb_text(exc.detail, exc.docdb_text)
     return client, None
 
 

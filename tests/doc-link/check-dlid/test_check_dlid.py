@@ -287,9 +287,19 @@ class DetectionTest(CheckTestBase):
         )
         self.assertTrue(result["clean"])
 
-    def test_all_mode_without_arguments(self):
+    def test_no_target_is_rejected_without_reading_documents(self):
         self.write("docs/a.md", "# T\n")
-        code, result = self.run_main()
+        before = self.snapshot()
+        for args in ((), ("--all",)):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("--dirs .", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_directory_dot_checks_the_whole_project_explicitly(self):
+        self.write("docs/a.md", "# T\n")
+        code, result = self.run_main("--key", "k", "--dirs", ".")
         self.assertEqual(code, 0)
         self.assertEqual(
             [d["path"] for d in result["missing_document_id"]], ["docs/a.md"]
@@ -458,11 +468,11 @@ class DetailFileTest(CheckTestBase):
             {"missing_document_id": [], "missing_section_id": [], "duplicates": []},
         )
 
-    def test_all_mode_uses_the_reserved_key(self):
+    def test_the_detail_file_is_named_after_the_key(self):
         self.write("a.md", "# T\n")
-        code, stdout = self.run_stdout()
+        code, stdout = self.run_stdout("--key", "k", "--paths", "a.md")
         self.assertEqual(code, 0)
-        self.assertEqual(Path(stdout["detail_path"]), self.detail_file("all"))
+        self.assertEqual(Path(stdout["detail_path"]), self.detail_file("k"))
 
     def test_only_the_detail_file_is_written(self):
         self.write("a.md", "# T\n")

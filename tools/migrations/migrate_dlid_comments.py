@@ -38,8 +38,6 @@ import reference_check
 from link_anchor import resolve_link
 from references import extract_from_document
 from target_spec import (
-    MODE_ALL,
-    MODE_TARGETS,
     PROBLEM_MISSING,
     PROBLEM_NO_MATCH,
     TargetSpec,
@@ -805,7 +803,6 @@ def _configured_specs(root):
             specs.append(
                 ConfiguredCategory(
                     TargetSpec(
-                        mode=MODE_TARGETS,
                         key=category,
                         dirs=tuple(
                             sorted({normalize_pattern(str(root), p) for p in dirs})
@@ -837,9 +834,7 @@ def _snapshot(root, spec):
                 else:
                     configured_problems.append(item)
             configured_warnings.extend(selected.warnings)
-        expansion = expand(
-            TargetSpec(mode=MODE_TARGETS, paths=tuple(sorted(files))), root
-        )
+        expansion = expand(TargetSpec(paths=tuple(sorted(files))), root)
         expansion.problems[:0] = configured_problems
         expansion.warnings[:0] = configured_warnings
     else:
@@ -976,7 +971,9 @@ def _interactive(root, spec, originals, plan, problems, warnings):
                 or current != originals
                 or plan
                 != plan_migration(
-                    current, root, disk_scanner=reference_check.DirectoryScanner(root)
+                    current,
+                    root,
+                    disk_scanner=reference_check.DirectoryScanner(root, current),
                 )
             ):
                 raise ValueError(
@@ -1003,14 +1000,12 @@ def main(argv=None):
     parser.add_argument("--root", type=Path)
     parser.add_argument("--dirs", nargs="+", default=[])
     parser.add_argument("--paths", nargs="+", default=[])
-    parser.add_argument("--all", action="store_true")
     parser.add_argument(
         "--summary-only", action="store_true", help="差分を省き、集計・明細のみ出す"
     )
     args = parser.parse_args(argv)
     if args.project is not None and (
         args.root is not None
-        or args.all
         or args.dirs
         or args.paths
         or args.dry_run
@@ -1020,8 +1015,10 @@ def main(argv=None):
         parser.error("対話実行にはプロジェクトのパスだけを指定する")
     if args.project is None and not (args.dry_run or args.apply is not None):
         parser.error("プロジェクトのパス、または --dry-run / --apply を指定する")
-    if args.project is None and args.all == bool(args.dirs or args.paths):
-        parser.error("--all、または --dirs / --paths で対象範囲を指定する")
+    if args.project is None and not (args.dirs or args.paths):
+        parser.error(
+            "--dirs / --paths で対象範囲を指定する（プロジェクト全体は --dirs .）"
+        )
     try:
         root = (args.project or args.root or ROOT).expanduser().resolve(strict=True)
         if not root.is_dir():
@@ -1030,7 +1027,6 @@ def main(argv=None):
             _configured_specs(root)
             if args.project is not None
             else TargetSpec(
-                mode=MODE_ALL if args.all else MODE_TARGETS,
                 dirs=tuple(
                     sorted({normalize_path(str(root), path) for path in args.dirs})
                 ),
@@ -1041,7 +1037,9 @@ def main(argv=None):
         )
         originals, problems, warnings = _snapshot(root, spec)
         plan = plan_migration(
-            originals, root, disk_scanner=reference_check.DirectoryScanner(root)
+            originals,
+            root,
+            disk_scanner=reference_check.DirectoryScanner(root, originals),
         )
         if args.project is not None:
             return _interactive(root, spec, originals, plan, problems, warnings)

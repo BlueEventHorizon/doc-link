@@ -1,29 +1,29 @@
 {
-  "applied_hash": "09dd19facd146d63500064f107cef6345603c7ef095afc44dec68143be9a6bda",
-  "content_hash": "09dd19facd146d63500064f107cef6345603c7ef095afc44dec68143be9a6bda",
+  "applied_hash": "f41a360618e644e062dcbee466c44467a36c5a7cd6abae062d8ce1350b258273",
+  "content_hash": "f41a360618e644e062dcbee466c44467a36c5a7cd6abae062d8ce1350b258273",
   "doc_link_id": "DLID-ywa6htx8vq09",
   "keywords": [
-    "doc_link_id",
     "DLID",
+    "doc_link_id",
     "セクション ID",
+    "frontmatter",
     "markdown-it-py",
     "内容ハッシュ",
     "SHA-256",
-    "リファレンスリンク",
     "アンカー",
-    "AI 生成フィールド",
-    "toc-updater"
+    "リファレンスリンク",
+    "AI 生成フィールド"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-008_content-rules.md",
-  "purpose": "Markdown の文書 ID・セクション ID の読取りと書込み、参照リンクの解析、アンカー生成、内容ハッシュの計算、AI 生成フィールドの上限と検証の規則を、設計として定める。",
+  "purpose": "Markdown の解析、文書 ID の読取りと書込み、内容ハッシュなどの比較値、AI 生成フィールドの上限と検証について、doc-link の設計上の規則を定める。",
   "references": [
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -36,7 +36,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -49,7 +49,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-010_skill-composition.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -62,7 +62,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -75,7 +75,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -88,7 +88,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -101,7 +101,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -114,7 +114,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -127,7 +127,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -140,7 +140,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -153,7 +153,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -166,7 +166,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -179,7 +179,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -192,7 +192,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -205,25 +205,19 @@
   ],
   "sections": [
     {
+      "content_hash": "1b6319b3e5a529841b4eb19ef90bcc15f276b8109ad0bd1d2487e831287684eb",
+      "heading": "1. [文書 ID]の読取りと書込み",
+      "position": 1,
+      "section_id": "DLID-cf1n0ndmf0fe"
+    },
+    {
       "content_hash": "79fac9007714bdf710851ca219f3dbbdb67793001e9860091b31c680e99fef6b",
       "heading": "3. 比較値とハッシュ",
       "position": 3,
       "section_id": "DLID-2f452e4mna91"
     },
     {
-      "content_hash": "7f41970cfdcefc832e01c7b0a113fd3c2246b48cdcdf852b087acfb31b4affeb",
-      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
-      "position": 0,
-      "section_id": "DLID-mmbyse75p9rr"
-    },
-    {
-      "content_hash": "97476747c7dc0084d34ad3e485bac2c4933b7e4eda2bbd4067cb30a0c229b8f2",
-      "heading": "1. [文書 ID]の読取りと書込み",
-      "position": 1,
-      "section_id": "DLID-cf1n0ndmf0fe"
-    },
-    {
-      "content_hash": "d80840884fd1842cbefce4aa75677ff3da0a65b61c1b7bb2dec34f7221f42a27",
+      "content_hash": "d4f3aa657802c550a465cf424215408c25f4ebe92e2a435cab3b115287c8865d",
       "heading": "2. Markdown 参照と位置",
       "position": 2,
       "section_id": "DLID-7d2f9n4a3vry"
@@ -233,26 +227,33 @@
       "heading": "4. [AI 生成フィールド]",
       "position": 4,
       "section_id": "DLID-7et3ryybpbag"
+    },
+    {
+      "content_hash": "f74f6f362e92665f97cc833a602ed0d1152fac9f6aac1f920becf08eb2d43244",
+      "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
+      "position": 0,
+      "section_id": "DLID-mmbyse75p9rr"
     }
   ],
   "summary": [
-    "frontmatter の doc_link_id の判定と、DLID の発行・認識（大文字小文字を区別し固定長の完全一致）の規則",
-    "見出し末尾の HTML コメント形式と旧形式のセクション ID の読取り、書込み位置と書込み後の再解析による検証、原本の置き換え手順",
-    "markdown-it-py による解析方針と、リファレンスリンクの定義の title の最後の語を DLID として正式な参照とする規則",
-    "リンク解析の規則 1〜10（ラベル照合、スキーム付き宛先、フラグメントとクエリの分離、画像・autolink の除外）",
-    "見出しから作るアンカーの規則（github-slugger v2.0.0 と同じ結果）と、セクション ID 付与前のアンカーの検査",
-    "内容ハッシュの定義（UTF-8 バイト列の SHA-256、title には先頭 12 文字を記録）と、リファレンスリンクの定義の行を除く計算",
+    "frontmatter の doc_link_id の読取り規則と、DLID の発行・認識（大文字小文字の区別、固定長の完全一致）",
+    "セクション ID を見出し末尾の HTML コメントで書く位置と、書込み前後の検証・取消し・原子的な置き換え",
+    "markdown-it-py による解析と、リファレンスリンクの定義の title から正式な参照を取得する規則",
+    "リンク解析の規則 1〜10（ラベルの照合、スキーム付き宛先、フラグメントとクエリ、画像や autolink の除外）",
+    "見出しアンカーの生成規則（github-slugger v2.0.0 と同じ結果）と、付与前のアンカーの扱い",
+    "内容ハッシュを原文の UTF-8 バイト列の SHA-256 とする定義と、リファレンスリンクの定義の行を除く範囲",
     "内容ハッシュのテストベクトルとして試す項目",
-    "AI 生成フィールドの上限 L と内部許容上限 H の検証、要素数の下限、toc-updater が渡す前に本文と照らして見直す規則"
+    "AI 生成フィールドの上限 L・内部許容上限 H の扱いと、配列要素数の下限",
+    "toc-updater が生成値を渡す前に本文と照らして見直す規則"
   ],
   "tasks": [
-    "DLID の読取り・書込みの実装や変更",
-    "見出し末尾のセクション ID（HTML コメント形式・旧形式）の処理の実装",
-    "Markdown のリファレンスリンクや title の解析の実装・レビュー",
-    "見出しアンカー生成の実装や check-links の検査の実装",
+    "文書 ID の読取り・発行・書込みの実装",
+    "見出しの末尾へのセクション ID の書込みの実装",
+    "Markdown のリンク・リファレンスリンクの解析の実装",
+    "見出しアンカーの生成規則の実装・検証",
     "内容ハッシュの計算とテストベクトルの作成",
-    "toc-updater が生成する AI 生成フィールドの検証器の実装",
-    "文書への書き込み境界の確認"
+    "AI 生成フィールドの検証器の実装",
+    "toc-updater の生成規則の設計・見直し"
   ],
   "title": "DES-008 Markdown 解析・比較値・生成情報の規則"
 }

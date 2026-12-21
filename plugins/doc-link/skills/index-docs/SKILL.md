@@ -11,8 +11,9 @@ description: ToC（確定 ToC）を構築・再構築する。対象の文書の
 
 ## 引数
 
-- ToC 識別キーと Index 対象指定だけを受け取る。`embed-dlid` と同じ形式である（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。単体モードは `--all`、または引数なし）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
+- ToC 識別キーと Index 対象指定だけを受け取る。`embed-dlid` と同じ形式である（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。対象の指定は必須で、プロジェクト全体は `--dirs .` と明示する。指定の無い実行と、廃止した `--all` は、文書を読み書きせずに拒否される。シンボリックリンクは、設定 `symlinks`（既定は対象にしない）に従う）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
 - 受け取った引数を、解釈せずにそのまま script へ渡す。引数の検証は script が行い、反する指定は拒否される
+- ToC の新しい版を確定したときは、script が `--key` と対象指定を「文書スコープ」として記録する（`.doc-link/scopes/`）。参照の検査は、記録された文書スコープの文書も、参照先として読む（読むだけで、書き込まない）
 - 親の文脈（作業の指示・差分・文書の本文など）を引数へ足さない
 
 ## 検索基盤

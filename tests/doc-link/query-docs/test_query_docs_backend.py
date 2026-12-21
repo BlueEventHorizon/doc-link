@@ -19,7 +19,7 @@ import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 from test_query_docs import (  # noqa: E402
     A_TEXT,
     ID_A,
@@ -211,7 +211,7 @@ class DocdbSearchTest(Base):
     def build_empty(self):
         """[Index 対象文書]が 0 件の[確定 ToC]を、index-docs が確定した状態として保存する。"""
         (self.root / "empty").mkdir()
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, dirs=("empty",))
+        spec = TargetSpec(key=KEY, dirs=("empty",))
         cs = change_set.build_change_set(self.root, KEY, [])
         toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, {})
 

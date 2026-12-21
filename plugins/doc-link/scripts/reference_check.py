@@ -1,9 +1,10 @@
-"""[正式な参照]を、指定ディレクトリの実走査で検査する共通モジュール（何も書き込まない）。
+"""[正式な参照]を、指定ディレクトリのうち[Index 対象リスト]に含まれる文書を実際に読んで検査する共通モジュール（何も書き込まない）。
 
 DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 を実装する。check-links・index-docs
 など複数の SKILL の script が import して使う。入口 script ではないので、PEP 723 とロックは持たない。
 参照の抽出は `references`、文書の解析・アンカーは `markdown_reader`、ディレクトリの走査は
-`target_spec.expand` を使う（固定の除外・シンボリックリンク・NFC・Markdown 判定を再実装しない）。
+呼び出し側が確定した[Index 対象リスト]（`target_spec.expand` の `files`）を使う。対象の外の文書は、指定ディレクトリに
+あっても読まない（要件 REQ-002 §6.1）。除外・シンボリックリンク・NFC・Markdown 判定は、対象を確定する側が適用済みである。
 
 保存済みの[ToC]・管理状態・[ToC 識別キー]への所属は、判定に使わない（入力にも取らない）。
 検査は何も書き込まない。参照先の不在・パス不一致は、確定を妨げない検査結果として返す（例外にしない）。
@@ -15,15 +16,16 @@ DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 �
 - `path_mismatch`: 同じ指定ディレクトリ内の別パスに、その[DLID]を持つ文書が一意に見つかった（`current_path`）
 - `fragment_mismatch`: 一致したが、フラグメントが到達先に解決しない（`current_anchor` に、その[DLID]の
   セクションへ届く現在のアンカー。title が文書の[DLID]のときは `None`）
-- `absent`: 指定ディレクトリ内に見つからない。指定ディレクトリ自体が無い・ディレクトリを読めない・ディレクトリでない
-  ことも、いずれも不在として返す（`absent_reason` に区別を残す）
+- `absent`: 指定ディレクトリ内の[Index 対象リスト]に見つからない。リンク先が対象の外にあるときも、同じ結果になり、
+  対象の外にあるかは検査しない。指定ディレクトリ自体が無い・ディレクトリを読めない・ディレクトリでないことも、いずれも
+  不在として返す（`absent_reason` に区別を残す）
 - `duplicate`: 同じ[DLID]が複数見つかった。一意の現在パスを推定せず、`duplicate_paths` に見つけたものを並べる
 - `unresolved`: リンク先パスを参照元から解決できない（設計書が分類を定めていない入力。下の解釈を参照）
 
 不在の参照先を[Index 対象リスト]の中から探す（要件 D-062）
 
-- `check_reference` は、リンク先のパスが示すディレクトリだけを走査する。別のディレクトリへ移動した文書は、そこでは
-  `absent` になる
+- `check_reference` は、リンク先のパスが示すディレクトリのうち、[Index 対象リスト]に含まれる文書だけを読む。別の
+  ディレクトリへ移動した文書は、そこでは `absent` になる
 - `relocate` は、`absent` の結果を、`DlidIndex`（[Index 対象リスト]の文書を読んで作った、[DLID]と現在のパスの対応）で
   引き直す。一意に見つかれば `path_mismatch`（`current_path` に現在のパス）、複数見つかれば `duplicate`、見つからな
   ければ `absent` のままにする。指定ディレクトリが無い・読めない場合の `absent` も引き直す（ディレクトリごと
@@ -33,7 +35,8 @@ DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 �
 
 仕様の解釈（設計書が値や形式を定めていない点）
 
-- 走査は、指定ディレクトリ（リンク先パスの親ディレクトリ）の配下を再帰的に行う。DES-005 §2 でディレクトリの指定が
+- 読む範囲は、指定ディレクトリ（リンク先パスの親ディレクトリ）の配下のうち、`DirectoryScanner` に渡された読む範囲
+  （`scope_files`。今回の[Index 対象リスト]と、記録された[文書スコープ]を展開した文書。`scope_registry`）に含まれる文書である。配下は再帰的に数える。DES-005 §2 でディレクトリの指定が
   配下を再帰的に集めるのと同じである。FR-010 が「指定ディレクトリの外へ移動した文書は発見できない」と述べるので、
   配下の移動は発見できる前提とする。指定ディレクトリの外にある文書は、見つけても移動先を推測しない（不在）
 - 参照元のパス・リンク先は、プロジェクトルート相対（`/` 区切り、NFC）で扱う。リンク先パスが空なら参照元の文書自身
@@ -48,11 +51,8 @@ DES-007 §1、DES-009 §1 と REQ-005 FR-009・FR-010、REQ-001 D-025・D-048 �
 - 見つかった数は、（文書）＋（見出し）の合計で数える。同じ文書の中に同じ[セクション ID]が 2 つあるときも重複とする
 - 読めない・UTF-8 として復号できない文書は、走査から除き、`unreadable_files` に残す（結果の証拠）。
   その文書に[DLID]があっても、見つかったとは扱わない
-- `target_spec.expand` は、読めない下位ディレクトリを黙って飛ばす。指定ディレクトリ自体の読めなさだけを `absent` の
-  `directory_unreadable` として返し、下位ディレクトリの読めなさは検出しない。固定の除外の名前の指定ディレクトリ
-  （`build` など）は、参照が明示しているので走査する。その配下の固定の除外の名前は走査しない（要件 D-055）。
-  `*`・`?`・`[` を含む名前のディレクトリは、
-  `expand` がパターンとして扱うので、正しく扱えない
+- 指定ディレクトリ自体の読めなさ（ディレクトリの一覧を得られない）を `absent` の `directory_unreadable` として返す。
+  文書は読まない。固定の除外の名前のディレクトリ（`build` など）にある文書は、対象にできないので、参照の検査も読まない
 - 走査の結果は、同じ `DirectoryScanner` の間は再利用する（同じ検査の中で同じディレクトリを何度も読まない）。
   検査の時点は、検査 1 回につき 1 つで、`checked_at`（呼び出し側から渡せる。省かれたら現在の UTC）
 """
@@ -73,12 +73,7 @@ from markdown_reader import (
     split_lines,
 )
 from references import FormalReference, extract_from_document
-from target_spec import (
-    MODE_TARGETS,
-    TargetSpec,
-    expand,
-    is_markdown,
-)
+from target_spec import is_markdown
 
 STATUS_MATCH = "match"
 STATUS_PATH_MISMATCH = "path_mismatch"
@@ -197,10 +192,15 @@ def _read_text(path: str) -> str:
 
 
 class DirectoryScanner:
-    """指定ディレクトリ（プロジェクトルート相対）の配下を実走査して、文書の一覧を得る。結果は再利用する。"""
+    """指定ディレクトリ（プロジェクトルート相対）の配下の、読む範囲に含まれる文書を読む。結果は再利用する。
 
-    def __init__(self, root: str | Path) -> None:
+    `scope_files` は、確定した読む範囲（プロジェクトルート相対パス）。これに含まれない文書は、
+    ディレクトリの中にあっても読まない。
+    """
+
+    def __init__(self, root: str | Path, scope_files) -> None:
         self.root = os.path.abspath(root)
+        self._scope_files = tuple(sorted(set(scope_files)))
         self._cache: dict[str, ScannedDirectory] = {}
 
     def scan(self, directory: str) -> ScannedDirectory:
@@ -226,15 +226,12 @@ class DirectoryScanner:
             return ScannedDirectory(
                 directory, absent_reason=ABSENT_DIRECTORY_UNREADABLE
             )
-        # 参照の明示するディレクトリそのものは、固定の除外の名前でも走査する（要件 D-055）
-        expansion = expand(
-            TargetSpec(mode=MODE_TARGETS, dirs=(directory,)),
-            self.root,
-            scan_excluded_start=True,
-        )
+        prefix = "" if directory == "." else directory + "/"
         documents: dict[str, ScannedDocument] = {}
         unreadable: list[str] = []
-        for path in expansion.files:
+        for path in self._scope_files:
+            if not path.startswith(prefix):
+                continue
             try:
                 text = _read_text(os.path.join(self.root, path))
             except (OSError, UnicodeDecodeError):
@@ -299,13 +296,12 @@ def check_reference(
     reference: FormalReference,
     *,
     checked_at: str | None = None,
-    scanner: DirectoryScanner | None = None,
+    scanner: DirectoryScanner,
 ) -> ReferenceCheckResult:
     """[正式な参照] 1 件を、リンク先の親ディレクトリの実走査で検査する。
 
     `source_path` は参照元の文書のプロジェクトルート相対パス。何も書き込まない。
     """
-    scanner = scanner or DirectoryScanner(root)
     when = checked_at or utc_now()
     source = _relative_to_root(scanner.root, source_path)
 
@@ -465,13 +461,12 @@ def check_document(
     source_path: str,
     *,
     checked_at: str | None = None,
-    scanner: DirectoryScanner | None = None,
+    scanner: DirectoryScanner,
 ) -> list[ReferenceCheckResult]:
     """参照元の文書の[正式な参照]をすべて検査する（定義の行の順）。
 
     参照元の文書を読めない（存在しない・UTF-8 として復号できない）ときは `ReferenceCheckError`。
     """
-    scanner = scanner or DirectoryScanner(root)
     source = _relative_to_root(scanner.root, source_path)
     try:
         text = _read_text(os.path.join(scanner.root, source))

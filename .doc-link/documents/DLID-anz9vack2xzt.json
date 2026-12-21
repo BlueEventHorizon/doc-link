@@ -1,24 +1,24 @@
 {
-  "applied_hash": "a2e691f17b95d45a0012bbc3ad37aeb7554acd19d1ee6caac7e26b8eddba4839",
-  "content_hash": "a2e691f17b95d45a0012bbc3ad37aeb7554acd19d1ee6caac7e26b8eddba4839",
+  "applied_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
+  "content_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
   "doc_link_id": "DLID-anz9vack2xzt",
   "keywords": [
     "実行主体",
-    "処理責務",
-    "書き込み権限",
-    "script",
+    "責務と権限",
+    "script 操作",
     "情報生成 AI",
     "検索 AI",
+    "Skill と script の接続",
     "管理状態",
-    ".doc-link",
     "文書情報",
-    "確定 ToC"
+    "文書スコープ",
+    ".doc-link"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-002_execution-responsibilities.md",
-  "purpose": "doc-link の実行主体ごとの責務と権限、script が提供する論理的な操作、Skill と script の接続規則、管理状態の保存方針を定める設計書。",
+  "purpose": "doc-link の実行主体ごとの責務と権限、script の論理操作、Skill と script の接続規則、管理状態の保存方式を定める設計書。",
   "references": [
     {
       "check": {
@@ -36,7 +36,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -49,7 +49,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -62,7 +62,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -75,7 +75,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -88,7 +88,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -101,7 +101,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -127,7 +127,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -140,7 +140,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -153,7 +153,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -166,7 +166,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -179,7 +179,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -192,7 +192,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -205,7 +205,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -218,7 +218,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -231,22 +231,16 @@
   ],
   "sections": [
     {
-      "content_hash": "177adbb275703bb66458e00a77c75208cab2db82c5f569764d1b4c0604470eef",
-      "heading": "4. 保留と後続設計",
-      "position": 4,
-      "section_id": "DLID-8ck587eq1qnd"
-    },
-    {
-      "content_hash": "230cd3c9b08396ea86367c11272a6edfaa0aada0d5e899998819933967cbce90",
-      "heading": "2. script が提供する論理的な操作",
-      "position": 2,
-      "section_id": "DLID-4wf0pqpj2rzc"
-    },
-    {
-      "content_hash": "7f2ecee4c09775ee6a11c254c36abd3d2c98cc471d4051aaba23e2aa8c0de37e",
+      "content_hash": "16f88fcacd2ce88e3a16cdae19a18a0e0a3ee2a6416055dd8f858e1caa44edd0",
       "heading": "DES-002 実行主体と処理責務",
       "position": 0,
       "section_id": "DLID-fwe832jzywcp"
+    },
+    {
+      "content_hash": "864cf8e1030fd404b68b6b4ece238e7e234269a37fa81a341cac9861bd1132da",
+      "heading": "4. 保留と後続設計",
+      "position": 4,
+      "section_id": "DLID-8ck587eq1qnd"
     },
     {
       "content_hash": "bc821a996e567b74a50ce40d0ae1d48badc16129d210c99739713fdf8aaa1c0e",
@@ -259,26 +253,32 @@
       "heading": "3. Skill と script の接続規則",
       "position": 3,
       "section_id": "DLID-gjwba2n3mq4v"
+    },
+    {
+      "content_hash": "fa0d2b43ceb130768fa5df75a02355e0e3d1353e0932644a534fd488c52fb777",
+      "heading": "2. script が提供する論理的な操作",
+      "position": 2,
+      "section_id": "DLID-4wf0pqpj2rzc"
     }
   ],
   "summary": [
-    "責務と権限: 呼び出し元、Skill、script 群、情報生成 AI、検索 AI、ユーザーの担当と禁止事項",
-    "script の論理的な操作一覧: 入力・成功結果・副作用・失敗時の約束",
-    "参照箇所の照会は ToC と管理状態を読まず、参照関係をたどらない",
-    "検索の関連度は読み取り専用の検索 AI が ToC の文書を 1 件ずつ読んで判定する",
-    "Skill と script の接続規則: 継承型、情報生成 AI の入力境界、通知は機械的列挙のみ",
-    "修正後の再検査は新しい操作で、検査と ID 付与は同じ SKILL にしない",
-    "DLID 付与が途中で失敗した場合は書き込み済みを保持し、残りを再実行で処理する",
-    "一時ファイルはプロジェクト内の .temp/doc-link/ に置く",
-    "管理状態は .doc-link/ の JSON で、文書情報と確定 ToC の 2 種に分け、同じ内容から同じバイト列を出す"
+    "責務と権限の表：呼び出し元・Skill・script 群・情報生成 AI・検索 AI・ユーザーの担当と禁止事項",
+    "script が提供する論理操作の一覧：入力・成功結果・副作用と失敗時の約束",
+    "検索の意味的な関連度は読み取り専用の検索 AI が判定し、script は照合結果を見せるだけで絞り込まないこと",
+    "Skill は継承型で、情報生成 AI だけを別コンテキストに分けること",
+    "Skill と script の接続規則 5 項目（前段成功の自己申告で進めない、内部許容上限の非開示など）",
+    "変更影響候補の通知は機械的な列挙だけで、修正要否の判断は doc-link で行わないこと",
+    "DLID 付与が途中で失敗した場合の扱い（書き込んだ DLID はロールバックせず再実行で残りを処理）",
+    "一時ファイルは .temp/doc-link/<skill>/ に置き、プロジェクトの外には作らないこと",
+    "管理状態は .doc-link/ に JSON で保存し、文書情報・確定 ToC・文書スコープの 3 種類に分けること",
+    "出力は同じ内容から同じバイト列とし、内容が変わらないファイルは書き換えないこと"
   ],
   "tasks": [
-    "script や SKILL の責務分担を設計する作業",
-    "情報生成 AI や検索 AI の入力・権限を決める作業",
-    "管理状態ファイルの保存形式を実装する作業",
-    "DLID 付与の失敗時の挙動を実装・検証する作業",
-    "一時ファイルの置き場を決める作業",
-    "新しい操作の書き込み権限をレビューする作業"
+    "script・Skill・カスタム Agent の責務分担を設計・実装する作業",
+    "管理状態ファイルの保存形式を扱う作業",
+    "情報生成 AI への依頼と出力検証を実装する作業",
+    "DLID 付与操作の失敗時の挙動を実装・確認する作業",
+    "一時ファイルの置き場所を決める作業"
   ],
   "title": "DES-002 実行主体と処理責務"
 }

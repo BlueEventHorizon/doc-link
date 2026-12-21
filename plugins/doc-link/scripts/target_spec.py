@@ -11,6 +11,16 @@ import して使う。このモジュールは入口 script ではないので�
   検査した対象と同じ対象を、AI が引数へ書き写さずに、次の操作へ渡すためにある（要件 D-063）
 - `expand` で Markdown の一覧へ展開する（存在しない・Markdown でない指定は `problems` に報告して続ける）
 
+読み書きの範囲（要件 REQ-002 §6.1）
+
+- doc-link が読み書きする文書は、呼び出し側が明示した対象（`--paths`・`--dirs`）から除外（`--exclude` と固定の除外）を
+  引いた集合に限る。対象の指定が無い実行と、廃止した全件指定（`--all`・保存済みの `mode: "all"`）は、別の指定へ
+  読み替えず、`TargetSpecError` で拒否する
+- 除外は、直接指定にもディレクトリ指定にも優先する。展開は、除外に当たるディレクトリへ入らない
+- シンボリックリンクの扱いは、設定ファイル（`backend_config` の `symlinks`）で決める。`skip`（既定）では、走査で
+  見つけたリンクを黙って対象から外し、直接指定したリンクだけを `problems` に報告する。`follow` では、
+  リンクをたどり、リンクのパスと、プロジェクト内の実体のパスの両方に除外を適用する
+
 仕様の解釈（設計書が数値や形式を定めていない点）
 
 - `--paths-file` のファイルは、Markdown ファイルパスの JSON 配列とする
@@ -27,11 +37,19 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-RESERVED_KEY = "all"
-MODE_ALL = "all"
-MODE_TARGETS = "targets"
+import backend_config
 
-# REQ-002 §6.1 の固定の除外（この名前のディレクトリの配下を --all の走査と --dirs の展開で対象にしない）
+RESERVED_KEY = "all"
+# 保存する対象指定の `mode`。全件モード（`all`）は廃止した
+MODE_TARGETS = "targets"
+_RETIRED_MODE_ALL = "all"
+
+ALL_MODE_GUIDANCE = (
+    "--key と --paths・--dirs（必要なら --exclude）で対象を指定し直すこと。"
+    "プロジェクト全体を対象にするときは --dirs . と明示する"
+)
+
+# REQ-002 §6.1 の固定の除外（この名前のディレクトリの配下を、展開と直接指定で対象にしない）
 FIXED_EXCLUDED_DIR_NAMES = frozenset(
     {
         ".git",
@@ -51,8 +69,6 @@ FIXED_EXCLUDED_DIR_NAMES = frozenset(
     }
 )
 
-ALL_MODE_WARN_THRESHOLD = 100
-
 PROBLEM_MISSING = "missing"
 PROBLEM_NOT_MARKDOWN = "not_markdown"
 PROBLEM_NOT_DIRECTORY = "not_directory"
@@ -60,6 +76,7 @@ PROBLEM_NO_MATCH = "no_match"
 PROBLEM_EXCLUDED = "excluded"
 PROBLEM_UNREADABLE = "unreadable"
 PROBLEM_FIXED_EXCLUDED = "fixed_excluded"
+PROBLEM_SYMLINK_SKIPPED = "symlink_skipped"
 
 _WILDCARD_CHARS = "*?["
 
@@ -76,15 +93,16 @@ class TargetSpecError(Exception):
 class TargetSpec:
     """正規化した[Index 対象指定]。`paths-file` の内容は `paths` へ取り込んである。"""
 
-    mode: str
     key: str | None = None
     paths: tuple[str, ...] = ()
     dirs: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+    # 設定の `symlinks` が `follow` か。展開のときだけ使い、保存する指定（`to_dict`）には含めない
+    follow_symlinks: bool = False
 
     def to_dict(self) -> dict:
         return {
-            "mode": self.mode,
+            "mode": MODE_TARGETS,
             "key": self.key,
             "paths": list(self.paths),
             "dirs": list(self.dirs),
@@ -92,16 +110,22 @@ class TargetSpec:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "TargetSpec":
+    def from_dict(cls, data: dict, follow_symlinks: bool = False) -> "TargetSpec":
         mode = data["mode"]
-        if mode not in (MODE_ALL, MODE_TARGETS):
+        if mode == _RETIRED_MODE_ALL:
+            raise TargetSpecError(
+                [
+                    f"保存された指定は廃止した全件モード（mode: all）である。{ALL_MODE_GUIDANCE}"
+                ]
+            )
+        if mode != MODE_TARGETS:
             raise TargetSpecError([f"保存された指定の mode が不正である: {mode!r}"])
         return cls(
-            mode=mode,
             key=data.get("key"),
             paths=tuple(data.get("paths", [])),
             dirs=tuple(data.get("dirs", [])),
             exclude=tuple(data.get("exclude", [])),
+            follow_symlinks=follow_symlinks,
         )
 
 
@@ -128,16 +152,29 @@ class Expansion:
         }
 
 
+def load_follow_symlinks(root: str | Path) -> bool:
+    """設定（`.doc-link/config.json` の `symlinks`）が `follow` か。読めない・値が不正なときは `TargetSpecError`。
+
+    既定へ黙って戻さない（要件 REQ-002 §6.1.4）。
+    """
+    try:
+        config = backend_config.load(Path(root))
+    except backend_config.BackendConfigError as error:
+        raise TargetSpecError(list(error.errors)) from error
+    return config.symlinks == backend_config.SYMLINKS_FOLLOW
+
+
 def toc_key_of(spec: TargetSpec) -> str:
-    """対象指定が示す[ToC 識別キー]。単体モード（`--all`・引数なし）は予約キー `all` である。"""
-    if spec.mode == MODE_TARGETS and spec.key is not None:
-        return spec.key
-    return RESERVED_KEY
+    """対象指定が示す[ToC 識別キー]。"""
+    if spec.key is None:
+        raise TargetSpecError(["対象指定に --key がない"])
+    return spec.key
 
 
 def add_target_arguments(parser: argparse.ArgumentParser) -> None:
     """`--key` と対象指定の引数を登録する。組み合わせの検証は `parse_target_arguments` が行う。"""
     parser.add_argument("--key", default=None, help="[ToC 識別キー]")
+    # 廃止した全件指定。拒否して案内を返すためだけに登録する
     parser.add_argument("--all", dest="all_targets", action="store_true")
     parser.add_argument("--paths", nargs="+", action="extend", default=None)
     parser.add_argument("--paths-json", default=None)
@@ -149,10 +186,31 @@ def add_target_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--target-file", default=None)
 
 
+def has_target_arguments(namespace: argparse.Namespace) -> bool:
+    """`--key` 以外の対象指定の引数が 1 つでも渡されたか。
+
+    廃止した `--all` と `--target-file` も、渡された対象指定として数える（`parse_namespace` が拒否・読取りする）。
+    対象指定を受け取らなくてもよい操作（書き込まない[DLID]の発行）が、対象指定なしの実行を見分けるために使う。
+    """
+    return namespace.all_targets or any(
+        getattr(namespace, name, None) is not None
+        for name in (
+            "target_file",
+            "paths",
+            "paths_json",
+            "paths_file",
+            "dirs",
+            "dirs_json",
+            "exclude",
+            "exclude_json",
+        )
+    )
+
+
 def parse_namespace(namespace: argparse.Namespace, root: str | Path) -> TargetSpec:
     """`add_target_arguments` で得た Namespace から `TargetSpec` を作る。
 
-    `--target-file` があるときは、そのファイルの指定を使う。ほかの対象指定の引数（`--key`・`--all` を含む）と
+    `--target-file` があるときは、そのファイルの指定を使う。ほかの対象指定の引数（`--key` を含む）と
     併用した指定は拒否する（要件 D-063）。
     """
     target_file = getattr(namespace, "target_file", None)
@@ -169,9 +227,7 @@ def parse_namespace(namespace: argparse.Namespace, root: str | Path) -> TargetSp
         )
         if namespace.all_targets or any(value is not None for value in others):
             raise TargetSpecError(
-                [
-                    "--target-file はほかの対象指定の引数（--key・--all を含む）と併用できない"
-                ]
+                ["--target-file はほかの対象指定の引数（--key を含む）と併用できない"]
             )
         return load_target_file(target_file, root)
     return parse_target_arguments(
@@ -203,7 +259,9 @@ def parse_target_arguments(
 ) -> TargetSpec:
     """引数の組み合わせを DES-005 §2 の 1 に従って検証し、正規化した `TargetSpec` を返す。
 
-    反する指定は `TargetSpecError` で拒否する。指定されなかった引数は `None` で渡す。
+    反する指定は `TargetSpecError` で拒否する。指定されなかった引数は `None` で渡す。対象の指定が無いとき
+    （引数なしを含む）と、廃止した `all_targets` は、文書を読まずに拒否する。シンボリックリンクの扱いは、
+    設定ファイルから読む。
     """
     root = os.path.abspath(root)
     has_target_spec = any(
@@ -236,9 +294,7 @@ def parse_target_arguments(
     if errors:
         raise TargetSpecError(errors)
 
-    if key is None:
-        return TargetSpec(mode=MODE_ALL)
-
+    follow_symlinks = load_follow_symlinks(root)
     path_items = list(paths or []) + _load_json_list(paths_json, "--paths-json")
     if paths_file is not None:
         path_items += _load_paths_file(paths_file)
@@ -255,11 +311,11 @@ def parse_target_arguments(
         )
 
     return TargetSpec(
-        mode=MODE_TARGETS,
         key=key,
         paths=_canonical(normalize_path(root, item) for item in path_items),
         dirs=_canonical(normalize_pattern(root, item) for item in dir_items),
         exclude=_canonical(normalize_pattern(root, item) for item in exclude_items),
+        follow_symlinks=follow_symlinks,
     )
 
 
@@ -290,12 +346,10 @@ def load_target_file(path: str | Path, root: str | Path) -> TargetSpec:
         for name in ("paths", "dirs", "exclude")
     }
     mode = data.get("mode")
-    if mode == MODE_ALL:
-        if key is not None or any(lists.values()):
-            raise TargetSpecError(
-                [f"{label} は単体モードなのに、キーまたは対象指定を持っている"]
-            )
-        return TargetSpec(mode=MODE_ALL)
+    if mode == _RETIRED_MODE_ALL:
+        raise TargetSpecError(
+            [f"{label} は廃止した全件モード（mode: all）である。{ALL_MODE_GUIDANCE}"]
+        )
     if mode != MODE_TARGETS:
         raise TargetSpecError([f"{label} の mode が不正である: {mode!r}"])
     if not isinstance(key, str):
@@ -320,29 +374,25 @@ def _check_combination(
     has_non_file_spec: bool,
 ) -> list[str]:
     errors = []
+    if all_targets:
+        errors.append(f"--all は廃止した。{ALL_MODE_GUIDANCE}")
     if key is not None:
         if key == "":
             errors.append("--key が空である")
         if key == RESERVED_KEY:
-            errors.append(
-                "--key all は予約語なので指定できない（全文書は --all で指定する）"
-            )
-        if all_targets:
-            errors.append("--all は --key と併用できない")
-        if not has_target_spec:
+            errors.append("--key all は予約語なので指定できない")
+        if not has_target_spec and not all_targets:
             errors.append(
                 "--key を指定したが対象指定（--paths 系・--paths-file・--dirs 系）がない"
             )
-    else:
-        if has_target_spec:
-            errors.append(
-                "対象指定（--paths 系・--paths-file・--dirs 系・--exclude 系）には --key が必要である"
-                "（--key を省くと単体モードになり、対象指定を併せて渡せない）"
-            )
+    elif has_target_spec:
+        errors.append(
+            "対象指定（--paths 系・--paths-file・--dirs 系・--exclude 系）には --key が必要である"
+        )
+    elif not all_targets:
+        errors.append(f"対象の指定がない。{ALL_MODE_GUIDANCE}")
     if has_paths_file and has_non_file_spec:
         errors.append("--paths-file はほかの対象指定と併用できない")
-    if has_exclude and all_targets:
-        errors.append("--exclude 系は --all と併用できない")
     if (
         key is not None
         and has_target_spec
@@ -457,19 +507,64 @@ def _has_fixed_excluded_dir(parts: list[str]) -> bool:
     return any(name in FIXED_EXCLUDED_DIR_NAMES for name in parts)
 
 
-def _walk(
-    root: str, start: str, unreadable: list[str] | None = None
-) -> tuple[list[str], list[str]]:
-    """`start`（ルート相対）の配下を、シンボリックリンクをたどって走査する。
+def _dir_excluded(exclude: tuple[str, ...], dir_parts: list[str]) -> bool:
+    """ディレクトリ（`dir_parts` が示す）が、除外のパターンに当たるか。当たるディレクトリへは入らない。
 
-    固定の除外に挙げた名前のディレクトリへは入らない。戻り値は（ディレクトリの一覧、
-    Markdown ファイルの一覧）で、どちらもルート相対パス。循環するリンクは祖先に戻る分だけ打ち切る。
-    読めなかったディレクトリ（権限不足など）は、`unreadable` が渡されたときにそのパスを追加する
-    （黙って空として扱わない。配下の文書は一覧に入らないので、呼び出し側が判定できるようにする）。
+    `/` を含まないパターンは、ディレクトリのどの階層の名前とも照合する。`/` を含むパターンは、ルートからの
+    パスと 1 階層ずつ照合し、一致したものの配下も一致とする。
+    """
+    for pattern in exclude:
+        if "/" not in pattern:
+            if any(fnmatch.fnmatchcase(name, pattern) for name in dir_parts):
+                return True
+        elif _match_prefix(pattern.split("/"), dir_parts):
+            return True
+    return False
+
+
+def _real_parts(real_root: str, path_abs: str) -> list[str] | None:
+    """`path_abs` の実体がプロジェクトの中にあるとき、そのルート相対パスの要素。外にあるときは `None`。"""
+    real = os.path.realpath(path_abs)
+    if real == real_root:
+        return []
+    prefix = real_root + os.sep
+    if not real.startswith(prefix):
+        return None
+    return [
+        unicodedata.normalize("NFC", part) for part in real[len(prefix) :].split(os.sep)
+    ]
+
+
+def _walk(
+    root: str,
+    start: str,
+    unreadable: list[str] | None = None,
+    exclude: tuple[str, ...] = (),
+    follow_symlinks: bool = False,
+) -> tuple[list[str], list[str]]:
+    """`start`（ルート相対）の配下を走査する。戻り値は（ディレクトリの一覧、Markdown ファイルの一覧）。
+
+    - 固定の除外に挙げた名前のディレクトリと、`exclude` に当たるディレクトリへは入らない
+    - シンボリックリンクは、`follow_symlinks` が偽のとき、ファイルもディレクトリも黙って飛ばす。
+      真のときはたどり、リンクのパスと、実体がプロジェクトの中にあるときはその実体のパスの両方に、
+      固定の除外と `exclude` を適用する。循環するリンクは祖先に戻る分だけ打ち切る
+    - 読めなかったディレクトリ（権限不足など）は、`unreadable` が渡されたときにそのパスを追加する
+      （黙って空として扱わない。配下の文書は一覧に入らないので、呼び出し側が判定できるようにする）
     """
     dirs: list[str] = []
     files: list[str] = []
     start_abs = root if start == "." else os.path.join(root, start)
+    real_root = os.path.realpath(root)
+
+    def real_excluded(entry_abs: str, is_dir: bool) -> bool:
+        parts = _real_parts(real_root, entry_abs)
+        if parts is None:
+            return False
+        if _has_fixed_excluded_dir(parts if is_dir else parts[:-1]):
+            return True
+        if is_dir:
+            return _dir_excluded(exclude, parts)
+        return any(_matches(pattern, parts) for pattern in exclude)
 
     def visit(directory_abs: str, relative: str, ancestors: frozenset[str]) -> None:
         try:
@@ -480,10 +575,17 @@ def _walk(
             return
         for name in entries:
             entry_abs = os.path.join(directory_abs, name)
+            is_link = os.path.islink(entry_abs)
+            if is_link and not follow_symlinks:
+                continue
             nfc_name = unicodedata.normalize("NFC", name)
             entry_rel = nfc_name if relative == "." else f"{relative}/{nfc_name}"
             if os.path.isdir(entry_abs):
                 if name in FIXED_EXCLUDED_DIR_NAMES:
+                    continue
+                if _dir_excluded(exclude, entry_rel.split("/")):
+                    continue
+                if is_link and real_excluded(entry_abs, True):
                     continue
                 real = os.path.realpath(entry_abs)
                 if real in ancestors:
@@ -491,20 +593,20 @@ def _walk(
                 dirs.append(entry_rel)
                 visit(entry_abs, entry_rel, ancestors | {real})
             elif os.path.isfile(entry_abs) and is_markdown(name):
+                if is_link and real_excluded(entry_abs, False):
+                    continue
                 files.append(entry_rel)
 
     visit(start_abs, start, frozenset({os.path.realpath(start_abs)}))
     return dirs, files
 
 
-def expand(
-    spec: TargetSpec, root: str | Path, scan_excluded_start: bool = False
-) -> Expansion:
+def expand(spec: TargetSpec, root: str | Path) -> Expansion:
     """正規化した指定を Markdown ファイルの一覧（ルート相対パス、ソート済み）へ展開する。
 
-    `scan_excluded_start` が真のとき、`dirs` に指定したディレクトリそのものが固定の除外の名前（または
-    その配下）でも、そのディレクトリを走査する（配下の固定の除外の名前は、これまでどおり走査しない）。
-    参照の検査が、参照の明示するディレクトリを走査するときに使う（要件 D-055）。
+    対象は、`paths` と `dirs` が示す文書から、除外（`exclude` と固定の除外）を引いた集合に限る。除外は、
+    直接指定にもディレクトリ指定にも優先する。指定の外のディレクトリは、パターンの照合のためにも、
+    除外に当たるディレクトリの中は走査しない。
 
     存在しないパス・Markdown でないパスなどは `problems` に報告し、残りの処理を続ける。
     走査中に読めなかったディレクトリ（権限不足など）も、`problems`（`unreadable`）に報告する。配下の文書は
@@ -516,33 +618,42 @@ def expand(
     candidates: set[str] = set()
     unreadable: list[str] = []
 
-    if spec.mode == MODE_ALL:
-        _dirs, files = _walk(root, ".", unreadable)
-        candidates.update(files)
-    else:
-        for path in spec.paths:
-            _add_direct_path(root, path, candidates, result)
-        for entry in spec.dirs:
-            _add_dir_entry(
-                root, entry, candidates, result, unreadable, scan_excluded_start
-            )
+    for path in spec.paths:
+        _add_direct_path(root, path, spec, candidates, result)
+    for entry in spec.dirs:
+        _add_dir_entry(root, entry, spec, candidates, result, unreadable)
     for path in sorted(set(unreadable)):
         result.problems.append(Problem(path, PROBLEM_UNREADABLE))
 
-    candidates = _apply_exclude(spec.exclude, candidates, spec.paths, result)
-    result.files = _dedupe_by_entity(root, sorted(candidates))
-    _add_warnings(spec, candidates, result)
+    candidates = _apply_exclude(root, spec, candidates, result)
+    result.files = dedupe_by_entity(root, sorted(candidates))
+    _add_warnings(candidates, result)
     return result
 
 
+def _symlink_component(root: str, parts: list[str]) -> bool:
+    """ルート相対パスの途中の階層（最後の要素を含む）に、シンボリックリンクがあるか。"""
+    current = root
+    for part in parts:
+        current = os.path.join(current, part)
+        if os.path.islink(current):
+            return True
+    return False
+
+
 def _add_direct_path(
-    root: str, path: str, candidates: set[str], result: Expansion
+    root: str, path: str, spec: TargetSpec, candidates: set[str], result: Expansion
 ) -> None:
     absolute = os.path.join(root, path)
+    parts = path.split("/")
     if not os.path.exists(absolute):
         result.problems.append(Problem(path, PROBLEM_MISSING))
     elif not os.path.isfile(absolute) or not is_markdown(path):
         result.problems.append(Problem(path, PROBLEM_NOT_MARKDOWN))
+    elif _has_fixed_excluded_dir(parts[:-1]):
+        result.problems.append(Problem(path, PROBLEM_FIXED_EXCLUDED))
+    elif not spec.follow_symlinks and _symlink_component(root, parts):
+        result.problems.append(Problem(path, PROBLEM_SYMLINK_SKIPPED))
     else:
         candidates.add(path)
 
@@ -550,13 +661,13 @@ def _add_direct_path(
 def _add_dir_entry(
     root: str,
     entry: str,
+    spec: TargetSpec,
     candidates: set[str],
     result: Expansion,
-    unreadable: list[str] | None = None,
-    scan_excluded_start: bool = False,
+    unreadable: list[str],
 ) -> None:
     if _is_pattern(entry):
-        dirs, files = _walk(root, ".", unreadable)
+        dirs, files = _walk(root, ".", unreadable, spec.exclude, spec.follow_symlinks)
         matched = False
         for directory in dirs:
             if _matches(entry, directory.split("/")):
@@ -569,33 +680,44 @@ def _add_dir_entry(
             result.problems.append(Problem(entry, PROBLEM_NO_MATCH))
         return
     absolute = root if entry == "." else os.path.join(root, entry)
+    parts = [] if entry == "." else entry.split("/")
     if not os.path.exists(absolute):
         result.problems.append(Problem(entry, PROBLEM_MISSING))
     elif not os.path.isdir(absolute):
         result.problems.append(Problem(entry, PROBLEM_NOT_DIRECTORY))
-    elif (
-        not scan_excluded_start
-        and entry != "."
-        and _has_fixed_excluded_dir(entry.split("/"))
-    ):
+    elif _has_fixed_excluded_dir(parts):
         # 指定されたディレクトリそのものが、固定除外の名前（またはその配下）である。黙って 0 件にしない
         result.problems.append(Problem(entry, PROBLEM_FIXED_EXCLUDED))
-        return
+    elif not spec.follow_symlinks and _symlink_component(root, parts):
+        result.problems.append(Problem(entry, PROBLEM_SYMLINK_SKIPPED))
+    elif parts and _dir_excluded(spec.exclude, parts):
+        result.problems.append(Problem(entry, PROBLEM_EXCLUDED))
     else:
-        candidates.update(_walk(root, entry, unreadable)[1])
+        candidates.update(
+            _walk(root, entry, unreadable, spec.exclude, spec.follow_symlinks)[1]
+        )
 
 
 def _apply_exclude(
-    exclude: tuple[str, ...],
-    candidates: set[str],
-    direct_paths: tuple[str, ...],
-    result: Expansion,
+    root: str, spec: TargetSpec, candidates: set[str], result: Expansion
 ) -> set[str]:
+    """除外に当たる候補を除く。直接指定したファイルが当たったときは、除外されたことを報告する。
+
+    シンボリックリンクをたどるときは、実体がプロジェクトの中にあれば、その実体のパスにも照合する。
+    """
+    real_root = os.path.realpath(root)
     kept = set()
     for file in candidates:
         parts = file.split("/")
-        if any(_matches(pattern, parts) for pattern in exclude):
-            if file in direct_paths:
+        excluded = any(_matches(pattern, parts) for pattern in spec.exclude)
+        if not excluded and spec.follow_symlinks:
+            real_parts = _real_parts(real_root, os.path.join(root, file))
+            if real_parts is not None:
+                excluded = _has_fixed_excluded_dir(real_parts[:-1]) or any(
+                    _matches(pattern, real_parts) for pattern in spec.exclude
+                )
+        if excluded:
+            if file in spec.paths:
                 # 直接指定したファイルを理由なく除かない
                 result.problems.append(Problem(file, PROBLEM_EXCLUDED))
             continue
@@ -603,7 +725,8 @@ def _apply_exclude(
     return kept
 
 
-def _dedupe_by_entity(root: str, files: list[str]) -> list[str]:
+def dedupe_by_entity(root: str, files: list[str]) -> list[str]:
+    """同じ実体（シンボリックリンクの先を含む）は、入力の順で先のパス 1 つだけ残す。"""
     seen: set[str] = set()
     unique = []
     for file in files:
@@ -615,7 +738,7 @@ def _dedupe_by_entity(root: str, files: list[str]) -> list[str]:
     return unique
 
 
-def _add_warnings(spec: TargetSpec, candidates: set[str], result: Expansion) -> None:
+def _add_warnings(candidates: set[str], result: Expansion) -> None:
     folded: dict[str, list[str]] = {}
     for file in sorted(candidates):
         folded.setdefault(file.casefold(), []).append(file)
@@ -624,7 +747,3 @@ def _add_warnings(spec: TargetSpec, candidates: set[str], result: Expansion) -> 
             result.warnings.append(
                 "大文字小文字だけが異なるパスがある: " + ", ".join(variants)
             )
-    if spec.mode == MODE_ALL and len(result.files) > ALL_MODE_WARN_THRESHOLD:
-        result.warnings.append(
-            f"--all の対象が {ALL_MODE_WARN_THRESHOLD} 件を超えている: {len(result.files)} 件"
-        )

@@ -1,29 +1,29 @@
 {
-  "applied_hash": "8da98314d06190f3a0fda58f463871bd8e919025a45ccf241c637c8c1aff523f",
-  "content_hash": "8da98314d06190f3a0fda58f463871bd8e919025a45ccf241c637c8c1aff523f",
+  "applied_hash": "56f1de80f9520db6a4166b710f76cd69a8f2e03314ecf1b320d0bc8559dd62ae",
+  "content_hash": "56f1de80f9520db6a4166b710f76cd69a8f2e03314ecf1b320d0bc8559dd62ae",
   "doc_link_id": "DLID-veg2nsjk8zw1",
   "keywords": [
     "doc-link",
-    "要件定義",
-    "DLID",
+    "要件定義書",
     "文書 ID",
+    "DLID",
     "ToC",
-    "全体フロー",
-    "用語集",
-    "非機能要件",
+    "文書スコープ",
+    "読む範囲",
     "責務境界",
-    "プロジェクト管理 AI"
+    "非機能要件",
+    "用語集"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-001_overview.md",
-  "purpose": "doc-link 要件定義書群の総論。プラグインの目的・背景、全体フローと文書検索フロー、用語集、対象範囲と責務境界、共通の非機能要件、エラーと検出事項を定める。",
+  "purpose": "doc-link 要件定義書群の総論。目的・背景、システム全体フローと文書検索フロー、用語集、対象範囲と責務境界、共通の非機能要件、エラー・警告の分類を定める。",
   "references": [
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -36,7 +36,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -49,7 +49,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -62,7 +62,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -75,7 +75,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -88,7 +88,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -101,7 +101,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -114,7 +114,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -127,7 +127,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -140,7 +140,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -153,7 +153,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -166,7 +166,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -179,7 +179,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -205,22 +205,10 @@
   ],
   "sections": [
     {
-      "content_hash": "0d457aed9efbe0f46381a467a5647e5e4c3a600fac767aa2df73a20de48e47fa",
-      "heading": "4. 用語",
-      "position": 7,
-      "section_id": "DLID-4g10ekjssxdx"
-    },
-    {
       "content_hash": "0e5d28ce7496db979eabfea0112ad8c09918dc402e1998a9f1d7568c45220e1b",
       "heading": "NFR-007 スケーラビリティ",
       "position": 19,
       "section_id": "DLID-8t5e2ddjq3b3"
-    },
-    {
-      "content_hash": "1d816ef13161b16dad9b693c09aba6c4d15ffbc7cfa4a223223b14f5b62bbaaa",
-      "heading": "17. エラーおよび警告",
-      "position": 21,
-      "section_id": "DLID-g9dhzhr5v566"
     },
     {
       "content_hash": "1fbfc79f4a6f85bd79ddda4fd897d7d073afb4d6cad6492dbf4b0a47b9392caf",
@@ -235,16 +223,28 @@
       "section_id": "DLID-kp2w32mbpdb8"
     },
     {
+      "content_hash": "3471ca552cb7fe42fba316956e66631fe362be735daf4891dabe0e0500b39954",
+      "heading": "5. 対象範囲",
+      "position": 8,
+      "section_id": "DLID-wsdmwtxdbjv8"
+    },
+    {
+      "content_hash": "39525f2932b02b6ffcd3de7dfb4efe873eacf36693cde547b445c7df506978b9",
+      "heading": "5.1 対象に含むもの",
+      "position": 9,
+      "section_id": "DLID-mhwc8t5mn230"
+    },
+    {
       "content_hash": "39803d181958b642a9104aedc3364b435fd8e47ce13690db20fd0628e9d200b5",
       "heading": "3.2 文書検索フロー",
       "position": 6,
       "section_id": "DLID-eeaqehrykrje"
     },
     {
-      "content_hash": "3bc072ddb397cfce60b98d60514b2cc02f2b8b0064d7ec9918b6bd5289b79537",
-      "heading": "5. 対象範囲",
-      "position": 8,
-      "section_id": "DLID-wsdmwtxdbjv8"
+      "content_hash": "515a6363da4e468163c1dc5fa959419c4ac76f8db14e2126e872306b2b9ce29c",
+      "heading": "17.1 エラー候補",
+      "position": 22,
+      "section_id": "DLID-8crwqpf21hbe"
     },
     {
       "content_hash": "53c030a6e43d2521f337b14910b714112961574c9cbdafa8bdb1ac7ff9722e24",
@@ -289,22 +289,28 @@
       "section_id": "DLID-y8grft64a0qp"
     },
     {
+      "content_hash": "a79c046d787117032d2a52871b04058385cf48f77f93fd6d05a1654c4379f673",
+      "heading": "4. 用語",
+      "position": 7,
+      "section_id": "DLID-4g10ekjssxdx"
+    },
+    {
       "content_hash": "adf9fe6a9a5c892d1321cd7ca1327203c32853b5e240f11f2e4aa8b55bc23745",
       "heading": "17.2 [ToC]確定を妨げない検出事項",
       "position": 23,
       "section_id": "DLID-qjvks8663ycf"
     },
     {
+      "content_hash": "b4da1b52e22240fd615e357f884ed6953556c4453524e861a1383c380c94e413",
+      "heading": "17. エラーおよび警告",
+      "position": 21,
+      "section_id": "DLID-g9dhzhr5v566"
+    },
+    {
       "content_hash": "b9605b84aa731e1a6f9320f96df83198d57087b4a235de5912416ff9bd93d942",
       "heading": "NFR-003 冪等性",
       "position": 15,
       "section_id": "DLID-vwg7kb3g5efa"
-    },
-    {
-      "content_hash": "bc397c489950da0cc5c08882d4db62628537801fe2b71325259cdfcd4040d925",
-      "heading": "doc-link 要件定義書 — 総論",
-      "position": 0,
-      "section_id": "DLID-75ja6a0cja5m"
     },
     {
       "content_hash": "bc4c8a4bd1cf6045f938023fcf6f021d285cb07eef421eb41c8eb9aea20abe72",
@@ -319,22 +325,16 @@
       "section_id": "DLID-hbbgn0ntymfb"
     },
     {
-      "content_hash": "d74055bea35fd7a398698340e1605ad326762fe7340d3c9c5deb443bd8bd0d09",
-      "heading": "5.1 対象に含むもの",
-      "position": 9,
-      "section_id": "DLID-mhwc8t5mn230"
+      "content_hash": "d4a759452f65e8edcfc6100be2ed5b3841eb0e938c8cc5a07b7a0f888fe6f501",
+      "heading": "doc-link 要件定義書 — 総論",
+      "position": 0,
+      "section_id": "DLID-75ja6a0cja5m"
     },
     {
       "content_hash": "e7e523832c80d8e5a2390961e60a1a9f176088bdb75b8ccbd833c3755dad6bcb",
       "heading": "NFR-006 中断後の再実行",
       "position": 18,
       "section_id": "DLID-wwhfthxzv8pv"
-    },
-    {
-      "content_hash": "e81167ac4e3221e01a9e8115c9ae366812a2895d9bc17103d351924f206c9f01",
-      "heading": "17.1 エラー候補",
-      "position": 22,
-      "section_id": "DLID-8crwqpf21hbe"
     },
     {
       "content_hash": "f1d21b1a503365748415d2864894c18b5aff6b5c8fa808e55290051a9aa1f1a3",
@@ -350,24 +350,24 @@
     }
   ],
   "summary": [
-    "文書構成と、章番号・識別子を分割前のまま維持する方針",
-    "目的と背景（パス管理の制約、DLID による恒久的な文書管理）",
-    "システム全体フロー（check-dlid、DLID 付与、check-links、index-docs、check-impact の順）",
-    "文書検索フロー（ToC 再構築の要否と検索方法の選択）",
-    "用語集（DLID、文書 ID、ToC、検索基盤、プロジェクト管理 AI など）",
-    "対象範囲（含むもの、含めないもの）",
-    "責務境界（doc-link とプロジェクト管理 AI の分担）",
-    "非機能要件 NFR-001 から NFR-008（一貫性、決定性、冪等性、書き込み境界など）",
-    "エラー候補と ToC 確定を妨げない検出事項"
+    "文書の目的と DocAdvisor の置き換えという背景",
+    "パスでなく文書 ID で管理し、参照関係と変更影響を扱う目的",
+    "導入と運用の全体フロー（check-dlid、embed-dlid、check-links、index-docs、check-impact）",
+    "文書検索フローと ToC 再構築の二択",
+    "用語集（DLID、文書 ID、ToC、文書スコープ、読む範囲など）",
+    "対象範囲（含むもの・初期段階で含めないもの）",
+    "doc-link とプロジェクト管理 AI の責務境界",
+    "非機能要件 NFR-001 から NFR-008（Index 対象文書への書き込み境界を含む）",
+    "ToC 確定を妨げないものを含むエラー候補と検出事項"
   ],
   "tasks": [
-    "doc-link の要件を確認する作業",
-    "用語の定義を調べる作業",
-    "全体フローの理解や変更",
-    "設計書の作成・レビュー",
-    "非機能要件・書き込み境界の確認",
-    "責務分担の判断",
-    "エラー・検出事項の仕様確認"
+    "doc-link の要件・全体像の把握",
+    "用語の定義の確認",
+    "導入と運用の流れの確認",
+    "文書への書き込み範囲の確認",
+    "非機能要件の確認",
+    "エラー・警告の分類の確認",
+    "要件・設計の作成とレビュー"
   ],
   "title": "doc-link 要件定義書 — 総論"
 }

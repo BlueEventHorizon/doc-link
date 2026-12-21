@@ -1,7 +1,7 @@
 """横断シナリオ 6（範囲外参照）（DES-009 §3、受け入れ基準 1）。
 
-[Index 対象文書]の外にある文書への参照でも、指定ディレクトリを実走査し、結果に範囲・時点を付ける。
-対象範囲外へ移動した参照先の移動先は推測せず、不在として記録する。参照先のディレクトリが無い・読めない
+[Index 対象文書]の外にある文書は、実在しても読まず、参照先は不在として記録する（読む範囲は[Index 対象リスト]だけ）。
+結果に範囲・時点を付ける。対象範囲外へ移動した参照先の移動先は推測せず、不在として記録する。参照先のディレクトリが無い・読めない
 ときも、構築は止まらず、不在として記録される（D-025）。AI の生成は固定値の差し込みで代替する。
 """
 
@@ -59,20 +59,23 @@ class OutOfScopeReferenceScenarioTest(ScenarioBase):
         locked.chmod(0o000)
         self.addCleanup(locked.chmod, 0o755)
 
-    def test_scenario_6_scan_result_has_scope_and_time_for_out_of_target_documents(
-        self,
-    ):
+    def test_scenario_6_documents_outside_the_target_list_are_not_read(self):
         before = self.snapshot("docs", "ext")
         result = self.build_ok(KEY, PATHS)
-        # Index 対象外の ext/x.md は、[Index 対象リスト]に入らないが、実走査で見つかる
+        # ext/x.md は[Index 対象リスト]に無いので、実在しても読まれず、不在として記録する
         self.assertEqual([d["doc_link_id"] for d in self.toc(KEY)["documents"]], [ID_A])
-        found = self.references()[ID_X]["check"]
-        self.assertEqual(found["result"], "match")
-        self.assertEqual(found["found_path"], "ext/x.md")
-        self.assertEqual(found["scope"], "ext")
+        absent = self.references()[ID_X]["check"]
+        self.assertEqual(absent["result"], "absent")
+        self.assertIsNone(absent["found_path"])
+        self.assertEqual(absent["scope"], "ext")
         # 検査の時点は、管理状態に記録しない
-        self.assertNotIn("checked_at", found)
+        self.assertNotIn("checked_at", absent)
         # 構築の結果の検出事項は、走査した範囲と、その実行の時点を持つ
+        reasons = {
+            f["reference"]["dlid"]: f["absent_reason"]
+            for f in result["reference_findings"]
+        }
+        self.assertEqual(reasons[ID_X], "not_found")
         for finding in result["reference_findings"]:
             self.assertIn("directory", finding["scope"])
             self.assertRegex(
@@ -82,9 +85,16 @@ class OutOfScopeReferenceScenarioTest(ScenarioBase):
         # 参照元・参照先の文書は書き換わらない
         self.assertEqual(self.snapshot("docs", "ext"), before)
 
-    def test_scenario_6_target_moved_outside_the_scope_is_absent_and_not_guessed(self):
+    def test_scenario_6_naming_the_referenced_documents_makes_them_found(self):
+        self.build_ok(KEY, [*PATHS, "ext/x.md", "ext/m.md"])
+        found = self.references()[ID_X]["check"]
+        self.assertEqual(found["result"], "match")
+        self.assertEqual(found["found_path"], "ext/x.md")
+        self.assertEqual(found["scope"], "ext")
+
+    def test_scenario_6_a_moved_document_outside_the_target_list_is_not_guessed(self):
         self.build_ok(KEY, PATHS)
-        self.assertEqual(self.references()[ID_M]["check"]["result"], "match")
+        self.assertEqual(self.references()[ID_M]["check"]["result"], "absent")
         # 指定ディレクトリの外へ移動する。移動先は[Index 対象リスト]の外なので、プロジェクト内にあっても探さない
         self.write("elsewhere/m.md", M_TEXT)
         (self.root / "ext" / "m.md").unlink()

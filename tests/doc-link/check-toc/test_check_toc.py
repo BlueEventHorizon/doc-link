@@ -21,8 +21,8 @@ import change_set  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -77,10 +77,17 @@ class CheckTestBase(unittest.TestCase):
                     ),
                 },
             )
-        spec = TargetSpec(mode=MODE_TARGETS, key=key, paths=tuple(paths))
+        spec = TargetSpec(key=key, paths=tuple(paths))
         cs = change_set.build_change_set(self.root, key, list(paths))
         results = {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(
+                    self.root, [doc.path for doc in cs.confirmed_documents]
+                ),
+            )
             for item in cs.confirmed_documents
         }
         toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
@@ -199,11 +206,12 @@ class StatusTest(CheckTestBase):
         self.assertEqual(result["target_spec_source"], "given")
         self.assertEqual(result["scale"]["new"], 1)
 
-    def test_all_mode_without_arguments_uses_the_reserved_key(self):
-        code, result = self.run_main()
-        self.assertEqual(code, 0)
-        self.assertEqual(result["status"], "not_built")
-        self.assertEqual(result["toc_key"], "all")
+    def test_no_target_is_rejected(self):
+        for args in ((), ("--all",)):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("--dirs .", "".join(result["errors"]))
 
     def test_different_spec_needs_a_rebuild(self):
         self.build()

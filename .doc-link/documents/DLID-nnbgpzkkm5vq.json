@@ -1,29 +1,29 @@
 {
-  "applied_hash": "fbbbd7f0a9c5aff1bbca954779dfb26d7bf6041ca077216af40ce5bdda6cd7f8",
-  "content_hash": "fbbbd7f0a9c5aff1bbca954779dfb26d7bf6041ca077216af40ce5bdda6cd7f8",
+  "applied_hash": "047842f10dffdf9d47fff583123e3be78627258f798cf616b2ba4a67f50f5cd9",
+  "content_hash": "047842f10dffdf9d47fff583123e3be78627258f798cf616b2ba4a67f50f5cd9",
   "doc_link_id": "DLID-nnbgpzkkm5vq",
   "keywords": [
     "文書検索",
     "検索前検査",
-    "確定 ToC",
-    "対象指定ファイル",
-    "本文の語の照合",
     "検索 AI",
     "関連の強弱",
-    "鮮度判定",
+    "本文の語の照合",
     "resolve-dlid",
-    "反映済みハッシュ"
+    "確定 ToC",
+    "再構築",
+    "判定不能",
+    "DLID の解決"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-006_search.md",
-  "purpose": "文書検索の入口から結果の確定までの処理と、管理状態の記録を用いた DLID の解決方法を定める。",
+  "purpose": "文書検索の検索前判定、検索 AI による意味的な関連判定と結果の契約、本文の語の照合、および DLID の解決（resolve-dlid）の設計を定める。",
   "references": [
     {
       "check": {
         "found_path": "docs/specs/design/DES-003_data-model.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -49,7 +49,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-008_content-rules.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -62,7 +62,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -75,7 +75,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -88,7 +88,7 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/design"
       },
       "kind": "section",
@@ -101,7 +101,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -114,7 +114,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -127,7 +127,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -140,7 +140,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -153,7 +153,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -166,7 +166,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -179,7 +179,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -192,7 +192,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -211,10 +211,10 @@
       "section_id": "DLID-m0xegzfyhc3k"
     },
     {
-      "content_hash": "21e8d0663502a85498cb346d34dbfd42a82a56939736077306b1f417e081ba4a",
-      "heading": "1. 検索前の判定",
-      "position": 1,
-      "section_id": "DLID-ksmh21dbz9zv"
+      "content_hash": "2d716f631f209a8bfcbb838dccd72585ef03a26a3f338fe3f4c49c5ea3efbfe9",
+      "heading": "DES-006 文書検索設計",
+      "position": 0,
+      "section_id": "DLID-wwna81gbj3jz"
     },
     {
       "content_hash": "8a57de6a4d250b45479c9a55d6a64385e305e180aba8a2a4f3a06c3363ecdad1",
@@ -223,26 +223,30 @@
       "section_id": "DLID-p07g3hc4e4xd"
     },
     {
-      "content_hash": "90e624341b5143510108cce20f3da630c66774b3611c8f91096aca7383c076f3",
-      "heading": "DES-006 文書検索設計",
-      "position": 0,
-      "section_id": "DLID-wwna81gbj3jz"
+      "content_hash": "e4b34d1b2ada1cde8aea8d5bd23e7a04b6be3e355ddb3a755ca10f7a9b11e45e",
+      "heading": "1. 検索前の判定",
+      "position": 1,
+      "section_id": "DLID-ksmh21dbz9zv"
     }
   ],
   "summary": [
-    "空の検索タスクを先に拒否し、確定 ToC の対象指定と現物を照合して未構築・再構築の要否・判定不能を区別する。",
-    "ToC 基盤で再構築が必要なら、規模を示して再構築後に検索するか既存版を使うかを確認し、やり直しまで対象指定ファイルを --target-file で引き継ぐ。",
-    "検索には ToC のキー・版・鮮度を固定し、パスを現在の実体として断定せず、関連の強弱・理由・必要なセクションを候補に付ける。",
-    "ToC の全所属文書を検索 AI に割り当て、文書情報と見出しに加え、検索語を本文に決定論的に照合した結果を渡す。照合で検索対象を絞らない。",
-    "検索 AI は文書を1件ずつ yes・maybe・no で判定する。script は応答形式と見出しを検査し、全件の応答が保存されない検索は失敗とする。",
-    "ToC 基盤の結果は担当順で、関連度の順位は付けない。既存版を使う場合は所属のみを旧版から取り、最新の文書情報を表示する。",
-    "resolve-dlid は確定済みの記録と記録パスの現物を照合し、解決結果・パス・記録済み内容ハッシュを返す。別の場所を探索せず、管理状態や文書に書き込まない。"
+    "検索前の判定: キー・タスクの検査、確定 ToC と現物の照合、再構築不要・必要・判定不能の区別",
+    "再構築が必要なときの扱い: 再構築後に検索か既存版のままかの確認、規模の件数、明細と対象指定ファイル",
+    "判定不能は障害として検索を停止し、旧版での検索を提示しない",
+    "検索結果の契約: 文書 ID・パス・関連の強弱・関連理由・版・鮮度を持ち、順位は付けない",
+    "検索 AI の担当分割: script が担当と件数を決め、固定した ToC のすべての文書を読ませる",
+    "見せる内容: 文書情報とセクション見出しを渡し、ID とパスは見せない",
+    "本文の語の照合: タスクから語を決定論的に取り出し、本文と照合した結果を見せる",
+    "答えの検査: yes・maybe・no の JSON を検査し、見出しを引き当て、未保存の文書が残れば失敗とする",
+    "DLID の解決: resolve-dlid が記録されたパスの現物と照合し、解決済み・記録されたパスに無い・記録が無いを返す"
   ],
   "tasks": [
-    "query-docs の検索前検査と再構築・検索の分岐を実装または検証する",
-    "検索 AI の担当割り当て・本文照合・応答検査を実装する",
-    "検索結果の鮮度・候補の関連度・正常な0件と失敗を判定する",
-    "resolve-dlid の現物照合と内容ハッシュの返却を実装または検証する"
+    "文書検索（query-docs）の設計・実装・修正",
+    "検索前検査と再構築確認の確認",
+    "検索 AI の判定ルールの確認",
+    "本文の語の照合の実装・修正",
+    "resolve-dlid の設計・実装・修正",
+    "検索結果の契約のレビュー"
   ],
   "title": "DES-006 文書検索設計"
 }

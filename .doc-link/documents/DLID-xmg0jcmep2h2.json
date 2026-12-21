@@ -1,24 +1,23 @@
 {
-  "applied_hash": "fe20d44e45c3442c560536d72aa49d3abbfdc673fb9bd600dd12a9aef9fd9a4c",
-  "content_hash": "fe20d44e45c3442c560536d72aa49d3abbfdc673fb9bd600dd12a9aef9fd9a4c",
+  "applied_hash": "8b50648daaf8addeef57baf6af6a2c43038d8bff62a29fe38f70c21c1f111b75",
+  "content_hash": "8b50648daaf8addeef57baf6af6a2c43038d8bff62a29fe38f70c21c1f111b75",
   "doc_link_id": "DLID-xmg0jcmep2h2",
   "keywords": [
-    "テストの規範",
-    "状態遷移表",
+    "テスト",
+    "設計検証",
+    "要件対応",
+    "状態遷移",
     "check-impact",
     "check-links",
-    "変更影響候補",
-    "明細ファイル",
-    "要件対応",
-    "受け入れ検証",
+    "受け入れ条件",
     "横断シナリオ",
-    "DLID"
+    "明細ファイル"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-009_verification.md",
-  "purpose": "doc-link の状態遷移・check-impact・check-links・検査の試験規範と、要件から設計・受け入れ検証への対応表、横断シナリオを定め、設計が要件を満たすことを検証できるようにする。",
+  "purpose": "doc-link のテストの規範、要件から設計・受け入れ検証への対応表、横断シナリオを定め、設計が要件を満たすことを検証する観点を示す。",
   "references": [
     {
       "check": {
@@ -140,7 +139,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -153,7 +152,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -166,7 +165,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -179,7 +178,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -192,7 +191,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -205,7 +204,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -218,7 +217,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -231,7 +230,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -244,7 +243,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -257,7 +256,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -270,7 +269,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -283,7 +282,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -296,7 +295,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -309,7 +308,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -322,7 +321,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -335,7 +334,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -348,7 +347,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -361,7 +360,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -374,7 +373,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -387,7 +386,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -400,7 +399,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -413,7 +412,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -426,7 +425,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -439,7 +438,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -452,7 +451,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -465,7 +464,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -478,7 +477,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -491,7 +490,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -504,7 +503,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -517,7 +516,7 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
+        "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
@@ -543,10 +542,10 @@
   ],
   "sections": [
     {
-      "content_hash": "16025031fbd8a0e8d09fbbad0a37ec2eb7e63a250bf6edeb4e4726eb2b1f43cc",
-      "heading": "DES-009 要件対応と設計検証",
-      "position": 0,
-      "section_id": "DLID-7e6sqa5ehfep"
+      "content_hash": "4a8070ce1d401a532b490840ba1692cc72d1960be69207fa019374268abaab2a",
+      "heading": "2. 要件から設計・受け入れ検証への対応",
+      "position": 2,
+      "section_id": "DLID-m4ccp38zt37g"
     },
     {
       "content_hash": "4af38b1553c458bdbd4d287b6cc9609c81260562d09713a3647f01ea149435fb",
@@ -555,38 +554,36 @@
       "section_id": "DLID-13qfqbvamwny"
     },
     {
+      "content_hash": "9446edf18a94dbff3dd1318ff3dcbb4dd4894f597934236402b1b28d8796faf2",
+      "heading": "DES-009 要件対応と設計検証",
+      "position": 0,
+      "section_id": "DLID-7e6sqa5ehfep"
+    },
+    {
       "content_hash": "a5502d6291934252451a73b70ca36cae374b278559f96647f40638f2f1befead",
       "heading": "3. 横断シナリオ",
       "position": 3,
       "section_id": "DLID-7ppw4fp92v08"
-    },
-    {
-      "content_hash": "be5f6109b8fbc38c8b265a46d77e756b1fc9aaa679f53a2d7e819d5725a113e8",
-      "heading": "2. 要件から設計・受け入れ検証への対応",
-      "position": 2,
-      "section_id": "DLID-m4ccp38zt37g"
     }
   ],
   "summary": [
-    "状態を持つ処理は DES-004 の遷移表を唯一の許可遷移一覧とし、各行の遷移と、ガード不成立・表にないイベントの拒否を試す",
-    "参照先の不在は候補確定ガードを不成立にしない。途中中断・再実行・旧確定 ToC 保持・複数キーの隔離も状態テストに含める",
-    "check-impact の試験観点: 何も書き換えない、記録と現在ハッシュの比較、記録を書き換えるまで毎回返す、通知が連鎖・無限化しない",
-    "check-links の試験観点: DLID 入り title のインラインリンク報告、記録語の形の判定、対象文書内での移動先提示、重複の検出",
-    "検査と検索前検査は、標準出力が件数まで、全件は明細ファイルに書く。検出 0 件でも書き、書けなければエラー終了する",
-    "状態遷移でない決定論的処理（対象指定の展開、Markdown 解析、ID 発行、DLID 解決、比較値、AI 出力検証など）は別に単体テストを持つ",
-    "要件（FR・NFR）から主設計（DES-002〜011）と主な検証観点・受け入れ基準（AC）への対応表を示す",
-    "参照に記録する内容ハッシュは構築で確定した値を返すこと、doc-db の検索で rerank を指定し再順位付け失敗時は結果を返さないことを試す",
-    "横断シナリオ 7 件: 初回、移動、内容変更、失敗、複数キー、範囲外参照、後からの参照"
+    "状態遷移表を唯一の許可遷移一覧とし、各行と不成立・表にないイベントの拒否を試すテストの規範",
+    "参照先の不在が候補確定ガードを不成立にしないことの確認",
+    "check-impact を試す項目（何も書き換えない、記録と現在ハッシュの比較、通知が終わらなくならないこと）",
+    "check-links を試す項目（title の記録語の形、対象文書内での移動先の提示、重複の返却）",
+    "検査と検索前検査の件数と明細ファイルに関する検証",
+    "状態遷移でない決定論的処理の単体テストの対象",
+    "要件の FR・NFR ごとの主設計と主な検証観点を対応づけた表",
+    "参照に記録する内容ハッシュの解決と、doc-db 検索の rerank の検証",
+    "初回・移動・内容変更・失敗・複数キー・範囲外参照・後からの参照の横断シナリオ"
   ],
   "tasks": [
-    "設計書・要件定義書の整合性レビュー",
-    "テストの設計・実装（状態遷移テスト・単体テスト）",
-    "受け入れ検証の計画と実施",
-    "check-impact の実装・検証",
-    "check-links の実装・検証",
-    "検査・検索前検査の明細ファイルの実装・検証",
-    "要件・設計の変更時の影響範囲の確認",
-    "検索基盤の切り替えの検証"
+    "設計が要件を満たすかの検証",
+    "状態遷移のテストの作成",
+    "check-impact・check-links のテストの作成",
+    "受け入れ検証の観点の確認",
+    "要件と設計の対応関係の確認",
+    "横断シナリオに基づく動作確認"
   ],
   "title": "DES-009 要件対応と設計検証"
 }

@@ -50,7 +50,7 @@
 - `detail_path`: 明細ファイルの絶対パス。箇所が 0 件でも書く
 
 明細ファイル（`.temp/doc-link/find-referrers/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]の次の実行が
-置き換える。`--all` と引数なしは `all`）
+置き換える）
 
 - `referrers`: 渡された順（重複を除く）の[DLID]ごとの `{"dlid", "sites"}`。箇所の無い[DLID]は `sites` が空の配列
 - `scanned_documents`: 読んだ文書のパス

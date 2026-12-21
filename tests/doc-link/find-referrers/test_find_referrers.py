@@ -79,6 +79,9 @@ class FindTestBase(unittest.TestCase):
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON、明細の JSON または None）を返す。"""
+        if "--key" not in args:
+            # 対象の指定が無い実行は拒否される。既定ではプロジェクト全体を明示する
+            args = (*args, "--key", "k", "--dirs", ".")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = entry.main(["--project-root", str(self.root), *args])
@@ -106,7 +109,7 @@ class SitesTest(FindTestBase):
         self.write("docs/a.md", REFERRING)
 
     def test_every_form_is_found_with_line_and_innermost_section(self):
-        code, result, detail = self.run_main("--dlids", TARGET, "--all")
+        code, result, detail = self.run_main("--dlids", TARGET)
         self.assertEqual(code, 0)
         got = [
             (site["line"], site["section_id"], site["heading_line"])
@@ -133,7 +136,9 @@ class SitesTest(FindTestBase):
         self.assertTrue(any("節の DLID が無い" in w for w in result["warnings"]))
 
     def test_exact_match_only_and_unreferenced_dlids_are_empty(self):
-        code, result, detail = self.run_main("--dlids", OTHER, SEC_1, DOC_A, "--all")
+        code, result, detail = self.run_main(
+            "--dlids", OTHER, SEC_1, DOC_A, "--key", "k", "--dirs", "."
+        )
         self.assertEqual(code, 0)
         self.assertEqual(
             [item["dlid"] for item in detail["referrers"]], [OTHER, SEC_1, DOC_A]
@@ -145,7 +150,9 @@ class SitesTest(FindTestBase):
         self.assertEqual(result["warnings"], [])
 
     def test_duplicated_dlids_are_returned_once_in_the_given_order(self):
-        code, result, detail = self.run_main("--dlids", OTHER, TARGET, OTHER, "--all")
+        code, result, detail = self.run_main(
+            "--dlids", OTHER, TARGET, OTHER, "--key", "k", "--dirs", "."
+        )
         self.assertEqual(code, 0)
         self.assertEqual(
             [item["dlid"] for item in detail["referrers"]], [OTHER, TARGET]
@@ -213,7 +220,7 @@ class ScopeTest(FindTestBase):
 
 class RejectTest(FindTestBase):
     def test_no_dlids_is_rejected(self):
-        code, result, _detail = self.run_main("--all")
+        code, result, _detail = self.run_main()
         self.assertEqual(code, 1)
         self.assertTrue(result["errors"])
 
@@ -242,7 +249,7 @@ class WritesNothingTest(FindTestBase):
         self.write("docs/a.md", REFERRING)
         self.write(".doc-link/tocs/specs.json", "{}\n")
         before = self.snapshot()
-        code, _result, _detail = self.run_main("--dlids", TARGET, "--all")
+        code, _result, _detail = self.run_main("--dlids", TARGET)
         self.assertEqual(code, 0)
         self.assertEqual(self.snapshot(), before)
         written = [
@@ -252,7 +259,7 @@ class WritesNothingTest(FindTestBase):
         ]
         self.assertEqual(
             written,
-            [os.path.join(".temp", "doc-link", "find-referrers", "detail-all.json")],
+            [os.path.join(".temp", "doc-link", "find-referrers", "detail-k.json")],
         )
 
 

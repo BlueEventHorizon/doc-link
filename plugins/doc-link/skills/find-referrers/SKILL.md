@@ -11,7 +11,7 @@ description: 渡した DLID（文書 ID・セクション ID）を参照して�
 
 ## 引数
 
-- DLID の並びと、ToC 識別キーと Index 対象指定だけを受け取る。対象の形式は `check-links` と同じである（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。単体モードは `--all`、または対象の引数なし）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
+- DLID の並びと、ToC 識別キーと Index 対象指定だけを受け取る。対象の形式は `check-links` と同じである（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。対象の指定は必須で、プロジェクト全体は `--dirs .` と明示する。指定の無い実行と、廃止した `--all` は、文書を読み書きせずに拒否される。シンボリックリンクは、設定 `symlinks`（既定は対象にしない）に従う）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
 - DLID は `--dlids` の後に空白で区切って並べる。照会したい DLID は、まとめて 1 回で渡す。呼ぶたびに対象の文書をすべて読むためである
 - 受け取った引数を、解釈せずにそのまま script へ渡す。引数の検証は script が行い、DLID でない値と、反する対象指定は拒否される
 - 親の文脈（作業の指示・差分・文書の本文など）を引数へ足さない

@@ -404,10 +404,12 @@ doc_link_id: {ID_A}
         self.assertEqual(result["excluded_counts"]["duplicate"], 2)
         self.assertEqual(result["reference_check"], {"summary": {"duplicate": 1}})
 
-    def test_single_mode_uses_reserved_key(self):
-        code, result = self.run_main("advance")
-        self.assertEqual(code, 0)
-        self.assertEqual(result["toc_key"], "all")
+    def test_no_target_is_rejected_without_building(self):
+        for args in (("advance",), ("advance", "--all")):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("--dirs .", "".join(result["errors"]))
 
 
 class IdempotenceTest(Base):
@@ -975,6 +977,68 @@ class MultipleKeysTest(Base):
             self.assertEqual(code, 0, result)
             self.assertFalse(result["published"], key)
         self.assertEqual(self.state_snapshot(), state_before)
+
+
+class ScopeRecordTest(Base):
+    """構築の確定が[文書スコープ]を記録し、別のキーの記録を参照の検査の参照先に使う（AC-060）。"""
+
+    def test_a_build_records_the_key_and_the_target_spec(self):
+        code, result = self.build("one", ["docs/a.md", "docs/b.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "one"),
+            {
+                "key": "one",
+                "paths": ["docs/a.md", "docs/b.md"],
+                "dirs": [],
+                "exclude": [],
+            },
+        )
+
+    def test_a_build_that_is_not_finished_does_not_record(self):
+        code, result = self.advance("one", ALL)
+        self.assertEqual((code, result["action"]), (0, "invoke_toc_updater"))
+        self.assertEqual(state_store.list_scope_keys(self.root), [])
+
+    def test_rebuilding_with_the_same_spec_rewrites_nothing(self):
+        self.build("one", ["docs/a.md", "docs/b.md"])
+        record = state_store.document_scope_path(self.root, "one")
+        os.utime(record, ns=(1_000_000_000, 1_000_000_000))
+        code, _ = self.build("one", ["docs/a.md", "docs/b.md"])
+        self.assertEqual(code, 0)
+        self.assertEqual(record.stat().st_mtime_ns, 1_000_000_000)
+
+    def test_a_reference_into_another_recorded_key_is_found(self):
+        # a.md は b.md を参照する。b.md は、別のキー two の文書スコープにある
+        self.build("two", ["docs/b.md", "docs/c.md"])
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["reference_check"], {"summary": {"match": 1}})
+        # 参照先を読むだけで、別のキーの[確定 ToC]・文書の内容は変わらない
+        self.assertEqual(
+            [
+                d["doc_link_id"]
+                for d in state_store.load_confirmed_toc(self.root, "one")["documents"]
+            ],
+            [ID_A],
+        )
+
+    def test_a_reference_into_a_range_nobody_recorded_stays_absent(self):
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["reference_check"], {"summary": {"absent": 1}})
+
+    def test_a_corrupt_record_fails_the_reference_stage_and_keeps_the_old_toc(self):
+        self.build("two", ["docs/b.md", "docs/c.md"])
+        state_store.document_scope_path(self.root, "two").write_text("{")
+        toc_before = state_store.confirmed_toc_path(self.root, "two").read_bytes()
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, index_docs.EXIT_BUILD_FAILED, result)
+        self.assertEqual(result["stage"], "reference_check")
+        self.assertFalse(state_store.confirmed_toc_path(self.root, "one").exists())
+        self.assertEqual(
+            state_store.confirmed_toc_path(self.root, "two").read_bytes(), toc_before
+        )
 
 
 class ExcludedDocumentsTest(Base):

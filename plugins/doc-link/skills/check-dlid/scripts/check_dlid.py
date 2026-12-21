@@ -12,7 +12,7 @@
 [Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。読むだけである。書くのは、結果の明細の作業ファイル
 （`.temp/doc-link/check-dlid/`）だけである。[文書 ID]の無い文書、[セクション ID]の無い見出し、重複する[DLID]を
 報告し、検出があれば `embed-dlid` の実行を案内する。
-対象は `index-docs` と同じ `--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、
+対象は `index-docs` と同じ `--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude` など）で決め、
 引数の検証と展開は共通モジュール `target_spec` を使う。検出は `embed_plan.build_plan`（付与計画。`embed-dlid`
 が書き込みの前に使うものと同じ）の結果から取り出す。検出の規則を別に実装しない。
 
@@ -39,7 +39,7 @@
 
 ## 明細ファイル
 
-`.temp/doc-link/check-dlid/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]（`--all` と引数なしは `all`）
+`.temp/doc-link/check-dlid/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]
 の次の実行が置き換える。行番号は 1 始まり。
 
 - `missing_document_id`: [文書 ID]が無い文書。`path`、`unclosed_frontmatter`

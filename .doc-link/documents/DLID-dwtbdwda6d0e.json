@@ -1,6 +1,6 @@
 {
-  "applied_hash": "8addf5c687f1e440b27991467c15725e68d762e5f439fe878a5acf6959a99c81",
-  "content_hash": "8addf5c687f1e440b27991467c15725e68d762e5f439fe878a5acf6959a99c81",
+  "applied_hash": "00d36e1af35b7c3a5879aa2eacdd4b7d974556afe7184277daef51e972fdb200",
+  "content_hash": "00d36e1af35b7c3a5879aa2eacdd4b7d974556afe7184277daef51e972fdb200",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
     "検索基盤",
@@ -10,15 +10,15 @@
     "config-backend",
     "基盤判定",
     "同期",
-    "失敗の分類",
     "--docdb-startup",
-    "KEY・series"
+    "docdb_failed",
+    "index-docs"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-011_backend-switch.md",
-  "purpose": "検索基盤を doc-db と ToC のどちらにするかの判定、doc-db への接続・起動・同期・検索、失敗の報告と ToC で続けるときの通知を設計し、要件 REQ-006 を実現する。",
+  "purpose": "検索基盤を doc-db と ToC の間で切り替える設計を定める。基盤判定、doc-db への接続と起動、同期、検索と結果の対応づけ、失敗の報告と通知を、要件 REQ-006 を実現する形で示す。",
   "references": [
     {
       "check": {
@@ -62,6 +62,19 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-004_state-machines.md",
+        "result": "fragment_mismatch",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 9,
+      "recorded_path": "DES-004_state-machines.md#6-doc-dbの同期の実行",
+      "source_section_id": null,
+      "target_doc_id": "DLID-3f92k3tz4rew",
+      "target_section_id": "DLID-qxveh3z6rq85"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-004_state-machines.md",
         "result": "match",
         "scope": "docs/specs/design"
       },
@@ -71,19 +84,6 @@
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
       "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-004_state-machines.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 9,
-      "recorded_path": "DES-004_state-machines.md#6-doc-dbの同期の実行",
-      "source_section_id": null,
-      "target_doc_id": "DLID-3f92k3tz4rew",
-      "target_section_id": "DLID-qxveh3z6rq85"
     },
     {
       "check": {
@@ -153,6 +153,12 @@
   ],
   "sections": [
     {
+      "content_hash": "0789581557db8129c056fadff3abd681b2d14f0a0f09793972114381eaceec6b",
+      "heading": "2.1 強制スイッチの設定ファイル",
+      "position": 3,
+      "section_id": "DLID-mrgdxghyajjc"
+    },
+    {
       "content_hash": "15bf18c6663504433ef093e8db2c10e638004d3e4b54003134e8b6fb4b872174",
       "heading": "8.4 報告への添え方",
       "position": 24,
@@ -189,12 +195,6 @@
       "section_id": "DLID-2fn0zmfkgx72"
     },
     {
-      "content_hash": "34f06bb2fa5ae5bbcc7e758ad2ee410699d8865e3dc5fae09986de1029a7f59d",
-      "heading": "2.1 強制スイッチの設定ファイル",
-      "position": 3,
-      "section_id": "DLID-mrgdxghyajjc"
-    },
-    {
       "content_hash": "3809d930b1a6e5d496794f85f8fde42f8f581118d3e7c0636cecf77287483711",
       "heading": "7.1 検索前検査",
       "position": 16,
@@ -207,12 +207,6 @@
       "section_id": "DLID-xr38wnx30z05"
     },
     {
-      "content_hash": "3ea675533e03e26d80e2d5070e10578ccaeb520e837e5ecabbd1b66ffb4b9a63",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "445ce701f1e69dc195b8e135b18868abe5a51aa31c1eca5bb15bd43718542516",
       "heading": "8.3 [doc-db]が返した文の取り出し",
       "position": 23,
@@ -223,12 +217,6 @@
       "heading": "5. [doc-db]の同期",
       "position": 9,
       "section_id": "DLID-d7rhtwt0669r"
-    },
-    {
-      "content_hash": "70972c4f646dde5e9d83c7a8ed674df653774f78183a06a57d54ea81fec24a34",
-      "heading": "2.4 設定の読み書き（`config-backend`）",
-      "position": 6,
-      "section_id": "DLID-ftcbyr80cezt"
     },
     {
       "content_hash": "88fdb0d60eed4b6293681d7e1918666e26824a81d9e1bdd6595ab3800ca4ec71",
@@ -249,6 +237,12 @@
       "section_id": "DLID-4ejebw3d2t3m"
     },
     {
+      "content_hash": "98f406c66b4c078d9acf1112b71d1a8c2d88340c8349b7e517d04b9dc2060335",
+      "heading": "2.4 設定の読み書き（`config-backend`）",
+      "position": 6,
+      "section_id": "DLID-ftcbyr80cezt"
+    },
+    {
       "content_hash": "9a7417e212169b9357425b596b7f12f65ab069527c1e59262faf6ec02f8a9a5b",
       "heading": "8.1 失敗の報告（止まる）",
       "position": 21,
@@ -261,16 +255,22 @@
       "section_id": "DLID-k163mb7mp4bt"
     },
     {
+      "content_hash": "9d0828b531a9de74385ab8f604543e6037c474a6fc441420f42829adc18310ef",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
+    },
+    {
+      "content_hash": "a21d316554eb108a2379a076cb2dd9e6af12b6c12d7a9371c95a0bafcab2b6a6",
+      "heading": "2. 基盤判定",
+      "position": 2,
+      "section_id": "DLID-1m0mz21ac6eg"
+    },
+    {
       "content_hash": "a704e0c78e031d91554b94b3864dea0497e350304826cd3664d5fd46c8c2791c",
       "heading": "9. 検査・解決の SKILL",
       "position": 25,
       "section_id": "DLID-fa8b68px7c38"
-    },
-    {
-      "content_hash": "ade81e342397afdb0b77f5b3cf29e5fe6939ec758ca2f59b9545e55a87dba5dd",
-      "heading": "2. 基盤判定",
-      "position": 2,
-      "section_id": "DLID-1m0mz21ac6eg"
     },
     {
       "content_hash": "af39ea4aa36ba56ad937b0342ce8ee50949ec4d7f32be2fd2e4726f5a429474d",
@@ -328,25 +328,24 @@
     }
   ],
   "summary": [
-    "基盤によらない処理と基盤に依存する処理の区分、新設する論理操作",
-    "基盤判定: .doc-link/config.json の強制スイッチ（backend・dlid_format）と、doc-db への接続・起動の許可（--docdb-startup）・再接続・起動失敗の手順",
-    "doc-db の失敗の分類（未導入・応答なし・起動の失敗・OpenAI の失敗・障害）と動作、再試行の扱い",
-    "設定の読み書きの入口 config-backend（引数・検査・書き込みの機構・終了コード）",
-    "管理状態の扱い（AI 生成フィールドの未生成）と、doc-db での KEY・series・パス・local_path の識別",
-    "doc-db の同期（一覧の作成・同期の実行・完了の判定）と、構築 index-docs の順序",
-    "検索 query-docs: 検索前検査の自動更新、rerank 検索、結果の文書・セクションへの対応づけ、検索結果の契約",
-    "失敗の報告（docdb_failed）、ToC で続けるときの通知、doc-db が返した文の取り出しと添え方",
-    "検査・解決の SKILL の扱い、導入・起動・OpenAI の認証情報の注意、既存設計との関係",
-    "未決事項、実機で確認済みの事項、未確認の事項"
+    "基盤によらない処理と基盤に依存する処理の境界、新設する論理操作",
+    "基盤判定: .doc-link/config.json の強制スイッチ（backend・dlid_format・symlinks）と doc-db への接続・起動の手順",
+    "doc-db の機能の失敗の分類（未導入・応答なし・起動の失敗・OpenAI の失敗・障害）と動作",
+    "config-backend による設定の読み書きの設計と終了コード",
+    "管理状態の扱いと、doc-db での KEY・series・パス・本文の取得元の識別",
+    "確定 ToC から作る一覧による doc-db の同期（一覧の作成・実行・完了の判定）",
+    "index-docs の構築と query-docs の検索の流れ、検索前検査、結果の対応づけと検索結果の契約",
+    "失敗の報告（docdb_failed）、ToC で続けるときの通知、doc-db が返した文の添え方",
+    "検査・解決の SKILL の扱い、導入・起動・OpenAI の認証情報、既存の設計との関係、未決事項と未確認"
   ],
   "tasks": [
-    "doc-db と ToC の検索基盤の切り替え処理の実装・修正",
-    ".doc-link/config.json と config-backend の実装・変更",
-    "doc-db への接続・起動・失敗時の止まり方の実装・レビュー",
-    "doc-db の同期・検索・結果の対応づけの実装",
-    "index-docs・query-docs の基盤ごとの手順の実装・修正",
-    "doc-db の失敗の報告・通知・エラー文の添え方の実装・テスト",
-    "要件 REQ-006 に対する設計のレビュー・整合確認"
+    "検索基盤の判定・切り替えの実装や修正",
+    "doc-db への接続・起動・同期の実装や修正",
+    "config-backend と .doc-link/config.json の設定の実装や修正",
+    "index-docs の構築手順の実装や修正",
+    "query-docs の検索と結果の対応づけの実装や修正",
+    "doc-db の失敗の報告・通知の文面の実装や修正",
+    "検索基盤に依存する既存設計の読み替えの確認"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

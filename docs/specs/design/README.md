@@ -30,6 +30,6 @@ doc_link_id: DLID-zvepba87h7zk
 [des-006]: DES-006_search.md "fbbbd7f0a9c5 DLID-nnbgpzkkm5vq"
 [des-007]: DES-007_references-impact.md "e230e232ef37 DLID-pr3jp4hzb8js"
 [des-008]: DES-008_content-rules.md "09dd19facd14 DLID-ywa6htx8vq09"
-[des-009]: DES-009_verification.md "7cd50231c620 DLID-xmg0jcmep2h2"
+[des-009]: DES-009_verification.md "fe20d44e45c3 DLID-xmg0jcmep2h2"
 [des-010]: DES-010_skill-composition.md "31775c853f60 DLID-7e90gq3sdncc"
-[des-011]: DES-011_backend-switch.md "bd75e9cdcfb9 DLID-dwtbdwda6d0e"
+[des-011]: DES-011_backend-switch.md "8addf5c687f1 DLID-dwtbdwda6d0e"

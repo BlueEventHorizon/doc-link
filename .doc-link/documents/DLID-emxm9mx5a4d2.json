@@ -1,24 +1,24 @@
 {
-  "applied_hash": "0f4eac56800b348e8a195c286f06cd52ffc1de87ab1a032bd855ad046ac31aed",
-  "content_hash": "0f4eac56800b348e8a195c286f06cd52ffc1de87ab1a032bd855ad046ac31aed",
+  "applied_hash": "31f5d4d6f4e3f30042370aa9695a0c936ffd5b05d1eead8191d30b8cd53d74b1",
+  "content_hash": "31f5d4d6f4e3f30042370aa9695a0c936ffd5b05d1eead8191d30b8cd53d74b1",
   "doc_link_id": "DLID-emxm9mx5a4d2",
   "keywords": [
     "検索基盤",
     "doc-db",
+    "ToC",
     "強制スイッチ",
     "AI 生成フィールド",
     "EMBEDDING_FAILED",
-    "INTERNAL_ERROR",
-    "short",
-    "long",
-    "FR-021",
+    "document_errors",
+    "再試行",
+    "DLID",
     "認証情報"
   ],
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-006_backend-switch.md",
-  "purpose": "ToC の構築と文書検索の裏側である検索基盤を、doc-db と ToC で切り替える要件を定める。既定、強制スイッチ、失敗時の扱い、起動、doc-db に求める契約、設定の入口を規定する。",
+  "purpose": "ToC の構築と文書検索の裏側（検索基盤）を doc-db と ToC で切り替える要件を定める。強制スイッチ、doc-db 障害時の扱い、起動、返された文の伝達、doc-db に求める契約を含む。",
   "references": [
     {
       "check": {
@@ -166,10 +166,16 @@
   ],
   "sections": [
     {
-      "content_hash": "0d5c5710dad56401ecb5ed5ffae73c888ede760b6560865502ad20c5dc6ae52f",
-      "heading": "AC-039 OpenAI の失敗の報告",
-      "position": 20,
-      "section_id": "DLID-1g954jhz9wwv"
+      "content_hash": "01225d12868cd8893e2fef39ba20db7cf542d21b9b81f44556e20e324b92bdc3",
+      "heading": "FR-021 [doc-db]が使えないときの扱い",
+      "position": 5,
+      "section_id": "DLID-p310fey990k1"
+    },
+    {
+      "content_hash": "04efb7096f5e7b798648b8617868574a23165f5d3a34051e01c8efa4d2b69203",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
     },
     {
       "content_hash": "0f2a95f2317c5768a547d3795ad30f20c55378a6ad053ce4a40ae0af273c41be",
@@ -184,12 +190,6 @@
       "section_id": "DLID-6qp5149sa9aq"
     },
     {
-      "content_hash": "1201923f5f88236dd676dd7516f900a86fb2654f4ce21708c97bd120ed51d5c8",
-      "heading": "AC-047 [doc-db]の起動",
-      "position": 28,
-      "section_id": "DLID-8024x7917dj0"
-    },
-    {
       "content_hash": "124ee4fe1518a6b92cb8def9fdc075e7fdd00c3575965473fccd54c9c9924c72",
       "heading": "AC-041 切り替え後の構築",
       "position": 22,
@@ -202,22 +202,16 @@
       "section_id": "DLID-rdjxpkgzdx06"
     },
     {
-      "content_hash": "1563cf97b0a54ac9401e7cbf66fd829fffdaee76dbf4ca03b44f41a4fa7b5830",
-      "heading": "NFR-009 認証情報の非取扱い",
-      "position": 14,
-      "section_id": "DLID-mc29rz833cbk"
-    },
-    {
       "content_hash": "163cc0c0ae0e9845f14ec577ba902be8c00a1ace4569e9301fddbf84768def0b",
       "heading": "FR-022 [ToC]への切り替え後の構築",
       "position": 6,
       "section_id": "DLID-j3azdgm64pqp"
     },
     {
-      "content_hash": "1ed4ed34c2ba86301ce392cf0be779eb182cecc27ec32663c62d42d95361c070",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
+      "content_hash": "1640f457077b04258e17ba6aa986510cb4e0d7b9272222584786c6fde857a73f",
+      "heading": "AC-047 [doc-db]の起動",
+      "position": 28,
+      "section_id": "DLID-8024x7917dj0"
     },
     {
       "content_hash": "2b5d2449854c985518c0468817fbd63aa3dd16beae2347217c0276c9cbdeb4b3",
@@ -226,22 +220,28 @@
       "section_id": "DLID-vs1s6jpez375"
     },
     {
+      "content_hash": "36ee9c7176c7c45ee4fd845ae6522f0218386383ddd1c731063144598ed13cce",
+      "heading": "FR-023 [ToC]で続けるときの通知",
+      "position": 7,
+      "section_id": "DLID-teevqc3s1v6d"
+    },
+    {
       "content_hash": "37fb7b12462f4fac00d5166d4c04fa1c70333ec548e75a53fc461f6e94716892",
       "heading": "AC-050 [強制スイッチ]の設定の読み書き",
       "position": 31,
       "section_id": "DLID-w5by9qqq3a04"
     },
     {
-      "content_hash": "47e2b3f403ebad6d0a09ff26dd5e6e5b853348109e62af73dc593629a0e75cbf",
-      "heading": "AC-040 再試行できない失敗の扱い",
-      "position": 21,
-      "section_id": "DLID-527hbjx06rxq"
+      "content_hash": "3f2b3312204c429a80b36c1c769dce655f0b4cf9bfabc2a0c58f664adfe9b1e9",
+      "heading": "AC-051 応答が得られない失敗の再試行と報告",
+      "position": 32,
+      "section_id": "DLID-sn5s2mrsjhpx"
     },
     {
-      "content_hash": "4af2df155f17bd5878dfdcee985da590a8b4ec5c5a1898090f880dece95d2a23",
-      "heading": "受け入れ条件",
-      "position": 16,
-      "section_id": "DLID-qtt85m1q17zf"
+      "content_hash": "4a3aca5fa9c74eecb0e7c22cc06384c50deee5058d5b8b28a2cf454006f9204f",
+      "heading": "18. 検索基盤の切り替え",
+      "position": 1,
+      "section_id": "DLID-06wcf22rjcdy"
     },
     {
       "content_hash": "50b2e05a01c67beb2b99ab0422c58a454b7eda1d4aa8925caac0e15ab4ad1d16",
@@ -250,34 +250,34 @@
       "section_id": "DLID-5xay6r1be1c5"
     },
     {
+      "content_hash": "6041123e959bd485fb48dac3a148e6fbd588fdb03af220a604c6e50224b9c326",
+      "heading": "受け入れ条件",
+      "position": 16,
+      "section_id": "DLID-qtt85m1q17zf"
+    },
+    {
       "content_hash": "6115b507ad1399135fb261a0964fc0a4fa9c2288aba3cffdd226f9bf29061284",
       "heading": "18.9 既存の要件との関係",
       "position": 15,
       "section_id": "DLID-cxeygdg5k5f5"
     },
     {
-      "content_hash": "6f2687eb6b8a8ed6ef7e4bf4900089bcba023fcbc048e168e2cd4f574b45aba0",
+      "content_hash": "70f63eac9cfdc113e7d7df7a28cf7cc0284a239c78a0894bb5573063af0245ae",
+      "heading": "AC-040 再試行できない失敗の扱い",
+      "position": 21,
+      "section_id": "DLID-527hbjx06rxq"
+    },
+    {
+      "content_hash": "8d56fc7aa0f0d7d3ab1ed2b5563085a24e9cfb919d6dfd00f0c194a788ec4b26",
       "heading": "FR-028 [doc-db]に求める契約",
       "position": 12,
       "section_id": "DLID-w17kedmxgr9s"
-    },
-    {
-      "content_hash": "84fb8f54e79a745477c2989edcad9117de9a08caeac87469099e50ec37e1d48f",
-      "heading": "AC-042 [ToC]で続けるときの通知",
-      "position": 23,
-      "section_id": "DLID-4ym355hx2w8b"
     },
     {
       "content_hash": "9bcbdb2eae9b08d94af663844413756bacd64b5ccddab41328dd894392191c27",
       "heading": "AC-046 認証情報の非取扱い",
       "position": 27,
       "section_id": "DLID-sfmhp1b5d8nv"
-    },
-    {
-      "content_hash": "a27e4ed26e4a83e6a79f176e543c88dfdd784baac0dd79caad920ef6fe85e1c8",
-      "heading": "FR-023 [ToC]で続けるときの通知",
-      "position": 7,
-      "section_id": "DLID-teevqc3s1v6d"
     },
     {
       "content_hash": "a947b58ec1f7022c12442a725979a8574ab31447a6f2d6ec36d50af1cdb8180c",
@@ -292,10 +292,10 @@
       "section_id": "DLID-qxmk354vw8v5"
     },
     {
-      "content_hash": "b5658c48371da9a9997b886f63a9c7ed743bde08cf1e0b8d53a4f3bac860cbb5",
-      "heading": "AC-051 応答が得られない失敗の再試行と報告",
-      "position": 32,
-      "section_id": "DLID-sn5s2mrsjhpx"
+      "content_hash": "b45e6eb1fbf02d9264ed993445fb32fb1d23804df8bcafe8fd47b750cca5143e",
+      "heading": "AC-039 OpenAI の失敗の報告",
+      "position": 20,
+      "section_id": "DLID-1g954jhz9wwv"
     },
     {
       "content_hash": "b72e3a74c668f75d9fa42ad5a61a9f96738f69acbfbabe8587a1719a273ea18e",
@@ -316,12 +316,6 @@
       "section_id": "DLID-xynjbv7vfa57"
     },
     {
-      "content_hash": "d27572d832dec26c1b4468352e1643d2638411d78ee064455f07ac372ca391d1",
-      "heading": "FR-027 [doc-db]の起動",
-      "position": 11,
-      "section_id": "DLID-tmyfwg26n6ss"
-    },
-    {
       "content_hash": "df611c33de6901a93847b7be1b4ff081104eafb2f9bbd4c12fc5bac1eaa01faa",
       "heading": "AC-043 [doc-db]の更新",
       "position": 24,
@@ -334,16 +328,16 @@
       "section_id": "DLID-z0yzq2wwxee1"
     },
     {
-      "content_hash": "e2bb316b3caddf0ca5b03d9b3a4fcdb347c76761df8b49fe6b92c0bbe5bfa37f",
-      "heading": "FR-021 [doc-db]が使えないときの扱い",
-      "position": 5,
-      "section_id": "DLID-p310fey990k1"
-    },
-    {
       "content_hash": "e8ee5c2a9716cb10b92d4074159a00a73f2a78496fcc526a0a904c82093cadeb",
       "heading": "AC-036 既定の[検索基盤]",
       "position": 17,
       "section_id": "DLID-k98mg8v33290"
+    },
+    {
+      "content_hash": "eebb0e0fdade68112fe7983600482f5a1cd261105d221444746da50030387cf7",
+      "heading": "NFR-009 認証情報の非取扱い",
+      "position": 14,
+      "section_id": "DLID-mc29rz833cbk"
     },
     {
       "content_hash": "f4879e3555bd49548ad775c3623f61d91b28ae0cb8982c2abac0938e1e765967",
@@ -358,32 +352,38 @@
       "section_id": "DLID-j457th355zzz"
     },
     {
-      "content_hash": "fbfbeed71ebee800c6205875794b6692a5b76240f1ed8a154961eed01fe937a2",
-      "heading": "18. 検索基盤の切り替え",
-      "position": 1,
-      "section_id": "DLID-06wcf22rjcdy"
+      "content_hash": "f7490fae1d76f11138cff20ee6f2d387382363d63fb82f1165d79a1ea38f17a9",
+      "heading": "FR-027 [doc-db]の起動",
+      "position": 11,
+      "section_id": "DLID-tmyfwg26n6ss"
+    },
+    {
+      "content_hash": "fe1e0fc18886cc3890cca08ca10301214a9197563d67baa294237a89a0b24a4c",
+      "heading": "AC-042 [ToC]で続けるときの通知",
+      "position": 23,
+      "section_id": "DLID-4ym355hx2w8b"
     }
   ],
   "summary": [
-    "検索基盤は doc-db と ToC の 2 つで、切り替えは構築と検索の両方に及ぶ",
-    "FR-019 から FR-021 doc-db を既定とし、設定ファイルの強制スイッチで ToC を指定し、失敗時は自動で切り替えない",
-    "FR-022・FR-023 ToC への切り替え後の AI 生成フィールドの構築と、ToC で続けるときの通知",
-    "FR-024・FR-025 doc-db の更新と、doc-db を使うときの検索結果（上位に限り maybe）",
-    "FR-026 DLID と管理状態は検索基盤によらず独立して保つ",
-    "FR-027 doc-db に接続できないとき、利用者の許可を得て起動する",
-    "FR-028 doc-db に求めるエラーの識別子と Embedding 欠落の扱いの契約",
-    "FR-029 強制スイッチと DLID の発行形式（short か long）の設定の読み書きの入口",
-    "NFR-009 OpenAI の認証情報を扱わない",
-    "18.9 既存要件との関係と、受け入れ条件 AC-036 から AC-051"
+    "検索基盤は doc-db と ToC の 2 つ。機械取得の情報は常に構築し、AI 生成フィールドだけが検索基盤に依存する",
+    "既定は doc-db を先に試す（FR-019）。設定ファイルの強制スイッチで ToC を明示指定でき、short/long の DLID 発行形式も指定できる（FR-020）",
+    "doc-db が未導入なら黙って ToC で続け、導入済みで失敗したときは自動で切り替えず、止まって報告し利用者に続け方を選んでもらう（FR-021）",
+    "応答なし・接続の断は 1 回だけ再試行し、doc-db が返した文は書き換えず要約せずそのまま報告に含める（FR-021）",
+    "ToC への切り替え後の構築、ToC で続けるときの通知、doc-db の更新、doc-db 使用時の検索結果の項目と限界を定める（FR-022〜FR-025）",
+    "DLID と管理状態は検索基盤によらずプラグインだけが管理する（FR-026）。doc-db は利用者の許可を得て起動し、停止も常駐もさせない（FR-027）",
+    "doc-db に求める契約として、エラーの識別子（EMBEDDING_FAILED など）、document_errors、認証情報を含めない文、Embedding 欠けの補完を定める（FR-028）",
+    "強制スイッチの設定を読み書きする入口（FR-029）と、認証情報を扱わない要件（NFR-009）を定める",
+    "既存の要件との関係の対応表（§18.9）と、受け入れ条件 AC-036 から AC-051 を示す"
   ],
   "tasks": [
-    "検索基盤の切り替えの設計・実装",
-    "doc-db の接続・起動・更新の実装",
-    "doc-db の失敗時の報告の実装",
-    "強制スイッチの設定の読み書きの実装",
-    "doc-db に求める契約の確認",
-    "ToC へ切り替えたときの構築の実装",
-    "検索基盤の受け入れテストの作成"
+    "doc-db と ToC の検索基盤の切り替えの設計・実装",
+    "強制スイッチ・DLID の発行形式の設定ファイルの設計・実装",
+    "doc-db の障害・未導入・起動失敗時の振る舞いの実装とレビュー",
+    "doc-db が返したエラーの文の報告処理の実装",
+    "doc-db の更新と検索結果の対応づけの実装",
+    "doc-db 側に求めるエラーの識別子・同期応答の契約の確認",
+    "ToC への切り替え後の構築と通知の実装",
+    "検索基盤に関する受け入れ条件のテスト作成"
   ],
   "title": "doc-link 要件定義書 — 検索基盤の切り替え"
 }

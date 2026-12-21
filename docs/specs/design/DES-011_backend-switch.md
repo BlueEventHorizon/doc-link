@@ -431,7 +431,7 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 - [doc-db]が返す文に認証情報を含めないこと（要件 [FR-028][req-006] の契約）の、実機の失敗の応答での確認。[doc-db]の実装を読んで確かめたのは、次の点である。推論 API のエラーの文言は状態コードだけを示す。再順位付けの失敗の警告には、OpenAI の応答の本文から取り出した要点（`error.type`・`error.code`・`error.message`）が添えられ、API キーと、`sk-` で始まるキーらしい文字列は伏せられる。本文の生の文字列は載らない
 
 [req-004]: ../requirement/REQ-004_search.md "12d38ee68647 DLID-h96208rqr773"
-[req-006]: ../requirement/REQ-006_backend-switch.md "0f4eac56800b DLID-emxm9mx5a4d2"
+[req-006]: ../requirement/REQ-006_backend-switch.md "31f5d4d6f4e3 DLID-emxm9mx5a4d2"
 [des-001]: DES-001_system-overview.md "444e93485464 DLID-3da82gspdp44"
 [des-002]: DES-002_execution-responsibilities.md "a2e691f17b95 DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "294673cdfdcf DLID-yqqrwtycr379"

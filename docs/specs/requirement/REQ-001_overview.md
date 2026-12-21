@@ -335,7 +335,7 @@ doc-link が[Index 対象文書]へ書き込むのは、[文書 ID]管理シス�
 
 通知に重要度の分類は設けない。指定ディレクトリ内での参照先不在および参照パス不一致は[ToC]の確定を妨げず、検査結果として保持すること。参照先ディレクトリを検索できない場合も、「指定ディレクトリ内に不在」と記録して[ToC]を確定する（[D-025][req-005-fr-009]）。[文書 ID]が無い文書と[文書 ID]が重複する文書は[ToC]に入れずに報告し、[ToC]の確定を妨げない（[D-036][req-002-sec-9-1]）。
 
-[req-006]: REQ-006_backend-switch.md "0f4eac56800b DLID-emxm9mx5a4d2"
+[req-006]: REQ-006_backend-switch.md "31f5d4d6f4e3 DLID-emxm9mx5a4d2"
 [req-003-sec-7-4]: REQ-003_toc.md#74-ai-生成フィールドの上限 "dca816a48467 DLID-afs68x15mq0n"
 [req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"

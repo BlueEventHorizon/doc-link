@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-veg2nsjk8zw1",
-  "indexed_hash": "56f1de80f9520db6a4166b710f76cd69a8f2e03314ecf1b320d0bc8559dd62ae",
+  "indexed_hash": "54509b6fd76b7cf8f6e330b97998bc654d8f45ed3004478a846bc1362509a3cd",
   "last_check": {
     "result": "success"
   },
@@ -83,6 +83,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-mkcvqte59nvc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 14,
+      "recorded_path": "REQ-002_document-id.md#fr-032-dlid-索引の構築-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-t1xqkc"
     },
     {
       "check": {
@@ -177,6 +190,19 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 15,
+      "recorded_path": "REQ-005_references.md#fr-013-変更影響候補の特定-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-cnw6h5pzv3wz"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/requirement/REQ-006_backend-switch.md",
         "result": "match",
         "scope": "docs/specs/requirement"
@@ -201,6 +227,12 @@
       "heading": "NFR-005 診断可能性",
       "position": 17,
       "section_id": "DLID-89jss0ty2c7m"
+    },
+    {
+      "content_hash": "2526acdfc19dd905bb75c20292453d0cc6cbf73759f5555d25b9615d01152eec",
+      "heading": "4. 用語",
+      "position": 7,
+      "section_id": "DLID-4g10ekjssxdx"
     },
     {
       "content_hash": "26e57c04c7f8c649ff2747ee10be47f573efffcb989c11416d456480312eb877",
@@ -257,10 +289,10 @@
       "section_id": "DLID-fc5e4s6nctp9"
     },
     {
-      "content_hash": "840617fd4303621536576bc8a878e8605894459346f4ea2825640858988ffd7f",
-      "heading": "3.1 システム全体フロー",
-      "position": 5,
-      "section_id": "DLID-5e8mpztyp4me"
+      "content_hash": "79958739068cb9695512145361d2eac5e2a3fb396fcfcadc99035a912d025e97",
+      "heading": "3. 目的",
+      "position": 4,
+      "section_id": "DLID-60kcbxa4yzy6"
     },
     {
       "content_hash": "a68d83544fec2b837c66d61965aec709038ad28f7b18fa50a7506b6c6c4965a3",
@@ -269,16 +301,16 @@
       "section_id": "DLID-j4xry3ca5rsb"
     },
     {
+      "content_hash": "a6f51b2d0047cf8c2f7531c7b6e1392805cdd1d9b2b93b291aedcd898564c2cc",
+      "heading": "3.1 システム全体フロー",
+      "position": 5,
+      "section_id": "DLID-5e8mpztyp4me"
+    },
+    {
       "content_hash": "a786143338d17780e041db391785cf0acc0cd218f454a386e99d046cb868a93e",
       "heading": "2. 背景",
       "position": 3,
       "section_id": "DLID-y8grft64a0qp"
-    },
-    {
-      "content_hash": "a79c046d787117032d2a52871b04058385cf48f77f93fd6d05a1654c4379f673",
-      "heading": "4. 用語",
-      "position": 7,
-      "section_id": "DLID-4g10ekjssxdx"
     },
     {
       "content_hash": "adf9fe6a9a5c892d1321cd7ca1327203c32853b5e240f11f2e4aa8b55bc23745",
@@ -311,12 +343,6 @@
       "section_id": "DLID-hbbgn0ntymfb"
     },
     {
-      "content_hash": "d4a759452f65e8edcfc6100be2ed5b3841eb0e938c8cc5a07b7a0f888fe6f501",
-      "heading": "doc-link 要件定義書 — 総論",
-      "position": 0,
-      "section_id": "DLID-75ja6a0cja5m"
-    },
-    {
       "content_hash": "e7e523832c80d8e5a2390961e60a1a9f176088bdb75b8ccbd833c3755dad6bcb",
       "heading": "NFR-006 中断後の再実行",
       "position": 18,
@@ -329,10 +355,10 @@
       "section_id": "DLID-a15zpxfdm683"
     },
     {
-      "content_hash": "ffdc1cfe34ae57202374eb623cc2f653c1957afd36dac488717cbd1b12389b4c",
-      "heading": "3. 目的",
-      "position": 4,
-      "section_id": "DLID-60kcbxa4yzy6"
+      "content_hash": "f4425b8bd34ae0d306dde6da281fc29b44af0ec9d5d41d499b4268395444d60d",
+      "heading": "doc-link 要件定義書 — 総論",
+      "position": 0,
+      "section_id": "DLID-75ja6a0cja5m"
     }
   ]
 }

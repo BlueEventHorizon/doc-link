@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dwtbdwda6d0e",
-  "indexed_hash": "00d36e1af35b7c3a5879aa2eacdd4b7d974556afe7184277daef51e972fdb200",
+  "indexed_hash": "f1a062f0c5f0f5fde67f8b260281c9e4276aae35b5f8da1c073927f6f61e6762",
   "last_check": {
     "result": "success"
   },
@@ -199,16 +199,16 @@
       "section_id": "dl-9672mm"
     },
     {
+      "content_hash": "582c1c34b853e2762ba53c6a25761051bc231dd731e579ac1fc271cf9728b656",
+      "heading": "1. 境界と構成",
+      "position": 1,
+      "section_id": "DLID-313cqdcx2dhv"
+    },
+    {
       "content_hash": "6edc9f731e9704ea65237955763db09a290adc21a974d85da80c706209bfc382",
       "heading": "5. [doc-db]の同期",
       "position": 9,
       "section_id": "DLID-d7rhtwt0669r"
-    },
-    {
-      "content_hash": "88fdb0d60eed4b6293681d7e1918666e26824a81d9e1bdd6595ab3800ca4ec71",
-      "heading": "1. 境界と構成",
-      "position": 1,
-      "section_id": "DLID-313cqdcx2dhv"
     },
     {
       "content_hash": "8c3963d83f01017db956f23ee508d80e1f45a576666eca528ac946450927fade",
@@ -235,34 +235,22 @@
       "section_id": "DLID-fc6kgceyfk8e"
     },
     {
-      "content_hash": "9b30292f8b44e3baa585ce21afdee2a9798440e23d38359812d4ea6f1d374532",
-      "heading": "3. 管理状態",
-      "position": 7,
-      "section_id": "DLID-k163mb7mp4bt"
-    },
-    {
-      "content_hash": "9d0828b531a9de74385ab8f604543e6037c474a6fc441420f42829adc18310ef",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "a21d316554eb108a2379a076cb2dd9e6af12b6c12d7a9371c95a0bafcab2b6a6",
       "heading": "2. 基盤判定",
       "position": 2,
       "section_id": "DLID-1m0mz21ac6eg"
     },
     {
-      "content_hash": "a704e0c78e031d91554b94b3864dea0497e350304826cd3664d5fd46c8c2791c",
-      "heading": "9. 検査・解決の SKILL",
-      "position": 25,
-      "section_id": "DLID-fa8b68px7c38"
-    },
-    {
       "content_hash": "af39ea4aa36ba56ad937b0342ce8ee50949ec4d7f32be2fd2e4726f5a429474d",
       "heading": "6. 構築（`index-docs`）",
       "position": 14,
       "section_id": "DLID-bxb28mdy9mv6"
+    },
+    {
+      "content_hash": "b01e9b662fcf78e3b912f69623c8e6138349ea70ebe12d57d82f3faf9bd57ab3",
+      "heading": "3. 管理状態",
+      "position": 7,
+      "section_id": "DLID-k163mb7mp4bt"
     },
     {
       "content_hash": "b09ff690adb3d950aeb23c0a80329c85a3ff36d4166b29c00776526f055ab4cf",
@@ -283,6 +271,12 @@
       "section_id": "DLID-tg62wwpqbmsy"
     },
     {
+      "content_hash": "c3bb1213130ebf09dedac0fe459417178ec11bd6ab658db0d6d7f1e93051cb51",
+      "heading": "9. 検査・解決の SKILL",
+      "position": 25,
+      "section_id": "DLID-fa8b68px7c38"
+    },
+    {
       "content_hash": "cdda3a35cdd3505da4acd3531897dde68a01ff9675d37c6e1c1b65af4994b961",
       "heading": "7.2 [doc-db]の検索",
       "position": 17,
@@ -293,6 +287,12 @@
       "heading": "2.2 [doc-db]への接続と起動",
       "position": 4,
       "section_id": "DLID-c065g6m6p3zk"
+    },
+    {
+      "content_hash": "d18ef7978b48a1eed8c4145f8f300d45a749825bd38b0ec0110ce187322420ac",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "d5a87f02f51361ab6d13b1cdd527239e9ae4684cdb96b2a222bea35e5e3f64f7",

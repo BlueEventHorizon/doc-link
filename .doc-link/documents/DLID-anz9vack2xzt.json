@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-anz9vack2xzt",
-  "indexed_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
+  "indexed_hash": "b918db1a1aa59279ffe1f1cc2df119af317e53a71fb9f78eddf8636fcb7e1891",
   "last_check": {
     "result": "success"
   },
@@ -44,6 +44,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
       "target_section_id": "DLID-hs82xgzwkpyz"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 16,
+      "recorded_path": "DES-005_indexing.md#3-変更集合の確定-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": "DLID-ext9ze054hbx"
     },
     {
       "check": {
@@ -217,16 +230,22 @@
   ],
   "sections": [
     {
-      "content_hash": "16f88fcacd2ce88e3a16cdae19a18a0e0a3ee2a6416055dd8f858e1caa44edd0",
-      "heading": "DES-002 実行主体と処理責務",
-      "position": 0,
-      "section_id": "DLID-fwe832jzywcp"
+      "content_hash": "69b319fa4dae2c87e12dc9a5299beaeb5bf145a5864d78ad067c45035272c9d4",
+      "heading": "2. script が提供する論理的な操作",
+      "position": 2,
+      "section_id": "DLID-4wf0pqpj2rzc"
     },
     {
-      "content_hash": "864cf8e1030fd404b68b6b4ece238e7e234269a37fa81a341cac9861bd1132da",
+      "content_hash": "91c3949e9c74ed8f38632c68eecae8fdb79e3931be9a9a6e87c2064e8fa2fc48",
       "heading": "4. 保留と後続設計",
       "position": 4,
       "section_id": "DLID-8ck587eq1qnd"
+    },
+    {
+      "content_hash": "9dcf6caa0701f70a2d7049db43172e98fb42a02bbdc4d2524cc87a9b81770f2f",
+      "heading": "DES-002 実行主体と処理責務",
+      "position": 0,
+      "section_id": "DLID-fwe832jzywcp"
     },
     {
       "content_hash": "bc821a996e567b74a50ce40d0ae1d48badc16129d210c99739713fdf8aaa1c0e",
@@ -239,12 +258,6 @@
       "heading": "3. Skill と script の接続規則",
       "position": 3,
       "section_id": "DLID-gjwba2n3mq4v"
-    },
-    {
-      "content_hash": "fa0d2b43ceb130768fa5df75a02355e0e3d1353e0932644a534fd488c52fb777",
-      "heading": "2. script が提供する論理的な操作",
-      "position": 2,
-      "section_id": "DLID-4wf0pqpj2rzc"
     }
   ]
 }

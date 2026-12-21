@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-emxm9mx5a4d2",
-  "indexed_hash": "97bc3bf11cd7152f83bf4a692399374a727d62332af1695468dbcd46b155a6b6",
+  "indexed_hash": "77483f78e9109db6133264c954878c78b8687f1d0eaaef98180853515ec243cd",
   "last_check": {
     "result": "success"
   },
@@ -158,6 +158,12 @@
       "section_id": "DLID-p310fey990k1"
     },
     {
+      "content_hash": "0e87b2e024378534284830f8a04fd3d3b20b8af4eed1ece3d540935e60a6b602",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
+    },
+    {
       "content_hash": "0f2a95f2317c5768a547d3795ad30f20c55378a6ad053ce4a40ae0af273c41be",
       "heading": "AC-038 未導入のとき、起動を断ったとき",
       "position": 19,
@@ -174,12 +180,6 @@
       "heading": "AC-041 切り替え後の構築",
       "position": 22,
       "section_id": "DLID-eneb4zh60v0y"
-    },
-    {
-      "content_hash": "12696f6855f3dec4f5786fc8879a1ab64ec9ebcb2bfbf707691050b7176c0695",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
     },
     {
       "content_hash": "128cf26837e4fa85215dec7c3d04964e6b4169251eeca7bcee2960cbb1e4608b",
@@ -200,16 +200,16 @@
       "section_id": "DLID-8024x7917dj0"
     },
     {
-      "content_hash": "28ee54450326d586f2b905a9a242de66b197a814a7aa467712dac7cd53efb568",
-      "heading": "18. 検索基盤の切り替え",
-      "position": 1,
-      "section_id": "DLID-06wcf22rjcdy"
-    },
-    {
       "content_hash": "2b5d2449854c985518c0468817fbd63aa3dd16beae2347217c0276c9cbdeb4b3",
       "heading": "18.1 範囲と用語",
       "position": 2,
       "section_id": "DLID-vs1s6jpez375"
+    },
+    {
+      "content_hash": "2ef78822cc0e1212c6a2119e8b3cbcd1d3a9ee11f2363e0423e376b2eb317a45",
+      "heading": "FR-026 [DLID]と管理状態の独立",
+      "position": 10,
+      "section_id": "DLID-jy4phq1hnd2m"
     },
     {
       "content_hash": "36ee9c7176c7c45ee4fd845ae6522f0218386383ddd1c731063144598ed13cce",
@@ -228,6 +228,12 @@
       "heading": "AC-050 [強制スイッチ]の設定の読み書き",
       "position": 31,
       "section_id": "DLID-w5by9qqq3a04"
+    },
+    {
+      "content_hash": "53f0d08184c28784a124187cf7ac89759cacf472673135433d2a183b6b52ae7b",
+      "heading": "18. 検索基盤の切り替え",
+      "position": 1,
+      "section_id": "DLID-06wcf22rjcdy"
     },
     {
       "content_hash": "6115b507ad1399135fb261a0964fc0a4fa9c2288aba3cffdd226f9bf29061284",
@@ -282,12 +288,6 @@
       "heading": "AC-039 OpenAI の失敗の報告",
       "position": 20,
       "section_id": "DLID-1g954jhz9wwv"
-    },
-    {
-      "content_hash": "b72e3a74c668f75d9fa42ad5a61a9f96738f69acbfbabe8587a1719a273ea18e",
-      "heading": "FR-026 [DLID]と管理状態の独立",
-      "position": 10,
-      "section_id": "DLID-jy4phq1hnd2m"
     },
     {
       "content_hash": "ce8ff9062bcfeb21537a3cd86ae1fc2d3820a212acee0e8dbf084295ff7561d0",

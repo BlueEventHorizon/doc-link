@@ -1,41 +1,41 @@
 {
-  "applied_hash": "8e30e84cb57b0e620172a833b0ea44aba3a4fb9b0e551cc9377e8c67236f2efd",
-  "content_hash": "8e30e84cb57b0e620172a833b0ea44aba3a4fb9b0e551cc9377e8c67236f2efd",
+  "applied_hash": "a59c8e8180d5148ef75fe8eb38297340c382531cb40cdd097174ca701eeabf25",
+  "content_hash": "a59c8e8180d5148ef75fe8eb38297340c382531cb40cdd097174ca701eeabf25",
   "doc_link_id": "DLID-bk29x4s8tadq",
   "keywords": [
-    "Index 対象指定",
-    "ToC 識別キー",
     "文書 ID",
     "DLID",
-    "DLID 付与操作",
+    "Index 対象指定",
+    "ToC 識別キー",
     "文書スコープ",
     "読む範囲",
-    "固定の除外",
-    "doc_link_id",
-    "check-dlid"
+    "DLID 付与操作",
+    "DLID 索引",
+    "DLID の解決",
+    "重複検出"
   ],
-  "purpose": "Index 対象の指定と確定、固定の除外、文書スコープと読む範囲、文書 ID の書式・発行・検証・解決、DLID 付与操作、書き込まない DLID の発行の要件と受け入れ条件を定める。",
+  "purpose": "Index 対象の指定・範囲・除外と、文書 ID（DLID）の発行・検証・解決、DLID 付与操作、DLID 索引の構築と鮮度検査に関する要件と受け入れ条件を定める。",
   "summary": [
-    "ToC 識別キーと Index 対象指定（--key、--paths、--dirs、--exclude、--target-file）",
-    "パターンの照合、固定の除外、シンボリックリンクの扱い",
-    "完全な desired state、対象指定の必須と全件指定の廃止",
-    "文書スコープの記録と読む範囲（書く範囲との分離）",
-    "frontmatter の doc_link_id への文書 ID 記載",
-    "FR-001 DLID の書式（短形式 dl-、長形式 DLID-）と発行",
-    "FR-002 文書 ID の検証、重複検出、発行時の衝突回避",
-    "FR-030 書き込まない DLID の発行、FR-018 DLID の解決",
-    "文書 ID 確認処理と DLID 付与操作",
-    "受け入れ条件 AC-005 から AC-060"
+    "ToC 識別キーと Index 対象指定、パターン照合、固定の除外、シンボリックリンクの扱い",
+    "完全な desired state、対象指定の必須化と廃止した全件指定",
+    "文書スコープの記録と読む範囲",
+    "Markdown への文書 ID 記載（frontmatter の doc_link_id）",
+    "FR-017 ToC 識別キーと Index 対象指定の受領",
+    "FR-001・FR-002 DLID の書式、発行、検証、重複検出",
+    "FR-030 書き込まない DLID の発行",
+    "FR-018 DLID の解決",
+    "FR-032・FR-033 DLID 索引の構築と鮮度の検査",
+    "文書 ID 確認処理、DLID 付与操作、受け入れ条件"
   ],
   "tasks": [
-    "Index 対象指定の実装・検証",
-    "DLID 付与操作の実装・検証",
-    "DLID の書式・発行・衝突回避の確認",
-    "重複 ID の検出と原本確定の確認",
-    "check-dlid の検査仕様の確認",
-    "読み書き範囲の確認",
-    "DLID の解決の実装",
-    "書き込まない DLID の発行の実装"
+    "Index 対象指定・除外・シンボリックリンクの仕様確認",
+    "DLID 付与操作の設計・実装",
+    "DLID の書式・発行・重複検出の設計・実装",
+    "書き込まない DLID の発行の設計・実装",
+    "DLID の解決の設計・実装",
+    "DLID 索引の構築・鮮度検査の設計・実装",
+    "文書スコープと読む範囲の確認",
+    "受け入れ条件に基づくテスト作成"
   ],
   "title": "doc-link 要件定義書 — Index 対象と[文書 ID]"
 }

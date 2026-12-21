@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-yqqrwtycr379",
-  "indexed_hash": "bc66b7e53d91d81d8745f9ee4b02e1a9b0968405d4bebf8fef80837d4e0afd0f",
+  "indexed_hash": "998dfa47271b631e5b388b95174622a8d2908c3525bdf2efa54af7fdcd46f00d",
   "last_check": {
     "result": "success"
   },
@@ -70,6 +70,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-edwjjf150svm"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 10,
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-t1xqkc"
     },
     {
       "check": {
@@ -151,13 +164,13 @@
       "section_id": "DLID-3wwk8rkdkpam"
     },
     {
-      "content_hash": "4ca0263e18410d587f94eeaa666aa34ca36251d88f2ba4da06e84e72d9018327",
-      "heading": "2. 情報と識別子",
-      "position": 2,
-      "section_id": "DLID-m8vs7s3gahbx"
+      "content_hash": "41e7f8df4bf46513235f4a9fa5e4210ba8399acaaf7065902b7378e44fdd9d80",
+      "heading": "DES-003 論理データモデル",
+      "position": 0,
+      "section_id": "DLID-r0cbjnptm8qv"
     },
     {
-      "content_hash": "70ec26b4bceb920c87c36ba62fb06d914a76c23bee33be6d6dd96b1e7391c975",
+      "content_hash": "928810f2d3ea4ac5d1e23fb5d0b810233d4b95531f1a28ad386b8b9c2a25b7da",
       "heading": "3. 多重度と範囲",
       "position": 3,
       "section_id": "DLID-1dsp2vtrmj3q"
@@ -169,10 +182,10 @@
       "section_id": "DLID-yakr636h28ce"
     },
     {
-      "content_hash": "b8beceb3d9138356c7ec5ddd4dce3e865ab7bfc417098e164555912674ad8ff3",
-      "heading": "DES-003 論理データモデル",
-      "position": 0,
-      "section_id": "DLID-r0cbjnptm8qv"
+      "content_hash": "d5c5716b433f5c22b49f5dcee520bf3534841a2a210c276041afcceb4945c104",
+      "heading": "2. 情報と識別子",
+      "position": 2,
+      "section_id": "DLID-m8vs7s3gahbx"
     }
   ]
 }

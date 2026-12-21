@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-3da82gspdp44",
-  "indexed_hash": "57ba91158d5d643dbf305271859916083731f67850acd098aec6546845021ace",
+  "indexed_hash": "a0eb784b12d990e2c53bf190dd8094a7f85b29356f3fe17b7b3fb28d8429f6ab",
   "last_check": {
     "result": "success"
   },
@@ -203,6 +203,32 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 19,
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-t1xqkc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 20,
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-sx6g9f"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
         "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
@@ -256,16 +282,16 @@
   ],
   "sections": [
     {
+      "content_hash": "13f953d4bc14f20e0474205e1d842e2f455694e8c704c2148cbe48f08c5af13b",
+      "heading": "2. 全体の操作と接続",
+      "position": 2,
+      "section_id": "DLID-xw8rpzytg31z"
+    },
+    {
       "content_hash": "1d73034ce3493c539a25999b541008a8e2b3fe4bbd0847222fac57a2f2e7b028",
       "heading": "5. 本書で確定しないこと",
       "position": 5,
       "section_id": "DLID-mzr6cep22ym1"
-    },
-    {
-      "content_hash": "346dc1bc78948d333db9efed39197766257a5aa70e10540a05447377cfb11ed5",
-      "heading": "2. 全体の操作と接続",
-      "position": 2,
-      "section_id": "DLID-xw8rpzytg31z"
     },
     {
       "content_hash": "41c4c1bdf151c37d432f75d4355b36bfda6425909c5bf1322ca6d62d1105e439",
@@ -274,19 +300,19 @@
       "section_id": "DLID-9wx7mkwga40b"
     },
     {
-      "content_hash": "9bfa9361caa40c2426e0354aaf7b189702d6ec18d12c5757bb91d066b55cf821",
-      "heading": "3. 全体シーケンスの概要",
-      "position": 3,
-      "section_id": "DLID-wa3zfxxced6j"
-    },
-    {
       "content_hash": "a2551c0e05384eda1fe6db6e1704815254249471801b647740901472d73d3da9",
       "heading": "1. システム境界",
       "position": 1,
       "section_id": "DLID-gzrbkxrazr3s"
     },
     {
-      "content_hash": "e9238b4499078c0d816c293bd3caa01fb4ba6882c41fd9771f328a0a5d93f51d",
+      "content_hash": "be43726dbd887de6d66df021d312fddc1e1fb13bf9df37cf62e0821d84adc241",
+      "heading": "3. 全体シーケンスの概要",
+      "position": 3,
+      "section_id": "DLID-wa3zfxxced6j"
+    },
+    {
+      "content_hash": "ea1fb26b3c6dae7ccb5d1da04a793b13cdbe79bbee88cd676d5c58dff572aeae",
       "heading": "DES-001 システム全体設計",
       "position": 0,
       "section_id": "DLID-he599f4215xq"

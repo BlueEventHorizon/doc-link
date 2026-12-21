@@ -109,7 +109,7 @@ doc_link_id: DLID-emxm9mx5a4d2
 [DLID]の発行・書き込み・管理・解決は、[検索基盤]によらず、プラグインだけが行うこと。
 
 - [doc-db]の動作は、[DLID]に依存しない。[doc-db]は、本文に含まれる[DLID]の文字列を、本文の一部として扱う。
-- `check-dlid`・`embed-dlid`・`check-links`・`check-toc`・`check-impact`・`resolve-dlid` は、[検索基盤]によらず、同じ結果を返すこと。[doc-db]を使っている間も、[DLID]の管理状態（[文書 ID]・パス・[内容ハッシュ]・セクション・参照関係）を、現在の文書に対して保つ。
+- `check-dlid`・`embed-dlid`・`check-links`・`check-toc`・`check-impact`・`resolve-dlid`・`index-dlid`・`check-dlid-index` は、[検索基盤]によらず、同じ結果を返すこと。[doc-db]を使っている間も、[DLID 索引]（[文書 ID]・パス・[索引済みハッシュ]・セクション・参照関係）を、現在の文書に対して保つ。
 - [doc-db]を使っている間に[AI 生成フィールド]を作らないことで、[内容ハッシュ]が変わった文書の[AI 生成フィールド]は古くなる。[ToC]へ切り替えたとき、古い[AI 生成フィールド]を現在のものとして使わない（FR-022）。
 
 ### FR-027 [doc-db]の起動 <!-- DLID-tmyfwg26n6ss -->

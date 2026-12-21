@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pc44gkb54821",
-  "indexed_hash": "9947c30c353b78504b40993d78dbd73c472afbd11cbbfb9894bb7555e585e66b",
+  "indexed_hash": "2eb0d6e5e9fa6a7269402d6bd43e990dce250ff8f0a7a5a37fba1c5ae000a9f8",
   "last_check": {
     "result": "success"
   },
@@ -73,6 +73,19 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 9,
+      "recorded_path": "REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-sx6g9f"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
         "result": "fragment_mismatch",
         "scope": "docs/specs/requirement"
@@ -138,16 +151,16 @@
       "section_id": "DLID-gk7ss8dm7q0w"
     },
     {
+      "content_hash": "0ea6b839e9f565648d2b3ea4d26b3c4501a2590e83c68d5c315214f1a04c72f6",
+      "heading": "doc-link 要件定義書 — 参照と変更通知",
+      "position": 0,
+      "section_id": "DLID-yv3r915903qx"
+    },
+    {
       "content_hash": "2726373c4a844d17efe51835f25494242c828324e7a0b95e950550096ac05d2c",
       "heading": "AC-004 参照パス修正情報の通知",
       "position": 15,
       "section_id": "DLID-2ykdnkzzfvr2"
-    },
-    {
-      "content_hash": "2af1146ff6085344d5898addead8261fc63614bd572488d8b12efabdcd135fee",
-      "heading": "14. 変更影響候補の列挙と通知",
-      "position": 7,
-      "section_id": "DLID-1g7ec6b0rtyv"
     },
     {
       "content_hash": "3c4e197ca2ceffc6f49a900a91c0824187b7773d37a26f7c0b03f48d94523417",
@@ -160,6 +173,12 @@
       "heading": "AC-032 title に書く値の提示",
       "position": 21,
       "section_id": "DLID-nc6z2c2w5wx3"
+    },
+    {
+      "content_hash": "4dd6eee3be37c9d2c18b6558c05a79adb1402409bc466177f3390950167e0bfe",
+      "heading": "14. 変更影響候補の列挙と通知",
+      "position": 7,
+      "section_id": "DLID-1g7ec6b0rtyv"
     },
     {
       "content_hash": "4f6aacee24e3e0c230ead833fba1ad2cc8c6e2db157196be472b906051fd1115",
@@ -178,12 +197,6 @@
       "heading": "FR-015 変更報告の管理",
       "position": 10,
       "section_id": "DLID-8btcs80840gr"
-    },
-    {
-      "content_hash": "6a36805d9f6808c226d3e7d9ebc61c39fde8edb19d525fabe83a979a5b54755e",
-      "heading": "FR-013 変更影響候補の特定",
-      "position": 8,
-      "section_id": "DLID-cnw6h5pzv3wz"
     },
     {
       "content_hash": "6c8c8c9ab15afba13849803243d3b331e2884d806f578b42f99e1bc450589b26",
@@ -258,12 +271,6 @@
       "section_id": "DLID-vkwbbsp9rg76"
     },
     {
-      "content_hash": "c14b69398440360c62a3ce77db69b0e976d269bad6069770a9e6bda46801abe1",
-      "heading": "doc-link 要件定義書 — 参照と変更通知",
-      "position": 0,
-      "section_id": "DLID-yv3r915903qx"
-    },
-    {
       "content_hash": "c1e1ca4ea3e717b3a82ef3751e0b6dcf716c13686d68f2298e1b0fd60a27fd8b",
       "heading": "FR-009 ID 付きリンクの検査",
       "position": 3,
@@ -280,6 +287,12 @@
       "heading": "FR-031 参照している箇所の照会",
       "position": 6,
       "section_id": "dl-ahkgtb"
+    },
+    {
+      "content_hash": "ef89c2dbe39b121c838f68c260b38bb18871b4e7e865b30dbdc5a86f67114ae2",
+      "heading": "FR-013 変更影響候補の特定",
+      "position": 8,
+      "section_id": "DLID-cnw6h5pzv3wz"
     },
     {
       "content_hash": "f27cb57afddb3df17e0fd8f5d11099cb62ed5ee726c9d3b30f7dce86203327e3",

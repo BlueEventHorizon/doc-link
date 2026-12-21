@@ -251,6 +251,11 @@
 - 管理状態を読めないとき失敗し、「記録が無い」と取り違えない → `resolve-dlid/test_resolve_dlid.py::FailureTest::test_broken_state_is_a_failure_not_no_record`、`resolve-dlid/test_resolve_dlid.py::FailureTest::test_unreadable_state_is_a_failure`
 - 解決の前後で、[Index 対象文書]・[ToC]・管理状態が変わらない → `resolve-dlid/test_resolve_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`
 
+### AC-063
+
+- どの[ToC]にも入っていない文書でも、その[DLID 記録]があれば、文書の[DLID]と節の[セクション ID]が解決される → `resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_section_of_a_document_that_left_every_toc_is_resolved`
+- [ToC]が無くても、壊れていても、結果が変わらない → `resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_resolves_without_any_toc`、`resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_broken_toc_file_does_not_affect_the_result`
+
 ## FR-030 書き込まない[DLID]の発行
 
 ### AC-057
@@ -284,6 +289,25 @@
 - [DLID]が無い・[DLID]でない値・受理できない対象指定・書けない明細ファイルは失敗にする → `find-referrers/test_find_referrers.py::RejectTest::test_no_dlids_is_rejected`、`find-referrers/test_find_referrers.py::RejectTest::test_values_that_are_not_dlids_are_rejected`、`find-referrers/test_find_referrers.py::RejectTest::test_an_unacceptable_target_is_rejected`、`find-referrers/test_find_referrers.py::RejectTest::test_the_detail_file_that_cannot_be_written_is_a_failure`
 - 照会の前後で、[Index 対象文書]と管理状態が変わらず、書くのは明細ファイルだけである → `find-referrers/test_find_referrers.py::WritesNothingTest::test_documents_and_state_are_unchanged`
 - SKILL は、何も書き込まず[ToC]と管理状態を読まないこと、漏れの判定は呼び出し元が行うこと、数えるもの・数えないもの・範囲の意味を示す → `find-referrers/test_skill_md.py::SkillMdTest::test_states_it_writes_and_reads_only_what_it_should`、`find-referrers/test_skill_md.py::SkillMdTest::test_explains_what_is_and_is_not_counted`
+
+## FR-032 [DLID 索引]の構築
+
+### AC-061
+
+- [ToC]が無いキーで構築でき、[ToC]を読まず作らない。[Index 対象文書]を書き換えず、成功したとき[文書スコープ]を記録する → `index-dlid/test_index_dlid.py::BuildTest::test_builds_the_index_and_the_scope_without_a_toc`、`index-dlid/test_index_dlid.py::BuildTest::test_does_not_write_the_documents`、`index-dlid/test_index_dlid.py::BuildTest::test_a_toc_that_exists_is_neither_read_nor_changed`、`scripts/test_dlid_index.py::BuildTest::test_publishes_every_record_and_the_scope_without_a_toc`
+- 同じ指定の再実行で[DLID 記録]が書き換わらない → `index-dlid/test_index_dlid.py::BuildTest::test_a_second_run_does_not_rewrite_anything`、`scripts/test_dlid_index.py::BuildTest::test_a_second_build_changes_nothing`
+- [ToC]の構築と[DLID 索引]の構築で、[DLID 記録]の値が同じになる（同じ部品で組み立てる） → `scripts/test_dlid_index.py::DependencyDirectionTest::test_toc_candidate_depends_on_dlid_index`、`distribution/test_dependency_direction.py::DependencyDirectionTest::test_toc_side_depends_on_the_dlid_side`
+- ID 未付与・重複の文書は入れずに報告し、参照の検査の結果を記録する → `index-dlid/test_index_dlid.py::BuildTest::test_excluded_documents_are_counted_and_not_recorded`、`scripts/test_dlid_index.py::BuildTest::test_documents_without_an_id_are_excluded_and_not_recorded`、`scripts/test_dlid_index.py::BuildTest::test_reference_report_counts_by_status_and_lists_the_findings`
+- 失敗したとき段階と原因を返し、確定済みの記録を壊さず、再実行で収束する → `index-dlid/test_index_dlid.py::FailureTest::test_a_publish_failure_is_exit_3_with_stage_and_problems`、`index-dlid/test_index_dlid.py::FailureTest::test_rerunning_after_a_failure_converges`、`index-dlid/test_index_dlid.py::FailureTest::test_a_broken_record_is_exit_3_and_is_not_replaced`、`scripts/test_dlid_index.py::BuildTest::test_a_write_failure_is_a_publish_failure_and_records_no_scope`
+- DLID 索引を扱う部品が[ToC]の部品・状態を使わない → `distribution/test_dependency_direction.py::DependencyDirectionTest::test_dlid_side_never_imports_a_toc_module`、`distribution/test_dependency_direction.py::DependencyDirectionTest::test_dlid_side_never_reads_or_writes_the_toc_state`
+
+## FR-033 [DLID 索引]の鮮度の検査
+
+### AC-062
+
+- 未構築・最新・更新が必要・判定不能を区別して返し、[ToC]を読まない → `check-dlid-index/test_check_dlid_index.py::StatusTest::test_not_built_without_any_record`、`check-dlid-index/test_check_dlid_index.py::StatusTest::test_up_to_date_right_after_indexing`、`check-dlid-index/test_check_dlid_index.py::StatusTest::test_update_needed_after_a_content_change`、`check-dlid-index/test_check_dlid_index.py::StatusTest::test_a_toc_is_neither_needed_nor_read`、`check-dlid-index/test_check_dlid_index.py::FailureTest::test_a_broken_record_is_undeterminable_and_exit_1`
+- 変更の種別（新規・パス・内容・節）を数え、ID の無い文書・重複だけでは更新が必要としない → `scripts/test_dlid_index_check.py::StatusTest::test_a_path_change_needs_an_update`、`scripts/test_dlid_index_check.py::StatusTest::test_a_section_change_alone_needs_an_update`、`scripts/test_dlid_index_check.py::StatusTest::test_a_missing_id_alone_is_not_stale`、`scripts/test_dlid_index_check.py::StatusTest::test_a_duplicate_id_is_reported_and_alone_is_not_stale`
+- 何も書き込まない（明細の作業ファイルを除く） → `check-dlid-index/test_check_dlid_index.py::OutputTest::test_writes_nothing_but_the_detail_file`、`scripts/test_dlid_index_check.py::WritesNothingTest::test_state_and_documents_are_unchanged`
 
 ## FR-013／014／015 [変更影響候補の通知]
 

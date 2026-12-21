@@ -1,0 +1,41 @@
+{
+  "applied_hash": "8e30e84cb57b0e620172a833b0ea44aba3a4fb9b0e551cc9377e8c67236f2efd",
+  "content_hash": "8e30e84cb57b0e620172a833b0ea44aba3a4fb9b0e551cc9377e8c67236f2efd",
+  "doc_link_id": "DLID-bk29x4s8tadq",
+  "keywords": [
+    "Index 対象指定",
+    "ToC 識別キー",
+    "文書 ID",
+    "DLID",
+    "DLID 付与操作",
+    "文書スコープ",
+    "読む範囲",
+    "固定の除外",
+    "doc_link_id",
+    "check-dlid"
+  ],
+  "purpose": "Index 対象の指定と確定、固定の除外、文書スコープと読む範囲、文書 ID の書式・発行・検証・解決、DLID 付与操作、書き込まない DLID の発行の要件と受け入れ条件を定める。",
+  "summary": [
+    "ToC 識別キーと Index 対象指定（--key、--paths、--dirs、--exclude、--target-file）",
+    "パターンの照合、固定の除外、シンボリックリンクの扱い",
+    "完全な desired state、対象指定の必須と全件指定の廃止",
+    "文書スコープの記録と読む範囲（書く範囲との分離）",
+    "frontmatter の doc_link_id への文書 ID 記載",
+    "FR-001 DLID の書式（短形式 dl-、長形式 DLID-）と発行",
+    "FR-002 文書 ID の検証、重複検出、発行時の衝突回避",
+    "FR-030 書き込まない DLID の発行、FR-018 DLID の解決",
+    "文書 ID 確認処理と DLID 付与操作",
+    "受け入れ条件 AC-005 から AC-060"
+  ],
+  "tasks": [
+    "Index 対象指定の実装・検証",
+    "DLID 付与操作の実装・検証",
+    "DLID の書式・発行・衝突回避の確認",
+    "重複 ID の検出と原本確定の確認",
+    "check-dlid の検査仕様の確認",
+    "読み書き範囲の確認",
+    "DLID の解決の実装",
+    "書き込まない DLID の発行の実装"
+  ],
+  "title": "doc-link 要件定義書 — Index 対象と[文書 ID]"
+}

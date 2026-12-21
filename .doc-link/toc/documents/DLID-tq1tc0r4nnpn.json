@@ -1,0 +1,37 @@
+{
+  "applied_hash": "a408f541ad7463a3f270ab49a8c9d1bcc82c559bf5b6c379d2899f3b8a9b28e0",
+  "content_hash": "a408f541ad7463a3f270ab49a8c9d1bcc82c559bf5b6c379d2899f3b8a9b28e0",
+  "doc_link_id": "DLID-tq1tc0r4nnpn",
+  "keywords": [
+    "uv run",
+    "PEP 723",
+    "PyYAML",
+    "markdown-it-py",
+    "Node.js",
+    "継承型",
+    "テスト",
+    "unittest",
+    "実装ルール"
+  ],
+  "purpose": "doc-link の実装に固有のルールを定め、汎用の規範文書と食い違う点で優先する範囲（実行と依存・SKILL の実行モデル・テストなど）を示す。",
+  "summary": [
+    "優先する範囲は表の 5 項目だけで、ここに無い項目は汎用の規範文書に従う",
+    "Python script は uv run で実行し、依存は PEP 723 のインラインメタデータで宣言する",
+    "外部依存は PyYAML と markdown-it-py だけで、ほかを足すときは利用者の許諾を得る",
+    "外部コマンドの呼び出しは Bash で行う",
+    "Node.js を使わず、Node.js で動くツール・パッケージに依存しない。GitHub Actions のアクションは対象外",
+    "SKILL はすべて継承型で書き、context: fork / agent を書かない",
+    "隔離 context が要る処理はカスタム Agent にする",
+    "plugins/ 配下の .py にテストを付ける",
+    "テストは tests/{plugin}/{skill}/ に test_{module}.py の名で置き、共通 script は tests/{plugin}/scripts/ に置く",
+    "scripts という名前のスキルは作らず、テストは unittest discover のコマンドで実行する"
+  ],
+  "tasks": [
+    "doc-link の script の実装",
+    "SKILL.md の作成・レビュー",
+    "script の依存の追加",
+    "テストの作成と配置",
+    "カスタム Agent を設ける判断"
+  ],
+  "title": "doc-link 実装ルール"
+}

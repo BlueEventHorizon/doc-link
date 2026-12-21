@@ -1,23 +1,10 @@
 {
-  "applied_hash": "8b50648daaf8addeef57baf6af6a2c43038d8bff62a29fe38f70c21c1f111b75",
-  "content_hash": "8b50648daaf8addeef57baf6af6a2c43038d8bff62a29fe38f70c21c1f111b75",
   "doc_link_id": "DLID-xmg0jcmep2h2",
-  "keywords": [
-    "テスト",
-    "設計検証",
-    "要件対応",
-    "状態遷移",
-    "check-impact",
-    "check-links",
-    "受け入れ条件",
-    "横断シナリオ",
-    "明細ファイル"
-  ],
+  "indexed_hash": "8b50648daaf8addeef57baf6af6a2c43038d8bff62a29fe38f70c21c1f111b75",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-009_verification.md",
-  "purpose": "doc-link のテストの規範、要件から設計・受け入れ検証への対応表、横断シナリオを定め、設計が要件を満たすことを検証する観点を示す。",
   "references": [
     {
       "check": {
@@ -565,25 +552,5 @@
       "position": 3,
       "section_id": "DLID-7ppw4fp92v08"
     }
-  ],
-  "summary": [
-    "状態遷移表を唯一の許可遷移一覧とし、各行と不成立・表にないイベントの拒否を試すテストの規範",
-    "参照先の不在が候補確定ガードを不成立にしないことの確認",
-    "check-impact を試す項目（何も書き換えない、記録と現在ハッシュの比較、通知が終わらなくならないこと）",
-    "check-links を試す項目（title の記録語の形、対象文書内での移動先の提示、重複の返却）",
-    "検査と検索前検査の件数と明細ファイルに関する検証",
-    "状態遷移でない決定論的処理の単体テストの対象",
-    "要件の FR・NFR ごとの主設計と主な検証観点を対応づけた表",
-    "参照に記録する内容ハッシュの解決と、doc-db 検索の rerank の検証",
-    "初回・移動・内容変更・失敗・複数キー・範囲外参照・後からの参照の横断シナリオ"
-  ],
-  "tasks": [
-    "設計が要件を満たすかの検証",
-    "状態遷移のテストの作成",
-    "check-impact・check-links のテストの作成",
-    "受け入れ検証の観点の確認",
-    "要件と設計の対応関係の確認",
-    "横断シナリオに基づく動作確認"
-  ],
-  "title": "DES-009 要件対応と設計検証"
+  ]
 }

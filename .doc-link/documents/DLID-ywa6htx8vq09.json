@@ -1,24 +1,10 @@
 {
-  "applied_hash": "f41a360618e644e062dcbee466c44467a36c5a7cd6abae062d8ce1350b258273",
-  "content_hash": "f41a360618e644e062dcbee466c44467a36c5a7cd6abae062d8ce1350b258273",
   "doc_link_id": "DLID-ywa6htx8vq09",
-  "keywords": [
-    "DLID",
-    "doc_link_id",
-    "セクション ID",
-    "frontmatter",
-    "markdown-it-py",
-    "内容ハッシュ",
-    "SHA-256",
-    "アンカー",
-    "リファレンスリンク",
-    "AI 生成フィールド"
-  ],
+  "indexed_hash": "f41a360618e644e062dcbee466c44467a36c5a7cd6abae062d8ce1350b258273",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-008_content-rules.md",
-  "purpose": "Markdown の解析、文書 ID の読取りと書込み、内容ハッシュなどの比較値、AI 生成フィールドの上限と検証について、doc-link の設計上の規則を定める。",
   "references": [
     {
       "check": {
@@ -234,26 +220,5 @@
       "position": 0,
       "section_id": "DLID-mmbyse75p9rr"
     }
-  ],
-  "summary": [
-    "frontmatter の doc_link_id の読取り規則と、DLID の発行・認識（大文字小文字の区別、固定長の完全一致）",
-    "セクション ID を見出し末尾の HTML コメントで書く位置と、書込み前後の検証・取消し・原子的な置き換え",
-    "markdown-it-py による解析と、リファレンスリンクの定義の title から正式な参照を取得する規則",
-    "リンク解析の規則 1〜10（ラベルの照合、スキーム付き宛先、フラグメントとクエリ、画像や autolink の除外）",
-    "見出しアンカーの生成規則（github-slugger v2.0.0 と同じ結果）と、付与前のアンカーの扱い",
-    "内容ハッシュを原文の UTF-8 バイト列の SHA-256 とする定義と、リファレンスリンクの定義の行を除く範囲",
-    "内容ハッシュのテストベクトルとして試す項目",
-    "AI 生成フィールドの上限 L・内部許容上限 H の扱いと、配列要素数の下限",
-    "toc-updater が生成値を渡す前に本文と照らして見直す規則"
-  ],
-  "tasks": [
-    "文書 ID の読取り・発行・書込みの実装",
-    "見出しの末尾へのセクション ID の書込みの実装",
-    "Markdown のリンク・リファレンスリンクの解析の実装",
-    "見出しアンカーの生成規則の実装・検証",
-    "内容ハッシュの計算とテストベクトルの作成",
-    "AI 生成フィールドの検証器の実装",
-    "toc-updater の生成規則の設計・見直し"
-  ],
-  "title": "DES-008 Markdown 解析・比較値・生成情報の規則"
+  ]
 }

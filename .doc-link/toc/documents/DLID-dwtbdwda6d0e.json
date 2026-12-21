@@ -1,0 +1,39 @@
+{
+  "applied_hash": "00d36e1af35b7c3a5879aa2eacdd4b7d974556afe7184277daef51e972fdb200",
+  "content_hash": "00d36e1af35b7c3a5879aa2eacdd4b7d974556afe7184277daef51e972fdb200",
+  "doc_link_id": "DLID-dwtbdwda6d0e",
+  "keywords": [
+    "検索基盤",
+    "doc-db",
+    "ToC",
+    "強制スイッチ",
+    "config-backend",
+    "基盤判定",
+    "同期",
+    "--docdb-startup",
+    "docdb_failed",
+    "index-docs"
+  ],
+  "purpose": "検索基盤を doc-db と ToC の間で切り替える設計を定める。基盤判定、doc-db への接続と起動、同期、検索と結果の対応づけ、失敗の報告と通知を、要件 REQ-006 を実現する形で示す。",
+  "summary": [
+    "基盤によらない処理と基盤に依存する処理の境界、新設する論理操作",
+    "基盤判定: .doc-link/config.json の強制スイッチ（backend・dlid_format・symlinks）と doc-db への接続・起動の手順",
+    "doc-db の機能の失敗の分類（未導入・応答なし・起動の失敗・OpenAI の失敗・障害）と動作",
+    "config-backend による設定の読み書きの設計と終了コード",
+    "管理状態の扱いと、doc-db での KEY・series・パス・本文の取得元の識別",
+    "確定 ToC から作る一覧による doc-db の同期（一覧の作成・実行・完了の判定）",
+    "index-docs の構築と query-docs の検索の流れ、検索前検査、結果の対応づけと検索結果の契約",
+    "失敗の報告（docdb_failed）、ToC で続けるときの通知、doc-db が返した文の添え方",
+    "検査・解決の SKILL の扱い、導入・起動・OpenAI の認証情報、既存の設計との関係、未決事項と未確認"
+  ],
+  "tasks": [
+    "検索基盤の判定・切り替えの実装や修正",
+    "doc-db への接続・起動・同期の実装や修正",
+    "config-backend と .doc-link/config.json の設定の実装や修正",
+    "index-docs の構築手順の実装や修正",
+    "query-docs の検索と結果の対応づけの実装や修正",
+    "doc-db の失敗の報告・通知の文面の実装や修正",
+    "検索基盤に依存する既存設計の読み替えの確認"
+  ],
+  "title": "DES-011 検索基盤の切り替え設計"
+}

@@ -1,24 +1,10 @@
 {
-  "applied_hash": "56f1de80f9520db6a4166b710f76cd69a8f2e03314ecf1b320d0bc8559dd62ae",
-  "content_hash": "56f1de80f9520db6a4166b710f76cd69a8f2e03314ecf1b320d0bc8559dd62ae",
   "doc_link_id": "DLID-veg2nsjk8zw1",
-  "keywords": [
-    "doc-link",
-    "要件定義書",
-    "文書 ID",
-    "DLID",
-    "ToC",
-    "文書スコープ",
-    "読む範囲",
-    "責務境界",
-    "非機能要件",
-    "用語集"
-  ],
+  "indexed_hash": "56f1de80f9520db6a4166b710f76cd69a8f2e03314ecf1b320d0bc8559dd62ae",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-001_overview.md",
-  "purpose": "doc-link 要件定義書群の総論。目的・背景、システム全体フローと文書検索フロー、用語集、対象範囲と責務境界、共通の非機能要件、エラー・警告の分類を定める。",
   "references": [
     {
       "check": {
@@ -348,26 +334,5 @@
       "position": 4,
       "section_id": "DLID-60kcbxa4yzy6"
     }
-  ],
-  "summary": [
-    "文書の目的と DocAdvisor の置き換えという背景",
-    "パスでなく文書 ID で管理し、参照関係と変更影響を扱う目的",
-    "導入と運用の全体フロー（check-dlid、embed-dlid、check-links、index-docs、check-impact）",
-    "文書検索フローと ToC 再構築の二択",
-    "用語集（DLID、文書 ID、ToC、文書スコープ、読む範囲など）",
-    "対象範囲（含むもの・初期段階で含めないもの）",
-    "doc-link とプロジェクト管理 AI の責務境界",
-    "非機能要件 NFR-001 から NFR-008（Index 対象文書への書き込み境界を含む）",
-    "ToC 確定を妨げないものを含むエラー候補と検出事項"
-  ],
-  "tasks": [
-    "doc-link の要件・全体像の把握",
-    "用語の定義の確認",
-    "導入と運用の流れの確認",
-    "文書への書き込み範囲の確認",
-    "非機能要件の確認",
-    "エラー・警告の分類の確認",
-    "要件・設計の作成とレビュー"
-  ],
-  "title": "doc-link 要件定義書 — 総論"
+  ]
 }

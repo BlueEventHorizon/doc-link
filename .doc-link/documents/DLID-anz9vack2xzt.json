@@ -1,24 +1,10 @@
 {
-  "applied_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
-  "content_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
   "doc_link_id": "DLID-anz9vack2xzt",
-  "keywords": [
-    "実行主体",
-    "責務と権限",
-    "script 操作",
-    "情報生成 AI",
-    "検索 AI",
-    "Skill と script の接続",
-    "管理状態",
-    "文書情報",
-    "文書スコープ",
-    ".doc-link"
-  ],
+  "indexed_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-002_execution-responsibilities.md",
-  "purpose": "doc-link の実行主体ごとの責務と権限、script の論理操作、Skill と script の接続規則、管理状態の保存方式を定める設計書。",
   "references": [
     {
       "check": {
@@ -260,25 +246,5 @@
       "position": 2,
       "section_id": "DLID-4wf0pqpj2rzc"
     }
-  ],
-  "summary": [
-    "責務と権限の表：呼び出し元・Skill・script 群・情報生成 AI・検索 AI・ユーザーの担当と禁止事項",
-    "script が提供する論理操作の一覧：入力・成功結果・副作用と失敗時の約束",
-    "検索の意味的な関連度は読み取り専用の検索 AI が判定し、script は照合結果を見せるだけで絞り込まないこと",
-    "Skill は継承型で、情報生成 AI だけを別コンテキストに分けること",
-    "Skill と script の接続規則 5 項目（前段成功の自己申告で進めない、内部許容上限の非開示など）",
-    "変更影響候補の通知は機械的な列挙だけで、修正要否の判断は doc-link で行わないこと",
-    "DLID 付与が途中で失敗した場合の扱い（書き込んだ DLID はロールバックせず再実行で残りを処理）",
-    "一時ファイルは .temp/doc-link/<skill>/ に置き、プロジェクトの外には作らないこと",
-    "管理状態は .doc-link/ に JSON で保存し、文書情報・確定 ToC・文書スコープの 3 種類に分けること",
-    "出力は同じ内容から同じバイト列とし、内容が変わらないファイルは書き換えないこと"
-  ],
-  "tasks": [
-    "script・Skill・カスタム Agent の責務分担を設計・実装する作業",
-    "管理状態ファイルの保存形式を扱う作業",
-    "情報生成 AI への依頼と出力検証を実装する作業",
-    "DLID 付与操作の失敗時の挙動を実装・確認する作業",
-    "一時ファイルの置き場所を決める作業"
-  ],
-  "title": "DES-002 実行主体と処理責務"
+  ]
 }

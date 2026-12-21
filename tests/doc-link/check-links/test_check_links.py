@@ -394,6 +394,21 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
         self.assertEqual(finding["source_path"], "src/m.md")
         self.assertNotIn("suggested_title", finding)
 
+    def test_a_link_to_the_original_anchor_of_a_spaced_comment_id_gets_the_current_anchor(
+        self,
+    ):
+        # Issue #53: 直前に空白のあるコメントは、GitHub のアンカーの末尾に `-` を付ける
+        text = "# M <!-- dl-aaaaaa -->\n\n## 概要 <!-- dl-bbbbbb -->\n\n[s](#概要) [t](#概要-)\n"
+        found, _ = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual([f["target"] for f in found], ["#概要"])
+        self.assertEqual(found[0]["current_anchor"], "概要-")
+
+    def test_a_link_to_the_anchor_of_a_glued_comment_id_is_not_a_finding(self):
+        text = "# M<!-- dl-aaaaaa -->\n\n## 概要<!-- dl-bbbbbb -->\n\n[s](#概要)\n"
+        found, result = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual(found, [])
+        self.assertEqual(result["findings"], [])
+
     def test_a_same_document_definition_is_detected(self):
         text = "# M DLID-4444444444dd\n\n[s][r]\n\n[r]: #m\n"
         found, _ = self.findings_of(text, "self_fragment_unresolved")

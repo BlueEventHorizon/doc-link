@@ -30,7 +30,7 @@ DES-011 §5、REQ-006 FR-024・AC-043（D-069）を実装する。入口 script 
 | `failed`  | 障害。止まって、原因を返す（S-06）。`errors` に原因                                                             |
 
 `cause` は、止まって報告するときの「原因」に載せる文である。プラグインが組み立てた固定の語句に、[doc-db]が返した文（例外の
-`docdb_text`、ジョブの応答の `errors` の文字列）を、`docdb_client.append_docdb_text` で添える（DES-014・REQ-008）。
+`docdb_text`、ジョブの応答の `errors` の文字列）を、`docdb_client.append_docdb_text` で添える（DES-011 §8.4、REQ-006 FR-021）。
 `errors` の要素も同じである。
 """
 

@@ -280,7 +280,7 @@ class ClientTest(unittest.TestCase):
 
 
 class DocdbTextTest(unittest.TestCase):
-    """DES-014: doc-db が返した文を `docdb_text` に、書き換えずに持つ。プラグインが作った文は入れない。"""
+    """DES-011 §8.3: doc-db が返した文を `docdb_text` に、書き換えずに持つ。プラグインが作った文は入れない。"""
 
     def raised(self, reply):
         client = docdb_client.Client(

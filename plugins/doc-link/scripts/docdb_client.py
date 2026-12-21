@@ -1,6 +1,6 @@
 """[doc-db]の MCP（Streamable HTTP）エンドポイントを直接叩く軽量クライアント（標準ライブラリだけ）。
 
-DES-011 §2.2・§5・§7、DES-014、REQ-006 FR-027・FR-028・NFR-009、REQ-008 を実装する。入口 script ではないので、PEP 723 と
+DES-011 §2.2・§5・§7・§8.3・§8.4、REQ-006 FR-021・FR-027・FR-028・NFR-009 を実装する。入口 script ではないので、PEP 723 と
 ロックは持たない。`http://localhost:<port>/mcp` へ JSON-RPC を、`initialize` → `notifications/initialized` →
 `tools/call` の順に送る。`Mcp-Session-Id` は、同じ `Client` の間、保持する。サーバーは JSON と SSE
 （`text/event-stream`）のどちらでも応答しうるので、どちらも同じ JSON-RPC の応答（dict）へ解析する。
@@ -14,12 +14,12 @@ DES-011 §2.2・§5・§7、DES-014、REQ-006 FR-027・FR-028・NFR-009、REQ-00
 
 認証情報（OpenAI の鍵）を読まず、渡さず、出力しない。環境変数を読まない。設定ファイルの本文も例外・戻り値に載せない。
 
-## [doc-db]が返した文（DES-014・REQ-008）
+## [doc-db]が返した文（DES-011 §8.3・§8.4、REQ-006 FR-021）
 
 例外の `detail` は、失敗の分類（プラグインが組み立てる自然文）である。[doc-db]が返した文（JSON-RPC のエラーの
 `message`、`isError` の結果の文、HTTP のエラーの本文）は、`docdb_text` に、書き換えずに持つ。[doc-db]が文を
 返していない失敗（応答が得られない・形式の誤り・設定）では `None` である。プラグインが作った代わりの文を
-`docdb_text` に入れない。文に認証情報を含めないのは、[doc-db]の契約である（REQ-008）。報告の文へは
+`docdb_text` に入れない。文に認証情報を含めないのは、[doc-db]の契約である（REQ-006 FR-028）。報告の文へは
 `append_docdb_text` で添える。
 
 ## テスト境界
@@ -59,7 +59,7 @@ def _non_blank(text) -> str | None:
 
 
 def append_docdb_text(text: str, docdb_texts) -> str:
-    """報告の文 `text` の後ろに、[doc-db]が返した文を添える（DES-014）。
+    """報告の文 `text` の後ろに、[doc-db]が返した文を添える（DES-011 §8.4）。
 
     `docdb_texts` は、文 1 つ（`str`）か、文の並びか、`None`。空の文は除く。添える文が無ければ `text` のまま。
     複数のときは、返された順に ` / ` でつなぐ。書き換えず、切り詰めない。
@@ -131,7 +131,7 @@ class ToolError(DocDbClientError):
     """`tools/call` が、エラーを返した。`code`（数値）・`identifier`（`error.data.code`。無ければ `None`）を持つ。
 
     判別は識別子だけで行う。文言・数値の `code` では判別しない（要件 FR-028）。`message` は[doc-db]が返した文で、
-    空白だけ・文字列でないときは、`fallback` を例外の文にし、`docdb_text` を `None` にする（DES-014）。
+    空白だけ・文字列でないときは、`fallback` を例外の文にし、`docdb_text` を `None` にする（DES-011 §8.3）。
     """
 
     def __init__(
@@ -330,7 +330,7 @@ class Client:
         if "error" in response:
             error = response["error"]
             error = error if isinstance(error, dict) else {}
-            # [doc-db]が返した文（error.message）は、書き換えずに持つ（DES-014）。報告へは probe が添える
+            # [doc-db]が返した文（error.message）は、書き換えずに持つ（DES-011 §8.3）。報告へは probe が添える
             raise ProtocolError(
                 "initialize が失敗した",
                 "ProtocolError: initialize の失敗",

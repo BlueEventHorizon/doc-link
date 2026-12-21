@@ -200,7 +200,7 @@ class SearchTest(unittest.TestCase):
                 self.assertTrue(raised.errors)
 
     def test_a_fault_carries_the_text_doc_db_returned(self):
-        # DES-014: doc-db が返した文（エラーの message・HTTP の本文）を添える。文の無い失敗には何も添えない
+        # DES-011 §8.4: doc-db が返した文（エラーの message・HTTP の本文）を添える。文の無い失敗には何も添えない
         cases = (
             (
                 docdb_client.ToolError(

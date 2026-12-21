@@ -181,7 +181,7 @@ class RunSyncTest(Base):
         self.assertEqual(outcome.reason_code, sync.REASON_OPENAI_FAILED)
         self.assertTrue(outcome.presumed)
         self.assertFalse(outcome.contract_met)
-        # REQ-008: ジョブの errors（doc-db が返した文）を、書き換えずに添える
+        # REQ-006 FR-021: ジョブの errors（doc-db が返した文）を、書き換えずに添える
         self.assertTrue(
             outcome.cause.endswith('。doc-db が返した文: path "a.md": embed: failed')
         )
@@ -222,7 +222,7 @@ class RunSyncTest(Base):
             FakeClient([{"status": "failed", "code": "EMBEDDING_FAILED"}])
         )
         self.assertEqual(outcome.status, sync.STATUS_STOP)
-        # REQ-008: 失敗のジョブが doc-db の文（errors）を持つときは、書き換えずに添える
+        # REQ-006 FR-021: 失敗のジョブが doc-db の文（errors）を持つときは、書き換えずに添える
         outcome = self.run_sync(
             FakeClient(
                 [
@@ -312,7 +312,7 @@ class RunSyncTest(Base):
             with self.subTest(identifier=identifier):
                 outcome = self.run_sync(FakeClient([], start=error(identifier)))
                 self.assertEqual(outcome.status, expected)
-                # REQ-008: doc-db が返した文（ToolError の message）は、どの分類でも書き換えずに添える
+                # REQ-006 FR-021: doc-db が返した文（ToolError の message）は、どの分類でも書き換えずに添える
                 carried = (
                     outcome.cause if expected == sync.STATUS_STOP else outcome.errors[0]
                 )
@@ -327,7 +327,7 @@ class RunSyncTest(Base):
             with self.subTest(exc=type(exc).__name__):
                 outcome = self.run_sync(FakeClient([], start=exc))
                 self.assertEqual(outcome.status, sync.STATUS_FAILED)
-        # DES-014: HTTP の本文は doc-db が返した文として添える。形式の誤りには添える文が無い
+        # DES-011 §8.4: HTTP の本文は doc-db が返した文として添える。形式の誤りには添える文が無い
         outcome = self.run_sync(
             FakeClient([], start=docdb_client.HttpError(500, "body", "u"))
         )

@@ -166,7 +166,7 @@ class DocdbSearchTest(Base):
         code, result = self.prepare()
         self.assertEqual(code, 1, result)
         self.assertIn("リランクが失敗", " ".join(result["errors"]))
-        # REQ-008: doc-db が返した警告の文を、書き換えずに含める
+        # REQ-006 FR-021: doc-db が返した警告の文を、書き換えずに含める
         self.assertIn(
             "doc-db が返した文: rerank failed, kept merged order: provider detail",
             " ".join(result["errors"]),
@@ -471,7 +471,7 @@ class DocdbFailureTest(Base):
                 self.assertNotIn("backend_switch", result)
 
     def test_a_fault_report_carries_the_text_doc_db_returned(self):
-        # REQ-008: 障害の報告に、doc-db が返した文（同期の errors・エラーの message・HTTP の本文）を含める
+        # REQ-006 FR-021: 障害の報告に、doc-db が返した文（同期の errors・エラーの message・HTTP の本文）を含める
         cases = (
             (
                 FakeDocDb(
@@ -720,7 +720,7 @@ class StartupPermissionTest(Base):
         self.assertNotIn("backend_switch", result)
 
     def test_a_failed_start_report_carries_the_text_doc_db_returned(self):
-        # REQ-008: 接続の確認の失敗で doc-db が返した文は、検出した分類の後ろに、書き換えずに載る
+        # REQ-006 FR-021: 接続の確認の失敗で doc-db が返した文は、検出した分類の後ろに、書き換えずに載る
         self.build()
         self.use_real_decide(
             docdb_runtime.Availability(

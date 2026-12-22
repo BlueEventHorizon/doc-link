@@ -100,19 +100,6 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 8,
-      "recorded_path": "#fr-016-不整合検査",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-jhkngqtfdnhn"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
         "result": "match",
         "scope": "docs/specs/requirement"
       },
@@ -135,6 +122,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-p7t2pht6h17a"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 8,
+      "recorded_path": "#fr-016-不整合検査-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-jhkngqtfdnhn"
     }
   ],
   "sections": [

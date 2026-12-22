@@ -263,4 +263,4 @@ doc_link_id: DLID-emxm9mx5a4d2
 [des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界- "a2551c0e0538 DLID-gzrbkxrazr3s"
 [des-011-sec-2-1]: ../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "34f06bb2fa5a DLID-mrgdxghyajjc"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-006-fr-026]: #fr-026-dlidと管理状態の独立 "b72e3a74c668 DLID-jy4phq1hnd2m"
+[req-006-fr-026]: #fr-026-dlidと管理状態の独立- "b72e3a74c668 DLID-jy4phq1hnd2m"

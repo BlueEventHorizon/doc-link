@@ -139,12 +139,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-006_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 10,
-      "recorded_path": "#fr-026-dlidと管理状態の独立",
+      "recorded_path": "#fr-026-dlidと管理状態の独立-",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
       "target_section_id": "DLID-jy4phq1hnd2m"

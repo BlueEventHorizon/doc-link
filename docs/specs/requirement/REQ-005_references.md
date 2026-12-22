@@ -245,5 +245,5 @@ doc-link は、通知の状態を保存しない。
 [req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証- "319438d6c2fe DLID-edwjjf150svm"
 [req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
-[req-005-fr-016]: #fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
+[req-005-fr-016]: #fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
 [req-002-fr-033]: REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"

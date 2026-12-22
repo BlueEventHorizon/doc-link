@@ -121,6 +121,36 @@ class AfterPublishTest(Base):
         self.assertEqual(self.kinds(cs)[ID_A], {change_set.CHANGE_CONTENT})
         self.assertEqual([c.kinds for c in cs.sections], [("body_changed",)])
 
+    def section_kinds(self, cs):
+        return {c.section_id: set(c.kinds) for c in cs.sections}
+
+    def test_a_new_section_is_added(self):
+        self.publish()
+        self.write("docs/a.md", A_TEXT + "\n## 新 DLID-00000000s002\n")
+        cs = self.changes()
+        self.assertEqual(self.section_kinds(cs)["DLID-00000000s002"], {"added"})
+
+    def test_a_removed_section_is_deleted(self):
+        self.publish()
+        self.write("docs/a.md", A_TEXT.replace(f" {S1}", ""))
+        cs = self.changes()
+        self.assertEqual(self.section_kinds(cs)[S1], {"deleted"})
+
+    def test_a_renamed_heading_is_heading_changed(self):
+        self.publish()
+        self.write("docs/a.md", A_TEXT.replace(f"# A {S1}", f"# 名前を変えた {S1}"))
+        cs = self.changes()
+        self.assertIn("heading_changed", self.section_kinds(cs)[S1])
+
+    def test_a_section_pushed_down_by_a_new_one_is_moved(self):
+        self.publish()
+        self.write(
+            "docs/a.md",
+            A_TEXT.replace(f"# A {S1}", f"# 先頭 DLID-00000000s002\n\n## A {S1}"),
+        )
+        cs = self.changes()
+        self.assertIn("moved", self.section_kinds(cs)[S1])
+
     def test_a_move_is_path_changed(self):
         self.publish()
         (self.root / "docs/b.md").rename(self.root / "docs/moved.md")

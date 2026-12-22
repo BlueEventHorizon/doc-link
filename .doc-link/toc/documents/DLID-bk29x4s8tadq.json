@@ -1,40 +1,39 @@
 {
-  "applied_hash": "a9253b3ed0ab8b55201bb91e60b8038953c2e2f17f27f0bcf87d740ee97de136",
-  "content_hash": "a9253b3ed0ab8b55201bb91e60b8038953c2e2f17f27f0bcf87d740ee97de136",
+  "applied_hash": "34eb94110c64b7156f4fb02dbe0355ae5d1e26438355193206cef1c0f4661901",
+  "content_hash": "34eb94110c64b7156f4fb02dbe0355ae5d1e26438355193206cef1c0f4661901",
   "doc_link_id": "DLID-bk29x4s8tadq",
   "keywords": [
     "文書 ID",
     "DLID",
+    "doc_link_id",
     "Index 対象指定",
-    "ToC 識別キー",
     "文書スコープ",
     "読む範囲",
-    "DLID 付与操作",
     "DLID 索引",
-    "doc_link_id",
-    "固定の除外"
+    "ToC 識別キー",
+    "DLID 付与操作",
+    "symlinks"
   ],
-  "purpose": "Index 対象の指定・展開・除外・記録された文書スコープの規則と、文書 ID（DLID）の発行・検証・付与・解決・DLID 索引の構築と検査に関する機能要件および受け入れ条件を定める。",
+  "purpose": "doc-link が書き込み・読み取りの対象とする文書の範囲（Index 対象指定・文書スコープ・読む範囲）と、文書 ID（DLID）の書式・発行・検証・解決・付与操作の要件を定める。",
   "summary": [
-    "ToC 識別キーと Index 対象指定（--key、--paths、--dirs、--exclude、--target-file）の受領と検証",
-    "パターン照合、固定の除外、シンボリックリンクの扱い（.doc-link/config.json の symlinks）",
-    "完全な desired state、対象指定の必須化、廃止した --all と予約語 all",
-    "文書スコープの記録と読む範囲、--key だけで動く読み取りだけの検査",
-    "doc_link_id の frontmatter への記載と、frontmatter 新設時の空行",
-    "DLID の書式（短形式・長形式）、発行、検証、重複検出、発行時の衝突回避",
-    "書き込まない DLID の発行（FR-030）と DLID の解決（FR-018）",
-    "DLID 索引の構築（FR-032）と鮮度の検査（FR-033）",
-    "文書 ID 確認処理と DLID 付与操作の手順",
-    "受け入れ条件 AC-005 から AC-065"
+    "Index 対象範囲: --key と --paths・--dirs・--exclude で呼び出し元が与える完全な desired state、パターン照合（**）、固定の除外、symlinks 設定（skip/follow）、対象指定の必須と --all の廃止",
+    "文書スコープの記録と読む範囲: キーごとの Index 対象指定を管理状態へ記録し、ID 衝突の照合・リンク検査・リンク切れ警告に限って読む。scope_changed の警告、--key だけの読み取り検査",
+    "文書 ID と ToC 識別キーの独立、Forge との連携、Markdown frontmatter の doc_link_id への記載（FR-017、§6.2）",
+    "FR-001・FR-002: DLID の短形式（dl-）と長形式（DLID-）の書式、発行、一意性、重複検出と原本の確定、欠落の統一的な扱い、check-dlid の clean",
+    "FR-030: どこにも書き込まない DLID の発行、個数指定、衝突回避の引き直し",
+    "FR-018: DLID の解決（記録されたパスの検証、内容ハッシュの添付）、FR-032・FR-033: DLID 索引の構築と鮮度の検査",
+    "§9.1 の文書 ID 確認処理（確定 Index 対象リスト）と、§9.2 の DLID 付与操作（セクション ID の発行、アンカー変化の警告）",
+    "受け入れ条件 AC-005 から AC-065: ID 重複、DLID の書式、読み書きの範囲、シンボリックリンク、文書スコープ、DLID 索引、読み取り検査の --key だけの実行"
   ],
   "tasks": [
-    "Index 対象指定の解釈や対象リスト確定の実装・レビュー",
-    "DLID 付与操作（embed-dlid）の実装・修正",
-    "DLID の書式・発行・重複検出の実装・検証",
-    "DLID 索引の構築・鮮度検査の実装",
-    "文書スコープと読む範囲の扱いの確認",
-    "DLID の解決（resolve）の実装・検証",
-    "対象指定の拒否条件やシンボリックリンクの扱いに関するテスト作成"
+    "Index 対象指定（--key・--paths・--dirs・--exclude・--target-file）の設計・実装",
+    "DLID 付与操作（embed-dlid）の設計・実装・検証",
+    "DLID 索引の構築・鮮度検査（index-dlid・check-dlid-index）の設計・実装",
+    "文書スコープの記録と読む範囲の扱いの実装・変更",
+    "DLID の書式・発行・衝突回避・解決の実装・テスト",
+    "書き込まない DLID の発行の実装・利用",
+    "シンボリックリンク・固定の除外・パターン照合の実装・テスト",
+    "文書 ID 関連の受け入れ条件に基づくテスト作成・レビュー"
   ],
   "title": "doc-link 要件定義書 — Index 対象と[文書 ID]"
 }

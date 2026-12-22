@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-bk29x4s8tadq",
-  "indexed_hash": "a9253b3ed0ab8b55201bb91e60b8038953c2e2f17f27f0bcf87d740ee97de136",
+  "indexed_hash": "34eb94110c64b7156f4fb02dbe0355ae5d1e26438355193206cef1c0f4661901",
   "last_check": {
     "result": "success"
   },
@@ -22,19 +22,6 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 15,
-      "recorded_path": "#fr-030-書き込まないdlidの発行",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-87eg0z"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
         "result": "match",
         "scope": "docs/specs/requirement"
       },
@@ -44,6 +31,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-dbs4rjzstadr"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 15,
+      "recorded_path": "#fr-030-書き込まないdlidの発行-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-87eg0z"
     },
     {
       "check": {
@@ -325,10 +325,10 @@
       "section_id": "DLID-hxt7pyfq2jks"
     },
     {
-      "content_hash": "57872912e4294a52d317a8774d735b9cb7da198804d92401811bd1c612733dcb",
-      "heading": "9. [文書 ID]の付与・確認・解決",
-      "position": 15,
-      "section_id": "DLID-dbs4rjzstadr"
+      "content_hash": "5a7889df6851176b545eda66905728951866a01b6bd7b0765447e92b203595c8",
+      "heading": "受け入れ条件",
+      "position": 24,
+      "section_id": "DLID-7esw884a1c3p"
     },
     {
       "content_hash": "5ad4da08cd807e86e98099af3c4ea8c939124786d6c5f0a3df1a7d90e34e0dac",
@@ -415,10 +415,10 @@
       "section_id": "DLID-cj6pye1ntfkh"
     },
     {
-      "content_hash": "a324abe7b0ae03bf83f684b6bace5fe069d511bb2e2b085f436cab0c2a4a011d",
-      "heading": "受け入れ条件",
-      "position": 24,
-      "section_id": "DLID-7esw884a1c3p"
+      "content_hash": "8fe24cf5a30313053ecd7cf578a7d4ea9317a3da46d7d62d51be7d577f29065a",
+      "heading": "FR-001 [文書 ID]の発行と読み取り",
+      "position": 16,
+      "section_id": "DLID-z0g4zx0wr0cn"
     },
     {
       "content_hash": "a5db722775905172c0334cc6941a22f278d0fe4292925b504b75a3db95db7928",
@@ -439,28 +439,28 @@
       "section_id": "DLID-kkb6ga09dz1g"
     },
     {
-      "content_hash": "bd71966528b835056b6955d7a6bbba8d9471d2a6b8f1fab756e1af8def8d9b20",
+      "content_hash": "ae33b48acfdb9f556ed187d25e88a0f0d4b1accc62cd25c59e6b43e42989ff9e",
+      "heading": "9. [文書 ID]の付与・確認・解決",
+      "position": 15,
+      "section_id": "DLID-dbs4rjzstadr"
+    },
+    {
+      "content_hash": "af53a259734145c7eb8b88b947111636fa74b0a871c4470013dcd548b15c9210",
+      "heading": "AC-031 [DLID]の解決",
+      "position": 37,
+      "section_id": "DLID-3yrk3sey2krp"
+    },
+    {
+      "content_hash": "b25f7212de43d97fd3691b6ba00ac6811b07e7f12ac28a9cbe7285352d459c4e",
       "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
       "position": 0,
       "section_id": "DLID-rqcgktp23k3p"
-    },
-    {
-      "content_hash": "c1501993bc150e0325e547756cfd72815490b9db7fe1da35a5b0fa6b20552c34",
-      "heading": "FR-001 [文書 ID]の発行と読み取り",
-      "position": 16,
-      "section_id": "DLID-z0g4zx0wr0cn"
     },
     {
       "content_hash": "c3cfe518d75270c88e2789137de267fc9b9454ebf6908007550e37f637abdb6c",
       "heading": "6.1.2 パターンの照合",
       "position": 4,
       "section_id": "DLID-fhfbhsf0svej"
-    },
-    {
-      "content_hash": "c683cdd6dd176b0976e65d5f1fa1d22546b01fd2bf91a3faa8aa6ff64204b6db",
-      "heading": "AC-031 [DLID]の解決",
-      "position": 37,
-      "section_id": "DLID-3yrk3sey2krp"
     },
     {
       "content_hash": "c70ed0f4bc8981c5e3af72578a7f1e8ef945997c72a67adb6f32f7624c3f7842",

@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -123,8 +124,86 @@ class BuildTest(IndexDlidTest):
         toc = self.root / ".doc-link" / "toc" / "k.json"
         toc.parent.mkdir(parents=True)
         toc.write_bytes(b"{broken")
+        before = {p: p.read_bytes() for p in toc.parent.rglob("*") if p.is_file()}
+        code, result = self.run_cli()
+        # 読んでいれば壊れた ToC で失敗する。読まないので完了し、ToC は変わらない
+        self.assertEqual(code, 0)
+        self.assertTrue(result["published"])
+        after = {p: p.read_bytes() for p in toc.parent.rglob("*") if p.is_file()}
+        self.assertEqual(after, before)
+
+
+class MultiKeyTest(IndexDlidTest):
+    """同じ文書を複数のキーが持つとき、記録は文書ごとに 1 つで、キーごとに[文書スコープ]を持つ。"""
+
+    def run_key(self, key, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = index_dlid.main(
+                ["--project-root", str(self.root), "--key", key, *args]
+            )
+        return code, json.loads(out.getvalue())
+
+    def test_two_keys_share_one_record_per_document(self):
         self.run_cli()
-        self.assertEqual(toc.read_bytes(), b"{broken")
+        records = {
+            doc_id: state_store.dlid_record_path(self.root, doc_id).read_bytes()
+            for doc_id in (ID_A, ID_B)
+        }
+        code, result = self.run_key("k2", "--paths", "docs/a.md")
+        self.assertEqual(code, 0)
+        self.assertFalse(result["published"])
+        self.assertEqual(
+            {
+                doc_id: state_store.dlid_record_path(self.root, doc_id).read_bytes()
+                for doc_id in (ID_A, ID_B)
+            },
+            records,
+        )
+        self.assertEqual(
+            sorted(state_store.list_scope_keys(self.root)), sorted([KEY, "k2"])
+        )
+
+    def test_the_second_key_does_not_change_the_first_scope(self):
+        self.run_cli()
+        scope = state_store.document_scope_path(self.root, KEY).read_bytes()
+        self.run_key("k2", "--paths", "docs/a.md")
+        self.assertEqual(
+            state_store.document_scope_path(self.root, KEY).read_bytes(), scope
+        )
+
+    def test_a_change_seen_through_one_key_is_not_a_change_for_the_other(self):
+        self.run_cli()
+        self.write("docs/a.md", A_TEXT + "\n追記\n")
+        self.run_key("k2", "--paths", "docs/a.md")
+        _, result = self.run_cli()
+        self.assertEqual(result["change_summary"]["documents"]["content_changed"], 0)
+
+
+class PartialFailureTest(IndexDlidTest):
+    def test_the_documents_published_before_a_failure_stay_and_the_rest_converges(self):
+        real = os.replace
+        calls = {"n": 0}
+
+        def second_replace_fails(src, dst, *args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise OSError("boom")
+            return real(src, dst, *args, **kwargs)
+
+        with mock.patch("state_store.os.replace", side_effect=second_replace_fails):
+            code, result = self.run_cli()
+        self.assertEqual(code, 3)
+        self.assertEqual(result["stage"], dlid_index.STAGE_PUBLISH)
+        self.assertEqual(len(state_store.list_dlid_ids(self.root)), 1)
+        self.assertFalse(state_store.document_scope_path(self.root, KEY).exists())
+        code, result = self.run_cli()
+        self.assertEqual(code, 0)
+        self.assertTrue(result["published"])
+        self.assertEqual(
+            sorted(state_store.list_dlid_ids(self.root)), sorted([ID_A, ID_B])
+        )
+        self.assertTrue(state_store.document_scope_path(self.root, KEY).is_file())
 
 
 class ScopeChangeTest(IndexDlidTest):

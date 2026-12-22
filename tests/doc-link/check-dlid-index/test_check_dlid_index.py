@@ -88,6 +88,20 @@ class StatusTest(CheckDlidIndexTest):
         self.assertEqual(result["status"], "update_needed")
         self.assertEqual(result["counts"]["new"], 1)
 
+    def test_a_new_reference_is_counted_as_references_changed(self):
+        self.index()
+        self.write("docs/a.md", A_TEXT + f'\n[b][b]\n\n[b]: b.md "{ID_B}"\n')
+        _, result = self.check()
+        self.assertEqual(result["status"], "update_needed")
+        self.assertEqual(result["counts"]["references_changed"], 1)
+
+    def test_a_renamed_heading_is_counted_in_sections(self):
+        self.index()
+        self.write("docs/b.md", B_TEXT.replace("# B ", "# 改名 "))
+        _, result = self.check()
+        self.assertEqual(result["status"], "update_needed")
+        self.assertGreaterEqual(result["counts"]["sections"], 1)
+
     def test_a_document_without_an_id_alone_does_not_make_it_stale(self):
         self.index()
         self.write("docs/c.md", "# C\n")

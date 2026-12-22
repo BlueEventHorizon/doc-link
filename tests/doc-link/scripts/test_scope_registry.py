@@ -262,6 +262,16 @@ class ParseNamespaceTest(RegistryBase):
     def parse(self, *argv):
         return scope_registry.parse_namespace(self.namespace(*argv), self.root)
 
+    def test_is_key_only_tells_a_key_alone_from_every_other_form(self):
+        ns = self.namespace
+        self.assertTrue(scope_registry.is_key_only(ns("--key", "k")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "k", "--dirs", "docs")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "k", "--exclude", "x")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "k", "--all")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "all")))
+        self.assertFalse(scope_registry.is_key_only(ns("--dirs", "docs")))
+        self.assertFalse(scope_registry.is_key_only(ns()))
+
     def test_a_key_alone_uses_the_recorded_spec(self):
         self.write("docs/a.md")
         self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])

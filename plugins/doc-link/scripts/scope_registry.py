@@ -212,6 +212,19 @@ def _to_spec(root: str, scope: dict, follow: bool) -> target_spec.TargetSpec:
         ) from exc
 
 
+def is_key_only(namespace) -> bool:
+    """`--key` だけが渡されたか（実キーで、対象の指定を併せて渡していない）。
+
+    この形のとき、対象指定は記録された[文書スコープ]から来る。呼び出し側は、結果に指定の出所を示すために使う。
+    """
+    key = getattr(namespace, "key", None)
+    return key not in (
+        None,
+        "",
+        target_spec.RESERVED_KEY,
+    ) and not target_spec.has_target_arguments(namespace)
+
+
 def parse_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
     """読み取りだけの検査の[Index 対象指定]を作る。
 
@@ -219,13 +232,8 @@ def parse_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
     `--target-file`、`--all`、`--key` なし、`--key all`）は、`target_spec.parse_namespace` に任せる。反する指定は
     そちらが拒否する。記録が無い・受理できないときは、何も読まずに `TargetSpecError` で失敗する。
     """
-    key = getattr(namespace, "key", None)
-    if key not in (
-        None,
-        "",
-        target_spec.RESERVED_KEY,
-    ) and not target_spec.has_target_arguments(namespace):
-        return recorded_spec(root, key)
+    if is_key_only(namespace):
+        return recorded_spec(root, namespace.key)
     return target_spec.parse_namespace(namespace, root)
 
 

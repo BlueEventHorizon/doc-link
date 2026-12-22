@@ -233,8 +233,14 @@ def check_toc(
     project_root: str | Path,
     toc_key: str | None = None,
     spec: TargetSpec | None = None,
+    spec_source: str = SPEC_SOURCE_GIVEN,
 ) -> TocCheck:
-    """[確定 ToC]と現物を照合する。対象文書と管理状態を読むだけで、何も書き込まない。"""
+    """[確定 ToC]と現物を照合する。対象文書と管理状態を読むだけで、何も書き込まない。
+
+    `spec` を渡したとき、結果に示す出所は `spec_source` である（既定は `given`）。記録された[文書スコープ]から
+    呼び出し側が作った指定を渡すときは、`SPEC_SOURCE_RECORDED` を渡す。`spec` を渡さないときは、この関数が
+    記録を読み、出所は `recorded` である。
+    """
     root = Path(project_root)
     key = toc_key if toc_key is not None else (spec.key if spec is not None else None)
     if key is None:
@@ -252,7 +258,7 @@ def check_toc(
         )
 
     if spec is not None:
-        used, source = spec, SPEC_SOURCE_GIVEN
+        used, source = spec, spec_source
     else:
         # [ToC]は対象指定を持たない。キーの[文書スコープ]が、対象範囲の唯一の定義である
         try:

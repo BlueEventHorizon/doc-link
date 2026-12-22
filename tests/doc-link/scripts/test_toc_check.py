@@ -148,6 +148,19 @@ class StatusTest(Base):
         self.assertEqual(result.sections, ())
         self.assertIsNone(result.scale)
 
+    def test_the_source_of_a_given_spec_is_given_unless_the_caller_names_it(self):
+        self.build()
+        self.assertEqual(
+            toc_check.check_toc(self.root, KEY, SPEC).spec_source,
+            toc_check.SPEC_SOURCE_GIVEN,
+        )
+        self.assertEqual(
+            toc_check.check_toc(
+                self.root, KEY, SPEC, spec_source=toc_check.SPEC_SOURCE_RECORDED
+            ).spec_source,
+            toc_check.SPEC_SOURCE_RECORDED,
+        )
+
     def test_the_key_defaults_to_the_spec_key(self):
         self.build()
         result = toc_check.check_toc(self.root, None, SPEC)

@@ -236,6 +236,13 @@ class StatusTest(CheckTestBase):
         self.assertEqual(code, 0)
         self.assertEqual(result["status"], "up_to_date")
         self.assertEqual(result["target_spec"]["paths"], ["a.md", "b.md"])
+        # 渡された指定ではなく、記録を使ったことが、結果に現れる
+        self.assertEqual(result["target_spec_source"], "recorded")
+
+    def test_a_given_target_is_reported_as_given_even_with_the_same_content(self):
+        self.build()
+        _, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md")
+        self.assertEqual(result["target_spec_source"], "given")
 
     def test_a_scope_rewritten_by_another_writer_does_not_make_the_toc_stale(self):
         # DLID 付与操作・DLID 索引の構築が、同じキーの文書スコープを別の指定で書き換えても、

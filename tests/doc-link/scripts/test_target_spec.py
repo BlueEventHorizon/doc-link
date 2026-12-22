@@ -69,6 +69,67 @@ class HasTargetArgumentsTest(unittest.TestCase):
                 self.assertTrue(target_spec.has_target_arguments(self.parse(*argv)))
 
 
+class JoinedOptionTest(unittest.TestCase):
+    """`--key specs` のような、オプション名と値の連結を、原因を示して拒否する。"""
+
+    def parse(self, *argv):
+        parser = argparse.ArgumentParser(prog="demo")
+        target_spec.add_target_arguments(parser)
+        stderr = io.StringIO()
+        with (
+            contextlib.redirect_stderr(stderr),
+            contextlib.redirect_stdout(io.StringIO()) as stdout,
+        ):
+            try:
+                parser.parse_args(list(argv))
+            except SystemExit as exc:
+                return exc.code, stdout.getvalue(), stderr.getvalue()
+        return 0, stdout.getvalue(), stderr.getvalue()
+
+    def test_a_joined_option_is_rejected_with_its_cause(self):
+        code, stdout, stderr = self.parse("--key specs")
+        self.assertEqual(code, 2)
+        self.assertEqual(stdout, "")
+        self.assertIn("1 つの値として渡されている", stderr)
+        self.assertIn("'--key specs'", stderr)
+
+    def test_every_joined_form_is_rejected(self):
+        for item in ("--dirs docs/rules", "--exclude-json []", "--paths a.md"):
+            with self.subTest(item=item):
+                code, _, stderr = self.parse("--key", "k", item)
+                self.assertEqual(code, 2)
+                self.assertIn("1 つの値として渡されている", stderr)
+
+    def test_separate_arguments_are_accepted(self):
+        code, _, _ = self.parse("--key", "specs", "--dirs", "docs/rules")
+        self.assertEqual(code, 0)
+
+    def test_the_equals_form_with_a_spaced_value_is_a_valid_value(self):
+        code, _, _ = self.parse("--key=specs x")
+        self.assertEqual(code, 0)
+
+    def test_a_value_with_a_space_is_not_mistaken_for_a_joined_option(self):
+        code, _, _ = self.parse("--paths", "--odd name.md", "b.md")
+        self.assertEqual(code, 0)
+
+    def test_an_unknown_option_without_a_space_keeps_the_plain_message(self):
+        code, _, stderr = self.parse("--nope")
+        self.assertEqual(code, 2)
+        self.assertIn("unrecognized arguments: --nope", stderr)
+        self.assertNotIn("1 つの値として渡されている", stderr)
+
+    def test_it_works_in_a_subcommand_parser(self):
+        parser = argparse.ArgumentParser(prog="demo")
+        sub = parser.add_subparsers(dest="command", required=True)
+        advance = sub.add_parser("advance")
+        target_spec.add_target_arguments(advance)
+        with contextlib.redirect_stderr(io.StringIO()) as stderr:
+            with self.assertRaises(SystemExit) as raised:
+                parser.parse_args(["advance", "--key specs"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("1 つの値として渡されている", stderr.getvalue())
+
+
 class CombinationTest(TreeTestCase):
     def assertRejected(self, **kwargs):
         with self.assertRaises(TargetSpecError) as context:

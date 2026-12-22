@@ -97,7 +97,12 @@ def execute(args: argparse.Namespace) -> int:
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
-    result = toc_check.check_toc(root, spec.key, spec)
+    source = (
+        toc_check.SPEC_SOURCE_RECORDED
+        if scope_registry.is_key_only(args)
+        else toc_check.SPEC_SOURCE_GIVEN
+    )
+    result = toc_check.check_toc(root, spec.key, spec, spec_source=source)
     if result.status == toc_check.STATUS_UNDETERMINABLE:
         return script_output.emit_error(
             ["[ToC]の鮮度を判定できない"]

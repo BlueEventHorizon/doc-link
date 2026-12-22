@@ -28,7 +28,7 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 
 外から見た動作の変更は 2 点である。`check-impact` の前提を「ToC が最新」から「DLID 索引が最新」に変える（出力の `scope.toc_version` は廃止する）。`resolve-dlid` は、どの ToC にも入っていない文書の節も解決する。
 
-管理状態の配置・SKILL の入出力・状態遷移は、[DES-003][des-003] ほかの設計書が定める。
+管理状態の配置は [DES-003][des-003]、状態遷移は [DES-004][des-004]、SKILL の入出力は [DES-010][des-010] が定める。
 
 ### 1.3 検討した代替案<!-- dl-mnpmwb -->
 
@@ -48,3 +48,5 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 - 旧配置の管理状態は読まれない。移行ツールで一度だけ新配置へ移す必要がある
 
 [des-003]: ../../design/DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
+[des-004]: ../../design/DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
+[des-010]: ../../design/DES-010_skill-composition.md "139a668e80c5 DLID-7e90gq3sdncc"

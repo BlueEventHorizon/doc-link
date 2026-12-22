@@ -129,6 +129,22 @@ class KeyOnlyTest(CheckDlidIndexTest):
             )
         return code, json.loads(out.getvalue())
 
+    def check_keyless(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = check_dlid_index.main(["--project-root", str(self.root)])
+        return code, json.loads(out.getvalue())
+
+    def test_without_a_key_gives_the_same_result_as_the_recorded_key(self):
+        self.index()
+        self.write("docs/b.md", B_TEXT + "\n追記\n")
+        _, only = self.check_key_only()
+        code, result = self.check_keyless()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], only["status"])
+        self.assertEqual(result["counts"], only["counts"])
+        self.assertIsNone(result["target_spec"]["key"])
+
     def test_key_only_gives_the_same_result_as_the_explicit_target(self):
         self.index()
         self.write("docs/b.md", B_TEXT + "\n追記\n")

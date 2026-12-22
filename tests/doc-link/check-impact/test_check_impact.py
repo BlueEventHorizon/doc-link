@@ -370,6 +370,17 @@ class KeyOnlyTest(CheckImpactTestBase):
         self.assertEqual(self.pairs(result), self.pairs(explicit))
         self.assertGreater(result["counts"]["changed_documents"], 0)
 
+    def test_without_a_key_runs_on_every_recorded_scope(self):
+        self.changed()
+        _, only = self.run_main("--key", KEY)
+        before = self.snapshot()
+        code, result = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "up_to_date")
+        self.assertEqual(result["counts"], only["counts"])
+        self.assertEqual(self.pairs(result), self.pairs(only))
+        self.assertEqual(self.snapshot(), before)
+
     def test_the_used_target_is_shown_in_the_result(self):
         self.changed()
         _, result = self.run_main("--key", KEY)
@@ -377,10 +388,14 @@ class KeyOnlyTest(CheckImpactTestBase):
         self.assertEqual(target["key"], KEY)
         self.assertEqual(target["paths"], ["a.md", "b.md"])
 
-    def test_an_explicit_target_wins_over_the_record(self):
+    def test_a_target_different_from_the_record_is_rejected(self):
         self.changed()
-        _, result = self.run_main("--key", KEY, "--paths", "a.md")
-        self.assertEqual(result["scope"]["target"]["paths"], ["a.md"])
+        before = self.snapshot()
+        code, result = self.run_stdout("--key", KEY, "--paths", "a.md")
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("changed_documents", result)
+        self.assertEqual(self.snapshot(), before)
 
     def test_a_key_without_a_record_fails_with_guidance_and_writes_nothing(self):
         self.changed()

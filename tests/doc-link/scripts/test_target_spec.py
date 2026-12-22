@@ -575,6 +575,28 @@ class SymlinkTest(TreeTestCase):
             target_spec.PROBLEM_NO_MATCH,
         )
 
+    def test_a_pattern_entry_the_user_excluded_is_reported_as_excluded_not_no_match(
+        self,
+    ):
+        # 実在しないディレクトリでも、利用者が除外したものは、指定の失敗（no_match）にしない
+        (self.root / "docs" / "design").mkdir(parents=True)
+        (self.root / "docs" / "design" / "d.md").write_text("# D\n")
+        result = self.files(
+            key="k", dirs=["docs/**/design", "docs/**/plan"], exclude=["plan"]
+        )
+        self.assertEqual(result.files, ["docs/design/d.md"])
+        self.assertEqual(
+            [p.to_dict() for p in result.problems],
+            [{"path": "docs/**/plan", "reason": "excluded"}],
+        )
+
+    def test_a_pattern_entry_that_is_not_excluded_still_reports_no_match(self):
+        result = self.files(key="k", dirs=["docs/**/plan"])
+        self.assertEqual(
+            [p.to_dict() for p in result.problems],
+            [{"path": "docs/**/plan", "reason": "no_match"}],
+        )
+
     def test_symlinked_directory_is_followed_and_same_entity_counted_once(self):
         self.follow()
         self.link_directory()

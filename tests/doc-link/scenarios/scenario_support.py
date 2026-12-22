@@ -230,6 +230,10 @@ class ScenarioBase(unittest.TestCase):
     def check_toc(self, key, paths):
         return self.run_script(check_toc, "--key", key, "--paths", *paths)
 
+    def check_toc_recorded(self, key):
+        """`--key` だけで、記録された[文書スコープ]を使って検査する。"""
+        return self.run_script(check_toc, "--key", key)
+
     def check_impact(self, key, paths):
         return self.run_script(check_impact, "--key", key, "--paths", *paths)
 

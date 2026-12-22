@@ -635,9 +635,23 @@ class KeyOnlyTest(CheckLinksTestBase):
         _, result = self.run_main("--key", "k")
         self.assertEqual(result["scope"]["target"]["paths"], ["src/main.md"])
 
-    def test_an_explicit_target_wins_over_the_record(self):
-        _, result = self.run_main("--key", "k", "--paths", "ref/a.md")
-        self.assertEqual(result["scope"]["target"]["paths"], ["ref/a.md"])
+    def test_without_a_key_every_recorded_scope_is_checked(self):
+        _, only = self.run_main("--key", "k")
+        before = self.snapshot()
+        code, result = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["findings"], only["findings"])
+        self.assertIsNone(result["scope"]["target"]["key"])
+        self.assertEqual(len(result["scope"]["target"]["scopes"]), 1)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_target_different_from_the_record_is_rejected(self):
+        before = self.snapshot()
+        code, result = self.run_stdout("--key", "k", "--paths", "ref/a.md")
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("findings", result)
+        self.assertEqual(self.snapshot(), before)
 
     def test_a_key_without_a_record_fails_with_the_guidance_and_writes_nothing(self):
         before = self.snapshot()
@@ -674,11 +688,16 @@ class CleanTest(CheckLinksTestBase):
 
     def test_no_target_is_rejected(self):
         self.make_fixture()
-        for args in ((), ("--all",)):
-            with self.subTest(args=args):
-                code, result = self.run_main(*args)
-                self.assertEqual(code, 1)
-                self.assertIn("--dirs .", "".join(result["errors"]))
+        code, result = self.run_main("--all")
+        self.assertEqual(code, 1)
+        self.assertIn("--dirs .", "".join(result["errors"]))
+
+    def test_no_key_and_no_target_without_a_recorded_scope_is_rejected(self):
+        # `--key` も対象も無い実行は、記録されたすべての文書スコープを使う。記録が無ければ読まずに失敗する
+        self.make_fixture()
+        code, result = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("1 つも記録されていない", "".join(result["errors"]))
 
     def test_missing_target_is_reported_and_processing_continues(self):
         self.write("ref/a.md", REF_A)

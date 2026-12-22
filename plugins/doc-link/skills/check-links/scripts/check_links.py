@@ -528,7 +528,7 @@ def _warning_without_id(count: int) -> str:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = scope_registry.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
@@ -606,7 +606,7 @@ def execute(args: argparse.Namespace) -> int:
         "documents_without_id": without_id,
     }
     return detail_file.emit_with_detail(
-        root, SKILL, target_spec.toc_key_of(spec), summary, detail
+        root, SKILL, target_spec.label_of(spec), summary, detail
     )
 
 

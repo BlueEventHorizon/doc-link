@@ -99,8 +99,18 @@ class TargetSpec:
     exclude: tuple[str, ...] = ()
     # 設定の `symlinks` が `follow` か。展開のときだけ使い、保存する指定（`to_dict`）には含めない
     follow_symlinks: bool = False
+    # 記録されたすべての[文書スコープ]の合算（読み取りだけの検査が `--key` を省略したとき）。空でないとき、
+    # `key`・`paths`・`dirs`・`exclude` は使わず、各[文書スコープ]を展開した文書の和集合を対象にする。
+    # 保存はしない（記録できるのは、キーを持つ単独の指定だけである）
+    scopes: tuple["TargetSpec", ...] = ()
 
     def to_dict(self) -> dict:
+        if self.scopes:
+            return {
+                "mode": MODE_TARGETS,
+                "key": None,
+                "scopes": [scope.to_dict() for scope in self.scopes],
+            }
         return {
             "mode": MODE_TARGETS,
             "key": self.key,
@@ -169,6 +179,18 @@ def toc_key_of(spec: TargetSpec) -> str:
     if spec.key is None:
         raise TargetSpecError(["対象指定に --key がない"])
     return spec.key
+
+
+# 記録されたすべての[文書スコープ]の合算を使った実行の、結果と作業ファイルの名前。利用者は `--key all` を
+# 指定できない（予約語）ので、実在のキーと衝突しない
+ALL_SCOPES_LABEL = RESERVED_KEY
+
+
+def label_of(spec: TargetSpec) -> str:
+    """結果と作業ファイルの名前に使う文字列。キーがあればキー、記録されたすべての文書スコープの合算なら `all`。"""
+    if spec.scopes:
+        return ALL_SCOPES_LABEL
+    return toc_key_of(spec)
 
 
 def add_target_arguments(parser: argparse.ArgumentParser) -> None:
@@ -614,6 +636,8 @@ def expand(spec: TargetSpec, root: str | Path) -> Expansion:
     同じ実体（シンボリックリンクの先を含む）は、辞書順で先のパス 1 つだけ数える。
     """
     root = os.path.abspath(root)
+    if spec.scopes:
+        return _expand_scopes(spec.scopes, root)
     result = Expansion()
     candidates: set[str] = set()
     unreadable: list[str] = []
@@ -629,6 +653,32 @@ def expand(spec: TargetSpec, root: str | Path) -> Expansion:
     result.files = dedupe_by_entity(root, sorted(candidates))
     _add_warnings(candidates, result)
     return result
+
+
+def _expand_scopes(scopes: tuple[TargetSpec, ...], root: str) -> Expansion:
+    """各[文書スコープ]を、自分の除外で展開し、文書の和集合にする。
+
+    除外は、スコープごとに自分の範囲にだけ効く（あるスコープの除外が、別のスコープの文書を外さない）。
+    和集合に入った文書については、別のスコープの除外で報告された問題を残さない。
+    """
+    files: set[str] = set()
+    problems: dict[tuple[str, str], Problem] = {}
+    warnings: set[str] = set()
+    for scope in scopes:
+        part = expand(scope, root)
+        files.update(part.files)
+        warnings.update(part.warnings)
+        for problem in part.problems:
+            problems[(problem.path, problem.reason)] = problem
+    merged = Expansion()
+    merged.files = dedupe_by_entity(root, sorted(files))
+    merged.problems = [
+        problems[key]
+        for key in sorted(problems)
+        if not (key[1] == PROBLEM_EXCLUDED and key[0] in files)
+    ]
+    merged.warnings = sorted(warnings)
+    return merged
 
 
 def _symlink_component(root: str, parts: list[str]) -> bool:
@@ -667,6 +717,10 @@ def _add_dir_entry(
     unreadable: list[str],
 ) -> None:
     if _is_pattern(entry):
+        # 利用者が除外したものは、指定の失敗（一致なし）にしない。直接指定のディレクトリと同じ扱いにする
+        if _dir_excluded(spec.exclude, entry.split("/")):
+            result.problems.append(Problem(entry, PROBLEM_EXCLUDED))
+            return
         dirs, files = _walk(root, ".", unreadable, spec.exclude, spec.follow_symlinks)
         matched = False
         for directory in dirs:

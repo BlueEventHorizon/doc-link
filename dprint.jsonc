@@ -11,7 +11,10 @@
     // 機械生成の検索 Index（embedding vector を含む。pretty 化するとファイルサイズが
     // 数倍に膨らむため整形対象外にする。スクリプトが minified JSON で書き出す前提）
     ".claude/doc-advisor/index/**",
-    ".claude/doc-db/index/**"
+    ".claude/doc-db/index/**",
+    // 検査・書き込みの動作を確かめるテスト用の文書。setext の見出し・frontmatter の直後の空行の無さ・
+    // 識別子の書式の変種など、整形規則に反する形を意図して持つ。整形すると検査の対象が変わる
+    "tests/doc-link/fixtures/sample-project/**"
   ],
   "plugins": [
     "npm:@dprint/json@0.25.2",

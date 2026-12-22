@@ -123,7 +123,7 @@ def _count(documents: Iterable[DocumentChange], kind: str) -> int:
 def check_dlid_index(project_root: str | Path, spec: TargetSpec) -> DlidIndexCheck:
     """[DLID 索引]と現物を照合する。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
-    key = spec.key
+    key = target_spec_module.label_of(spec)
     common = {"target_spec": spec.to_dict()}
 
     try:

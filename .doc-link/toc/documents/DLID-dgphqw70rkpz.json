@@ -1,40 +1,41 @@
 {
-  "applied_hash": "16f3744ded69d0f38c66acce2a0e53826dbc56ee6c29d4330984982799fc86a3",
-  "content_hash": "16f3744ded69d0f38c66acce2a0e53826dbc56ee6c29d4330984982799fc86a3",
+  "applied_hash": "0bba131e13035706be95edd8bf05858198f0c85807a2d02acdc6e2d9e9dd8be5",
+  "content_hash": "0bba131e13035706be95edd8bf05858198f0c85807a2d02acdc6e2d9e9dd8be5",
   "doc_link_id": "DLID-dgphqw70rkpz",
   "keywords": [
+    "DLID 付与",
     "Index 対象指定",
     "文書スコープ",
-    "--key",
-    "DLID 付与操作",
-    "書き込まない発行",
+    "読む範囲",
     "変更集合",
     "DLID 索引",
-    "index-dlid",
-    "index-docs",
-    "読む範囲"
+    "ToC 構築",
+    "書き込まない発行",
+    "scope_registry",
+    "明細ファイル"
   ],
-  "purpose": "Index 対象の確定、DLID 付与操作、書き込まない発行、文書スコープの記録、変更集合の確定、DLID 索引と ToC の構築・公開の設計を定め、実装が従う処理と境界を示す。",
+  "purpose": "Index 対象の確定、DLID の付与、書き込まない発行、文書スコープの記録、変更集合の確定、ToC 構築の候補確定と公開の設計を定め、実装と検査の判断根拠にする。",
   "summary": [
-    "入出力と実行境界。構築は Index 対象文書を書き換えず、途中候補を公開しない",
-    "対象確定。--key と対象指定の引数の組み合わせ、--key だけの実行、--target-file、拒否する形",
-    "ディレクトリ・パターンの展開、除外、固定の除外、パスの正規化、symlinks の扱い",
-    "frontmatter の doc_link_id の取得と、ID 未付与・重複文書の除外と報告",
-    "DLID 付与操作。重複の原本確定、セクション ID の付与、書き込み後の差分検証と取消し",
-    "書き込まない発行。dlid_format の読み取り、使用済みの照合、引き直しの上限と issuance_failed",
-    "文書スコープの記録の主体・時点と、読む範囲の確定手順",
-    "変更集合の確定。DLID 索引と ToC の比べる元、セクション単位の変更検出、移動の記録",
-    "DLID 索引の構築 (index-dlid) と鮮度の検査 (check-dlid-index)、ToC 構築の候補確定と完了結果・明細ファイル",
-    "書き込みの単位 (os.replace による置き換え)、失敗時の扱い、完了と再実行"
+    "入出力と実行境界。完了結果は件数のみを標準出力へ返し、全件は明細ファイルへ書く",
+    "対象確定の引数規則（--key、--paths、--dirs、--exclude、--target-file）と、記録された文書スコープの利用",
+    "読み取りだけの検査での --key 省略時の扱い（scope_registry.all_recorded_spec）と check-toc のキーごとの検査",
+    "ディレクトリ・パターンの展開、除外、固定の除外、シンボリックリンク、パス正規化の規則",
+    "DLID 付与操作の手順、重複 DLID の原本確定、書き込み境界と検証",
+    "書き込まない発行（使用済み DLID の照合、引き直し 100 回の上限、issuance_failed）",
+    "文書スコープの記録の主体・時点と、読む範囲の確定手順・扱い",
+    "変更集合の確定（文書・セクション単位）と、移動の記録ファイル",
+    "DLID 索引の構築（index-dlid）と鮮度の検査（check-dlid-index）、候補の検査と確定",
+    "書き込みの単位（os.replace による原子的な置き換え）と、完了・再実行の規則"
   ],
   "tasks": [
-    "index-docs・index-dlid・embed-dlid の実装・修正",
-    "check-dlid-index・check-toc など検査 SKILL の対象確定の実装",
-    "Index 対象指定と文書スコープの扱いの変更",
-    "DLID 付与操作と書き込まない発行の実装・レビュー",
-    "変更集合の判定ロジックの実装・テスト",
-    "ToC 構築の候補確定・公開・明細ファイルの設計確認",
-    "ディレクトリ展開・除外・symlink 処理の実装"
+    "DLID 付与操作（embed-dlid）の設計・実装・レビュー",
+    "Index 対象指定の展開・除外・シンボリックリンク処理の実装",
+    "書き込まない DLID の発行（issue-dlid）の実装",
+    "文書スコープの記録と読む範囲の確定（scope_registry）の実装",
+    "ToC の構築（index-docs）と DLID 索引の構築（index-dlid）の実装",
+    "変更集合の確定ロジックの実装・修正",
+    "check-toc・check-dlid-index など検査の対象確定の確認",
+    "ToC 構築の完了結果と明細ファイルの出力設計"
   ],
   "title": "DES-005 対象確定・DLID 付与・[ToC]構築設計"
 }

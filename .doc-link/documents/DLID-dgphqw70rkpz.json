@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dgphqw70rkpz",
-  "indexed_hash": "16f3744ded69d0f38c66acce2a0e53826dbc56ee6c29d4330984982799fc86a3",
+  "indexed_hash": "0bba131e13035706be95edd8bf05858198f0c85807a2d02acdc6e2d9e9dd8be5",
   "last_check": {
     "result": "success"
   },
@@ -347,28 +347,28 @@
   ],
   "sections": [
     {
+      "content_hash": "013803586a4149e5be0e3f4edc066b6b2b0aa087c7d2fa30a737814f7ba71ae7",
+      "heading": "2. 対象確定・ID 確認と DLID 付与",
+      "position": 2,
+      "section_id": "DLID-6b3d2nqzpw75"
+    },
+    {
       "content_hash": "07b92736e8c6c1404bdf849a1939b032e028496a44e3aca30a0515944fd02ce6",
       "heading": "2.2 書き込まない発行",
       "position": 4,
       "section_id": "dl-zn44qp"
     },
     {
-      "content_hash": "2719901358991c436b536ebbca0f9b5b9deff361ba6c7f64812b20e8069214d5",
-      "heading": "2. 対象確定・ID 確認と DLID 付与",
-      "position": 2,
-      "section_id": "DLID-6b3d2nqzpw75"
+      "content_hash": "0e977e7688328c90400f889bb94ac49590cd773780c18a383e6dfe7d627aea35",
+      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
+      "position": 0,
+      "section_id": "DLID-yhb7552z92k6"
     },
     {
       "content_hash": "29887e604ba8bd6d3e2dc9561eedbe422930d97410783dc419fed35839bb5fe2",
       "heading": "3. 変更集合の確定",
       "position": 6,
       "section_id": "DLID-ext9ze054hbx"
-    },
-    {
-      "content_hash": "438ba708c580f5867c330df3c5b44c96fca5c81ab6a89d481185f924999348ab",
-      "heading": "2.3 [文書スコープ]の記録と[読む範囲]",
-      "position": 5,
-      "section_id": "dl-aaqmhe"
     },
     {
       "content_hash": "6f547777251529b118b4b7f1a94ab20bf68e73e6e681908165628b5fbd5648bb",
@@ -389,10 +389,10 @@
       "section_id": "DLID-hs82xgzwkpyz"
     },
     {
-      "content_hash": "c5c653b994c41d825ebb3e35e2d11f06a810f51ac5aa68706a93f17511fe0a9f",
-      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
-      "position": 0,
-      "section_id": "DLID-yhb7552z92k6"
+      "content_hash": "b55db1124f84ecf540c9a740c967678e5534ff55b5ee280bec54225152706211",
+      "heading": "2.3 [文書スコープ]の記録と[読む範囲]",
+      "position": 5,
+      "section_id": "dl-aaqmhe"
     },
     {
       "content_hash": "f63b66eac0f037fd4e7848d0088bb973ac74d7102c4c7efd57a93aa2e254c1b5",

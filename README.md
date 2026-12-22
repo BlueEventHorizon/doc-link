@@ -55,41 +55,79 @@ For Codex CLI or a copy-based installation that does not use a marketplace, use 
 
 ## Usage
 
-Run skills as `/doc-link:<name>`. Use `--key` to name an index and `--dirs` or `--paths` to select the documents it covers:
+Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of documents) and a target selection (`--dirs` or `--paths`):
 
 ```text
 /doc-link:index-docs --key specs --dirs docs/specs/
 ```
 
-Use the same key and target selection when running skills against that index, such as `query-docs`, `check-toc`, or `check-impact`. `--key` and a target (`--paths` or `--dirs`) are required for operations that write or build (`embed-dlid`, `index-dlid`, `index-docs`); use `--dirs .` to target the whole project. Read-only checks (`check-dlid`, `check-links`, `check-toc`, `check-dlid-index`, `check-impact`, `find-referrers`) also run with `--key` alone, using the key's recorded document scope; they fail without reading any document if no scope is recorded. Other runs without a target are rejected without reading or writing any document (`issue-dlid` is the exception; see below). A successful `embed-dlid`, `index-dlid` or `index-docs` run records the key and target as a document scope in `.doc-link/scopes/`. doc-link reads the documents in recorded scopes, read-only, to check ID collisions and link targets. It writes only to the target you name.
+### Terms
 
-### Document management
+| Term           | Meaning                                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| DLID           | A stable identifier. A document ID is in the frontmatter (`doc_link_id`); a section ID is at the end of a heading line.                                                        |
+| DLID index     | Per-document records of DLIDs, paths, content hashes, sections, and references. Built by `index-dlid` or `index-docs`. `resolve-dlid` and `check-impact` read it, not the ToC. |
+| ToC            | The index for search, kept per `--key`. It holds each document's purpose, summary, applicable tasks, and keywords. Built by `index-docs`.                                      |
+| Search backend | What answers searches: ToC or doc-db. See [Search backends](#search-backends-doc-db-and-toc).                                                                                  |
+| Document scope | The `--key` and target recorded when `embed-dlid`, `index-dlid` or `index-docs` succeeds, in `.doc-link/scopes/`.                                                              |
 
-| Skill              | What it does                                                                   |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `check-dlid`       | Finds missing or duplicate document and section IDs without editing documents. |
-| `embed-dlid`       | Adds DLIDs to Markdown frontmatter and headings.                               |
-| `index-dlid`       | Builds the DLID index (paths, hashes, sections, references) without a ToC.     |
-| `check-dlid-index` | Checks whether the DLID index matches the current documents.                   |
-| `index-docs`       | Builds or rebuilds an index.                                                   |
-| `check-toc`        | Checks whether the index matches the current documents without editing them.   |
-| `query-docs`       | Checks index freshness, then finds documents relevant to a task.               |
-| `resolve-dlid`     | Resolves a DLID to the current path and content hash without writing anything. |
-| `issue-dlid`       | Issues new DLIDs without writing to documents or managed state.                |
+### Skills
 
-### Reference management
+#### DLIDs
 
-| Skill            | What it does                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| `check-links`    | Checks references and reports suggested paths or missing title values without editing them. |
-| `check-impact`   | Compares the content hash recorded in each reference title with the current target hash.    |
-| `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a JSON work file.        |
+| Skill          | What it does                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `check-dlid`   | Finds missing or duplicate document and section IDs without editing documents.             |
+| `embed-dlid`   | Adds DLIDs to Markdown frontmatter and headings. The only skill that edits your documents. |
+| `issue-dlid`   | Issues new DLIDs without writing to documents or managed state.                            |
+| `resolve-dlid` | Resolves a DLID to the current path and content hash without writing anything.             |
+
+#### DLID index
+
+| Skill              | What it does                                                               |
+| ------------------ | -------------------------------------------------------------------------- |
+| `index-dlid`       | Builds the DLID index (paths, hashes, sections, references) without a ToC. |
+| `check-dlid-index` | Checks whether the DLID index matches the current documents.               |
+
+#### Search index (ToC or doc-db)
+
+| Skill        | What it does                                                                                                                                             |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index-docs` | Builds or updates the search index: the ToC and the DLID index. With doc-db as the search backend, it also syncs doc-db and skips AI-generated metadata. |
+| `check-toc`  | Checks whether the ToC matches the current documents without editing them.                                                                               |
+| `query-docs` | Checks index freshness, then finds documents relevant to a task.                                                                                         |
+
+#### References
+
+| Skill            | What it does                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `check-links`    | Checks references and reports suggested paths or missing title values without editing them.                    |
+| `check-impact`   | Compares the content hash recorded in each reference title with the current target hash. Reads the DLID index. |
+| `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a JSON work file.                           |
 
 `find-referrers` counts full, collapsed, and shortcut reference links whose definition title contains the exact target DLID. The label does not matter. It does not count definition lines, headings, frontmatter, inline links, undefined labels, code, or a bare DLID. It reads the documents themselves, not the index or managed state. You can use it to check whether a spec section is referenced; the caller decides whether a missing reference is a problem.
 
-### Configuration and DLID formats
+#### Settings
 
-`config-backend` reads or changes the search backend and the format for newly issued DLIDs.
+| Skill            | What it does                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `config-backend` | Shows or changes `.doc-link/config.json`: the search backend, the format of newly issued DLIDs, and symlink handling. Writes only that file, never your documents. |
+
+### Arguments
+
+| Skills                                                                       | `--key`                  | Target (`--paths` or `--dirs`)                                                                                                   |
+| ---------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `embed-dlid`, `index-dlid`, `index-docs`                                     | Required                 | Required. Use `--dirs .` for the whole project.                                                                                  |
+| `check-dlid`, `check-links`, `check-toc`, `check-dlid-index`, `check-impact` | Required                 | Optional. With `--key` alone, the key's recorded document scope is used; without one, the run fails before reading any document. |
+| `find-referrers`                                                             | Required, plus `--dlids` | Same as the checks above.                                                                                                        |
+| `query-docs`                                                                 | Required, plus the task  | Optional.                                                                                                                        |
+| `issue-dlid`                                                                 | Optional                 | Optional. Checks against every recorded document scope, or only the key's.                                                       |
+| `resolve-dlid`                                                               | Not accepted             | Not accepted. Takes DLIDs only.                                                                                                  |
+| `config-backend`                                                             | Not accepted             | Not accepted. Takes setting flags only; no arguments shows the current settings.                                                 |
+
+Use the same `--key` and target selection across the skills that work on the same set of documents. Other runs without a target are rejected without reading or writing any document. A successful `embed-dlid`, `index-dlid` or `index-docs` run records the key and target as a document scope. doc-link reads the documents in recorded scopes, read-only, to check ID collisions and link targets. It writes only to the target you name.
+
+### DLID formats
 
 DLIDs identify documents in frontmatter (`doc_link_id`) and sections in HTML comments at the ends of heading lines, for example `## Design<!-- dl-7k3m2x -->`. The comment follows the heading text with no space, because GitHub keeps a trailing space in the heading and adds `-` to its anchor. Legacy IDs written as plain text at the end of headings, and comments written with a space before them, still work and are not automatically converted. Before writing comment-form IDs in a shared project, update all copies of doc-link that read its documents. If you want to convert existing IDs, use the [one-time migration tool](tools/migrations/README.md).
 
@@ -103,9 +141,15 @@ New IDs are checked against the documents you name as the target, the documents 
 
 ### Typical workflow
 
-1. Run `check-dlid` and use `embed-dlid` to assign missing IDs. Run `check-links` to inspect references and review suggested fixes before applying them. Then build or update the index with `index-docs`.
-2. Run `query-docs` to find documents relevant to the task. When searching with ToC, the skill checks whether the index is stale and can ask whether to rebuild it.
-3. After editing a document, update the index and run `check-impact`. Review each affected reference against the changed content before refreshing its recorded hash. If the index is stale, `check-impact` reports the stale index instead of returning impact candidates.
+1. Run `check-dlid` and use `embed-dlid` to assign missing IDs. Run `check-links` to inspect references and review suggested fixes before applying them. Then build or update the index: `index-docs` for the search index (it also builds the DLID index), or `index-dlid` if you only need the DLID index and do not search.
+2. Run `query-docs` to find documents relevant to the task. When searching with ToC, the skill checks whether the ToC is stale and can ask whether to rebuild it.
+3. After editing a document, repeat step 1, then run `check-impact`. Review each affected reference against the changed content before refreshing its recorded hash. If the DLID index is stale, `check-impact` reports that instead of returning impact candidates; `check-dlid-index` gives the same check on its own.
+
+Other skills fit into this flow when you need them:
+
+- `issue-dlid`: get DLIDs while writing a new document, then write them into headings and frontmatter yourself.
+- `resolve-dlid`: get the current path and content hash of a document or section from its DLID.
+- `find-referrers`: check whether a section is referenced.
 
 ![After an edit, doc-link identifies affected references so your project agent can decide what to update.](docs/images/change-impact.en.svg)
 

@@ -717,6 +717,10 @@ def _add_dir_entry(
     unreadable: list[str],
 ) -> None:
     if _is_pattern(entry):
+        # 利用者が除外したものは、指定の失敗（一致なし）にしない。直接指定のディレクトリと同じ扱いにする
+        if _dir_excluded(spec.exclude, entry.split("/")):
+            result.problems.append(Problem(entry, PROBLEM_EXCLUDED))
+            return
         dirs, files = _walk(root, ".", unreadable, spec.exclude, spec.follow_symlinks)
         matched = False
         for directory in dirs:

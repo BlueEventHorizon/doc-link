@@ -244,13 +244,45 @@ class DetectionTest(CheckTestBase):
         self.assertEqual(result["problems"], [{"path": "nope.md", "reason": "missing"}])
         self.assertEqual([d["path"] for d in result["missing_document_id"]], ["a.md"])
 
-    def test_unchecked_target_makes_the_result_not_clean(self):
+    def test_a_target_that_does_not_exist_does_not_make_the_result_not_clean(self):
         self.write("a.md", DOC)
         code, result = self.run_main("--key", "k", "--paths", "a.md", "nope.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["missing_document_id"], [])
+        self.assertEqual(result["problems"], [{"path": "nope.md", "reason": "missing"}])
+        self.assertTrue(result["clean"])
+        self.assertEqual(result["guidance"], [])
+
+    def test_a_directory_not_made_yet_does_not_make_the_result_not_clean(self):
+        self.write("docs/a.md", DOC)
+        code, result = self.run_main(
+            "--key", "k", "--dirs", "docs", "later", "docs/**/plan"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            sorted((p["path"], p["reason"]) for p in result["problems"]),
+            [("docs/**/plan", "no_match"), ("later", "missing")],
+        )
+        self.assertTrue(result["clean"])
+
+    def test_an_existing_target_with_findings_is_still_not_clean_when_another_is_missing(
+        self,
+    ):
+        self.write("a.md", "# T\n")
+        code, result = self.run_main("--key", "k", "--paths", "a.md", "nope.md")
+        self.assertEqual(code, 0)
         self.assertFalse(result["clean"])
-        self.assertTrue(any("検査できていない" in line for line in result["guidance"]))
+        self.assertEqual([d["path"] for d in result["missing_document_id"]], ["a.md"])
+
+    def test_a_file_that_is_not_markdown_makes_the_result_not_clean(self):
+        self.write("a.md", DOC)
+        self.write("b.txt", "x\n")
+        code, result = self.run_main("--key", "k", "--paths", "a.md", "b.txt")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            result["problems"], [{"path": "b.txt", "reason": "not_markdown"}]
+        )
+        self.assertFalse(result["clean"])
 
     def test_directory_with_a_fixed_excluded_name_is_reported_and_not_clean(self):
         self.write("docs/build/x.md", DOC)

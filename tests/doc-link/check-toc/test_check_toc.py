@@ -228,11 +228,73 @@ class StatusTest(CheckTestBase):
         self.assertEqual(result["scale"]["new"], 1)
 
     def test_no_target_is_rejected(self):
-        for args in ((), ("--all",)):
-            with self.subTest(args=args):
-                code, result = self.run_main(*args)
-                self.assertEqual(code, 1)
-                self.assertIn("--dirs .", "".join(result["errors"]))
+        code, result = self.run_main("--all")
+        self.assertEqual(code, 1)
+        self.assertIn("--dirs .", "".join(result["errors"]))
+
+    def test_the_reserved_key_all_is_rejected(self):
+        code, result = self.run_main("--key", "all")
+        self.assertEqual(code, 1)
+        self.assertIn("予約語", "".join(result["errors"]))
+
+    def test_without_a_key_every_toc_is_checked_per_key(self):
+        self.build("k", paths=("a.md", "b.md"))
+        self.build("k2", paths=("a.md",))
+        code, result = self.run_stdout()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "up_to_date")
+        self.assertEqual(result["toc_keys"], ["k", "k2"])
+        self.assertEqual([item["toc_key"] for item in result["results"]], ["k", "k2"])
+        for item in result["results"]:
+            self.assertEqual(item["target_spec_source"], "recorded")
+            self.assertTrue(Path(item["detail_path"]).is_file())
+        self.assertEqual(len({item["detail_path"] for item in result["results"]}), 2)
+
+    def test_without_a_key_one_stale_toc_makes_the_whole_status_rebuild_needed(self):
+        self.build("k", paths=("a.md", "b.md"))
+        self.build("k2", paths=("a.md",))
+        self.write("b.md", B_TEXT + "\nchanged\n")
+        code, result = self.run_stdout()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "rebuild_needed")
+        by_key = {item["toc_key"]: item["status"] for item in result["results"]}
+        self.assertEqual(by_key, {"k": "rebuild_needed", "k2": "up_to_date"})
+
+    def test_without_a_key_a_key_without_a_toc_is_named_and_not_checked(self):
+        self.build("k")
+        scope_registry.record(
+            self.root, "embed-dlid", TargetSpec(key="scope-only", paths=("a.md",))
+        )
+        code, result = self.run_stdout()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["toc_keys"], ["k"])
+        self.assertEqual(result["keys_without_toc"], ["scope-only"])
+        self.assertEqual([item["toc_key"] for item in result["results"]], ["k"])
+
+    def test_without_a_key_and_without_any_toc_is_not_built(self):
+        scope_registry.record(
+            self.root, "embed-dlid", TargetSpec(key="scope-only", paths=("a.md",))
+        )
+        code, result = self.run_stdout()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "not_built")
+        self.assertEqual(result["results"], [])
+        self.assertEqual(result["keys_without_toc"], ["scope-only"])
+
+    def test_without_a_key_an_undeterminable_key_fails_and_names_the_key(self):
+        self.build("k")
+        self.build("k2", paths=("a.md",))
+        (self.root / ".doc-link" / "scopes" / "k2.json").unlink()
+        code, result = self.run_stdout()
+        self.assertEqual(code, 1)
+        self.assertNotIn("results", result)
+        self.assertIn("k2:", "".join(result["errors"]))
+
+    def test_without_a_key_nothing_but_work_files_is_written(self):
+        self.build("k")
+        before = self.snapshot()
+        self.run_stdout()
+        self.assertEqual(self.snapshot(), before)
 
     def test_a_different_scope_with_the_same_members_needs_no_rebuild(self):
         # [ToC]は対象指定を持たない。所属する文書が変わらなければ、記録された範囲が違っても再構築は要らない

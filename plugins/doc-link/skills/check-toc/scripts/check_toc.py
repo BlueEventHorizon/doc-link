@@ -22,6 +22,11 @@
 `check_toc.py [--project-root DIR] <対象指定の引数>`。`--project-root` の既定は現在のディレクトリで、
 対象指定のパスはここからの相対パスである。
 
+`--key` も対象指定も渡さないときは、[確定 ToC]を持つキーだけを、キーごとに検査して並べる（各キーは記録された
+[文書スコープ]で検査する）。標準出力は `status`（全体。1 つでも `rebuild_needed` があれば `rebuild_needed`、[確定 ToC]が
+1 つも無ければ `not_built`）、`toc_keys`、`keys_without_toc`（[文書スコープ]だけを記録したキー。検査しない）、`results`
+（キーごとの、下の項目と同じ要約。`detail_path` を含む）を返す。判定できないキーが 1 つでもあれば、1 を返す。
+
 ## 標準出力
 
 終了コード 0 のとき結果の JSON、1 のときエラーの JSON（`errors` は自然文の配列）を返す。標準出力は件数までで、
@@ -78,6 +83,7 @@ import detail_file  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
 import scope_registry  # noqa: E402
+import state_store  # noqa: E402
 import target_spec  # noqa: E402
 import toc_check  # noqa: E402
 
@@ -91,8 +97,61 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _execute_every_toc(root: Path) -> int:
+    """`--key` も対象指定も無いとき、[確定 ToC]を持つキーだけを、キーごとに検査して並べる。
+
+    各キーは、記録された[文書スコープ]で検査する（`--key` だけの実行と同じ）。[確定 ToC]を持たないキー
+    （[文書スコープ]だけを記録したキー）は検査しないが、`keys_without_toc` に名前を示して、黙って落とさない。
+    判定できないキーが 1 つでもあれば、判定できたキーの結果を返さず、1 を返す（再構築不要に読み替えない）。
+    """
+    try:
+        toc_keys = state_store.list_toc_keys(root)
+        scope_keys = state_store.list_scope_keys(root)
+    except state_store.StateStoreError as exc:
+        return script_output.emit_error([f"[ToC]のキーの一覧を読めない: {exc}"])
+
+    results: list[dict] = []
+    failures: list[str] = []
+    for key in toc_keys:
+        check = toc_check.check_toc(
+            root, key, None, spec_source=toc_check.SPEC_SOURCE_RECORDED
+        )
+        if check.status == toc_check.STATUS_UNDETERMINABLE:
+            failures.extend(f"{key}: {cause.describe()}" for cause in check.causes)
+            continue
+        try:
+            path = detail_file.write_detail(root, SKILL, key, check.to_detail())
+        except state_store.StateStoreError as exc:
+            return script_output.emit_error([f"明細ファイルを書けない: {exc}"])
+        results.append({**check.to_summary(), detail_file.DETAIL_PATH_FIELD: path})
+    if failures:
+        return script_output.emit_error(
+            [
+                "[ToC]の鮮度を判定できないキーがある（ほかのキーは `--key` で個別に検査できる）",
+                *failures,
+            ]
+        )
+
+    if not results:
+        status = toc_check.STATUS_NOT_BUILT
+    elif any(item["status"] == toc_check.STATUS_REBUILD_NEEDED for item in results):
+        status = toc_check.STATUS_REBUILD_NEEDED
+    else:
+        status = toc_check.STATUS_UP_TO_DATE
+    return script_output.emit_result(
+        {
+            "status": status,
+            "toc_keys": toc_keys,
+            "keys_without_toc": sorted(set(scope_keys) - set(toc_keys)),
+            "results": results,
+        }
+    )
+
+
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
+    if scope_registry.is_keyless(args):
+        return _execute_every_toc(root)
     try:
         spec = scope_registry.parse_namespace(args, root)
     except target_spec.TargetSpecError as exc:

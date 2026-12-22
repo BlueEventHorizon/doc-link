@@ -826,6 +826,11 @@ def _normalize_scope(scope: dict) -> dict:
     }
 
 
+def normalize_document_scope(scope: dict) -> dict:
+    """保存・読取りが使う[文書スコープ]の正規形（`save_document_scope` が書く値、`load_document_scope` が返す値）を返す。"""
+    return _normalize_scope(scope)
+
+
 def save_document_scope(project_root: Path, skill: str, scope: dict) -> bool:
     """[文書スコープ]を[ToC 識別キー]ごとのファイルへ保存する。書き換えたとき `True`。
 

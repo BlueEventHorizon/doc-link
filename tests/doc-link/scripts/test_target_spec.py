@@ -158,6 +158,39 @@ class CombinationTest(TreeTestCase):
     def test_missing_paths_file_is_rejected(self):
         self.assertRejected(key="k", paths_file=str(self.root / "nothing.json"))
 
+    def test_a_paths_file_that_is_not_utf8_is_rejected_with_the_option_and_the_path(
+        self,
+    ):
+        # Issue #64: UnicodeDecodeError のまま漏らさない
+        listing = self.root / "bad.json"
+        listing.write_bytes(b'["\xff"]')
+        with self.assertRaises(TargetSpecError) as context:
+            self.parse(key="k", paths_file=str(listing))
+        message = "".join(context.exception.errors)
+        self.assertIn("--paths-file", message)
+        self.assertIn(str(listing), message)
+
+    def test_json_that_cannot_be_decoded_is_rejected_for_every_json_input(self):
+        # Issue #64 の同種: 深すぎる入れ子は RecursionError、桁数の多すぎる整数は ValueError になる
+        bad_inputs = {
+            "deeply nested": "[" * 10000,
+            "huge integer": "[" + "1" * 5000 + "]",
+        }
+        for name, text in bad_inputs.items():
+            listing = self.root / "listing.json"
+            listing.write_text(text, encoding="utf-8")
+            for option in ("paths_json", "dirs_json", "exclude_json"):
+                with self.subTest(name=name, option=option):
+                    with self.assertRaises(TargetSpecError) as context:
+                        self.parse(key="k", paths=["a.md"], **{option: text})
+                    self.assertIn(
+                        "JSON として読めない", "".join(context.exception.errors)
+                    )
+            with self.subTest(name=name, option="paths_file"):
+                with self.assertRaises(TargetSpecError) as context:
+                    self.parse(key="k", paths_file=str(listing))
+                self.assertIn("--paths-file", "".join(context.exception.errors))
+
     def test_all_violations_are_reported_together(self):
         with self.assertRaises(TargetSpecError) as context:
             self.parse(key="all", all_targets=True)
@@ -816,6 +849,25 @@ class TargetFileTest(TreeTestCase):
             target_spec.expand(restored, self.root).to_dict(),
             target_spec.expand(spec, self.root).to_dict(),
         )
+
+    def test_a_file_that_cannot_be_decoded_is_rejected_with_the_option_and_the_path(
+        self,
+    ):
+        # Issue #64 の同種: --target-file も、非 UTF-8・深すぎる入れ子・桁数の多すぎる整数を、例外のまま漏らさない
+        contents = {
+            "not utf-8": b"\xff",
+            "deeply nested": b"[" * 10000,
+            "huge integer": b'{"key": "k", "paths": [' + b"1" * 5000 + b"]}",
+        }
+        for name, data in contents.items():
+            path = self.root / "broken.json"
+            path.write_bytes(data)
+            with self.subTest(name=name):
+                with self.assertRaises(TargetSpecError) as caught:
+                    self.parse_command_line("--target-file", str(path))
+                message = "".join(caught.exception.errors)
+                self.assertIn("--target-file", message)
+                self.assertIn(str(path), message)
 
     def test_an_all_mode_file_is_rejected_with_guidance(self):
         path = self.save({"mode": "all", "key": None, "paths": [], "dirs": []})

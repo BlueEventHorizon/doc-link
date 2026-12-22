@@ -353,12 +353,7 @@ def load_target_file(path: str | Path, root: str | Path) -> TargetSpec:
         text = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
         raise TargetSpecError([f"--target-file を読めない: {path}: {error}"]) from error
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError as error:
-        raise TargetSpecError(
-            [f"--target-file が JSON として読めない: {path}: {error}"]
-        ) from error
+    data = _parse_json(text, "--target-file", path)
     if not isinstance(data, dict):
         raise TargetSpecError([f"{label} は対象指定のオブジェクトでなければならない"])
 
@@ -430,25 +425,31 @@ def _check_combination(
 def _load_json_list(text: str | None, option: str) -> list[str]:
     if text is None:
         return []
-    try:
-        value = json.loads(text)
-    except json.JSONDecodeError as error:
-        raise TargetSpecError([f"{option} が JSON として読めない: {error}"]) from error
-    return _require_string_list(value, option)
+    return _require_string_list(_parse_json(text, option), option)
 
 
 def _load_paths_file(path: str) -> list[str]:
     try:
         text = Path(path).read_text(encoding="utf-8")
-    except OSError as error:
+    except (OSError, UnicodeDecodeError) as error:
         raise TargetSpecError([f"--paths-file を読めない: {path}: {error}"]) from error
-    try:
-        value = json.loads(text)
-    except json.JSONDecodeError as error:
-        raise TargetSpecError(
-            [f"--paths-file が JSON として読めない: {path}: {error}"]
-        ) from error
+    value = _parse_json(text, "--paths-file", path)
     return _require_string_list(value, f"--paths-file の内容 ({path})")
+
+
+def _parse_json(text: str, subject: str, path: str | None = None) -> object:
+    """JSON として読む。読めない入力は、すべて `TargetSpecError` で拒否する。
+
+    不正な構文（`JSONDecodeError`）のほか、桁数が上限を超える整数（`ValueError`）と、深すぎる入れ子
+    （`RecursionError`）も、利用者が渡した入力の誤りである。例外のまま漏らさず、拒否の JSON にする。
+    """
+    where = "" if path is None else f"{path}: "
+    try:
+        return json.loads(text)
+    except (ValueError, RecursionError) as error:
+        raise TargetSpecError(
+            [f"{subject} が JSON として読めない: {where}{error}"]
+        ) from error
 
 
 def _require_string_list(value: object, label: str) -> list[str]:

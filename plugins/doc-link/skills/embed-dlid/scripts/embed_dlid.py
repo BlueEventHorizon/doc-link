@@ -62,6 +62,7 @@ ID の件数）・`replaced`（置き換えた[DLID]の件数。`document_ids`�
 
 import argparse
 import os
+import re
 import sys
 from functools import partial
 from pathlib import Path
@@ -118,6 +119,21 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _parse_line_number(text: str) -> int | None:
+    """`--origin` の section の LINE（1 始まり）を、0 始まりの行番号にして返す。整数でないときは `None`。
+
+    `str.isdigit()` は `²` などの数字も真にし、`int()` は全角・アラビア・インド数字を受理し、桁数が上限を超えると
+    `ValueError` になる。計画が返す LINE は ASCII の数字だけなので、それ以外は受理しない。
+    """
+    if re.fullmatch(r"[0-9]+", text) is None:
+        return None
+    try:
+        number = int(text)
+    except ValueError:  # 桁数が整数の変換の上限を超える
+        return None
+    return number - 1 if number >= 1 else None
+
+
 def _parse_origins(root: Path, raw: list[list[str]] | None) -> dict[str, tuple]:
     """`--origin` を、重複した[DLID]の値から（パス、種別、行）への対応にする。"""
     origins: dict[str, tuple] = {}
@@ -136,12 +152,12 @@ def _parse_origins(root: Path, raw: list[list[str]] | None) -> dict[str, tuple]:
                 continue
             number = None
         else:
-            if not line.isdigit() or int(line) < 1:
+            number = _parse_line_number(line)
+            if number is None:
                 errors.append(
                     f"--origin の section の LINE は 1 以上の整数である: {line}"
                 )
                 continue
-            number = int(line) - 1
         if dlid_value in origins:
             errors.append(f"同じ[DLID]の原本が複数指定された: {dlid_value}")
             continue

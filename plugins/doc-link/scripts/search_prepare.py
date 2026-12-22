@@ -228,7 +228,10 @@ def split_worker_id(worker_id: str) -> tuple[str, int]:
     matched = _WORKER_ID.fullmatch(worker_id)
     if matched is None:
         raise SearchError([f"担当の識別値の形式が正しくない: {worker_id}"])
-    return matched.group(1), int(matched.group(2))
+    try:
+        return matched.group(1), int(matched.group(2))
+    except ValueError:  # 桁数が整数の変換の上限を超える
+        raise SearchError([f"担当の識別値の形式が正しくない: {worker_id}"]) from None
 
 
 def find_project_root(

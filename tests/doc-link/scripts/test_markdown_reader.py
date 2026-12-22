@@ -557,6 +557,53 @@ class LinkRulesTest(unittest.TestCase):
             ],
         )
 
+    def test_inline_link_line_counts_newlines_that_are_not_tokens(self):
+        # Issue #66: コードスパン・インラインの HTML・画像の説明・リンク先と title の間の改行は、
+        # softbreak のトークンにならない。リンクの行は、ソース上の位置から求める
+        cases = {
+            "code span": "`one\ntwo` [t](b.md)\n",
+            "two code spans": "`a\nb` `c\nd` [t](b.md)\n",
+            "inline html": "<span\nclass=x>y</span> [t](b.md)\n",
+            "image description": "![a\nb](i.png) [t](b.md)\n",
+            "between destination and title": '[a](x.md\n"T") [t](b.md)\n',
+            "link text": "[a\nb](x.md) [t](b.md)\n",
+            "emphasis": "*a\nb* [t](b.md)\n",
+            "in a block quote": "> `a\n> b` [t](b.md)\n",
+            "in a list item": "- `a\n  b` [t](b.md)\n",
+            "after a hard break": "a\\\n`b\nc` [t](b.md)\n",
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                expected = [
+                    index
+                    for index, row in enumerate(text.split("\n"))
+                    if "[t](b.md)" in row
+                ]
+                actual = [
+                    link.line for link in self.read(text).links if link.href == "b.md"
+                ]
+                self.assertEqual(actual, expected)
+
+    def test_inline_link_line_with_frontmatter_offset_and_code_span_newline(self):
+        doc = self.read("---\nk: v\n---\n# T\n\n`one\ntwo` [t](b.md)\n")
+        self.assertEqual([link.line for link in doc.links], [6])
+
+    def test_autolink_line_after_a_code_span_with_a_newline(self):
+        doc = self.read("`a\nb` <https://example.com>\n")
+        self.assertEqual(
+            [(link.kind, link.line) for link in doc.links], [("autolink", 1)]
+        )
+
+    def test_link_like_text_in_a_code_span_is_not_a_link(self):
+        self.assertEqual(self.read("`[x](b.md)` and `[y]\n(c.md)`\n").links, ())
+
+    def test_the_example_reported_in_issue_66(self):
+        doc = self.read(
+            "# ![outer ![inner](i.png)](o.png)\n\n`one\ntwo` [target](b.md)\n"
+        )
+        self.assertEqual([(link.href, link.line) for link in doc.links], [("b.md", 3)])
+        self.assertEqual([heading.anchor for heading in doc.headings], ["outer-inner"])
+
     def test_inline_link_line_in_separate_blocks_is_the_block_line(self):
         doc = self.read("[a](./a.md)\n\n- [b](./b.md)\n\n> [c](./c.md)\n")
         self.assertEqual([link.line for link in doc.links], [0, 2, 4])
@@ -633,6 +680,18 @@ class AnchorTest(unittest.TestCase):
         self.assertEqual(
             self.anchors("# **bold** `code` [link](x.md) ![img alt](i.png)\n"),
             ["bold-code-link-img-alt"],
+        )
+
+    def test_the_description_of_a_nested_image_is_part_of_the_text(self):
+        # Issue #66: 説明の中の画像の説明も含める（markdown-it-py は alt="outer inner" と描画する）
+        self.assertEqual(
+            self.anchors("# ![outer ![inner](i.png)](o.png)\n"), ["outer-inner"]
+        )
+        self.assertEqual(
+            self.anchors("# ![a ![b ![c](1.png)](2.png)](3.png)\n"), ["a-b-c"]
+        )
+        self.assertEqual(
+            self.anchors("# x ![a `k` ![b](1.png)](2.png) y\n"), ["x-a-k-b-y"]
         )
 
     def test_entity_is_expanded_before_removal(self):

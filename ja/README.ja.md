@@ -74,6 +74,17 @@ Codex CLI 向けや、marketplace を使わずにプロジェクトへ複製し�
 
 - 任意: doc-db（doc-db-mcp-server）と OpenAI の鍵。あると、文書の検索を doc-db で行い、AI による文書情報の生成を省く（下の「検索基盤」）
 
+### 更新するとき
+
+0.2.13 から、管理状態（`.doc-link/`）の配置が変わり、DLID 索引（`documents/`）と ToC（`toc/`）に分かれる。旧配置（ToC が `tocs/` にある）のプロジェクトは、移行が必要という報告で失敗する。このリポジトリのルートから、プロジェクトごとに一度だけ移行する。最初のコマンドは件数を示すだけで、何も書かない。
+
+```sh
+uv run --locked tools/migrations/migrate_state_layout.py ~/projects/my-project          # 件数の確認だけ
+uv run --locked tools/migrations/migrate_state_layout.py ~/projects/my-project --apply  # 移行する
+```
+
+詳しくは [tools/migrations/README.md](../tools/migrations/README.md) を参照する。
+
 ## 使い方
 
 SKILL は `/doc-link:<名前>` で呼ぶ。多くの SKILL は、文書の集まりにつける名前（`--key`）と、対象の指定（`--dirs` か `--paths`）を受け取る。

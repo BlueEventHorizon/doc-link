@@ -681,6 +681,13 @@ class NextItemTest(SearchTestBase):
                     sp.split_worker_id(bad)
 
 
+class WorkerIdBoundaryTest(unittest.TestCase):
+    def test_a_branch_number_with_too_many_digits_is_rejected_as_a_malformed_id(self):
+        # Issue #64 の同種: 桁数が整数の変換の上限を超えても ValueError のまま漏らさない
+        with self.assertRaises(sp.SearchError):
+            sp.split_worker_id("SEARCH-0123abcd-" + "9" * 5000)
+
+
 class SubmitAnswerTest(SearchTestBase):
     """標準入力で渡された答えの検査。通らなければ何も書かず、同じ文書に答え直せる（Issue #17・#19）。"""
 

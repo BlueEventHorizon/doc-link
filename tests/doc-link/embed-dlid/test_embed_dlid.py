@@ -150,6 +150,58 @@ class PlanCommandTest(EntryTestBase):
         self.assertEqual(result["planned_counts"], counts(1, 1))
 
 
+class MalformedInputTest(EntryTestBase):
+    """Issue #64: 不正な入力は、終了コード 1 と `errors` の JSON で拒否し、何も書き込まない。"""
+
+    def assertRejected(self, args, *expected):
+        before = self.snapshot()
+        for command in ("plan", "apply"):
+            if command == "plan" and "--origin" in args:
+                continue  # --origin は apply だけが受け取る
+            with self.subTest(command=command, args=args):
+                code, result = self.run_main(command, *args)
+                self.assertEqual(code, 1, result)
+                self.assertTrue(result["errors"])
+                for text in expected:
+                    self.assertIn(text, "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_an_origin_line_that_is_not_a_positive_ascii_integer_is_rejected(self):
+        self.write("a.md", "# A\n")
+        for line in ("²", "٣", "１", "0", "-1", "1.5", "", "9" * 5000):
+            self.assertRejected(
+                (
+                    "--key",
+                    "k",
+                    "--paths",
+                    "a.md",
+                    "--origin",
+                    "dl-000001",
+                    "a.md",
+                    "section",
+                    line,
+                ),
+                "LINE",
+            )
+
+    def test_an_origin_line_of_ascii_digits_is_still_accepted_as_an_argument(self):
+        self.write("a.md", "# A\n")
+        code, result = self.run_main(
+            "apply", "--key", "k", "--paths", "a.md",
+            "--origin", "dl-000001", "a.md", "section", "1",
+        )  # fmt: skip
+        # 重複が無いので、原本の指定が当たらないことを報告する。引数の形は受理されている
+        self.assertEqual(code, 1, result)
+        self.assertIn("重複していない", "".join(result["errors"]))
+
+    def test_a_paths_file_that_is_not_utf8_is_rejected(self):
+        self.write("a.md", "# A\n")
+        (self.root / "bad.json").write_bytes(b'["\xff"]')
+        self.assertRejected(
+            ("--key", "k", "--paths-file", str(self.root / "bad.json")), "--paths-file"
+        )
+
+
 class RejectedArgumentsTest(EntryTestBase):
     def test_conflicting_target_arguments_are_rejected_with_exit_1(self):
         self.write("a.md", "# T\n")

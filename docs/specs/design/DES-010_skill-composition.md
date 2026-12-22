@@ -101,7 +101,7 @@ doc-link は次の 13 の SKILL と 2 つのカスタム Agent で構成する�
 
 検査の SKILL は、標準出力に件数までを返し、検出事項・変更のある文書とセクション・変更影響候補の全件は、作業ファイル（`.temp/doc-link/<SKILL の名前>/`）へ書いて、その絶対パスを返す。SKILL は、報告と修正に要る分だけ、そのファイルを読む（要件 [D-061][req-005-fr-016]、[DES-007 §4][des-007-sec-4]）。検査の SKILL が書くのは、この作業ファイルだけである。
 
-検査の SKILL（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`・`find-referrers`）は、`--key` だけを渡されたとき、そのキーの記録された[文書スコープ]を[Index 対象指定]として使う。解釈は共通の部品 `scope_registry` が 1 か所で行い、使った指定を結果に示す。記録が無い・受理できないときは、何も読まずに失敗して記録の方法を案内する。対象の指定が併せて渡されたときは、渡された指定を使う（[DES-005 §2][des-005-sec-2]、要件 [FR-017][req-002-fr-017]）。構築する SKILL は、この経路を使わない。
+検査の SKILL（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`・`find-referrers`）は、`--key` だけを渡されたとき、そのキーの記録された[文書スコープ]を[Index 対象指定]として使う。解釈は共通の部品 `scope_registry` が 1 か所で行い、使った指定を結果に示す。記録が無い・受理できないときは、何も読まずに失敗して記録の方法を案内する。記録があるキーに対象の指定が併せて渡されたときは、記録と同じ指定なら記録を使い、違う指定は何も読まずに拒否する（範囲を変えるのは、構築する SKILL が新しい指定を記録するときだけである）。記録が無いキーに併せて渡されたときは、渡された指定を使い、記録しない。`--key` も対象の指定も渡されないときは、`check-toc` を除き、記録されたすべての[文書スコープ]を合わせた範囲を使う。`check-toc` は、[確定 ToC]を持つキーだけを、キーごとに検査する（[DES-005 §2][des-005-sec-2]、要件 [FR-017][req-002-fr-017]）。構築する SKILL は、この経路を使わない。
 
 検査ごとの根拠は次のとおり。
 
@@ -697,7 +697,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限- "dca816a48467 DLID-afs68x15mq0n"
 [req-003-sec-11-2-2]: ../requirement/REQ-003_toc.md#1122-文書情報の取得と生成- "d4f2adc9bd26 DLID-6vjpqdstr90y"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
-[req-002-sec-8]: ../requirement/REQ-002_document-id.md#8-index-対象リストの確定- "6c2e164db1c7 DLID-ephpayqvh78w"
+[req-002-sec-8]: ../requirement/REQ-002_document-id.md#8-index-対象リストの確定- "23f10e693faa DLID-ephpayqvh78w"
 [req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "0c6fcfa58b88 DLID-3mhrvbx44c87"
 [des-002-sec-3]: DES-002_execution-responsibilities.md#3-skill-と-script-の接続規則- "dc11592990e4 DLID-gjwba2n3mq4v"
 [des-008-sec-4]: DES-008_content-rules.md#4-ai-生成フィールド- "db4f46758070 DLID-7et3ryybpbag"
@@ -705,7 +705,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"
 [des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作- "75e57dd7dda7 DLID-kxx8fczbwref"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み- "9c4ab9225cef DLID-cf1n0ndmf0fe"
-[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "3757f1dac0b5 DLID-6b3d2nqzpw75"
+[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "2c7cc56b2d18 DLID-6b3d2nqzpw75"
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "29887e604ba8 DLID-ext9ze054hbx"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "6f5477772515 DLID-dfsegbf7p2q9"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位- "ad83cd218c7b DLID-hs82xgzwkpyz"
@@ -728,8 +728,8 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-005-sec-2-2]: DES-005_indexing.md#22-書き込まない発行- "07b92736e8c6 dl-zn44qp"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"
 [des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "4d7171d022f1 dl-q3cvmy"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
-[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "6c668c5909a6 DLID-3wc02prwb6x7"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
+[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "abb808c54432 DLID-3wc02prwb6x7"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
 [req-003-fr-003]: ../requirement/REQ-003_toc.md#fr-003-文書の移動改名の認識- "1cd7663d13bb DLID-grzqdx81bakh"
 [req-003-fr-005]: ../requirement/REQ-003_toc.md#fr-005-文書情報の生成- "b5dc7d434a07 DLID-65nf6n2jax82"

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-7e90gq3sdncc",
-  "indexed_hash": "139a668e80c585105528c103b8c50b7751e4c3027951651d3e60075be0f90dca",
+  "indexed_hash": "35f14cc32a7f757a5930baffbd44cb901b83393999b2f1778b69db50022cc965",
   "last_check": {
     "result": "success"
   },
@@ -802,7 +802,13 @@
   ],
   "sections": [
     {
-      "content_hash": "0c57b3d666c37a79fa215a44e74290745713dc286e8c1d42064aaf085fe636f5",
+      "content_hash": "032ffd19891b9809e9095f9841f0fee430a93acbbe6c77a1020b6ef1ae7b226c",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
+    },
+    {
+      "content_hash": "07cc2da528ca783e5556be76d3b5fd4a337c5b526316577e12106ef66a6a73a0",
       "heading": "1. 構成",
       "position": 1,
       "section_id": "DLID-154xfxg7rkzy"
@@ -838,12 +844,6 @@
       "section_id": "DLID-ryhengxjsv39"
     },
     {
-      "content_hash": "4e5db899b5dcb127b5191bdbf0a6a96d364fd6fb039330efad42e4f598b7b8a2",
-      "heading": "1.2 検査の SKILL の責務",
-      "position": 3,
-      "section_id": "DLID-h9bg56gdypm5"
-    },
-    {
       "content_hash": "65ca50f578d3e2530d8188bb4af6b52f7126afd689133253de9946c3a4648e54",
       "heading": "4. カスタム Agent との受け渡し",
       "position": 20,
@@ -860,12 +860,6 @@
       "heading": "3.9 運用の流れ（導入と変更後で共通）",
       "position": 14,
       "section_id": "DLID-7abvxracbbba"
-    },
-    {
-      "content_hash": "7c3a5a48b1b95c7143c75f31197a195623c880341563400ab35c29af0540e891",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
     },
     {
       "content_hash": "9b66b81eb0483ddce12fe166afa52fb9cec600edf4207b57f1e7a2c502537d8b",
@@ -926,6 +920,12 @@
       "heading": "2. ユースケース",
       "position": 4,
       "section_id": "DLID-6tfvncts0q8x"
+    },
+    {
+      "content_hash": "f52d6953f26b7369b5e41bf97f2d45d9cb170306b7576e2fb2c38250ff252ac5",
+      "heading": "1.2 検査の SKILL の責務",
+      "position": 3,
+      "section_id": "DLID-h9bg56gdypm5"
     }
   ]
 }

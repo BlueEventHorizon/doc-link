@@ -78,7 +78,7 @@ doc-link の管理状態は、プロジェクトルート直下の `.doc-link/` 
 
 script は同じ内容から常に同じバイト列を出力する（UTF-8、オブジェクトのキーの並べ替え、インデントの固定）。内容が変わらないファイルは書き換えない。[DLID 記録]と[ToC]のファイルが衝突した場合は、どちらかの内容を採って構築を再実行すれば、[内容ハッシュ]が変わった文書だけの AI 生成で収束する。書き込みの単位は[DES-005 §5][des-005-sec-5]に定める。
 
-[des-010]: DES-010_skill-composition.md "139a668e80c5 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "35f14cc32a7f DLID-7e90gq3sdncc"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "0789581557db DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "8a57de6a4d25 DLID-p07g3hc4e4xd"
@@ -88,7 +88,7 @@ script は同じ内容から常に同じバイト列を出力する（UTF-8、�
 [des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "4d7171d022f1 dl-q3cvmy"
 [implementation-guidelines]: ../../rules/plugin_implementation_guidelines.md "4677e02ea975 DLID-35fhyrzd02he"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [des-005-sec-2-2]: DES-005_indexing.md#22-書き込まない発行- "07b92736e8c6 dl-zn44qp"

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dgphqw70rkpz",
-  "indexed_hash": "edbd0eae92940f47864c24020f631fa50d21ffb08f249282b8749ff891b90cac",
+  "indexed_hash": "9a53b66dcad8639edbf0894ea6940fcf607493da3cc2ade89d03a9fc7c5679d7",
   "last_check": {
     "result": "success"
   },
@@ -353,13 +353,19 @@
       "section_id": "dl-zn44qp"
     },
     {
+      "content_hash": "28473efe6a515c723967bbca545458c077e334e07b09e06a3c35f19ed0dbf441",
+      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
+      "position": 0,
+      "section_id": "DLID-yhb7552z92k6"
+    },
+    {
       "content_hash": "29887e604ba8bd6d3e2dc9561eedbe422930d97410783dc419fed35839bb5fe2",
       "heading": "3. 変更集合の確定",
       "position": 6,
       "section_id": "DLID-ext9ze054hbx"
     },
     {
-      "content_hash": "3757f1dac0b58d651db11a2afd3f332164788d97ae1f06b48fc99a98183374f2",
+      "content_hash": "2c7cc56b2d18948b6566594a6c7e0be6db12cc91c545e424d984a0265f5a352e",
       "heading": "2. 対象確定・ID 確認と DLID 付与",
       "position": 2,
       "section_id": "DLID-6b3d2nqzpw75"
@@ -387,12 +393,6 @@
       "heading": "5. 書き込みの単位",
       "position": 9,
       "section_id": "DLID-hs82xgzwkpyz"
-    },
-    {
-      "content_hash": "c8459789ba9a0071d6bba2e4ef12fe6aa26dd688133c290ffbc239a774a41de0",
-      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
-      "position": 0,
-      "section_id": "DLID-yhb7552z92k6"
     },
     {
       "content_hash": "f63b66eac0f037fd4e7848d0088bb973ac74d7102c4c7efd57a93aa2e254c1b5",

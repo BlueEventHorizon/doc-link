@@ -84,12 +84,12 @@ doc_link_id: DLID-xmg0jcmep2h2
 9. 後からの参照：DLID 付与操作が全見出しに[セクション ID]を付けた文書の見出しへ、別の文書から、title にその[セクション ID]を書いたリンクを新しく書く。参照先の文書へ書き込むことなく、そのリンクが[正式な参照]として抽出されることを確かめる（要件 [D-033][req-005-sec-13-1]）。DLID 付与操作が、title に[DLID]の無いリンクにも書き込まないことを確かめる（要件 [D-042][req-005-fr-016]）。
 
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "edbd0eae9294 DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "9a53b66dcad8 DLID-dgphqw70rkpz"
 [des-008]: DES-008_content-rules.md "33783bf23911 DLID-ywa6htx8vq09"
 [des-007]: DES-007_references-impact.md "bec7dbd59e45 DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "139a668e80c5 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "35f14cc32a7f DLID-7e90gq3sdncc"
 [des-003]: DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
 [des-002]: DES-002_execution-responsibilities.md "9037231994da DLID-anz9vack2xzt"
 [des-011]: DES-011_backend-switch.md "80ccb1718ed7 DLID-dwtbdwda6d0e"
@@ -104,7 +104,7 @@ doc_link_id: DLID-xmg0jcmep2h2
 [req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "5ad4da08cd80 dl-t1xqkc"
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
 [req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"
-[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "6c668c5909a6 DLID-3wc02prwb6x7"
+[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "abb808c54432 DLID-3wc02prwb6x7"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
 [req-003-ac-001]: ../requirement/REQ-003_toc.md#ac-001-文書移動- "ff78f16865d3 DLID-7z3rvbfsdwtq"
 [req-003-ac-010]: ../requirement/REQ-003_toc.md#ac-010-ai-生成フィールドの許容余白- "449152164f97 DLID-5btzbc2qvhqz"

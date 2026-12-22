@@ -107,7 +107,7 @@ doc-link は次の 13 の SKILL と 2 つのカスタム Agent で構成する�
 
 - `check-dlid`: 要件[FR-016][req-005-fr-016]、[FR-002][req-002-fr-002]／設計[DES-005 §2][des-005-sec-2]、[DES-008 §1][des-008-sec-1]
 - `check-links`: 要件[FR-009][req-005-fr-009]・[FR-010][req-005-fr-010]、[FR-016][req-005-fr-016]／設計[DES-007 §1][des-007-sec-1]
-- `check-toc`: 要件[FR-011][req-003-fr-011]、[FR-016][req-005-fr-016]／設計[DES-005 §3][des-005-sec-3]、[DES-006 §1][des-006-sec-1]。`query-docs` の検索前検査と同じ script を使い、渡された完全な対象指定を記録された[文書スコープ]より優先する（要件 [FR-006][req-004-fr-006]、[FR-016][req-005-fr-016]）
+- `check-toc`: 要件[FR-011][req-003-fr-011]、[FR-016][req-005-fr-016]／設計[DES-005 §3][des-005-sec-3]、[DES-006 §1][des-006-sec-1]。[ToC]と実体ファイルの照合は、`query-docs` の検索前検査と共有の処理が行う。`check-toc` の入口は、その処理を呼ぶ前に、記録と違う対象指定を拒否する（前段の共通の説明、要件 [FR-016][req-005-fr-016]）。`query-docs` の検索前検査は、この拒否を持たず、新しい完全な対象指定が渡されたときはそれを優先して比較し、記録を書き換えない（要件 [FR-006][req-004-fr-006]、[DES-006 §1][des-006-sec-1]）
 - `check-dlid-index`: 要件[FR-033][req-002-fr-033]、[FR-016][req-005-fr-016]／設計[DES-005 §3.1][des-005-sec-3-1]
 - `check-impact`: 要件[FR-013][req-005-fr-013]〜[FR-015][req-005-fr-015]／設計[DES-007 §2][des-007-sec-2]・[§3][des-007-sec-3]。前提の検査は `check-dlid-index` と同じ script を使う
 
@@ -705,7 +705,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"
 [des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作- "75e57dd7dda7 DLID-kxx8fczbwref"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み- "9c4ab9225cef DLID-cf1n0ndmf0fe"
-[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "271990135899 DLID-6b3d2nqzpw75"
+[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "013803586a41 DLID-6b3d2nqzpw75"
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "29887e604ba8 DLID-ext9ze054hbx"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "6f5477772515 DLID-dfsegbf7p2q9"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位- "ad83cd218c7b DLID-hs82xgzwkpyz"

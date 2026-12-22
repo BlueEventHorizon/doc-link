@@ -84,12 +84,12 @@ doc_link_id: DLID-xmg0jcmep2h2
 9. 後からの参照：DLID 付与操作が全見出しに[セクション ID]を付けた文書の見出しへ、別の文書から、title にその[セクション ID]を書いたリンクを新しく書く。参照先の文書へ書き込むことなく、そのリンクが[正式な参照]として抽出されることを確かめる（要件 [D-033][req-005-sec-13-1]）。DLID 付与操作が、title に[DLID]の無いリンクにも書き込まないことを確かめる（要件 [D-042][req-005-fr-016]）。
 
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "16f3744ded69 DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "0bba131e1303 DLID-dgphqw70rkpz"
 [des-008]: DES-008_content-rules.md "33783bf23911 DLID-ywa6htx8vq09"
 [des-007]: DES-007_references-impact.md "bec7dbd59e45 DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "5d8d1e587563 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "ced8a8348e7f DLID-7e90gq3sdncc"
 [des-003]: DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
 [des-002]: DES-002_execution-responsibilities.md "9037231994da DLID-anz9vack2xzt"
 [des-011]: DES-011_backend-switch.md "80ccb1718ed7 DLID-dwtbdwda6d0e"

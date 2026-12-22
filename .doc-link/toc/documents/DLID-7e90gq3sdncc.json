@@ -1,6 +1,6 @@
 {
-  "applied_hash": "139a668e80c585105528c103b8c50b7751e4c3027951651d3e60075be0f90dca",
-  "content_hash": "139a668e80c585105528c103b8c50b7751e4c3027951651d3e60075be0f90dca",
+  "applied_hash": "5d8d1e58756306bd7e4488d8a40c766653272ac4e79c6907738633fb41777d0e",
+  "content_hash": "5d8d1e58756306bd7e4488d8a40c766653272ac4e79c6907738633fb41777d0e",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
     "SKILL",
@@ -8,31 +8,31 @@
     "toc-updater",
     "query-worker",
     "embed-dlid",
-    "index-dlid",
+    "index-docs",
     "check-impact",
-    "resolve-dlid",
-    "シーケンス",
+    "issue-dlid",
+    "find-referrers",
     "データ受け渡し"
   ],
-  "purpose": "doc-link を構成する 13 の SKILL と 2 つのカスタム Agent の責務・ユースケース・SKILL ごとのシーケンス・Agent との受け渡しを定める。",
+  "purpose": "doc-link の 13 の SKILL と 2 つのカスタム Agent の構成、各 SKILL の責務・シーケンス、検査の扱い、Agent とのデータ受け渡しを定める。",
   "summary": [
-    "13 の SKILL と toc-updater・query-worker の構成、書き込みと管理状態の書き換えの区分",
-    "操作と照会の SKILL（embed-dlid・index-dlid・index-docs・query-docs・resolve-dlid・issue-dlid・find-referrers・config-backend）の責務",
-    "検査の SKILL（check-dlid・check-links・check-toc・check-dlid-index・check-impact）の検出する状態と検出事項の扱い",
-    "--key だけを渡されたとき、記録された文書スコープを使う共通の規則",
-    "check-impact の変更影響候補の返し方と、プロジェクト管理 AI の動き",
-    "ユースケース図",
-    "SKILL ごとのシーケンス（§3.1〜§3.14）と運用の流れ",
-    "参照を書くときの手順（resolve-dlid で内容ハッシュを得て title に書く）",
-    "カスタム Agent との受け渡し: 識別値・依頼・結果・エラー値・script の検査"
+    "13 の SKILL と 2 つのカスタム Agent (toc-updater・query-worker) の一覧と書き込み範囲",
+    "操作と照会の SKILL の責務 (embed-dlid・index-dlid・index-docs・query-docs・resolve-dlid・issue-dlid・find-referrers・config-backend)",
+    "検査の SKILL の責務と検出事項の扱い。標準出力は件数まで、全件は作業ファイル",
+    "検査と構築の SKILL での --key だけの実行と、対象指定の併用の規則",
+    "check-impact が返す変更影響候補と、プロジェクト管理 AI の確認・修正・title の書き換えの手順",
+    "ユースケース図と、SKILL を使う運用の流れ (check-dlid から check-impact まで)",
+    "SKILL ごとのシーケンス (§3.1 から §3.14)",
+    "参照を書く手順と、config-backend による設定の読み書き",
+    "カスタム Agent との受け渡し。識別値、依頼、結果、エラー値、script の検査"
   ],
   "tasks": [
-    "SKILL の追加・変更・実装",
-    "SKILL.md や script の責務分担の確認",
-    "toc-updater・query-worker の依頼と結果の設計・実装",
-    "検査の SKILL の検出事項の扱いの確認",
-    "運用の流れ（導入と変更後）の把握",
-    "参照の書き方・変更影響の対応の確認"
+    "SKILL の新規作成・修正",
+    "カスタム Agent の作成・修正",
+    "SKILL と script の責務分担の確認",
+    "toc-updater・query-worker との受け渡しの実装",
+    "検査の SKILL の出力・対象指定の実装",
+    "運用の流れの設計・レビュー"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

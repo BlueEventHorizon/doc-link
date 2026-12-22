@@ -22,8 +22,10 @@
 
 読み取りだけの検査は、`--key` だけを渡したとき、そのキーの記録を[Index 対象指定]として使う（`parse_namespace`。
 要件 REQ-002 §6.1.9）。呼び出し元が対象指定を書き写さなくてよい。記録があるキーに、記録と違う対象指定を併せて渡す
-と拒否する（[文書スコープ]が唯一の定義であるため）。記録が無いキーでは、渡した指定を使う（記録しない）。書き込む
-操作は、この入口を使わない。
+と拒否する（[文書スコープ]が唯一の定義であるため）。記録が無いキーでは、渡した指定を使う（記録しない）。
+
+書き込む操作（`embed-dlid`・`index-dlid`・`index-docs`）は、`parse_writer_namespace` を使う。`--key` だけを渡した
+ときは、記録を使う。対象指定を併せて渡したときは、渡した指定を使い、成功すると記録を置き換える。
 
 ## 失敗
 
@@ -292,6 +294,22 @@ def parse_namespace(
             "範囲を変えるときは、`embed-dlid`・`index-dlid`・`index-docs` を新しい指定で実行して記録する"
         ]
     )
+
+
+def parse_writer_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
+    """書き込む操作（`embed-dlid`・`index-dlid`・`index-docs`）の[Index 対象指定]を作る。
+
+    - `--key` だけを渡したときは、そのキーの記録された[文書スコープ]を使う（`recorded_spec`）。範囲は、利用者が
+      過去に明示して記録したものだけであり、暗黙の全件ではない。記録が無いときは、何も読み書きせずに失敗して
+      記録の方法を案内する
+    - 対象の指定を併せて渡したときは、渡した指定を使う。書き込む操作が成功すると、その指定が[文書スコープ]を
+      置き換える（`record`）。範囲を変える手段は、これだけである
+    - 引数なし、`--all`、`--target-file` と他の指定の併用、`--key all`、`--key` なしの対象指定は、
+      `target_spec.parse_namespace` が拒否する
+    """
+    if is_key_only(namespace):
+        return recorded_spec(root, namespace.key)
+    return target_spec.parse_namespace(namespace, root)
 
 
 def _same_target(left: target_spec.TargetSpec, right: target_spec.TargetSpec) -> bool:

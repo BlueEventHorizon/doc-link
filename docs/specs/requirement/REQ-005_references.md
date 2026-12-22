@@ -242,7 +242,7 @@ doc-link は、通知の状態を保存しない。
 [req-001-sec-3-1]: REQ-001_overview.md#31-システム全体フロー- "21691ed3738d DLID-5e8mpztyp4me"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-fr-030]: REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"
-[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
+[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
 [req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
 [req-005-fr-016]: #fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"

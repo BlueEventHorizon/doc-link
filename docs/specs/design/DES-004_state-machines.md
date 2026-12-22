@@ -176,13 +176,13 @@ stateDiagram-v2
 
 `開始` で対象指定を拒否した場合も D-07 の失敗結果を返す。
 
-[des-009]: DES-009_verification.md "14f5561be39d DLID-xmg0jcmep2h2"
+[des-009]: DES-009_verification.md "05e0c97abfc3 DLID-xmg0jcmep2h2"
 [des-008]: DES-008_content-rules.md "33783bf23911 DLID-ywa6htx8vq09"
 [req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期- "6edc9f731e97 DLID-d7rhtwt0669r"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"

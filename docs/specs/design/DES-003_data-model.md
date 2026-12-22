@@ -80,7 +80,7 @@ Index 対象から離脱した文書は、指定キーの[確定 ToC]から除�
 [des-011-sec-3]: DES-011_backend-switch.md#3-管理状態- "b01e9b662fcf DLID-k163mb7mp4bt"
 [des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し- "65ca50f578d3 DLID-ytajmhsv2p1t"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "f1de61f29d37 DLID-7hjmngynv8sb"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
 [req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ- "4c5dc4434b18 DLID-r2n99ygsnvcd"

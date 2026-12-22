@@ -17,8 +17,8 @@ doc_link_id: DLID-dgphqw70rkpz
 1. `--key` と完全な desired state を検証する。Forge の設定ファイルは読まず、呼び出し元が解決した指定を使う。引数の組み合わせは次のとおりとし、これに反する指定は拒否して報告する（要件[REQ-002 §6.1][req-002-sec-6-1]）。
    - `--paths` と `--paths-json`、`--dirs` と `--dirs-json`、`--exclude` と `--exclude-json` は、それぞれ併用でき、連結する。
    - 対象指定（`--paths` 系、`--paths-file`、`--dirs` 系、`--exclude` 系）には `--key` が必要である。`--key all` は予約語なので指定できない。
-   - 対象の指定が無い（引数なしを含む）実行は、文書を読み書きせずに拒否する（書き込まない発行（§2.2）と、読み取りだけの検査（次項）を除く）。廃止した `--all` も、別の指定へ読み替えずに拒否する。拒否の理由に、`--key` と `--paths`・`--dirs`（必要なら `--exclude`）で指定し直す案内を含める。プロジェクト全体を対象にするときは、呼び出し側が `--dirs .` と明示する（要件 [REQ-002 §6.1.6][req-002-sec-6-1]）。
-   - 書き込む操作（DLID 付与・[DLID 索引]の構築・[ToC]の構築）で、`--key` を指定して対象指定を渡さない場合は拒否する。対象の無い構築・付与は、処理を正常完了として扱えない状態だからである（要件[REQ-001 §17.1][req-001-sec-17-1]）。
+   - 対象の指定が無い（引数なしを含む）実行は、文書を読み書きせずに拒否する（書き込まない発行（§2.2）と、`--key` だけの実行（次の 2 項）を除く）。廃止した `--all` も、別の指定へ読み替えずに拒否する。拒否の理由に、`--key` と `--paths`・`--dirs`（必要なら `--exclude`）で指定し直す案内を含める。プロジェクト全体を対象にするときは、呼び出し側が `--dirs .` と明示する（要件 [REQ-002 §6.1.6][req-002-sec-6-1]）。
+   - 書き込む操作（DLID 付与・[DLID 索引]の構築・[ToC]の構築）は、`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を[Index 対象指定]として使う。解釈は共通の部品 `scope_registry`（`parse_writer_namespace`）が 1 か所で行い、読み取りだけの検査と同じ規則で記録を検証し直す。記録は変わらない。記録が無い・受理できないときは、何も読み書きせずに拒否し、記録の方法を案内する。対象指定を併せて渡したときは、渡した指定を使い、成功したときに記録を置き換える。`--key` も対象指定も渡さない実行は拒否する。対象の無い構築・付与は、処理を正常完了として扱えない状態だからである（要件[REQ-001 §17.1][req-001-sec-17-1]）。
    - 読み取りだけの検査（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`・`find-referrers`）は、`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を[Index 対象指定]として使う（要件 [REQ-002 §6.1.9][req-002-sec-6-1]）。解釈は共通の部品 `scope_registry` が 1 か所で行い、記録を[文書スコープ]の読み取りと同じ規則で検証し直す。使った指定は結果の `scope.target` に示す。記録が無い・受理できないときは、何も読まずに失敗し、記録の方法を案内する。記録があるキーに対象指定を併せて渡したときは、`scope_registry` が正規化した `paths`・`dirs`・`exclude` を順序を問わず記録と比べる。一致すれば渡した指定を使い、一致しなければ何も読まずに拒否して、記録された指定と渡した指定と、範囲を変える方法（書き込む操作で新しい指定を記録する）を示す（要件 [REQ-002 §6.1.9][req-002-sec-6-1]。[文書スコープ]が対象範囲の唯一の定義であるため）。記録が無いキーに併せて渡したとき（最初の検査など）は、渡した指定を使い、記録しない。記録を読めない・壊れているときは、対象指定を併せて渡していても失敗とする。`check-toc` を除く検査は、`--key` も対象指定も渡されないとき、`scope_registry.all_recorded_spec` が、記録されたすべての[文書スコープ]を 1 つの対象指定（各[文書スコープ]の指定を `scopes` に持つ）にして使う。展開は、各[文書スコープ]を自分の除外で行い、文書の和集合にする（あるキーの除外が別のキーの文書を外さない。同じ実体は 1 つと数える）。結果の `target_spec` は `key` を `null` とし、`scopes` に各[文書スコープ]の指定を示す。作業ファイルの名前には、予約語 `all` を使う（利用者は `--key all` を指定できないので、実在のキーと衝突しない）。記録が 1 つも無い、または記録を読めない・壊れているときは、空の範囲として扱わず、何も読まずに失敗し、記録の方法を案内する。`check-toc` は、`--key` も対象指定も渡されないとき、`state_store.list_toc_keys` が返す[確定 ToC]を持つキーだけを、キーごとに、記録された[文書スコープ]で検査する（`--key` だけの実行と同じ検査を、キーの数だけ行う）。結果は `status`（全体。1 つでも再構築が必要なキーがあれば再構築必要、[確定 ToC]が 1 つも無ければ未構築）、`toc_keys`、`keys_without_toc`（[文書スコープ]だけを記録したキー。検査しない）、`results`（キーごとの要約と明細ファイルのパス）を返す。判定できないキーが 1 つでもあるときは、判定できたキーの結果を返さずに、キーと原因を示して失敗する。書き込む操作はこの経路を使わない。
    - `--paths-file` はほかの対象指定と併用できない。
    - `--exclude` 系は `--paths-file` と併用できない。
@@ -180,11 +180,11 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "0330db66a614 DLID-8ck587eq1qnd"
-[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "df3aa3b8afa0 DLID-aggqjh0wkhe9"
-[req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補- "515a6363da4e DLID-8crwqpf21hbe"
+[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "e456954773bc DLID-aggqjh0wkhe9"
+[req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補- "401a4990142a DLID-8crwqpf21hbe"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "d4f3aa657802 DLID-7d2f9n4a3vry"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
 [req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出- "9f23bd5f0f0b DLID-8kfhte6q4ywd"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
@@ -200,6 +200,6 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
 [req-002-sec-6-1-2]: ../requirement/REQ-002_document-id.md#612-パターンの照合- "c3cfe518d752 DLID-fhfbhsf0svej"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク- "47b91ef93d97 DLID-99p6p9nf7npz"
-[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "6c668c5909a6 DLID-3wc02prwb6x7"
+[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "71adc9d7f6dd DLID-3wc02prwb6x7"
 [req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ- "52717b91051c DLID-ef9szvy6w2cj"
 [des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "8bbb0c7ec778 dl-1486v8"

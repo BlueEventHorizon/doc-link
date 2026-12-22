@@ -281,6 +281,38 @@ class ParseNamespaceTest(RegistryBase):
         self.assertEqual(spec.dirs, ("docs",))
         self.assertEqual(spec.exclude, ("x",))
 
+    def parse_writer(self, *argv):
+        return scope_registry.parse_writer_namespace(self.namespace(*argv), self.root)
+
+    def test_a_writer_with_a_key_alone_uses_the_recorded_spec(self):
+        self.write("docs/a.md")
+        self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])
+        spec = self.parse_writer("--key", "specs")
+        self.assertEqual(spec.key, "specs")
+        self.assertEqual(spec.paths, ("docs/a.md",))
+        self.assertEqual(spec.dirs, ("docs",))
+        self.assertEqual(spec.exclude, ("x",))
+
+    def test_a_writer_with_another_target_uses_the_given_one_to_replace_the_record(
+        self,
+    ):
+        self.write("docs/a.md")
+        self.record("specs", dirs=["docs"])
+        spec = self.parse_writer("--key", "specs", "--dirs", "other")
+        self.assertEqual(spec.dirs, ("other",))
+
+    def test_a_writer_with_a_key_alone_and_no_record_is_rejected_with_guidance(self):
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
+            self.parse_writer("--key", "specs")
+        self.assertIn("記録されていない", "".join(caught.exception.errors))
+
+    def test_a_writer_still_rejects_no_arguments_all_and_the_reserved_key(self):
+        self.record("specs", dirs=["docs"])
+        for argv in ((), ("--all",), ("--key", "all"), ("--dirs", "docs")):
+            with self.subTest(argv=argv):
+                with self.assertRaises(target_spec.TargetSpecError):
+                    self.parse_writer(*argv)
+
     def test_the_same_target_as_the_record_is_accepted(self):
         self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])
         spec = self.parse(

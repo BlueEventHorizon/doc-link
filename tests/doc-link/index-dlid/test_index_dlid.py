@@ -232,6 +232,33 @@ class ScopeChangeTest(IndexDlidTest):
         )
 
 
+class KeyOnlyTest(IndexDlidTest):
+    """`--key` だけの実行は、記録された[文書スコープ]を使う。記録が無いキーは拒否する。"""
+
+    def run_key_only(self, key=KEY):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = index_dlid.main(["--project-root", str(self.root), "--key", key])
+        return code, json.loads(out.getvalue())
+
+    def test_a_key_alone_rebuilds_with_the_recorded_scope(self):
+        self.run_cli("--exclude", "docs/b.md")
+        self.write("docs/a.md", A_TEXT + "\n追記\n")
+        code, result = self.run_key_only()
+        self.assertEqual(code, 0, result)
+        self.assertIsNone(result["scope_changed"])
+        self.assertEqual(
+            state_store.load_document_scope(self.root, KEY)["exclude"], ["docs/b.md"]
+        )
+
+    def test_a_key_alone_without_a_record_is_rejected_and_writes_nothing(self):
+        before = self.state()
+        code, result = self.run_key_only()
+        self.assertEqual(code, 1)
+        self.assertIn("記録されていない", "".join(result["errors"]))
+        self.assertEqual(self.state(), before)
+
+
 class FailureTest(IndexDlidTest):
     def test_a_rejected_target_is_exit_1_and_writes_nothing(self):
         out = io.StringIO()

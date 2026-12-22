@@ -26,6 +26,7 @@ from scenario_support import (  # noqa: E402
     state_store,
 )
 
+import dlid_index  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import title_value  # noqa: E402
 from reference_check import ReferenceCheckError  # noqa: E402
@@ -178,7 +179,7 @@ class ReferenceScanFailureScenarioTest(FailureScenarioBase):
 
     def scan_failure(self):
         return mock.patch.object(
-            index_docs,
+            dlid_index,
             "check_document",
             side_effect=ReferenceCheckError("参照元を読めない"),
         )
@@ -251,7 +252,17 @@ class CandidateFailureScenarioTest(FailureScenarioBase):
         )
         self.assert_failed_keeping_old_toc(code, result, "publish", toc_before)
         self.assertEqual(result["failed_from"], "候補検査済み")
-        self.assert_latest_summary_and_confirmed_hash(1)
+        # [DLID 索引]の記録は[確定 ToC]より先に確定するので、[ToC]の公開が失敗しても新しい値のまま残る。
+        # 要約は戻さず、[確定 ToC]は旧版のまま、参照用のハッシュ（[索引済みハッシュ]）は新しい内容を指す
+        info = self.info(ID_B)
+        self.assertEqual(info["purpose"], "新しい目的")
+        entry = next(d for d in self.toc(KEY)["documents"] if d["doc_link_id"] == ID_B)
+        self.assertNotEqual(entry["applied_hash"], info["content_hash"])
+        resolved = self.resolve_one(ID_B)
+        self.assertEqual(resolved["status"], "resolved")
+        self.assertEqual(resolved["content_hash"], title_value(info["indexed_hash"]))
+        self.assertEqual(info["indexed_hash"], info["content_hash"])
+        self.assertEqual(self.toc(KEY)["version"], 1)
 
     def test_scenario_4_first_build_candidate_failure_creates_no_toc(self):
         build_id = self.advance(KEY, PATHS)[1]["build_id"]

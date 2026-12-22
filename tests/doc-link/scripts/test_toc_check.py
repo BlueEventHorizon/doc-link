@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import tempfile
@@ -8,6 +9,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import scope_registry  # noqa: E402
+import toc_change  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 import toc_check  # noqa: E402
@@ -76,7 +82,7 @@ class Base(unittest.TestCase):
 
     def save_info(self, path, doc_id):
         text = (self.root / path).read_text(encoding="utf-8")
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "test",
             {
@@ -92,7 +98,7 @@ class Base(unittest.TestCase):
         )
 
     def build(self, files=FILES, spec=SPEC, key=KEY):
-        """現物から[文書情報]と[確定 ToC]を保存する（index-docs が確定した状態を作る）。"""
+        """現物から[文書情報]と[確定 ToC]を保存し、[文書スコープ]を記録する（index-docs が確定した状態を作る）。"""
         for path in files:
             text = (self.root / path).read_text(encoding="utf-8")
             doc_id = next(
@@ -101,7 +107,7 @@ class Base(unittest.TestCase):
                 if line.startswith("doc_link_id:")
             )
             self.save_info(path, doc_id)
-        cs = change_set.build_change_set(self.root, key, files)
+        cs = toc_change.build_change_set(self.root, key, files)
         results = {
             item.doc_link_id: check_document(
                 self.root,
@@ -113,7 +119,8 @@ class Base(unittest.TestCase):
             )
             for item in cs.confirmed_documents
         }
-        toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
+        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        scope_registry.record(self.root, "test", spec)
 
     def snapshot(self):
         return {
@@ -132,14 +139,27 @@ class StatusTest(Base):
         self.assertEqual(result.status, toc_check.STATUS_NOT_BUILT)
         self.assertIsNone(result.scale)
 
-    def test_up_to_date_with_the_saved_spec(self):
+    def test_up_to_date_with_the_recorded_scope(self):
         self.build()
         result = toc_check.check_toc(self.root, KEY)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
-        self.assertEqual(result.spec_source, toc_check.SPEC_SOURCE_SAVED)
+        self.assertEqual(result.spec_source, toc_check.SPEC_SOURCE_RECORDED)
         self.assertEqual(result.documents, ())
         self.assertEqual(result.sections, ())
         self.assertIsNone(result.scale)
+
+    def test_the_source_of_a_given_spec_is_given_unless_the_caller_names_it(self):
+        self.build()
+        self.assertEqual(
+            toc_check.check_toc(self.root, KEY, SPEC).spec_source,
+            toc_check.SPEC_SOURCE_GIVEN,
+        )
+        self.assertEqual(
+            toc_check.check_toc(
+                self.root, KEY, SPEC, spec_source=toc_check.SPEC_SOURCE_RECORDED
+            ).spec_source,
+            toc_check.SPEC_SOURCE_RECORDED,
+        )
 
     def test_the_key_defaults_to_the_spec_key(self):
         self.build()
@@ -268,7 +288,7 @@ class ChangeListTest(Base):
             paths=("docs/a.md", "docs/moved.md", "docs/c.md"),
         )
         result = self.check(spec)
-        expected = change_set.build_change_set(
+        expected = toc_change.build_change_set(
             self.root, KEY, ["docs/a.md", "docs/c.md", "docs/moved.md"]
         )
         self.assertEqual(
@@ -280,16 +300,16 @@ class ChangeListTest(Base):
             [s.to_dict() for s in expected.sections],
         )
 
-    def test_given_spec_takes_priority_over_the_saved_one(self):
+    def test_given_spec_takes_priority_over_the_recorded_scope(self):
         self.write("docs/c.md", C_TEXT)
         spec = TargetSpec(key=KEY, paths=(*FILES, "docs/c.md"))
         given = self.check(spec)
-        saved = self.check()
+        recorded = self.check()
         self.assertEqual(given.spec_source, toc_check.SPEC_SOURCE_GIVEN)
         self.assertEqual(given.status, toc_check.STATUS_REBUILD_NEEDED)
-        self.assertEqual(saved.spec_source, toc_check.SPEC_SOURCE_SAVED)
-        self.assertEqual(saved.status, toc_check.STATUS_UP_TO_DATE)
-        self.assertEqual(saved.target_spec, SPEC.to_dict())
+        self.assertEqual(recorded.spec_source, toc_check.SPEC_SOURCE_RECORDED)
+        self.assertEqual(recorded.status, toc_check.STATUS_UP_TO_DATE)
+        self.assertEqual(recorded.target_spec, SPEC.to_dict())
 
 
 class ExcludedTest(Base):
@@ -327,33 +347,42 @@ class ExcludedTest(Base):
 
 
 class TargetSpecChangeTest(Base):
+    """[ToC]は対象指定を持たず、[文書スコープ]に従う。違いは所属する文書の差として現れる（AC-065）。"""
+
     def test_same_spec_is_not_a_change(self):
         self.build()
         result = toc_check.check_toc(self.root, KEY, SPEC)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
-        self.assertFalse(result.target_spec_changed)
-        self.assertIsNone(result.saved_target_spec)
 
-    def test_saved_spec_is_not_compared_with_itself(self):
+    def test_the_recorded_scope_is_not_compared_with_itself(self):
         self.build()
         result = toc_check.check_toc(self.root, KEY)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
-        self.assertFalse(result.target_spec_changed)
 
-    def test_different_spec_with_the_same_documents_needs_a_rebuild(self):
+    def test_a_different_spec_with_the_same_documents_needs_no_rebuild(self):
         self.build()
         self.write("docs/empty/.keep", "")
         spec = TargetSpec(key=KEY, paths=tuple(FILES), dirs=("docs/empty",))
         result = toc_check.check_toc(self.root, KEY, spec)
-        self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
-        self.assertTrue(result.target_spec_changed)
-        self.assertEqual(
-            result.saved_target_spec,
-            state_store.load_confirmed_toc(self.root, KEY)["target_spec"],
-        )
+        self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
         self.assertEqual(result.documents, ())
-        self.assertEqual(result.scale.ai_generation, 0)
-        self.assertEqual(result.to_summary()["target_spec_changed"], True)
+
+    def test_a_narrowed_scope_shows_the_departed_documents(self):
+        self.build()
+        scope_registry.record(
+            self.root, "test", TargetSpec(key=KEY, paths=("docs/a.md",))
+        )
+        result = toc_check.check_toc(self.root, KEY)
+        self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
+        self.assertEqual(self.kinds(result), {ID_B: {change_set.CHANGE_DEPARTED}})
+        self.assertEqual(result.scale.departed, 1)
+
+    def test_the_toc_file_keeps_no_target_spec(self):
+        self.build()
+        stored = json.loads(
+            state_store.confirmed_toc_path(self.root, KEY).read_text(encoding="utf-8")
+        )
+        self.assertNotIn("target_spec", stored)
 
     def test_summary_holds_counts_and_detail_holds_every_item(self):
         """D-061: 要約は件数までで、文書・セクション・除外した文書の全件は明細が持つ。"""
@@ -373,8 +402,6 @@ class TargetSpecChangeTest(Base):
                 "version",
                 "target_spec_source",
                 "target_spec",
-                "target_spec_changed",
-                "saved_target_spec",
                 "counts",
                 "scale",
                 "ai_fields_needed",
@@ -398,7 +425,6 @@ class TargetSpecChangeTest(Base):
         self.build(spec=spec)
         result = toc_check.check_toc(self.root, KEY, spec)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
-        self.assertFalse(result.target_spec_changed)
 
 
 class DirectoryDisappearedTest(Base):
@@ -425,28 +451,31 @@ class UndeterminableTest(Base):
         if kind is not None:
             self.assertIn(kind, [c.kind for c in result.causes])
 
-    def test_unparseable_saved_spec(self):
+    def test_unparseable_recorded_scope(self):
         self.build()
-        path = state_store.confirmed_toc_path(self.root, KEY)
-        toc = state_store.load_confirmed_toc(self.root, KEY)
-        for spec in ({}, {"mode": "weird"}, {"mode": "targets", "paths": 5}):
-            with self.subTest(spec=spec):
-                toc["target_spec"] = spec
-                state_store.save_confirmed_toc(self.root, "test", toc)
+        scope_path = state_store.document_scope_path(self.root, KEY)
+        for content in (b"{broken", b"{}", b'{"key": "main", "paths": 5}'):
+            with self.subTest(content=content):
+                scope_path.write_bytes(content)
                 result = toc_check.check_toc(self.root, KEY)
                 self.assert_undeterminable(result)
-        self.assertTrue(path.exists())
+        self.assertTrue(state_store.confirmed_toc_path(self.root, KEY).exists())
 
-    def test_given_spec_is_used_and_an_unparseable_saved_one_needs_a_rebuild(self):
+    def test_a_missing_recorded_scope_is_undeterminable_and_names_the_recorders(self):
         self.build()
-        toc = state_store.load_confirmed_toc(self.root, KEY)
-        toc["target_spec"] = {}
-        state_store.save_confirmed_toc(self.root, "test", toc)
+        state_store.document_scope_path(self.root, KEY).unlink()
+        result = toc_check.check_toc(self.root, KEY)
+        self.assert_undeterminable(result)
+        text = " ".join(c.reason for c in result.causes)
+        for skill in ("index-dlid", "index-docs", "embed-dlid"):
+            self.assertIn(skill, text)
+
+    def test_the_given_spec_is_used_even_when_the_recorded_scope_is_broken(self):
+        self.build()
+        state_store.document_scope_path(self.root, KEY).write_bytes(b"{broken")
         result = toc_check.check_toc(self.root, KEY, SPEC)
-        # 渡された指定で走査でき（判定不能にしない）、解釈できない保存済みの指定は、違うものとして扱う
-        self.assertEqual(result.status, toc_check.STATUS_REBUILD_NEEDED)
-        self.assertTrue(result.target_spec_changed)
-        self.assertEqual(result.documents, ())
+        self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
+        self.assertEqual(result.spec_source, toc_check.SPEC_SOURCE_GIVEN)
 
     def test_corrupt_confirmed_toc(self):
         self.build()
@@ -487,7 +516,7 @@ class UndeterminableTest(Base):
 
     def test_missing_document_info_of_a_confirmed_document(self):
         self.build()
-        state_store.document_info_path(self.root, ID_B).unlink()
+        state_store.toc_document_path(self.root, ID_B).unlink()
         # [確定 ToC]が無い（未構築）とは判定しない
         self.assert_undeterminable(
             toc_check.check_toc(self.root, KEY), state_store.KIND_CORRUPT
@@ -496,7 +525,7 @@ class UndeterminableTest(Base):
     def test_corrupt_document_info_while_rebuild_is_needed(self):
         self.build()
         self.write("docs/a.md", a_text(body="changed"))
-        state_store.document_info_path(self.root, ID_A).write_bytes(b"{broken")
+        state_store.toc_document_path(self.root, ID_A).write_bytes(b"{broken")
         self.assert_undeterminable(
             toc_check.check_toc(self.root, KEY), state_store.KIND_CORRUPT
         )
@@ -524,7 +553,7 @@ class AiFieldsTest(Base):
     """[AI 生成フィールド]が要る文書の件数（`ai_needed`・`ai_unfilled`。DES-011 §9）。"""
 
     def unfill(self, path, doc_id):
-        info = state_store.load_document_info(self.root, doc_id)
+        info = state_fixtures.load_document(self.root, doc_id)
         info.update(
             {
                 "purpose": "",
@@ -534,7 +563,7 @@ class AiFieldsTest(Base):
                 "content_hash": "",
             }
         )
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
 
     def test_a_filled_up_to_date_toc_needs_none(self):
         self.build()
@@ -554,9 +583,9 @@ class AiFieldsTest(Base):
 
     def test_stale_ai_fields_are_needed_but_not_unfilled(self):
         self.build()
-        info = state_store.load_document_info(self.root, ID_B)
+        info = state_fixtures.load_document(self.root, ID_B)
         info["content_hash"] = "0" * 64
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         result = toc_check.check_toc(self.root, KEY)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
         self.assertEqual((result.ai_needed, result.ai_unfilled), (1, 0))

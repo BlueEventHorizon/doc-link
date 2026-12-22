@@ -1,24 +1,10 @@
 {
-  "applied_hash": "8ac8b36ff79d2e4ac116481fe957a216e1bf408fc78becb4116a8581a234d074",
-  "content_hash": "8ac8b36ff79d2e4ac116481fe957a216e1bf408fc78becb4116a8581a234d074",
   "doc_link_id": "DLID-3f92k3tz4rew",
-  "keywords": [
-    "状態遷移",
-    "確定 ToC",
-    "構築",
-    "再構築",
-    "DLID 付与操作",
-    "embed-dlid",
-    "doc-db 同期",
-    "失敗・再実行",
-    "候補検査済み",
-    "原本確認待ち"
-  ],
+  "indexed_hash": "661889e026242922358119288ae54062d862a96e8436e01736ade86395c220b7",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-004_state-machines.md",
-  "purpose": "ToC の公開状態、ToC 構築・再構築、DLID 付与操作、doc-db の同期の各処理について、許可される状態遷移を規範として定める。表にない遷移は script が拒否する。",
   "references": [
     {
       "check": {
@@ -49,12 +35,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 14,
-      "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知",
+      "recorded_path": "DES-011_backend-switch.md#8-失敗の報告と通知-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-dgcb7xq6remn"
@@ -62,12 +48,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 15,
-      "recorded_path": "DES-011_backend-switch.md#23-失敗の分類",
+      "recorded_path": "DES-011_backend-switch.md#23-失敗の分類-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-2fn0zmfkgx72"
@@ -75,12 +61,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "DES-011_backend-switch.md#5-doc-dbの同期",
+      "recorded_path": "DES-011_backend-switch.md#5-doc-dbの同期-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-d7rhtwt0669r"
@@ -88,12 +74,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "DES-011_backend-switch.md#6-構築index-docs",
+      "recorded_path": "DES-011_backend-switch.md#6-構築index-docs-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-bxb28mdy9mv6"
@@ -101,12 +87,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 5,
-      "recorded_path": "../requirement/REQ-001_overview.md#nfr-005-診断可能性",
+      "recorded_path": "../requirement/REQ-001_overview.md#nfr-005-診断可能性-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-89jss0ty2c7m"
@@ -114,12 +100,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-edwjjf150svm"
@@ -127,12 +113,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
@@ -140,12 +126,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 8,
-      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理",
+      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5ht9ebyeq2m3"
@@ -153,12 +139,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作",
+      "recorded_path": "../requirement/REQ-002_document-id.md#92-dlid-付与操作-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-mkcvqte59nvc"
@@ -166,12 +152,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 10,
-      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築",
+      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-7hjmngynv8sb"
@@ -179,12 +165,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 11,
-      "recorded_path": "../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定",
+      "recorded_path": "../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-3mhrvbx44c87"
@@ -205,12 +191,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 12,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-zacf5tmy6x4x"
@@ -218,12 +204,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 13,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-8btcs80840gr"
@@ -231,7 +217,7 @@
   ],
   "sections": [
     {
-      "content_hash": "03102a8f6440a5a64fc9ba5b8aa633f24e0e9e400a922cdc03c32a79c6c1bc2c",
+      "content_hash": "008c4e9eb7f1a657e4bddd322d9cfb3d5143a1576e4ad670f342607277696004",
       "heading": "1. 状態の分離と規範",
       "position": 1,
       "section_id": "DLID-avhjbcr0q865"
@@ -255,44 +241,28 @@
       "section_id": "DLID-kz06g0w7tsvs"
     },
     {
-      "content_hash": "918ab893514d90e4ee0c763989255c6b429490352ed928312538ae9453571132",
-      "heading": "5. DLID 付与操作の実行",
-      "position": 5,
-      "section_id": "DLID-evgp45p8prf7"
-    },
-    {
-      "content_hash": "c3e3c0837e04ded205b66281fc1f31fe466b673891b72c25b0cfd72f6f573c32",
+      "content_hash": "53d8bd196ed49f72ffc28c194382111f84b172d5dd9d6f0dc73843a812da7c81",
       "heading": "DES-004 状態モデルと許可遷移",
       "position": 0,
       "section_id": "DLID-h1mqw7dj0w2a"
     },
     {
-      "content_hash": "f92e5bbe6c741d09b2cf95cc518ca58372de5268694c1f48557745e5924012c3",
+      "content_hash": "7ec60192b88f6dc8efe579f78f2248b8234e45552900f4da1341e10c850c42b6",
       "heading": "6. [doc-db]の同期の実行",
       "position": 6,
       "section_id": "DLID-qxveh3z6rq85"
+    },
+    {
+      "content_hash": "82a90487c315a433de06d69c217375467e8982a0c6952aa17f4738b243fe85c6",
+      "heading": "5. DLID 付与操作の実行",
+      "position": 5,
+      "section_id": "DLID-evgp45p8prf7"
+    },
+    {
+      "content_hash": "8bbb0c7ec778745ce747e5066e6996c77e3184edeb92de9fdc9ef5665db4ac95",
+      "heading": "7. [DLID 索引]の構築の実行",
+      "position": 7,
+      "section_id": "dl-1486v8"
     }
-  ],
-  "summary": [
-    "状態の分離: ToC の公開状態、構築実行の進捗、判定結果・検査結果は別のものとして扱う",
-    "確定 ToC の遷移 P-01〜P-03（未構築と確定 ToC あり）と状態図",
-    "ToC 構築・再構築の実行の遷移 B-01〜B-09（開始から完了・失敗・再実行まで）",
-    "AI への生成依頼は変更確定以降、検索基盤が ToC のときだけ行う",
-    "参照の検査結果（一致・パス不一致・指定ディレクトリ内不在）と鮮度",
-    "DLID 付与操作 embed-dlid の遷移 E-01〜E-07（原本確認待ちを含む）",
-    "doc-db の同期の遷移 S-01〜S-07（OpenAI の失敗・応答なしでの停止を含む）",
-    "検索・DLID の解決・検査は管理状態を変えないので状態を持たない",
-    "遷移表にない状態・イベント・ガードの組合せは拒否し、新しい確定 ToC を作らない",
-    "状態遷移のテストは DES-009 に定める"
-  ],
-  "tasks": [
-    "ToC 構築・再構築の処理段階と失敗時の扱いを実装・確認する作業",
-    "確定 ToC の公開・切り替えの条件を確認する作業",
-    "DLID 付与操作 embed-dlid の実装・確認",
-    "doc-db の同期の遷移と停止条件の実装・確認",
-    "状態遷移のテストケースを設計する作業",
-    "失敗・再実行時の振る舞いを確認する作業",
-    "設計書や script を状態遷移の規範に照らしてレビューする作業"
-  ],
-  "title": "DES-004 状態モデルと許可遷移"
+  ]
 }

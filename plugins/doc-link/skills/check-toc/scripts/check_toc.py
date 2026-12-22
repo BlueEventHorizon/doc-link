@@ -14,7 +14,8 @@
 再構築不要・再構築必要・判定不能を区別し、再構築が必要なときは変更の件数と再構築の規模の件数を返す。照合は共通モジュール
 `toc_check`（`query-docs` の検索前検査と同じもの）が行う。対象は `index-docs` と同じ `--key` と[Index 対象指定]
 （`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
-渡した完全な対象指定は、[確定 ToC]に保存した指定より優先して比較される。
+[ToC]は対象指定を持たない。`--key` だけを渡したときは、キーの記録された[文書スコープ]が対象範囲になり、渡した完全な
+対象指定は、記録より優先して比較される（記録は書き換えない）。
 
 ## 呼び出し方
 
@@ -32,7 +33,7 @@
   変更のあるセクションの件数（`sections`）、ID 未付与・ID 重複で[確定 Index 対象リスト]に入れなかった文書の件数
   （`missing_id`・`duplicate_id`）、そのうち[確定 ToC]に入っている文書の件数（`excluded_in_toc`。再構築すると
   [確定 ToC]から除かれる）。未構築のときは `null`
-- `target_spec_changed`・`saved_target_spec`: 渡した対象指定が、保存した指定と違うか、違うときの保存済みの指定
+- `target_spec_source`・`target_spec`: 検査に使った対象指定と、その由来（`given`: 渡した指定、`recorded`: 記録された[文書スコープ]）
 - `scale`: `rebuild_needed` のときの再構築の規模（`new`・`departed`・`path_changed`・`content_changed`・`missing_id`・
   `duplicate_id`・`ai_generation`）。それ以外は `null`
 - `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定など
@@ -51,7 +52,7 @@
 ## 仕様の解釈
 
 - 未構築・再構築不要・再構築必要は、検査として完了しているので、終了コードは 0 である
-- 判定不能（[確定 ToC]・[文書情報]・対象文書を読めない、保存済みの対象指定を解釈できない、など）は、検査を完了できて
+- 判定不能（[確定 ToC]・[文書情報]・対象文書を読めない、文書スコープが未記録・解釈できない、など）は、検査を完了できて
   いないので、0 を返さない。判定できなかった対象と原因を `errors` に書いて 1 を返す。再構築不要・再構築必要のどちらにも
   読み替えない
 - 明細ファイルを書けないときは、件数だけを返さず、1 を返す（呼び出し元が、読めない明細のパスを受け取らないため）
@@ -74,7 +75,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
+import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
 import toc_check  # noqa: E402
 
@@ -82,7 +85,7 @@ SKILL = "check-toc"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     target_spec.add_target_arguments(parser)
     return parser
@@ -91,11 +94,16 @@ def build_parser() -> argparse.ArgumentParser:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
-    result = toc_check.check_toc(root, spec.key, spec)
+    source = (
+        toc_check.SPEC_SOURCE_RECORDED
+        if scope_registry.is_key_only(args)
+        else toc_check.SPEC_SOURCE_GIVEN
+    )
+    result = toc_check.check_toc(root, spec.key, spec, spec_source=source)
     if result.status == toc_check.STATUS_UNDETERMINABLE:
         return script_output.emit_error(
             ["[ToC]の鮮度を判定できない"]

@@ -1,0 +1,41 @@
+{
+  "applied_hash": "67ed63f03b62f6e434723785dea51395d09981a03e4e80c629604014853b0d9a",
+  "content_hash": "67ed63f03b62f6e434723785dea51395d09981a03e4e80c629604014853b0d9a",
+  "doc_link_id": "DLID-bk29x4s8tadq",
+  "keywords": [
+    "Index 対象",
+    "ToC 識別キー",
+    "文書スコープ",
+    "読む範囲",
+    "DLID 付与操作",
+    "doc_link_id",
+    "DLID の解決",
+    "DLID 索引",
+    "固定の除外",
+    "重複検出"
+  ],
+  "purpose": "Index 対象範囲の指定、文書スコープの記録、DLID の発行・付与・検証・解決、DLID 索引の構築と鮮度検査に関する機能要件と受け入れ条件を定める。",
+  "summary": [
+    "ToC 識別キーと Index 対象指定、パターン照合、固定の除外、シンボリックリンクの扱い",
+    "完全な desired state と、対象指定の必須化および廃止した全件指定の拒否",
+    "文書スコープの記録と読む範囲、scope_changed の警告、--key だけで動く読み取り検査",
+    "Markdown への文書 ID 記載（frontmatter の doc_link_id）と frontmatter 新設時の空行",
+    "FR-017 ToC 識別キーと Index 対象指定の受領、--target-file",
+    "FR-001・FR-002 DLID の書式（短形式・長形式）、発行、検証、重複検出",
+    "FR-030 書き込まない DLID の発行と、FR-018 DLID の解決",
+    "FR-032・FR-033 DLID 索引の構築と鮮度の検査",
+    "文書 ID 確認処理（9.1）と DLID 付与操作（9.2）の手順",
+    "受け入れ条件 AC-005 から AC-065"
+  ],
+  "tasks": [
+    "DLID 付与操作の実装・検証",
+    "Index 対象指定の解釈と拒否規則の実装",
+    "文書スコープや読む範囲に関わる変更",
+    "DLID の発行・衝突回避・重複検出の実装",
+    "DLID の解決の実装",
+    "DLID 索引の構築・鮮度検査の実装",
+    "check-dlid など検査 script の仕様確認",
+    "受け入れ条件に基づくテスト作成"
+  ],
+  "title": "doc-link 要件定義書 — Index 対象と[文書 ID]"
+}

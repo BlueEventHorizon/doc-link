@@ -23,6 +23,9 @@ import backend_select  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
 import index_docs  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_check  # noqa: E402
 from test_index_docs import (  # noqa: E402
@@ -126,7 +129,7 @@ class Base(unittest.TestCase):
         return self.advance("--build-id", build_id)
 
     def info(self, doc_id):
-        return state_store.load_document_info(self.root, doc_id)
+        return state_fixtures.load_document(self.root, doc_id)
 
     def state_files(self):
         return {

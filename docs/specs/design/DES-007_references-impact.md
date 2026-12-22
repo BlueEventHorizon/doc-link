@@ -37,25 +37,25 @@ title に[DLID]の無いリンク（`link_without_dlid`）には、title に書�
 
 ## 2. 逆参照と影響候補 <!-- DLID-9chw5bzdm8zm -->
 
-逆参照は、走査済みの参照元から作る。
+逆参照は、[DLID 索引]の参照元から作る。参照元は、検査するキーの[確定 Index 対象リスト]の文書の[DLID 記録]の参照である。
 
 - 参照元を走査したキー・対象指定・時点を、結果に結び付ける。
 - 対象内の参照元が見つからないことを、世界全体に参照元がないことと同一視しない（要件 [FR-014][req-005-fr-014]）。
-- 参照先は、構築が確定した値が[文書情報]に記録されている文書とセクションである。検査するキーに所属するかを問わない。
+- 参照先は、確定した値（[索引済みハッシュ]）が[DLID 記録]に記録されている文書とセクションである。検査するキーに所属するかを問わない。
 
 参照ごとに、title に記録した[内容ハッシュ]と、参照先の[現在ハッシュ]を比べる。
 
-- [確定 ToC]が最新であることが前提である。最新なら、[ToC]の[反映済みハッシュ]は現物の[現在ハッシュ]と等しい。検査するキーに所属しない参照先の値は、その文書を含む[ToC]を最後に構築した時点のものである。
-- 参照先が文書の[DLID]なら、その[文書 ID]の[反映済みハッシュ]を、参照先の[現在ハッシュ]として使う。文書内のどこが変わっても異なる。
-- 参照先が[セクション ID]なら、所属文書の[文書情報]の、そのセクションのセクションエントリにある、セクション単位のハッシュを、参照先の[現在ハッシュ]として使う。範囲は要件 [D-033][req-005-sec-13-1] に従う。
+- [DLID 索引]が最新であることが前提である。最新なら、[DLID 記録]の[索引済みハッシュ]は現物の[現在ハッシュ]と等しい。検査するキーに所属しない参照先の値は、その文書の[DLID 記録]を最後に確定した時点のものである。[ToC]を読まない。
+- 参照先が文書の[DLID]なら、その[文書 ID]の[索引済みハッシュ]を、参照先の[現在ハッシュ]として使う。文書内のどこが変わっても異なる。
+- 参照先が[セクション ID]なら、所属文書の[DLID 記録]の、そのセクションのセクションエントリにある、セクション単位のハッシュを、参照先の[現在ハッシュ]として使う。範囲は要件 [D-033][req-005-sec-13-1] に従う。
 - 現物からは計算しない。
 - 記録と[現在ハッシュ]を、記録語の形に合わせて完全一致で比べる（[DES-008 §3][des-008-sec-3]、要件 [D-058][req-003-sec-10-1-2]）。
 - 一致しない参照を、影響候補として列挙する。
 - title に記録した[内容ハッシュ]が「記録なし」の参照も、影響候補として列挙する。
 - 見出しはセクションの範囲に含まれるので、見出しの変更も、セクションエントリのハッシュを異ならせる。
 - 所属文書だけが変わり、[内容ハッシュ]が同じセクションは、異ならない。
-- 参照先の[文書 ID]または[セクション ID]が、どの[文書情報]にも構築が確定した値として記録されていない（削除・移動された、または一度も構築されていない）参照は、比べず、影響候補にしない。`check-links` が、存在しないセクションへの参照・パス不一致として検出する。
-- 検査するキーに所属しない文書のうち、同じ[セクション ID]を記録した[文書情報]が複数あるとき（セクションを別の文書へ移した後、移動元の文書を含むキーを再構築していないとき）は、記録と異なる所属文書のそれぞれについて、影響候補として列挙する。
+- 参照先の[文書 ID]または[セクション ID]が、どの[DLID 記録]にも確定した値として記録されていない（削除・移動された、または一度も構築されていない）参照は、比べず、影響候補にしない。`check-links` が、存在しないセクションへの参照・パス不一致として検出する。
+- 検査するキーに所属しない文書のうち、同じ[セクション ID]を記録した[DLID 記録]が複数あるとき（セクションを別の文書へ移した後、移動元の文書の[DLID 索引]を構築していないとき）は、記録と異なる所属文書のそれぞれについて、影響候補として列挙する。
 
 間接の参照元は列挙しない。参照元を直すとその参照元が次の検出で変更として現れるので、間接的な影響は 1 段ずつ検出される（要件 [D-043][req-005-fr-013]）。未決の限定を根拠に候補を勝手に除外しない。
 
@@ -63,11 +63,11 @@ title に[DLID]の無いリンク（`link_without_dlid`）には、title に書�
 
 ## 3. [変更影響候補の通知] <!-- DLID-mjeyc85ak4w3 -->
 
-参照元は[確定 ToC]の参照関係から取るので、[ToC]が現物を反映していない場合は変更影響候補を返さず、検査結果を返す（[DES-010 §1.2][des-010-sec-1-2]）。
+参照元は[DLID 記録]の参照から取るので、[DLID 索引]が現物を反映していない場合（未構築・更新が必要）は変更影響候補を返さず、[DLID 索引]の鮮度の検査の結果を返す（[DES-010 §1.2][des-010-sec-1-2]）。判定できない場合（対象・記録を読めない）は失敗とする。[ToC]を読まない。
 
-- script は、参照元を[確定 ToC]の参照関係から取る。
-- script は、title の記録を参照元の現物から読み、参照先の[現在ハッシュ]（参照先の文書の[文書情報]に記録したハッシュ）と比べて、異なる参照を特定する。
-- title の記録は[文書情報]に保存しない（要件 [REQ-003 §7.3][req-003-sec-7-3]、[DES-003][des-003]）。記録だけを書き換えても[内容ハッシュ]は変わらず、[ToC]が古いと判定されないので（要件 [D-039][req-003-sec-10-1-2]）、保存した値は現物より古くなりうるためである。
+- script は、参照元を[DLID 記録]の参照から取る。
+- script は、title の記録を参照元の現物から読み、参照先の[現在ハッシュ]（参照先の[DLID 記録]に記録したハッシュ）と比べて、異なる参照を特定する。
+- title の記録は[DLID 記録]に保存しない（要件 [REQ-003 §7.3][req-003-sec-7-3]、[DES-003][des-003]）。記録だけを書き換えても[内容ハッシュ]は変わらず、[DLID 索引]が古いと判定されないので（要件 [D-039][req-003-sec-10-1-2]）、保存した値は現物より古くなりうるためである。
 - Skill は、次を[プロジェクト管理 AI]へ返す。
   - 変更された[文書 ID]・箇所・[現在ハッシュ]
   - title に記録した[内容ハッシュ]
@@ -90,14 +90,14 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 
 ## 4. 不整合検査 <!-- DLID-wpjybjaee1df -->
 
-不整合検査は ID 欠落・重複、壊れた参照、title に[DLID]の無いリンク、パス不一致、[ToC]と現物の差、title の記録と参照先の[現在ハッシュ]が異なる参照を一覧化する操作として扱う。検査内容ごとに `check-dlid`、`check-links`、`check-toc`、`check-impact` の SKILL に分ける（[DES-010][des-010]）。検査は管理状態を書き換えない。ID の付与は DLID 付与操作だけが行うので、検査は[Index 対象文書]を変更しない（要件 [D-035][req-002-fr-001]）。検出事項に重要度の分類は設けない。検出事項ごとの扱い（[ToC]の確定を妨げるか、検出後の作業）は、要件 [D-025][req-005-fr-009]・[D-036][req-002-sec-9-1] と[DES-010][des-010]が定める。「存在しないセクション」は、リンク先パスの文書は存在するが、title の[セクション ID]を行の末尾に持つ見出しがその文書にも、指定ディレクトリ内の他の文書にも、今回の[Index 対象リスト]の文書にも無いことで判定する（§1、要件 [D-033][req-005-sec-13-1]）。
+不整合検査は ID 欠落・重複、壊れた参照、title に[DLID]の無いリンク、パス不一致、[ToC]と現物の差、[DLID 索引]と現物の差、title の記録と参照先の[現在ハッシュ]が異なる参照を一覧化する操作として扱う。検査内容ごとに `check-dlid`、`check-links`、`check-toc`、`check-dlid-index`、`check-impact` の SKILL に分ける（[DES-010][des-010]）。検査は管理状態を書き換えない。ID の付与は DLID 付与操作だけが行うので、検査は[Index 対象文書]を変更しない（要件 [D-035][req-002-fr-001]）。検出事項に重要度の分類は設けない。検出事項ごとの扱い（[ToC]の確定を妨げるか、検出後の作業）は、要件 [D-025][req-005-fr-009]・[D-036][req-002-sec-9-1] と[DES-010][des-010]が定める。「存在しないセクション」は、リンク先パスの文書は存在するが、title の[セクション ID]を行の末尾に持つ見出しがその文書にも、指定ディレクトリ内の他の文書にも、今回の[Index 対象リスト]の文書にも無いことで判定する（§1、要件 [D-033][req-005-sec-13-1]）。
 
-検査（`check-dlid`・`check-links`・`check-toc`・`check-impact`）と検索前検査は、標準出力に件数までを返し、全件の明細は作業ファイルへ書いて、その絶対パスを返す（要件 [D-061][req-005-fr-016]）。
+検査（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`）と検索前検査は、標準出力に件数までを返し、全件の明細は作業ファイルへ書いて、その絶対パスを返す（要件 [D-061][req-005-fr-016]）。
 
 - 明細ファイルは `.temp/doc-link/<SKILL の名前>/detail-<符号化した[ToC 識別キー]>.json` に置く。SKILL と[ToC 識別キー]の組ごとに 1 つで、同じ組の次の実行が置き換える。
 - script が一時ファイルへ書き終えてから 1 回の置き換えで公開する。書き方は、[ToC]の構築の完了結果の明細ファイル（[DES-005 §4][des-005-sec-4]）と同じ部品を使う。
 - 検出が 0 件でも書く。ただし、検索前検査が書くのは、再構築の確認を返すときだけである。書けないときは、件数だけを返さず、エラーとして終了する。
-- 標準出力に載せないのは、検出事項（`check-dlid`・`check-links`）、検査できなかったリンクと参照元の文書（`check-links`）、変更のある文書とセクション・除外した文書（`check-toc`・検索前検査）、変更影響候補と走査した参照元の文書（`check-impact`）である。件数は標準出力に持つ。
+- 標準出力に載せないのは、検出事項（`check-dlid`・`check-links`）、検査できなかったリンクと参照元の文書（`check-links`）、変更のある文書とセクション・除外した文書（`check-toc`・`check-dlid-index`・検索前検査）、変更影響候補と走査した参照元の文書（`check-impact`）である。件数は標準出力に持つ。
 - 検査は、[Index 対象文書]と管理状態を書き換えない。書くのは、この明細ファイルだけである。
 
 <a id="sec-5"></a>
@@ -136,26 +136,26 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 直接の参照箇所だけを返し、参照関係をたどらない（要件 [D-043][req-005-fr-013]）。
 - [Index 対象文書]と管理状態を書き換えない。書くのは、明細ファイルだけである。
 
-[des-010]: DES-010_skill-composition.md "31775c853f60 DLID-7e90gq3sdncc"
-[des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務 "1384d0bb1730 DLID-h9bg56gdypm5"
-[des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact "16f11c7b3329 DLID-1nny3y551m4v"
-[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置 "d80840884fd1 DLID-7d2f9n4a3vry"
-[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ "79fac9007714 DLID-2f452e4mna91"
-[req-005-ac-032]: ../requirement/REQ-005_references.md#ac-032-title-に書く値の提示 "3e79c118ff72 DLID-nc6z2c2w5wx3"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
-[req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知 "8042793cbc43 DLID-ev07yszprm9m"
-[req-005-fr-014]: ../requirement/REQ-005_references.md#fr-014-変更影響候補の通知 "6c8c8c9ab15a DLID-j0z4w1wm0g4p"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "651a0ec633c4 DLID-8btcs80840gr"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ "49e21052d959 DLID-c3prh9y4nbzw"
-[req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ "4c5dc4434b18 DLID-r2n99ygsnvcd"
-[des-003]: DES-003_data-model.md "294673cdfdcf DLID-yqqrwtycr379"
-[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照 "6f746812747b DLID-p7t2pht6h17a"
-[req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定 "6a36805d9f68 DLID-cnw6h5pzv3wz"
-[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照 "3c4e197ca2ce DLID-5p5ms6a74w73"
-[req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外 "6108737f59ca DLID-ag3rwsh3paj1"
-[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定 "7262f1ff6618 DLID-dfsegbf7p2q9"
-[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会 "e9f9c702dcf8 dl-ahkgtb"
+[des-010]: DES-010_skill-composition.md "139a668e80c5 DLID-7e90gq3sdncc"
+[des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "4e5db899b5dc DLID-h9bg56gdypm5"
+[des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact- "bb62009fb334 DLID-1nny3y551m4v"
+[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "d4f3aa657802 DLID-7d2f9n4a3vry"
+[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "79fac9007714 DLID-2f452e4mna91"
+[req-005-ac-032]: ../requirement/REQ-005_references.md#ac-032-title-に書く値の提示- "3e79c118ff72 DLID-nc6z2c2w5wx3"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
+[req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知- "8042793cbc43 DLID-ev07yszprm9m"
+[req-005-fr-014]: ../requirement/REQ-005_references.md#fr-014-変更影響候補の通知- "6c8c8c9ab15a DLID-j0z4w1wm0g4p"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "651a0ec633c4 DLID-8btcs80840gr"
+[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
+[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
+[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
+[req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ- "4c5dc4434b18 DLID-r2n99ygsnvcd"
+[des-003]: DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
+[req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
+[req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定- "ef89c2dbe39b DLID-cnw6h5pzv3wz"
+[req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
+[req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外- "8b656f810772 DLID-ag3rwsh3paj1"
+[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "6f5477772515 DLID-dfsegbf7p2q9"
+[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"

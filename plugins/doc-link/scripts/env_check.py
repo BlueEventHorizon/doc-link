@@ -25,10 +25,10 @@ plugins/doc-link/scripts/ に置く script の雛形を兼ねる。以降の scr
 | 2    | 引数を受理できない（`argparse`） |
 """
 
-import argparse
 import importlib.metadata
 import sys
 
+import script_args
 import script_output
 
 
@@ -41,7 +41,7 @@ def collect_environment() -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
+    script_args.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
     try:
         environment = collect_environment()
     except importlib.metadata.PackageNotFoundError:

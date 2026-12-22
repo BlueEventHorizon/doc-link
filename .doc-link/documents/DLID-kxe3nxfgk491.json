@@ -1,24 +1,10 @@
 {
-  "applied_hash": "62a25f3b952cbdc0abfbb017f133c2f83ffd7461f8ca1a8933aec9438414cddf",
-  "content_hash": "62a25f3b952cbdc0abfbb017f133c2f83ffd7461f8ca1a8933aec9438414cddf",
   "doc_link_id": "DLID-kxe3nxfgk491",
-  "keywords": [
-    "ToC",
-    "文書情報",
-    "内容ハッシュ",
-    "変更検出",
-    "変更集合",
-    "AI 生成フィールド",
-    "記述上限",
-    "内部許容上限",
-    "ToC 候補",
-    "反映済みハッシュ"
-  ],
+  "indexed_hash": "a69b4872c981cb31e7ddfe4a2c304a3eccaf3e3e45f30238162d1824d9999ea1",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-003_toc.md",
-  "purpose": "ToC が管理すべき情報（文書情報・セクション・参照エントリ・AI 生成フィールドの上限・メタデータ）と、変更検出、ハッシュ規則、ToC の構築・再構築・確定の要件を定める要件定義書。",
   "references": [
     {
       "check": {
@@ -36,12 +22,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 10,
-      "recorded_path": "REQ-001_overview.md#32-文書検索フロー",
+      "recorded_path": "REQ-001_overview.md#32-文書検索フロー-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-eeaqehrykrje"
@@ -49,12 +35,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 11,
-      "recorded_path": "REQ-001_overview.md#31-システム全体フロー",
+      "recorded_path": "REQ-001_overview.md#31-システム全体フロー-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-5e8mpztyp4me"
@@ -62,12 +48,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 15,
-      "recorded_path": "REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界",
+      "recorded_path": "REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-kp2w32mbpdb8"
@@ -75,12 +61,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 16,
-      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
+      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
@@ -88,12 +74,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 17,
-      "recorded_path": "REQ-002_document-id.md#92-dlid-付与操作",
+      "recorded_path": "REQ-002_document-id.md#92-dlid-付与操作-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-mkcvqte59nvc"
@@ -101,12 +87,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "REQ-002_document-id.md#62-markdown-への文書-id記載",
+      "recorded_path": "REQ-002_document-id.md#62-markdown-への文書-id記載-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5h2et5v540gs"
@@ -114,12 +100,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 5,
-      "recorded_path": "REQ-002_document-id.md#9-文書-idの付与確認解決",
+      "recorded_path": "REQ-002_document-id.md#9-文書-idの付与確認解決-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-dbs4rjzstadr"
@@ -127,12 +113,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "REQ-002_document-id.md#91-文書-id確認処理",
+      "recorded_path": "REQ-002_document-id.md#91-文書-id確認処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5ht9ebyeq2m3"
@@ -140,12 +126,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 12,
-      "recorded_path": "REQ-003_toc.md#1012-内容ハッシュ",
+      "recorded_path": "REQ-003_toc.md#1012-内容ハッシュ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-c3prh9y4nbzw"
@@ -153,12 +139,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 18,
-      "recorded_path": "REQ-003_toc.md#1124-toc-候補の検査と確定",
+      "recorded_path": "REQ-003_toc.md#1124-toc-候補の検査と確定-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-3mhrvbx44c87"
@@ -166,12 +152,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "REQ-003_toc.md#101-変更検出に使用するハッシュ",
+      "recorded_path": "REQ-003_toc.md#101-変更検出に使用するハッシュ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-dmkbxbz5ph81"
@@ -179,12 +165,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "REQ-003_toc.md#10-既存tocとの比較による変更検出",
+      "recorded_path": "REQ-003_toc.md#10-既存tocとの比較による変更検出-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-djxbs1zd8bwk"
@@ -192,12 +178,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 8,
-      "recorded_path": "REQ-003_toc.md#74-ai-生成フィールドの上限",
+      "recorded_path": "REQ-003_toc.md#74-ai-生成フィールドの上限-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-afs68x15mq0n"
@@ -205,12 +191,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "REQ-003_toc.md#102-変更検出処理",
+      "recorded_path": "REQ-003_toc.md#102-変更検出処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-kv0da6ws6th9"
@@ -218,12 +204,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 13,
-      "recorded_path": "REQ-004_search.md#fr-006-文書検索",
+      "recorded_path": "REQ-004_search.md#fr-006-文書検索-",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
       "target_section_id": "DLID-481cwc8365a3"
@@ -231,12 +217,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 14,
-      "recorded_path": "REQ-005_references.md#fr-007-文書-idを使用した参照",
+      "recorded_path": "REQ-005_references.md#fr-007-文書-idを使用した参照-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-p7t2pht6h17a"
@@ -244,12 +230,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 19,
-      "recorded_path": "REQ-005_references.md#fr-009-id-付きリンクの検査",
+      "recorded_path": "REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-zacf5tmy6x4x"
@@ -257,12 +243,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 20,
-      "recorded_path": "REQ-005_references.md#fr-015-変更報告の管理",
+      "recorded_path": "REQ-005_references.md#fr-015-変更報告の管理-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-8btcs80840gr"
@@ -270,12 +256,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 21,
-      "recorded_path": "REQ-005_references.md#fr-016-不整合検査",
+      "recorded_path": "REQ-005_references.md#fr-016-不整合検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-jhkngqtfdnhn"
@@ -283,12 +269,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "REQ-005_references.md#131-セクション参照",
+      "recorded_path": "REQ-005_references.md#131-セクション参照-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-5p5ms6a74w73"
@@ -333,16 +319,16 @@
       "section_id": "DLID-grzqdx81bakh"
     },
     {
+      "content_hash": "217b9d28b2a2b49769769eda7c6df821a7f3f851165b76c4b9cf17206e7978a7",
+      "heading": "11. 必要情報の取得と[ToC]の更新",
+      "position": 16,
+      "section_id": "DLID-772hg7hs84em"
+    },
+    {
       "content_hash": "23ac239919477fca9bc021ade3d216eaa8272bbe725c3ee08fac59f0aa10f446",
       "heading": "AC-018 再構築失敗時の現在状態確定防止",
       "position": 32,
       "section_id": "DLID-fny54ay3xtpe"
-    },
-    {
-      "content_hash": "24168a37341c4b78765a06a3790c7046eb3899bb241ee17765c31a9fbc047985",
-      "heading": "7.5 [ToC]のメタデータ",
-      "position": 6,
-      "section_id": "DLID-ef9szvy6w2cj"
     },
     {
       "content_hash": "29c40c11281d05b499a6d4fde6aeab3b1c94c90380857850519aa254a91f10d4",
@@ -381,22 +367,10 @@
       "section_id": "DLID-ewwpxdk5fbg4"
     },
     {
-      "content_hash": "40136959619b1e9b1a5fcbdc531b1f59f984a71c48174c05c40264601dd53ed1",
-      "heading": "11. 必要情報の取得と[ToC]の更新",
-      "position": 16,
-      "section_id": "DLID-772hg7hs84em"
-    },
-    {
       "content_hash": "41eecca5529ffe5f7cede689406988080a84cb4cbe3183534ea8f69a35e11502",
       "heading": "10.1 変更検出に使用するハッシュ",
       "position": 11,
       "section_id": "DLID-dmkbxbz5ph81"
-    },
-    {
-      "content_hash": "43e457f9cfc996fd6c2ff42f6dfbd18b01050bdc74b4c32eebeb3015f109dccb",
-      "heading": "11.1 情報ごとの一次情報源",
-      "position": 20,
-      "section_id": "DLID-51sw4vnthwzg"
     },
     {
       "content_hash": "449152164f97f38318842e2b6a558781f9fd48b1a8ec44bcb31b044761d7b3d8",
@@ -435,19 +409,25 @@
       "section_id": "DLID-p7c5kwmbknz3"
     },
     {
+      "content_hash": "52717b91051ce3489016e6ab863f88b6d004e833152f025ac80c67aa7e48e15f",
+      "heading": "7.5 [ToC]のメタデータ",
+      "position": 6,
+      "section_id": "DLID-ef9szvy6w2cj"
+    },
+    {
       "content_hash": "52a6aacc0782cdc4dac56f893ba046fdc35ee3115e0e023738c5429fb44f5921",
       "heading": "FR-011 文書全体の変更検出",
       "position": 9,
       "section_id": "DLID-a7nqc4aq8zwb"
     },
     {
-      "content_hash": "7f1e4b106edfc88e1aa09814863b4d8f7d38b736f3247e9db9f847b607e39f52",
+      "content_hash": "75768cc4686e4a2332798c2848d84a4b307ff7f65ed539e8b698c925a6da389f",
       "heading": "7. [ToC]の情報要件",
       "position": 1,
       "section_id": "DLID-3x56epwte9qn"
     },
     {
-      "content_hash": "81bf3d25d86a2d7be50500941fa8b849283574523a6e73cef21c9946b68c9c3d",
+      "content_hash": "83940ce39193b8769d6608e5e64fb5a7e2ff56fc50f798224e2677b3da171ccd",
       "heading": "doc-link 要件定義書 — [ToC]管理",
       "position": 0,
       "section_id": "DLID-4pgmjg3my8bn"
@@ -457,12 +437,6 @@
       "heading": "11.2 情報取得・[ToC]更新処理",
       "position": 21,
       "section_id": "DLID-eba00rv8bg66"
-    },
-    {
-      "content_hash": "97b759381961985ba2f231a5287ea4dd10578f3a0e321350daf3a1c393b859ff",
-      "heading": "FR-004 [ToC]の構築と再構築",
-      "position": 17,
-      "section_id": "DLID-7hjmngynv8sb"
     },
     {
       "content_hash": "9f23bd5f0f0b2cc226a35fd9ebea2736d8931b961c210fe016792ba70801d30e",
@@ -507,6 +481,18 @@
       "section_id": "DLID-afs68x15mq0n"
     },
     {
+      "content_hash": "ee1f4ba06a86eea581bcb1e24d335ee1314e6ebf3042f835437ae0683fe51fe8",
+      "heading": "11.1 情報ごとの一次情報源",
+      "position": 20,
+      "section_id": "DLID-51sw4vnthwzg"
+    },
+    {
+      "content_hash": "f1de61f29d37e13e77e8c13b2526daab7d63a1c7347b63d8391f4c6afb01eebe",
+      "heading": "FR-004 [ToC]の構築と再構築",
+      "position": 17,
+      "section_id": "DLID-7hjmngynv8sb"
+    },
+    {
       "content_hash": "f6d6e614f359c07ded1665d253bc99768eb3df33d34e05a67f44bdc683b218fd",
       "heading": "11.2.3 参照関係と処理状態の再構成",
       "position": 24,
@@ -524,29 +510,5 @@
       "position": 27,
       "section_id": "DLID-7z3rvbfsdwtq"
     }
-  ],
-  "summary": [
-    "ToC の情報要件: 文書情報・セクションエントリ・参照エントリが持つ項目と、取得・生成方法（ユーザー記載・機械取得・AI 生成・プラグイン管理）",
-    "AI 生成フィールド（目的・内容概要・適用される作業・検索用キーワード）の上限。記述上限 L と内部許容上限 H = floor(L × 1.3) を区別し、H は情報生成 AI に提示しない",
-    "ToC のメタデータとして、ToC 識別キーと正規化済み Index 対象指定を保存し、指定が違えば再構築が必要と判定する",
-    "変更検出（FR-003・FR-011・FR-012）: 移動・改名、文書全体、セクション単位の変更を既存 ToC との比較で識別する",
-    "内容ハッシュは原文の SHA-256。リファレンスリンクの定義の行を除いて計算し、title に記録する値は先頭 12 桁とする",
-    "反映済みハッシュは ToC の確定と同じ操作で更新する。変更影響候補の通知は ToC の状態に依存せず、参照元の title の記録と現在ハッシュの差で決まる",
-    "変更検出処理: 新規・本文変更・参照変更・移動・改名・Index 対象からの離脱・変更なしを分類し、複数の種別に該当する変更もすべて保持する",
-    "ToC の構築・再構築（FR-004）と情報取得・更新処理: 更新計画、文書情報の生成、参照関係の再構成、ToC 候補の検査と一括確定、失敗時は確定済み ToC を維持",
-    "構築・再構築の完了結果は要点だけを標準出力へ返し、全件の明細は .temp/doc-link/index-docs/ の明細ファイルへ書く",
-    "受け入れ条件（AC-001・AC-002・AC-010・AC-011・AC-017・AC-018・AC-020・AC-026・AC-027）"
-  ],
-  "tasks": [
-    "ToC の文書情報・セクションエントリ・参照エントリの項目を設計または実装する",
-    "AI 生成フィールドの上限と検証器を実装またはテストする",
-    "内容ハッシュや反映済みハッシュの算出・更新の規則を実装する",
-    "既存 ToC と現在の文書を比較する変更検出を実装する",
-    "ToC の構築・再構築・確定処理と更新計画を設計または実装する",
-    "構築・再構築の完了結果と明細ファイルの出力を実装する",
-    "ToC のメタデータ（Index 対象指定）の保存と再構築要否の判定を設計する",
-    "変更影響候補の通知と ToC の独立性を確認する",
-    "ToC 管理の受け入れ条件に基づくテストを作成する"
-  ],
-  "title": "doc-link 要件定義書 — [ToC]管理"
+  ]
 }

@@ -60,6 +60,7 @@ from pathlib import Path
 # 共通モジュールは、プラグイン直下の scripts/（このファイルの 3 つ上の scripts/）にある。
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import search_prepare  # noqa: E402
 
@@ -67,7 +68,7 @@ COMMANDS = ("next", "answer")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("worker_id")
     return parser

@@ -292,7 +292,7 @@ class CollisionTest(IssueTestBase):
 
     def test_the_state_is_not_collated(self):
         # [確定 ToC]と管理状態には頼らない。記録にだけある[DLID]は衝突にならない
-        self.write(".doc-link/tocs/all/current.json", '{"documents": ["dl-aaaaaa"]}')
+        self.write(".doc-link/toc/all.json", '{"documents": ["dl-aaaaaa"]}')
         with mock.patch.object(entry, "issue_dlid", sequence(["dl-aaaaaa"])):
             code, result = self.run_main()
         self.assertEqual(code, 0)
@@ -334,7 +334,7 @@ class WritesNothingTest(IssueTestBase):
     def test_documents_state_and_setting_are_unchanged(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# A\n\n## S\n")
         self.write(".doc-link/config.json", '{"dlid_format": "short"}')
-        self.write(".doc-link/tocs/all/current.json", "{}")
+        self.write(".doc-link/toc/all.json", "{}")
         before = self.snapshot()
         code, _ = self.run_main("--count", "5")
         self.assertEqual(code, 0)

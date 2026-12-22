@@ -1,0 +1,87 @@
+{
+  "doc_link_id": "dl-w78dzw",
+  "indexed_hash": "55e443e379bf9673b016dc703c3c5cd90fc02da4ba6cefd907f93100d6707a37",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/dlid_index/adr/ADR-014_dlid_index.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-003_data-model.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 0,
+      "recorded_path": "../../design/DES-003_data-model.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-yqqrwtycr379",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-004_state-machines.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 1,
+      "recorded_path": "../../design/DES-004_state-machines.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-3f92k3tz4rew",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-010_skill-composition.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 2,
+      "recorded_path": "../../design/DES-010_skill-composition.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-7e90gq3sdncc",
+      "target_section_id": null
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "10e0475ac0fb1fd9db996fd2cd2e557c5083d7cffa8fc0625c06cee74ab4d582",
+      "heading": "1.3 検討した代替案",
+      "position": 4,
+      "section_id": "dl-mnpmwb"
+    },
+    {
+      "content_hash": "73948d705b5d552850e114d853ddf6ff56d3f273f4937e7099bc33635109ee36",
+      "heading": "1.2 決定",
+      "position": 3,
+      "section_id": "dl-42hbpv"
+    },
+    {
+      "content_hash": "7c87ba9ad1cbb49b4ae0b1f56cade2f1ed5da07d03e96c9963125f1d75e780d6",
+      "heading": "1.1 コンテキスト",
+      "position": 2,
+      "section_id": "dl-3k9k0m"
+    },
+    {
+      "content_hash": "8373d54792c2342f730ce9deda9e884201f17b3a44eaaeec1bdcb98584a243f8",
+      "heading": "ADR-014 dlid_index の決定記録",
+      "position": 0,
+      "section_id": "dl-t2c30w"
+    },
+    {
+      "content_hash": "9c5438f48c40510784f540696de484be8d52288b42677c2ea7886d8135a6ce3d",
+      "heading": "1. DLID 索引を ToC から独立した管理状態にする",
+      "position": 1,
+      "section_id": "dl-x28cvr"
+    },
+    {
+      "content_hash": "f7eacb380f2340c6a0b963c426a85ec4fa1f3b86c077550d65b73f6d7a015b33",
+      "heading": "1.4 影響",
+      "position": 5,
+      "section_id": "dl-4md4qs"
+    }
+  ]
+}

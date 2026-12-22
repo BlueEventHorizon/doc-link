@@ -185,9 +185,9 @@ class WriteScopeTest(ConfigBackendTestBase):
         self.root.joinpath("a.md").write_text(DOCUMENT, encoding="utf-8")
         state = self.root / ".doc-link"
         (state / "documents").mkdir(parents=True)
-        (state / "tocs").mkdir(parents=True)
+        (state / "toc").mkdir(parents=True)
         (state / "documents" / "DLID-x.json").write_text("{}", encoding="utf-8")
-        (state / "tocs" / "k.json").write_text("{}", encoding="utf-8")
+        (state / "toc" / "k.json").write_text("{}", encoding="utf-8")
         before = self.snapshot()
         self.run_main("--backend", "toc")
         after = self.snapshot()

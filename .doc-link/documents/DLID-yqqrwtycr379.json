@@ -1,34 +1,20 @@
 {
-  "applied_hash": "bc66b7e53d91d81d8745f9ee4b02e1a9b0968405d4bebf8fef80837d4e0afd0f",
-  "content_hash": "bc66b7e53d91d81d8745f9ee4b02e1a9b0968405d4bebf8fef80837d4e0afd0f",
   "doc_link_id": "DLID-yqqrwtycr379",
-  "keywords": [
-    "論理データモデル",
-    "文書情報",
-    "文書スコープ",
-    "確定 ToC",
-    "内容ハッシュ",
-    "参照記述",
-    "参照検査結果",
-    "セクションエントリ",
-    "多重度",
-    "AI 生成フィールド"
-  ],
+  "indexed_hash": "414279e58eb263c5f74ede7ca319339cee0cec9e9f90dd2e21cf070ef6ea60b9",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-003_data-model.md",
-  "purpose": "doc-link の論理データモデルを定め、情報の同一性・関係・多重度・版・一次情報源と、値の意味と鮮度を示す設計書。",
   "references": [
     {
       "check": {
         "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "DES-002_execution-responsibilities.md#4-保留と後続設計",
+      "recorded_path": "DES-002_execution-responsibilities.md#4-保留と後続設計-",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
       "target_section_id": "DLID-8ck587eq1qnd"
@@ -36,12 +22,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-010_skill-composition.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "DES-010_skill-composition.md#4-カスタム-agent-との受け渡し",
+      "recorded_path": "DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
       "target_section_id": "DLID-ytajmhsv2p1t"
@@ -49,12 +35,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 1,
-      "recorded_path": "DES-011_backend-switch.md#3-管理状態",
+      "recorded_path": "DES-011_backend-switch.md#3-管理状態-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-k163mb7mp4bt"
@@ -62,12 +48,25 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 10,
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-t1xqkc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
@@ -75,12 +74,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-edwjjf150svm"
@@ -88,12 +87,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 5,
-      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築",
+      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-7hjmngynv8sb"
@@ -101,12 +100,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ",
+      "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-c3prh9y4nbzw"
@@ -114,12 +113,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "../requirement/REQ-003_toc.md#73-参照エントリ",
+      "recorded_path": "../requirement/REQ-003_toc.md#73-参照エントリ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-r2n99ygsnvcd"
@@ -127,12 +126,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 8,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-8btcs80840gr"
@@ -140,12 +139,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照",
+      "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-5p5ms6a74w73"
@@ -165,48 +164,28 @@
       "section_id": "DLID-3wwk8rkdkpam"
     },
     {
-      "content_hash": "4ca0263e18410d587f94eeaa666aa34ca36251d88f2ba4da06e84e72d9018327",
+      "content_hash": "19b22b45f20a3af44e9b1cd73f68688181744b4ff079fbd08d06855b24022fcb",
+      "heading": "3. 多重度と範囲",
+      "position": 3,
+      "section_id": "DLID-1dsp2vtrmj3q"
+    },
+    {
+      "content_hash": "5837c4d4346422c750f79c7278eeef6417d80dc3d9ec849643b4f15cdbf4542a",
       "heading": "2. 情報と識別子",
       "position": 2,
       "section_id": "DLID-m8vs7s3gahbx"
     },
     {
-      "content_hash": "70ec26b4bceb920c87c36ba62fb06d914a76c23bee33be6d6dd96b1e7391c975",
-      "heading": "3. 多重度と範囲",
-      "position": 3,
-      "section_id": "DLID-1dsp2vtrmj3q"
+      "content_hash": "84572d610e36f6e9b962942dc6483266756c7d27688fc71d4a1063dc1ac38c5e",
+      "heading": "DES-003 論理データモデル",
+      "position": 0,
+      "section_id": "DLID-r0cbjnptm8qv"
     },
     {
       "content_hash": "b50297740e50f47d6001dc72dceb031712fd5e00a322f4393fc1448d6e48c77d",
       "heading": "5. 未決の関係",
       "position": 5,
       "section_id": "DLID-yakr636h28ce"
-    },
-    {
-      "content_hash": "b8beceb3d9138356c7ec5ddd4dce3e865ab7bfc417098e164555912674ad8ff3",
-      "heading": "DES-003 論理データモデル",
-      "position": 0,
-      "section_id": "DLID-r0cbjnptm8qv"
     }
-  ],
-  "summary": [
-    "モデルの境界：物理スキーマを指定せず、現物と最後に確定した索引を別の情報として扱うこと",
-    "論理情報の表：文書同一性、Index 対象指定、文書スコープ、文書情報、参照記述、確定 ToC、構築実行など",
-    "文書情報は doc_link_id ごとに 1 つ保存し、キー別に複写しないこと",
-    "文書スコープはキーごとに 1 つで、ToC に依存せず、ToC から文書スコープへの一方向の依存であること",
-    "旧版が書いた値（checked_at、recorded_content_hash）は読むとき捨て、書くとき持たせないこと",
-    "AI 生成フィールドの未生成状態と、生成が要る文書の条件",
-    "多重度：キーと文書スコープ・Index 済みリスト・確定 ToC・参照記述・セクションの関係",
-    "文書 ID と内容ハッシュの違い、リファレンスリンクの定義行はハッシュに含めないこと",
-    "参照検査結果の「一致」は記録した構築と範囲でのみ成立すること",
-    "Index 対象から離脱した文書は確定 ToC から除くこと。未決の関係はないこと"
-  ],
-  "tasks": [
-    "管理状態や文書情報のデータ構造を設計・実装する作業",
-    "文書スコープや確定 ToC の保存・読み出しを実装する作業",
-    "内容ハッシュ・反映済みハッシュの扱いを確認する作業",
-    "参照検査結果や逆参照の意味と鮮度を判断する作業",
-    "旧形式の文書情報の読み込み互換を扱う作業"
-  ],
-  "title": "DES-003 論理データモデル"
+  ]
 }

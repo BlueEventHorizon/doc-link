@@ -1,0 +1,39 @@
+{
+  "applied_hash": "ab3176470818b8119526504b5de192371dfbecf8b223d150b39305dedf787760",
+  "content_hash": "ab3176470818b8119526504b5de192371dfbecf8b223d150b39305dedf787760",
+  "doc_link_id": "DLID-tq1tc0r4nnpn",
+  "keywords": [
+    "実装ルール",
+    "uv run",
+    "PEP 723",
+    "PyYAML",
+    "markdown-it-py",
+    "script_args.py",
+    "ArgumentParser",
+    "Node.js",
+    "継承型 SKILL",
+    "テスト配置"
+  ],
+  "purpose": "doc-link の実装に固有のルール（実行と依存、引数解析、Node.js 不使用、SKILL の実行モデル、テスト）を定め、汎用の plugin_ 規範文書と食い違う点で優先する範囲を示す。",
+  "summary": [
+    "汎用の規範文書より本文書が優先する項目の一覧表（依存、設定、uv run、fork 型 SKILL、テスト）",
+    "Python script は uv run で実行し、依存は PEP 723 のインラインメタデータで宣言する",
+    "外部依存は PyYAML と markdown-it-py の 2 つだけで、追加には利用者の許諾が要る",
+    "引数解析は scripts/script_args.py の ArgumentParser で行い、argparse.ArgumentParser を直接使わない",
+    "オプション名と値が空白でつながった引数は、原因と直し方を示して拒否する",
+    "Node.js を使わない（GitHub Actions のアクションは対象外）",
+    "SKILL は継承型で書き、context: fork / agent を書かない。隔離 context が要る処理はカスタム Agent にする",
+    "plugins/ 配下の .py にテストを付け、tests/{plugin}/{skill}/ に test_{module}.py と命名して置く",
+    "共通 script のテストは tests/{plugin}/scripts/ に置き、unittest discover のコマンドで実行する"
+  ],
+  "tasks": [
+    "doc-link の Python script を新規作成・変更する",
+    "script の引数解析を実装する",
+    "script の依存（PyYAML・markdown-it-py など）を追加・変更する",
+    "SKILL.md や Agent を書く・直す",
+    "plugins/ 配下の .py のテストを書く・実行する",
+    "汎用の規範文書と doc-link 固有ルールの食い違いを判断する",
+    "doc-link の実装をレビューする"
+  ],
+  "title": "doc-link 実装ルール"
+}

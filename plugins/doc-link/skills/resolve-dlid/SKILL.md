@@ -32,7 +32,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/resolve_dlid.py" --project-root "${
 
 - 解決済み（`status` が `resolved`）: `path`（記録されたパスで、現物の DLID と一致したもの）と、内容ハッシュ。セクション（`kind` が `section`）には `heading` と `anchor` を添える
   - `content_hash_state` が `recorded` のときは `content_hash` を報告する
-  - `differs`（セクションの内容ハッシュが記録によって異なる）と `unavailable`（得られない）のときは、内容ハッシュを報告せず、その旨を報告する
+  - `unavailable`（得られない）のときは、内容ハッシュを報告せず、その旨を報告する
 - 記録されたパスに無い（`not_at_recorded_path`）: `recorded_paths` を添えて報告する。これは現在の実体パスではない。確かめられなかったので、別の場所を探さない
 - 記録が無い（`no_record`）: 記録が無いと報告する
 
@@ -40,10 +40,10 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/resolve_dlid.py" --project-root "${
 
 プロジェクト管理 AI が参照を書くときは、次の順で行う。
 
-1. 参照先を含む ToC 識別キーで `check-toc` を実行する。古ければ `index-docs` を実行する
+1. 参照先を含む ToC 識別キーで `check-dlid-index` を実行する。古ければ `index-dlid`（ToC も更新するなら `index-docs`）を実行する
 2. `resolve-dlid` で、参照先の DLID のパスと内容ハッシュを得る
 3. リファレンスリンクの定義の title に、`"<内容ハッシュ> <DLID>"` を書く
-4. 参照の行を足したときは、参照元の本文が変わるので、`index-docs` を実行する
-5. title の内容ハッシュだけを書き換えたときは、参照元の内容ハッシュが変わらないので、`index-docs` は要らない
+4. 参照の行を足したときは、参照元の本文が変わるので、`index-dlid`（ToC も更新するなら `index-docs`）を実行する
+5. title の内容ハッシュだけを書き換えたときは、参照元の内容ハッシュが変わらないので、`index-dlid`・`index-docs` は要らない
 
 書くのはプロジェクト管理 AI であり、`resolve-dlid` ではない。

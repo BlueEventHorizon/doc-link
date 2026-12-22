@@ -1,24 +1,10 @@
 {
-  "applied_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
-  "content_hash": "638f26562efb01cd64109301559cea4ce9344b249d3be2722f7ec65e8c933511",
   "doc_link_id": "DLID-anz9vack2xzt",
-  "keywords": [
-    "実行主体",
-    "責務と権限",
-    "script 操作",
-    "情報生成 AI",
-    "検索 AI",
-    "Skill と script の接続",
-    "管理状態",
-    "文書情報",
-    "文書スコープ",
-    ".doc-link"
-  ],
+  "indexed_hash": "9037231994da0b4c879a4458768234e6d8ed2410724917b6e777a8b82d0a99d7",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-002_execution-responsibilities.md",
-  "purpose": "doc-link の実行主体ごとの責務と権限、script の論理操作、Skill と script の接続規則、管理状態の保存方式を定める設計書。",
   "references": [
     {
       "check": {
@@ -36,12 +22,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 13,
-      "recorded_path": "DES-005_indexing.md#22-書き込まない発行",
+      "recorded_path": "DES-005_indexing.md#22-書き込まない発行-",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
       "target_section_id": "dl-zn44qp"
@@ -49,12 +35,25 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "fragment_mismatch",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 16,
+      "recorded_path": "DES-005_indexing.md#3-変更集合の確定-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": "DLID-ext9ze054hbx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 5,
-      "recorded_path": "DES-005_indexing.md#5-書き込みの単位",
+      "recorded_path": "DES-005_indexing.md#5-書き込みの単位-",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
       "target_section_id": "DLID-hs82xgzwkpyz"
@@ -62,12 +61,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "DES-006_search.md#2-検索結果の契約",
+      "recorded_path": "DES-006_search.md#2-検索結果の契約-",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
       "target_section_id": "DLID-p07g3hc4e4xd"
@@ -75,12 +74,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "DES-006_search.md#3-dlidの解決",
+      "recorded_path": "DES-006_search.md#3-dlidの解決-",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
       "target_section_id": "DLID-m0xegzfyhc3k"
@@ -88,12 +87,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "DES-007_references-impact.md#3-変更影響候補の通知",
+      "recorded_path": "DES-007_references-impact.md#3-変更影響候補の通知-",
       "source_section_id": null,
       "target_doc_id": "DLID-pr3jp4hzb8js",
       "target_section_id": "DLID-mjeyc85ak4w3"
@@ -101,12 +100,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "DES-007_references-impact.md#5-参照している箇所の照会",
+      "recorded_path": "DES-007_references-impact.md#5-参照している箇所の照会-",
       "source_section_id": null,
       "target_doc_id": "DLID-pr3jp4hzb8js",
       "target_section_id": "dl-q3cvmy"
@@ -127,12 +126,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 1,
-      "recorded_path": "DES-011_backend-switch.md#21-強制スイッチの設定ファイル",
+      "recorded_path": "DES-011_backend-switch.md#21-強制スイッチの設定ファイル-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-mrgdxghyajjc"
@@ -140,12 +139,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "DES-011_backend-switch.md#24-設定の読み書きconfig-backend",
+      "recorded_path": "DES-011_backend-switch.md#24-設定の読み書きconfig-backend-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-ftcbyr80cezt"
@@ -153,12 +152,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 11,
-      "recorded_path": "../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界",
+      "recorded_path": "../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-kp2w32mbpdb8"
@@ -166,12 +165,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "../requirement/REQ-001_overview.md#nfr-005-診断可能性",
+      "recorded_path": "../requirement/REQ-001_overview.md#nfr-005-診断可能性-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-89jss0ty2c7m"
@@ -179,12 +178,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 10,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-edwjjf150svm"
@@ -192,12 +191,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 12,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
@@ -205,12 +204,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 14,
-      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理",
+      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5ht9ebyeq2m3"
@@ -218,12 +217,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 15,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-8btcs80840gr"
@@ -231,16 +230,22 @@
   ],
   "sections": [
     {
-      "content_hash": "16f88fcacd2ce88e3a16cdae19a18a0e0a3ee2a6416055dd8f858e1caa44edd0",
+      "content_hash": "0330db66a614fde65bff11eb30ffa0efb572969bb049a29602a976a4e901b2c6",
+      "heading": "4. 保留と後続設計",
+      "position": 4,
+      "section_id": "DLID-8ck587eq1qnd"
+    },
+    {
+      "content_hash": "0a1dc4c847448b39902ad3897f47e52baed9322c7da33c45804f99b023f2341d",
       "heading": "DES-002 実行主体と処理責務",
       "position": 0,
       "section_id": "DLID-fwe832jzywcp"
     },
     {
-      "content_hash": "864cf8e1030fd404b68b6b4ece238e7e234269a37fa81a341cac9861bd1132da",
-      "heading": "4. 保留と後続設計",
-      "position": 4,
-      "section_id": "DLID-8ck587eq1qnd"
+      "content_hash": "313370f669ecc2ab884bea7c2e7ec6b48d7d73d5db8ae6a219affbe1c7e1dd82",
+      "heading": "2. script が提供する論理的な操作",
+      "position": 2,
+      "section_id": "DLID-4wf0pqpj2rzc"
     },
     {
       "content_hash": "bc821a996e567b74a50ce40d0ae1d48badc16129d210c99739713fdf8aaa1c0e",
@@ -253,32 +258,6 @@
       "heading": "3. Skill と script の接続規則",
       "position": 3,
       "section_id": "DLID-gjwba2n3mq4v"
-    },
-    {
-      "content_hash": "fa0d2b43ceb130768fa5df75a02355e0e3d1353e0932644a534fd488c52fb777",
-      "heading": "2. script が提供する論理的な操作",
-      "position": 2,
-      "section_id": "DLID-4wf0pqpj2rzc"
     }
-  ],
-  "summary": [
-    "責務と権限の表：呼び出し元・Skill・script 群・情報生成 AI・検索 AI・ユーザーの担当と禁止事項",
-    "script が提供する論理操作の一覧：入力・成功結果・副作用と失敗時の約束",
-    "検索の意味的な関連度は読み取り専用の検索 AI が判定し、script は照合結果を見せるだけで絞り込まないこと",
-    "Skill は継承型で、情報生成 AI だけを別コンテキストに分けること",
-    "Skill と script の接続規則 5 項目（前段成功の自己申告で進めない、内部許容上限の非開示など）",
-    "変更影響候補の通知は機械的な列挙だけで、修正要否の判断は doc-link で行わないこと",
-    "DLID 付与が途中で失敗した場合の扱い（書き込んだ DLID はロールバックせず再実行で残りを処理）",
-    "一時ファイルは .temp/doc-link/<skill>/ に置き、プロジェクトの外には作らないこと",
-    "管理状態は .doc-link/ に JSON で保存し、文書情報・確定 ToC・文書スコープの 3 種類に分けること",
-    "出力は同じ内容から同じバイト列とし、内容が変わらないファイルは書き換えないこと"
-  ],
-  "tasks": [
-    "script・Skill・カスタム Agent の責務分担を設計・実装する作業",
-    "管理状態ファイルの保存形式を扱う作業",
-    "情報生成 AI への依頼と出力検証を実装する作業",
-    "DLID 付与操作の失敗時の挙動を実装・確認する作業",
-    "一時ファイルの置き場所を決める作業"
-  ],
-  "title": "DES-002 実行主体と処理責務"
+  ]
 }

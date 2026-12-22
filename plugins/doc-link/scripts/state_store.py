@@ -1,4 +1,4 @@
-"""管理状態の保存層。`.doc-link/` の[文書情報]と[確定 ToC]を決定論的な JSON で保存・読取りする。
+"""管理状態の保存層。`.doc-link/` の[DLID 索引]・[ToC]・[文書スコープ]を決定論的な JSON で保存・読取りする。
 
 標準ライブラリだけで動くライブラリ用モジュールであり、入口 script を持たない。これを使う
 script が PEP 723 の宣言とロックを持つ。保存と読取り、置き換えの機構だけを持ち、[ToC 候補]の検査や
@@ -6,35 +6,34 @@ script が PEP 723 の宣言とロックを持つ。保存と読取り、置き�
 
 ## 配置
 
-- `.doc-link/documents/<符号化した文書 ID>.json`: [文書情報]。文書 ID ごとに 1 ファイル
-- `.doc-link/tocs/<符号化した ToC 識別キー>.json`: [確定 ToC]のうち、キーごとに決まる値。キーごとに 1 ファイル
+- `.doc-link/documents/<符号化した文書 ID>.json`: [DLID 索引]の記録。文書 ID ごとに 1 ファイル。[ToC]を知らない
+- `.doc-link/toc/<符号化した ToC 識別キー>.json`: [確定 ToC]のうち、キーごとに決まる値。キーごとに 1 ファイル
+- `.doc-link/toc/documents/<符号化した文書 ID>.json`: [ToC]の文書ごとの情報（要約と[反映済みハッシュ]）。
+  文書 ID ごとに 1 ファイルで、全[ToC 識別キー]が共有する
 - `.doc-link/scopes/<符号化した ToC 識別キー>.json`: [文書スコープ]。キー・`paths`・`dirs`・`exclude` だけを持つ。
-  [確定 ToC]に依存せず、[確定 ToC]を持たないキーにも作れる（DES-003 §2、DES-005 §2.3）
+  [ToC]に依存せず、[ToC]を持たないキーにも作れる（DES-003 §2、DES-005 §2.3）
 
 ## 保存の持ち方
 
-文書ごとに決まる値は、すべて[文書情報]のファイルが持つ。同じ文書の値は、[ToC 識別キー]が違っても 1 つである。
+同じ文書の値は、[ToC 識別キー]が違っても 1 つである。
 
-- [文書情報]のファイル: 要約の 8 項目（`doc_link_id`・`path`・`title`・`purpose`・`summary`・`tasks`・`keywords`・
-  `content_hash`）と、構築が確定した 4 項目（`applied_hash`・`sections`・`references`・`last_check`）。
-  `content_hash` は要約を生成した時点、`applied_hash` は構築が確定した時点の[内容ハッシュ]である。
-  どの[確定 ToC]にもまだ入っていない文書は、確定した 4 項目が `UNCONFIRMED_FACTS` の値である
-- [確定 ToC]のファイル: `toc_key`・`version`・`target_spec`・`documents`（所属する文書 ID の配列）・
-  `reverse_references`
+- [DLID 索引]の記録: `doc_link_id`・`path`・`indexed_hash`（[索引済みハッシュ]。確定した時点の[内容ハッシュ]。
+  まだ確定していなければ `None`）・`sections`・`references`・`last_check`
+- [ToC]の文書ごとの情報: 要約の 7 項目（`doc_link_id`・`title`・`purpose`・`summary`・`tasks`・`keywords`・
+  `content_hash`）と `applied_hash`（[反映済みハッシュ]。どの[確定 ToC]にもまだ入っていなければ `None`）。
+  `content_hash` は要約を生成した時点の[内容ハッシュ]である
+- [確定 ToC]のファイル: `toc_key`・`version`・`documents`（所属する文書 ID の配列）。対象指定は持たない
+  （対象範囲の唯一の定義は[文書スコープ]）。
+  逆参照は保存しない。参照から導ける値であり、保存すると事実が二重になる
 
-`load_confirmed_toc` は、[確定 ToC]のファイルと、所属する文書の[文書情報]から、`CONFIRMED_TOC_FIELDS` の形の
-[確定 ToC]を組み立てて返す。`save_confirmed_toc` は、同じ形の[確定 ToC]を受け取り、文書ごとの値を[文書情報]へ
-書いてから、[確定 ToC]のファイルを置き換える。途中で失敗したときは[確定 ToC]のファイルを置き換えない。
-書き終えた[文書情報]は戻さない。
+`load_confirmed_toc` は、[確定 ToC]のファイルと、所属する文書の[ToC]の文書ごとの情報・[DLID 索引]の記録から、
+`CONFIRMED_TOC_FIELDS` の形の論理的な[確定 ToC]を組み立てて返す。逆参照は参照から導いて載せる。
+`save_confirmed_toc` は、同じ形の[確定 ToC]を受け取り、キーごとに決まる値（所属と版）を[確定 ToC]のファイルへ、
+文書ごとの[反映済みハッシュ]を[ToC]の文書ごとの情報へ書く。[DLID 索引]の記録は書かない（書くのは
+`save_dlid_record` だけである）。途中で失敗したときは[確定 ToC]のファイルを置き換えない。
 
-`save_document_info` は、確定した 4 項目を持たない[文書情報]（要約の 8 項目だけ）を受け取ったとき、保存済みの
-4 項目を保つ。保存が無ければ `UNCONFIRMED_FACTS` の値にする。
-
-## ひとつ前の保存形式
-
-ひとつ前の形式は、文書ごとの値を[確定 ToC]のファイルが持ち、[文書情報]のファイルが要約の 8 項目だけを持つ。
-同じ情報を欠けなく持つので、そのまま読む。[確定 ToC]のファイルは `CONFIRMED_TOC_FIELDS` の形そのものであり、
-[文書情報]は確定した 4 項目が無いものとして読む。保存はつねに現在の形式で行うので、次の構築で書き直される。
+`save_toc_document` は、[反映済みハッシュ]を持たない情報（要約の 7 項目だけ）を受け取ったとき、保存済みの
+[反映済みハッシュ]を保つ。保存が無ければ `None` にする。
 
 ## ファイル名への対応
 
@@ -49,7 +48,7 @@ script が PEP 723 の宣言とロックを持つ。保存と読取り、置き�
 
 UTF-8、オブジェクトのキーを並べ替え、インデント 2、末尾に改行 1 つ。内容が変わらないファイルは
 書き換えない。集合として意味を持つ配列（[確定 ToC] の `documents`・`references`・
-`reverse_references`・`sections`・`last_checks`、[文書情報]の `sections`・`references`）は、正規の JSON 文字列の
+`reverse_references`・`sections`・`last_checks`、[DLID 索引]の `sections`・`references`）は、正規の JSON 文字列の
 順に並べて保存し、読取りでも同じ順に並べて返すので、読取り時の順序は保存時の順序と異なりうる。`sections` の
 順序は `position` で判断する。それ以外の配列（`summary`・`tasks`・`keywords`）の順序は内容なので保つ。
 
@@ -74,7 +73,8 @@ from pathlib import Path
 
 STATE_DIR_NAME = ".doc-link"
 DOCUMENTS_DIR_NAME = "documents"
-TOCS_DIR_NAME = "tocs"
+TOC_DIR_NAME = "toc"
+TOC_DOCUMENTS_DIR_NAME = "documents"
 SCOPES_DIR_NAME = "scopes"
 FILE_SUFFIX = ".json"
 TEMP_ROOT = (".temp", "doc-link")
@@ -152,7 +152,7 @@ def decode_name(encoded: str) -> str:
     return value
 
 
-def document_info_path(project_root: Path, doc_link_id: str) -> Path:
+def dlid_record_path(project_root: Path, doc_link_id: str) -> Path:
     return (
         Path(project_root)
         / STATE_DIR_NAME
@@ -161,11 +161,21 @@ def document_info_path(project_root: Path, doc_link_id: str) -> Path:
     )
 
 
+def toc_document_path(project_root: Path, doc_link_id: str) -> Path:
+    return (
+        Path(project_root)
+        / STATE_DIR_NAME
+        / TOC_DIR_NAME
+        / TOC_DOCUMENTS_DIR_NAME
+        / (encode_name(doc_link_id) + FILE_SUFFIX)
+    )
+
+
 def confirmed_toc_path(project_root: Path, toc_key: str) -> Path:
     return (
         Path(project_root)
         / STATE_DIR_NAME
-        / TOCS_DIR_NAME
+        / TOC_DIR_NAME
         / (encode_name(toc_key) + FILE_SUFFIX)
     )
 
@@ -215,30 +225,23 @@ def _is_opt_object(value) -> bool:
 
 
 # 各フィールドを検査関数で表す。ここに無いフィールドは受け付けない。
-_SUMMARY_FIELDS = {
+_DLID_RECORD_FIELDS = {
     "doc_link_id": _is_str,
     "path": _is_str,
+    "indexed_hash": _is_opt_str,
+    "sections": _is_list,
+    "references": _is_list,
+    "last_check": _is_opt_object,
+}
+_TOC_DOCUMENT_FIELDS = {
+    "doc_link_id": _is_str,
     "title": _is_str,
     "purpose": _is_str,
     "summary": _is_str_list,
     "tasks": _is_str_list,
     "keywords": _is_str_list,
     "content_hash": _is_str,
-}
-_FACT_FIELDS = {
     "applied_hash": _is_opt_str,
-    "sections": _is_list,
-    "references": _is_list,
-    "last_check": _is_opt_object,
-}
-DOCUMENT_INFO_FIELDS = {**_SUMMARY_FIELDS, **_FACT_FIELDS}
-
-# どの[確定 ToC]にもまだ入っていない文書の、確定した 4 項目の値。
-UNCONFIRMED_FACTS = {
-    "applied_hash": None,
-    "sections": [],
-    "references": [],
-    "last_check": None,
 }
 
 _DOCUMENT_ENTRY_FIELDS = {"doc_link_id": _is_str, "applied_hash": _is_str}
@@ -279,7 +282,6 @@ _LAST_CHECK_FIELDS = {
 CONFIRMED_TOC_FIELDS = {
     "toc_key": _is_str,
     "version": _is_version,
-    "target_spec": _is_object,
     "documents": _is_list,
     "sections": _is_list,
     "references": _is_list,
@@ -287,21 +289,20 @@ CONFIRMED_TOC_FIELDS = {
     "last_checks": _is_list,
 }
 
-# 保存するファイルの形。文書ごとの値は[文書情報]のファイルが持つので、所属文書を名指す項目を除く。
+# 保存するファイルの形。文書ごとの値は[DLID 索引]の記録と[ToC]の文書ごとの情報が持つので、所属文書を名指す
+# 項目は持たない。逆参照は参照から導けるので持たない。
 _TOC_FILE_FIELDS = {
     "toc_key": _is_str,
     "version": _is_version,
-    "target_spec": _is_object,
     "documents": _is_str_list,
-    "reverse_references": _is_list,
 }
-_INFO_SECTION_FIELDS = {
+_RECORD_SECTION_FIELDS = {
     name: check for name, check in _SECTION_FIELDS.items() if name != "doc_link_id"
 }
-_INFO_REFERENCE_FIELDS = {
+_RECORD_REFERENCE_FIELDS = {
     name: check for name, check in _REFERENCE_FIELDS.items() if name != "source_doc_id"
 }
-_INFO_LAST_CHECK_FIELDS = {
+_RECORD_LAST_CHECK_FIELDS = {
     name: check for name, check in _LAST_CHECK_FIELDS.items() if name != "doc_link_id"
 }
 
@@ -329,32 +330,44 @@ def _check_fields(value, fields: dict, label: str) -> None:
             raise StateStoreError(KIND_CORRUPT, f"{label} の {name} の型・値が不正")
 
 
-def validate_document_info(info) -> None:
-    """[文書情報]が DES-003 §2 のフィールドを過不足なく持つことを確かめる。"""
-    _check_fields(info, DOCUMENT_INFO_FIELDS, "文書情報")
-    for index, entry in enumerate(info["sections"]):
-        _check_fields(entry, _INFO_SECTION_FIELDS, f"文書情報の sections[{index}]")
-    for index, entry in enumerate(info["references"]):
-        _check_fields(entry, _INFO_REFERENCE_FIELDS, f"文書情報の references[{index}]")
+def validate_dlid_record(record) -> None:
+    """[DLID 索引]の記録が DES-003 §2 のフィールドを過不足なく持つことを確かめる。"""
+    if isinstance(record, dict) and "applied_hash" in record:
+        raise StateStoreError(
+            KIND_CORRUPT,
+            "旧配置の文書情報（要約と事実が 1 つのファイルにある）である。新配置へ移す移行が必要",
+        )
+    _check_fields(record, _DLID_RECORD_FIELDS, "DLID 索引の記録")
+    for index, entry in enumerate(record["sections"]):
+        _check_fields(
+            entry, _RECORD_SECTION_FIELDS, f"DLID 索引の記録の sections[{index}]"
+        )
+    for index, entry in enumerate(record["references"]):
+        _check_fields(
+            entry,
+            _RECORD_REFERENCE_FIELDS,
+            f"DLID 索引の記録の references[{index}]",
+        )
         _check_fields(
             entry["check"],
             _REFERENCE_CHECK_FIELDS,
-            f"文書情報の references[{index}].check",
+            f"DLID 索引の記録の references[{index}].check",
         )
-    if info["last_check"] is not None:
+    if record["last_check"] is not None:
         _check_fields(
-            info["last_check"], _INFO_LAST_CHECK_FIELDS, "文書情報の last_check"
+            record["last_check"],
+            _RECORD_LAST_CHECK_FIELDS,
+            "DLID 索引の記録の last_check",
         )
+
+
+def validate_toc_document(info) -> None:
+    """[ToC]の文書ごとの情報が DES-003 §2 のフィールドを過不足なく持つことを確かめる。"""
+    _check_fields(info, _TOC_DOCUMENT_FIELDS, "ToC の文書ごとの情報")
 
 
 def _validate_toc_file(toc) -> None:
     _check_fields(toc, _TOC_FILE_FIELDS, "確定 ToC")
-    for index, entry in enumerate(toc["reverse_references"]):
-        _check_fields(
-            entry,
-            _REVERSE_REFERENCE_FIELDS,
-            f"確定 ToC の reverse_references[{index}]",
-        )
 
 
 def validate_confirmed_toc(toc) -> None:
@@ -414,38 +427,36 @@ def _normalize_toc(toc: dict) -> dict:
     return normalized
 
 
-def _normalize_info(info: dict) -> dict:
-    normalized = dict(info)
+def _normalize_record(record: dict) -> dict:
+    normalized = dict(record)
     for name in ("sections", "references"):
-        normalized[name] = _sorted_set_list(info[name])
+        normalized[name] = _sorted_set_list(record[name])
     return normalized
 
 
-def _without(entry: dict, name: str) -> dict:
-    return {key: value for key, value in entry.items() if key != name}
+def _reverse_key(entry: dict) -> tuple:
+    return (
+        entry["target_doc_id"],
+        entry["target_section_id"],
+        entry["source_doc_id"],
+        entry["source_section_id"],
+    )
 
 
-def _facts_from_toc(toc: dict, doc_link_id: str, applied_hash: str) -> dict:
-    """[確定 ToC]のうち、その文書に決まる値を、[文書情報]の確定した 4 項目の形で返す。"""
-    checks = [
-        _without(entry, "doc_link_id")
-        for entry in toc["last_checks"]
-        if entry["doc_link_id"] == doc_link_id
+def derive_reverse_references(references: list[dict]) -> list[dict]:
+    """参照（参照元 → 参照先）から、逆参照（参照先 → 参照元）を導く。同じ組は 1 件にまとめる。"""
+    keys = {_reverse_key(entry) for entry in references}
+    return [
+        {
+            "target_doc_id": key[0],
+            "target_section_id": key[1],
+            "source_doc_id": key[2],
+            "source_section_id": key[3],
+        }
+        for key in sorted(
+            keys, key=lambda key: tuple("" if v is None else v for v in key)
+        )
     ]
-    return {
-        "applied_hash": applied_hash,
-        "sections": [
-            _without(entry, "doc_link_id")
-            for entry in toc["sections"]
-            if entry["doc_link_id"] == doc_link_id
-        ],
-        "references": [
-            _without(entry, "source_doc_id")
-            for entry in toc["references"]
-            if entry["source_doc_id"] == doc_link_id
-        ],
-        "last_check": checks[0] if checks else None,
-    }
 
 
 # --- 置き換えの機構 ----------------------------------------------------------
@@ -510,44 +521,8 @@ def _read_json(path: Path):
         ) from exc
 
 
-def _without_legacy_fields(value):
-    """旧形式の記録にある、今は持たないフィールドを取り除く。
-
-    - 検査の時点（`checked_at`）: かつては、文書ごとの `last_check` と、参照ごとの `check` に記録していた
-    - title の記録（`recorded_content_hash`）: かつては、参照ごとに記録していた。使う処理が無く、title だけを
-      書き換えても[ToC]を作り直さないので、現物より古くなりうる（DES-003 §2、REQ-003 §7.3）
-
-    今は記録しないので、旧形式のファイルは、これらを無視して読む。書くときは持たせない（検証が定義外として
-    拒否する）。
-    """
-    if not isinstance(value, dict):
-        return value
-
-    def _drop(entry, name):
-        if isinstance(entry, dict) and name in entry:
-            return {key: item for key, item in entry.items() if key != name}
-        return entry
-
-    def _reference(entry):
-        entry = _drop(entry, "recorded_content_hash")
-        if isinstance(entry, dict) and "check" in entry:
-            return {**entry, "check": _drop(entry["check"], "checked_at")}
-        return entry
-
-    converted = dict(value)
-    if "last_check" in converted:
-        converted["last_check"] = _drop(converted["last_check"], "checked_at")
-    if isinstance(converted.get("last_checks"), list):
-        converted["last_checks"] = [
-            _drop(entry, "checked_at") for entry in converted["last_checks"]
-        ]
-    if isinstance(converted.get("references"), list):
-        converted["references"] = [_reference(e) for e in converted["references"]]
-    return converted
-
-
 def _load_validated(path: Path, validate, id_field: str, expected_id: str):
-    value = _without_legacy_fields(_read_json(path))
+    value = _read_json(path)
     try:
         validate(value)
         if value[id_field] != expected_id:
@@ -585,65 +560,71 @@ def _check_existing_identity(path: Path, id_field: str, expected_id: str) -> Non
 # --- 公開する操作 -------------------------------------------------------------
 
 
-def _with_facts(value):
-    """ひとつ前の形式の[文書情報]（要約の 8 項目だけ）に、確定した 4 項目が無いことを表す値を足す。"""
-    if isinstance(value, dict) and set(value) == set(_SUMMARY_FIELDS):
-        return {**value, **_unconfirmed_facts()}
-    return value
-
-
-def _unconfirmed_facts() -> dict:
-    return {
-        name: list(value) if isinstance(value, list) else value
-        for name, value in UNCONFIRMED_FACTS.items()
-    }
-
-
-def _recorded_facts(path: Path) -> dict:
-    """保存済みの[文書情報]の確定した 4 項目。保存が無い・壊れている（置き換えで直る）ときは、無いことを表す値。"""
+def save_dlid_record(project_root: Path, skill: str, record: dict) -> bool:
+    """[DLID 索引]の記録を文書 ID ごとのファイルへ保存する。書き換えたとき `True`。"""
     try:
-        existing = _with_facts(_without_legacy_fields(_read_json(path)))
-        validate_document_info(existing)
-    except StateStoreError as exc:
-        if exc.kind in (KIND_MISSING, KIND_CORRUPT):
-            return _unconfirmed_facts()
-        raise
-    return {name: existing[name] for name in _FACT_FIELDS}
-
-
-def save_document_info(project_root: Path, skill: str, info: dict) -> bool:
-    """[文書情報]を文書 ID ごとのファイルへ保存する。書き換えたとき `True`。
-
-    確定した 4 項目を 1 つも持たない `info`（要約の 8 項目だけ）は、保存済みの 4 項目を保って保存する。
-    """
-    if isinstance(info, dict) and not set(info) & set(_FACT_FIELDS):
-        doc_link_id = info.get("doc_link_id")
-        if isinstance(doc_link_id, str) and doc_link_id != "":
-            info = {
-                **info,
-                **_recorded_facts(document_info_path(project_root, doc_link_id)),
-            }
-        else:
-            info = {**info, **_unconfirmed_facts()}
-    try:
-        validate_document_info(info)
+        validate_dlid_record(record)
     except StateStoreError as exc:
         raise StateStoreError(KIND_INVALID, str(exc)) from exc
-    path = document_info_path(project_root, info["doc_link_id"])
-    _check_existing_identity(path, "doc_link_id", info["doc_link_id"])
-    return write_if_changed(project_root, skill, path, serialize(_normalize_info(info)))
-
-
-def load_document_info(project_root: Path, doc_link_id: str) -> dict:
-    """[文書情報]を読む。無い・読めない・壊れているは `StateStoreError` で区別して失敗する。"""
-    path = document_info_path(project_root, doc_link_id)
-    value = _load_validated(
-        path,
-        lambda raw: validate_document_info(_with_facts(raw)),
-        "doc_link_id",
-        doc_link_id,
+    path = dlid_record_path(project_root, record["doc_link_id"])
+    _check_existing_identity(path, "doc_link_id", record["doc_link_id"])
+    return write_if_changed(
+        project_root, skill, path, serialize(_normalize_record(record))
     )
-    return _normalize_info(_with_facts(value))
+
+
+def load_dlid_record(project_root: Path, doc_link_id: str) -> dict:
+    """[DLID 索引]の記録を読む。無い・読めない・壊れているは `StateStoreError` で区別して失敗する。"""
+    path = dlid_record_path(project_root, doc_link_id)
+    value = _load_validated(path, validate_dlid_record, "doc_link_id", doc_link_id)
+    return _normalize_record(value)
+
+
+def load_all_dlid_records(project_root: Path) -> list[dict]:
+    """保存済みの[DLID 索引]の記録をすべて、文書 ID の昇順で返す。1 つでも読めなければ失敗する。"""
+    return [
+        load_dlid_record(project_root, doc_link_id)
+        for doc_link_id in list_dlid_ids(project_root)
+    ]
+
+
+def save_toc_document(project_root: Path, skill: str, info: dict) -> bool:
+    """[ToC]の文書ごとの情報を文書 ID ごとのファイルへ保存する。書き換えたとき `True`。
+
+    `applied_hash` を持たない `info`（要約の 7 項目だけ）は、保存済みの[反映済みハッシュ]を保って保存する。
+    保存が無ければ `None` にする。
+    """
+    if isinstance(info, dict) and "applied_hash" not in info:
+        doc_link_id = info.get("doc_link_id")
+        recorded = None
+        if isinstance(doc_link_id, str) and doc_link_id != "":
+            try:
+                recorded = _recorded_applied_hash(
+                    toc_document_path(project_root, doc_link_id)
+                )
+            except StateStoreError as exc:
+                if exc.kind not in (KIND_MISSING, KIND_CORRUPT):
+                    raise
+        info = {**info, "applied_hash": recorded}
+    try:
+        validate_toc_document(info)
+    except StateStoreError as exc:
+        raise StateStoreError(KIND_INVALID, str(exc)) from exc
+    path = toc_document_path(project_root, info["doc_link_id"])
+    _check_existing_identity(path, "doc_link_id", info["doc_link_id"])
+    return write_if_changed(project_root, skill, path, serialize(info))
+
+
+def _recorded_applied_hash(path: Path) -> str | None:
+    existing = _read_json(path)
+    validate_toc_document(existing)
+    return existing["applied_hash"]
+
+
+def load_toc_document(project_root: Path, doc_link_id: str) -> dict:
+    """[ToC]の文書ごとの情報を読む。無い・読めない・壊れているは `StateStoreError` で区別して失敗する。"""
+    path = toc_document_path(project_root, doc_link_id)
+    return _load_validated(path, validate_toc_document, "doc_link_id", doc_link_id)
 
 
 def _member_ids(toc: dict) -> list[str]:
@@ -674,10 +655,11 @@ def _member_ids(toc: dict) -> list[str]:
 
 
 def save_confirmed_toc(project_root: Path, skill: str, toc: dict) -> bool:
-    """[確定 ToC]を保存する。[文書情報]か[確定 ToC]のファイルを 1 つでも書き換えたとき `True`。
+    """[確定 ToC]を保存する。[ToC]の文書ごとの情報か[確定 ToC]のファイルを 1 つでも書き換えたとき `True`。
 
-    文書ごとの値を、所属する文書の[文書情報]へ書いてから、[確定 ToC]のファイルを置き換える。所属する文書の
-    [文書情報]が無いときは、何も書かずに `invalid` で失敗する。
+    キーごとに決まる値（所属・版）を[確定 ToC]のファイルへ、文書ごとの[反映済みハッシュ]を[ToC]の文書ごとの
+    情報へ書く。節・参照・最終検査状態は[DLID 索引]の値であり、書かない（`save_dlid_record` が書く）。
+    所属する文書の[ToC]の文書ごとの情報か[DLID 索引]の記録が無いときは、何も書かずに `invalid` で失敗する。
     """
     try:
         validate_confirmed_toc(toc)
@@ -691,33 +673,32 @@ def save_confirmed_toc(project_root: Path, skill: str, toc: dict) -> bool:
     }
     infos: list[dict] = []
     for doc_link_id in members:
-        try:
-            info = load_document_info(project_root, doc_link_id)
-        except StateStoreError as exc:
-            kind = KIND_INVALID if exc.kind == KIND_MISSING else exc.kind
-            raise StateStoreError(
-                kind,
-                f"確定 ToC に入れる文書の文書情報を読めない（{doc_link_id}）: {exc}",
-                exc.path,
-            ) from exc
-        infos.append(
-            _normalize_info(
-                {**info, **_facts_from_toc(toc, doc_link_id, applied[doc_link_id])}
-            )
-        )
+        for label, load in (
+            ("[ToC]の文書ごとの情報", load_toc_document),
+            ("[DLID 索引]の記録", load_dlid_record),
+        ):
+            try:
+                loaded = load(project_root, doc_link_id)
+            except StateStoreError as exc:
+                kind = KIND_INVALID if exc.kind == KIND_MISSING else exc.kind
+                raise StateStoreError(
+                    kind,
+                    f"確定 ToC に入れる文書の{label}を読めない（{doc_link_id}）: {exc}",
+                    exc.path,
+                ) from exc
+            if load is load_toc_document:
+                infos.append({**loaded, "applied_hash": applied[doc_link_id]})
     toc_file = {
         "toc_key": toc["toc_key"],
         "version": toc["version"],
-        "target_spec": toc["target_spec"],
         "documents": sorted(members),
-        "reverse_references": _sorted_set_list(toc["reverse_references"]),
     }
     written = False
     for info in infos:
         written |= write_if_changed(
             project_root,
             skill,
-            document_info_path(project_root, info["doc_link_id"]),
+            toc_document_path(project_root, info["doc_link_id"]),
             serialize(info),
         )
     written |= write_if_changed(project_root, skill, path, serialize(toc_file))
@@ -725,70 +706,65 @@ def save_confirmed_toc(project_root: Path, skill: str, toc: dict) -> bool:
 
 
 def _assemble_toc(project_root: Path, toc_file: dict) -> dict:
-    """[確定 ToC]のファイルと、所属する文書の[文書情報]から、[確定 ToC]を組み立てる。"""
+    """[確定 ToC]のファイルと、所属する文書の情報・記録から、論理的な[確定 ToC]を組み立てる。"""
     toc = {
         "toc_key": toc_file["toc_key"],
         "version": toc_file["version"],
-        "target_spec": toc_file["target_spec"],
         "documents": [],
         "sections": [],
         "references": [],
-        "reverse_references": toc_file["reverse_references"],
+        "reverse_references": [],
         "last_checks": [],
     }
     for doc_link_id in toc_file["documents"]:
-        try:
-            info = load_document_info(project_root, doc_link_id)
-        except StateStoreError as exc:
-            # 所属する文書の[文書情報]が無いことは、[確定 ToC]が無い（未構築）こととは違う。
-            kind = KIND_CORRUPT if exc.kind == KIND_MISSING else exc.kind
-            raise StateStoreError(
-                kind,
-                f"確定 ToC の文書の文書情報を読めない（{doc_link_id}）: {exc}",
-                exc.path,
-            ) from exc
+        loaded = {}
+        for label, name, load in (
+            ("[ToC]の文書ごとの情報", "info", load_toc_document),
+            ("[DLID 索引]の記録", "record", load_dlid_record),
+        ):
+            try:
+                loaded[name] = load(project_root, doc_link_id)
+            except StateStoreError as exc:
+                # 所属する文書の情報・記録が無いことは、[確定 ToC]が無い（未構築）こととは違う。
+                kind = KIND_CORRUPT if exc.kind == KIND_MISSING else exc.kind
+                raise StateStoreError(
+                    kind,
+                    f"確定 ToC の文書の{label}を読めない（{doc_link_id}）: {exc}",
+                    exc.path,
+                ) from exc
+        info, record = loaded["info"], loaded["record"]
         if info["applied_hash"] is None:
             raise StateStoreError(
                 KIND_CORRUPT,
-                f"確定 ToC の文書の文書情報に、確定した値が無い（{doc_link_id}）",
-                document_info_path(project_root, doc_link_id),
+                f"確定 ToC の文書の[ToC]の文書ごとの情報に、反映済みハッシュが無い（{doc_link_id}）",
+                toc_document_path(project_root, doc_link_id),
             )
         toc["documents"].append(
             {"doc_link_id": doc_link_id, "applied_hash": info["applied_hash"]}
         )
         toc["sections"] += [
-            {"doc_link_id": doc_link_id, **entry} for entry in info["sections"]
+            {"doc_link_id": doc_link_id, **entry} for entry in record["sections"]
         ]
         toc["references"] += [
-            {"source_doc_id": doc_link_id, **entry} for entry in info["references"]
+            {"source_doc_id": doc_link_id, **entry} for entry in record["references"]
         ]
-        if info["last_check"] is not None:
+        if record["last_check"] is not None:
             toc["last_checks"].append(
-                {"doc_link_id": doc_link_id, **info["last_check"]}
+                {"doc_link_id": doc_link_id, **record["last_check"]}
             )
+    toc["reverse_references"] = derive_reverse_references(toc["references"])
     return _normalize_toc(toc)
 
 
 def load_confirmed_toc(project_root: Path, toc_key: str) -> dict:
     """[確定 ToC]を読む。初回構築前は `missing` で失敗する（空の ToC は返さない）。
 
-    返すのは `CONFIRMED_TOC_FIELDS` の形で、文書ごとの値は所属する文書の[文書情報]から組み立てる。
+    返すのは `CONFIRMED_TOC_FIELDS` の形で、文書ごとの値は所属する文書の[ToC]の文書ごとの情報と
+    [DLID 索引]の記録から組み立てる。逆参照は参照から導く。
     """
     path = confirmed_toc_path(project_root, toc_key)
-    value = _read_json(path)
-    if isinstance(value, dict) and set(value) == set(CONFIRMED_TOC_FIELDS):
-        # ひとつ前の保存形式。文書ごとの値をこのファイルが持つ。
-        return _load_validated(path, validate_confirmed_toc, "toc_key", toc_key)
     toc_file = _load_validated(path, _validate_toc_file, "toc_key", toc_key)
     return _assemble_toc(project_root, toc_file)
-
-
-def load_all_document_infos(project_root: Path) -> list[dict]:
-    """保存済みの[文書情報]をすべて、文書 ID の昇順で返す。1 つでも読めなければ失敗する。"""
-    return [
-        load_document_info(project_root, doc_link_id)
-        for doc_link_id in list_document_ids(project_root)
-    ]
 
 
 def _list_ids(directory: Path) -> list[str]:
@@ -809,8 +785,8 @@ def _list_ids(directory: Path) -> list[str]:
     ]
 
 
-def list_document_ids(project_root: Path) -> list[str]:
-    """保存済みの[文書情報]の文書 ID を、ファイル名から昇順で返す。保存が一つも無ければ空。
+def list_dlid_ids(project_root: Path) -> list[str]:
+    """保存済みの[DLID 索引]の記録の文書 ID を、ファイル名から昇順で返す。保存が一つも無ければ空。
 
     ディレクトリごと無いことと、ファイルが一つも無いことは同じ「保存なし」であり、読めない
     ディレクトリは失敗にする。`.json` でない名前のファイルは管理状態ではないので数えない。
@@ -818,9 +794,16 @@ def list_document_ids(project_root: Path) -> list[str]:
     return _list_ids(Path(project_root) / STATE_DIR_NAME / DOCUMENTS_DIR_NAME)
 
 
+def list_toc_document_ids(project_root: Path) -> list[str]:
+    """保存済みの[ToC]の文書ごとの情報の文書 ID を、ファイル名から昇順で返す。保存が一つも無ければ空。"""
+    return _list_ids(
+        Path(project_root) / STATE_DIR_NAME / TOC_DIR_NAME / TOC_DOCUMENTS_DIR_NAME
+    )
+
+
 def list_toc_keys(project_root: Path) -> list[str]:
     """保存済みの[確定 ToC]の[ToC 識別キー]を、ファイル名から昇順で返す。"""
-    return _list_ids(Path(project_root) / STATE_DIR_NAME / TOCS_DIR_NAME)
+    return _list_ids(Path(project_root) / STATE_DIR_NAME / TOC_DIR_NAME)
 
 
 # --- 文書スコープ（DES-003 §2、DES-005 §2.3） ---------------------------------

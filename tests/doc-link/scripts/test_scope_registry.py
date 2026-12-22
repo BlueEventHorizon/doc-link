@@ -41,12 +41,11 @@ class RegistryBase(unittest.TestCase):
 
 class RecordTest(RegistryBase):
     def test_a_target_spec_is_recorded_with_its_key(self):
-        self.assertEqual(
-            self.record(
-                "specs", paths=["docs/a.md"], dirs=["docs/specs"], exclude=["x"]
-            ),
-            [],
+        outcome = self.record(
+            "specs", paths=["docs/a.md"], dirs=["docs/specs"], exclude=["x"]
         )
+        self.assertEqual(outcome.warnings, [])
+        self.assertIsNone(outcome.changed)
         self.assertEqual(
             json.loads(self.record_path("specs").read_text(encoding="utf-8")),
             {
@@ -71,6 +70,54 @@ class RecordTest(RegistryBase):
             state_store.load_document_scope(self.root, "specs")["dirs"], ["docs/other"]
         )
 
+    def test_the_first_record_and_the_same_content_do_not_warn(self):
+        first = self.record("specs", dirs=["docs/specs"])
+        again = self.record("specs", dirs=["docs/specs"])
+        for outcome in (first, again):
+            self.assertEqual(outcome.warnings, [])
+            self.assertIsNone(outcome.changed)
+
+    def test_replacing_a_record_with_another_spec_warns_with_before_and_after(self):
+        self.record("specs", paths=["a.md"], dirs=["docs/specs"])
+        outcome = self.record("specs", paths=["a.md"], dirs=["docs/other"])
+        self.assertEqual(
+            outcome.changed,
+            {
+                "before": {
+                    "key": "specs",
+                    "paths": ["a.md"],
+                    "dirs": ["docs/specs"],
+                    "exclude": [],
+                },
+                "after": {
+                    "key": "specs",
+                    "paths": ["a.md"],
+                    "dirs": ["docs/other"],
+                    "exclude": [],
+                },
+            },
+        )
+        self.assertEqual(len(outcome.warnings), 1)
+        self.assertIn("specs", outcome.warnings[0])
+        self.assertIn("文書スコープ", outcome.warnings[0])
+        self.assertIn("変更", outcome.warnings[0])
+
+    def test_a_change_in_another_key_does_not_warn(self):
+        self.record("specs", dirs=["docs/specs"])
+        outcome = self.record("rules", dirs=["docs/rules"])
+        self.assertIsNone(outcome.changed)
+        self.assertEqual(outcome.warnings, [])
+
+    def test_a_broken_previous_record_is_replaced_and_warned_as_a_change(self):
+        self.record("specs", dirs=["docs/specs"])
+        self.record_path("specs").write_bytes(b"{broken")
+        outcome = self.record("specs", dirs=["docs/specs"])
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "specs")["dirs"], ["docs/specs"]
+        )
+        self.assertEqual(len(outcome.warnings), 1)
+        self.assertIn("読めなかった", outcome.warnings[0])
+
     def test_each_key_has_its_own_record_and_no_other_file_is_written(self):
         self.record("specs", dirs=["docs/specs"])
         self.record("rules", dirs=["docs/rules"])
@@ -83,13 +130,13 @@ class RecordTest(RegistryBase):
         )
 
     def test_a_spec_without_a_key_is_not_recorded(self):
-        self.assertEqual(self.record(None, dirs=["docs"]), [])
+        self.assertEqual(self.record(None, dirs=["docs"]).warnings, [])
         self.assertFalse((self.root / ".doc-link").exists())
 
     def test_a_failure_is_returned_as_a_warning_and_does_not_raise(self):
         failure = state_store.StateStoreError(state_store.KIND_WRITE, "書けない")
         with mock.patch.object(state_store, "save_document_scope", side_effect=failure):
-            warnings = self.record("specs", dirs=["docs"])
+            warnings = self.record("specs", dirs=["docs"]).warnings
         self.assertEqual(len(warnings), 1)
         self.assertIn("書けない", warnings[0])
         self.assertIn("操作は完了している", warnings[0])
@@ -200,6 +247,91 @@ class ResolveTest(RegistryBase):
         self.assertEqual(scope.files, [])
         self.assertEqual(len(scope.warnings), 1)
         self.assertTrue(scope.warnings[0].startswith("locked:"))
+
+
+class ParseNamespaceTest(RegistryBase):
+    """`--key` だけの実行は、記録された指定を使う（AC-064）。それ以外は `target_spec` に任せる。"""
+
+    def namespace(self, *argv):
+        import argparse
+
+        parser = argparse.ArgumentParser()
+        target_spec.add_target_arguments(parser)
+        return parser.parse_args(list(argv))
+
+    def parse(self, *argv):
+        return scope_registry.parse_namespace(self.namespace(*argv), self.root)
+
+    def test_is_key_only_tells_a_key_alone_from_every_other_form(self):
+        ns = self.namespace
+        self.assertTrue(scope_registry.is_key_only(ns("--key", "k")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "k", "--dirs", "docs")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "k", "--exclude", "x")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "k", "--all")))
+        self.assertFalse(scope_registry.is_key_only(ns("--key", "all")))
+        self.assertFalse(scope_registry.is_key_only(ns("--dirs", "docs")))
+        self.assertFalse(scope_registry.is_key_only(ns()))
+
+    def test_a_key_alone_uses_the_recorded_spec(self):
+        self.write("docs/a.md")
+        self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])
+        spec = self.parse("--key", "specs")
+        self.assertEqual(spec.key, "specs")
+        self.assertEqual(spec.paths, ("docs/a.md",))
+        self.assertEqual(spec.dirs, ("docs",))
+        self.assertEqual(spec.exclude, ("x",))
+
+    def test_an_explicit_target_is_used_as_given(self):
+        self.record("specs", dirs=["docs"])
+        spec = self.parse("--key", "specs", "--paths", "docs/b.md")
+        self.assertEqual(spec.paths, ("docs/b.md",))
+        self.assertEqual(spec.dirs, ())
+
+    def test_a_key_without_a_record_fails_with_guidance(self):
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
+            self.parse("--key", "specs")
+        self.assertIn("記録されていない", "".join(caught.exception.errors))
+        self.assertIn("index-dlid", "".join(caught.exception.errors))
+
+    def test_a_corrupt_record_fails(self):
+        self.record("specs", dirs=["docs"])
+        self.record_path("specs").write_bytes(b"{broken")
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse("--key", "specs")
+
+    def test_the_removed_forms_are_still_rejected(self):
+        self.record("specs", dirs=["docs"])
+        for argv in (
+            (),
+            ("--all",),
+            ("--key", "all"),
+            ("--key", "specs", "--all"),
+            ("--dirs", "docs"),
+            ("--key", "specs", "--exclude", "x"),
+        ):
+            with self.subTest(argv=argv):
+                with self.assertRaises(target_spec.TargetSpecError):
+                    self.parse(*argv)
+
+    def test_a_target_file_is_not_combined_with_a_key(self):
+        self.record("specs", dirs=["docs"])
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse("--key", "specs", "--target-file", "x.json")
+
+    def test_nothing_is_written(self):
+        self.record("specs", dirs=["docs"])
+        before = {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in self.root.rglob("*")
+            if p.is_file()
+        }
+        self.parse("--key", "specs")
+        after = {
+            str(p.relative_to(self.root)): p.read_bytes()
+            for p in self.root.rglob("*")
+            if p.is_file()
+        }
+        self.assertEqual(before, after)
 
 
 class SymlinkTest(RegistryBase):

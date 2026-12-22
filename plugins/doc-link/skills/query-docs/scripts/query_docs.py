@@ -35,9 +35,9 @@ command・選択肢）の結果を返す。実行ファイルが無い・[doc-db
 
 1. `prepare --task T [--choice rebuild|existing] [--key K] [対象指定の引数]`: 検索前検査を行い、次の行動（`action`）を返す。
    `--task` は検索のタスクで、値のまま依頼に書かれる。対象指定の引数（`--paths`・`--dirs`・`--exclude` など。
-   規則は `target_spec`）を 1 つも付けないときは、`--key` の[確定 ToC]に保存された指定を使う。`--key` も対象指定も
-   無いときと、廃止した `--all` は、何も読まずに拒否する（指定し直す案内を返す）。
-   付けたときは、完全な指定として保存済みの指定より優先して比較する。`--choice` は、利用者の二択の選択結果である
+   規則は `target_spec`）を 1 つも付けないときは、`--key` の記録された[文書スコープ]を使う（[ToC]は対象指定を持たない）。
+   `--key` も対象指定も無いときと、廃止した `--all` は、何も読まずに拒否する（指定し直す案内を返す）。
+   付けたときは、完全な指定として記録された[文書スコープ]より優先して比較する。`--choice` は、利用者の二択の選択結果である
    （`rebuild`: 再構築後に検索、`existing`: 既存版のまま検索。[doc-db]を使うときは `existing` を受け付けない）。
    - `initial_build_required`: 未構築。検索しない。SKILL は `index-docs` による初回構築が必要だと返す
    - `confirm_rebuild`: 再構築が必要。`scale`（新規・離脱・パス変更・内容変更・ID 未付与・ID 重複・AI 生成が必要な件数）と
@@ -109,6 +109,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import backend_config  # noqa: E402
 import backend_select  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import search_prepare  # noqa: E402
 import target_spec  # noqa: E402
@@ -117,7 +118,7 @@ EXIT_SEARCH_FAILED = 3
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
 
     prepare = subcommands.add_parser("prepare", help="検索前検査を行い、次の行動を返す")

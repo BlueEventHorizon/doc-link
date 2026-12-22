@@ -12,8 +12,9 @@ description: ToC（確定 ToC）が現物の文書に対して最新かを検査
 ## 引数
 
 - ToC 識別キーと Index 対象指定だけを受け取る。`index-docs` と同じ形式である（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。対象の指定は必須で、プロジェクト全体は `--dirs .` と明示する。指定の無い実行と、廃止した `--all` は、文書を読み書きせずに拒否される。シンボリックリンクは、設定 `symlinks`（既定は対象にしない）に従う）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
+- `--key` だけを渡したときは、そのキーの記録された文書スコープ（`embed-dlid`・`index-dlid`・`index-docs` が成功したときに記録した対象指定）を対象指定として使う。使った対象指定は結果に示される。記録が無い・受理できないときは、何も読まずに失敗し、記録の方法が案内される。`--key` と対象指定を併せて渡したときは、渡した指定を使う
 - 受け取った引数を、解釈せずにそのまま script へ渡す。引数の検証は script が行い、反する指定は拒否される
-- 渡された完全な対象指定は、ToC に保存された指定より優先して比較される
+- ToC は対象指定を持たない。対象範囲の定義は、キーの文書スコープだけである。渡された完全な対象指定は、記録された文書スコープより優先して比較される（記録は書き換えない）
 - 親の文脈（作業の指示・差分・文書の本文など）を引数へ足さない
 
 ## 手順
@@ -38,7 +39,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/check_toc.py" --project-root "${CLA
 - `rebuild_needed`: 再構築が必要であること。あわせて次を示す
   - `counts`: 変更の種別ごとの文書の件数（`new`・`departed`・`path_changed`・`content_changed`・`references_changed`）、変更のあるセクションの件数（`sections`）、ID 未付与・ID 重複で ToC に入れなかった文書の件数（`missing_id`・`duplicate_id`）、ToC に入っているが今回 ID の重複で除外された文書の件数（`excluded_in_toc`。再構築すると ToC から除かれる）
   - `scale`: 再構築の規模（新規・離脱・パス変更・内容変更・ID 未付与・ID 重複の件数と、AI による生成が必要な文書の件数）
-  - `target_spec_changed` が真のときは、渡された対象指定が、ToC に保存された指定（`saved_target_spec`）と違うこと
+  - 検査に使った対象指定（`target_spec`）と、その由来（`target_spec_source`。`given` は渡した指定、`recorded` は記録された文書スコープ）。対象指定を狭めたときは、外れた文書が `departed` として現れる
 - `ai_fields_needed`・`ai_fields_unfilled`: AI 生成フィールドが要る文書の件数と、そのうち未生成の文書の件数（未構築・判定不能のときは `null`）。検索基盤によらず、再構築要否とは別に返す。`up_to_date` でも 0 とは限らない。件数は、検索基盤に応じて扱う（doc-db を使うときは無視する。ToC を使うときは、未生成の文書があれば、または再構築不要なのに 0 でなければ、`index-docs` による構築が要る）。このスキルは doc-db へ接続せず、設定ファイルも読まない
 - `problems`・`warnings`: 存在しない・Markdown でない指定など。あれば、あわせて報告する
 

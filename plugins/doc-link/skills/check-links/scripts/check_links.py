@@ -143,6 +143,7 @@ import link_anchor  # noqa: E402
 import reference_check  # noqa: E402
 from clock import utc_now  # noqa: E402
 import scope_registry  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 from content_hash import (  # noqa: E402
@@ -211,7 +212,7 @@ _FORMAL_CATEGORIES = frozenset(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     target_spec.add_target_arguments(parser)
     return parser
@@ -527,7 +528,7 @@ def _warning_without_id(count: int) -> str:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 

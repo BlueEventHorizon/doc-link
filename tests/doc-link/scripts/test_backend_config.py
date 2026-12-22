@@ -73,7 +73,7 @@ class LoadTest(unittest.TestCase):
         import state_store
 
         self.write(b'{"backend": "toc"}')
-        self.assertEqual(state_store.list_document_ids(self.root), [])
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
         self.assertEqual(state_store.list_toc_keys(self.root), [])
 
 
@@ -188,10 +188,10 @@ class SaveTest(unittest.TestCase):
 
     def test_does_not_touch_the_state_directories(self):
         (self.root / ".doc-link" / "documents").mkdir(parents=True)
-        (self.root / ".doc-link" / "tocs").mkdir(parents=True)
+        (self.root / ".doc-link" / "toc").mkdir(parents=True)
         backend_config.save(self.root, "toc")
         self.assertEqual(list((self.root / ".doc-link" / "documents").iterdir()), [])
-        self.assertEqual(list((self.root / ".doc-link" / "tocs").iterdir()), [])
+        self.assertEqual(list((self.root / ".doc-link" / "toc").iterdir()), [])
 
 
 class DlidFormatTest(unittest.TestCase):

@@ -18,7 +18,7 @@ doc_link_id: DLID-emxm9mx5a4d2
 
 - [doc-db]を使うとき、[AI 生成フィールド]は作らない。文書の検索は[doc-db]が行う。
 - [ToC]を使うとき、現在の動作どおり、[AI 生成フィールド]を作り、[検索 AI]が文書を読んで検索する。
-- [確定 ToC]のうち、機械取得の情報（[文書 ID]、現在のパス、[内容ハッシュ]、セクション、参照関係）は、[検索基盤]によらず常に構築する。[DLID]の管理状態を保つためである（[FR-026][req-006-fr-026]）。
+- [確定 ToC]のうち、機械取得の情報（[文書 ID]、現在のパス、[内容ハッシュ]、セクション、参照関係）は、[検索基盤]によらず常に構築する。[doc-db]の同期が[確定 ToC]に所属する[文書 ID]を対象にし、[ToC]へ切り替えたとき機械取得の情報を最新として使えるようにするためである。[DLID]の管理状態は、[DLID 索引]が[ToC]から独立して保つ（[FR-026][req-006-fr-026]）。
 - [AI 生成フィールド]だけが、[検索基盤]に依存する。
 
 切り替えの範囲は、[ToC]の構築と文書検索の両方である。
@@ -109,7 +109,7 @@ doc_link_id: DLID-emxm9mx5a4d2
 [DLID]の発行・書き込み・管理・解決は、[検索基盤]によらず、プラグインだけが行うこと。
 
 - [doc-db]の動作は、[DLID]に依存しない。[doc-db]は、本文に含まれる[DLID]の文字列を、本文の一部として扱う。
-- `check-dlid`・`embed-dlid`・`check-links`・`check-toc`・`check-impact`・`resolve-dlid` は、[検索基盤]によらず、同じ結果を返すこと。[doc-db]を使っている間も、[DLID]の管理状態（[文書 ID]・パス・[内容ハッシュ]・セクション・参照関係）を、現在の文書に対して保つ。
+- `check-dlid`・`embed-dlid`・`check-links`・`check-toc`・`check-impact`・`resolve-dlid`・`index-dlid`・`check-dlid-index` は、[検索基盤]によらず、同じ結果を返すこと。[doc-db]を使っている間も、[DLID 索引]（[文書 ID]・パス・[索引済みハッシュ]・セクション・参照関係）を、現在の文書に対して保つ。
 - [doc-db]を使っている間に[AI 生成フィールド]を作らないことで、[内容ハッシュ]が変わった文書の[AI 生成フィールド]は古くなる。[ToC]へ切り替えたとき、古い[AI 生成フィールド]を現在のものとして使わない（FR-022）。
 
 ### FR-027 [doc-db]の起動 <!-- DLID-tmyfwg26n6ss -->
@@ -253,14 +253,14 @@ doc_link_id: DLID-emxm9mx5a4d2
 
 [doc-db]の応答が待ち時間内に得られない失敗と、操作の途中の接続の断では、1 回だけ再試行すること。再試行が成功したときは、何も報告せず、[doc-db]で続けること。再試行も失敗したときは、[ToC]へ切り替えず、止まって失敗を報告し、「今回は[ToC]で続ける」と「原因を直して、もう一度[doc-db]で試す」を選べること。待ち時間を待っても応答が無かったときは、不具合の可能性が高いことを報告に含めること。[doc-db]は文を返していないので、失敗の分類だけを報告し、原因の推測を書き足さないこと。止まっている間、構築・検索をせず、何も書き込まないこと。
 
-[req-003-fr-005]: REQ-003_toc.md#fr-005-文書情報の生成 "b5dc7d434a07 DLID-65nf6n2jax82"
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索 "093a0400bb4e DLID-481cwc8365a3"
-[req-001]: REQ-001_overview.md "8da98314d061 DLID-veg2nsjk8zw1"
-[req-003]: REQ-003_toc.md "62a25f3b952c DLID-kxe3nxfgk491"
-[req-004]: REQ-004_search.md "12d38ee68647 DLID-h96208rqr773"
-[req-001-sec-4]: REQ-001_overview.md#4-用語 "0d457aed9efb DLID-4g10ekjssxdx"
-[req-003-sec-7]: REQ-003_toc.md#7-tocの情報要件 "7f1e4b106edf DLID-3x56epwte9qn"
-[des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界 "a2551c0e0538 DLID-gzrbkxrazr3s"
-[des-011-sec-2-1]: ../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル "34f06bb2fa5a DLID-mrgdxghyajjc"
-[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-006-fr-026]: #fr-026-dlidと管理状態の独立 "b72e3a74c668 DLID-jy4phq1hnd2m"
+[req-003-fr-005]: REQ-003_toc.md#fr-005-文書情報の生成- "b5dc7d434a07 DLID-65nf6n2jax82"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
+[req-001]: REQ-001_overview.md "ea4cbf64ef8b DLID-veg2nsjk8zw1"
+[req-003]: REQ-003_toc.md "a69b4872c981 DLID-kxe3nxfgk491"
+[req-004]: REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
+[req-001-sec-4]: REQ-001_overview.md#4-用語- "0c2aa0fd3510 DLID-4g10ekjssxdx"
+[req-003-sec-7]: REQ-003_toc.md#7-tocの情報要件- "75768cc4686e DLID-3x56epwte9qn"
+[des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界- "a2551c0e0538 DLID-gzrbkxrazr3s"
+[des-011-sec-2-1]: ../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "0789581557db DLID-mrgdxghyajjc"
+[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
+[req-006-fr-026]: #fr-026-dlidと管理状態の独立- "2ef78822cc0e DLID-jy4phq1hnd2m"

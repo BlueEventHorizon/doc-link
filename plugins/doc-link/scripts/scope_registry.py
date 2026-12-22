@@ -12,8 +12,16 @@
 
 ## 記録
 
-`record` は、成功した操作（`embed-dlid` の書き込みの実行と `index-docs` の構築）が、`--key` と確定した対象指定を
-記録する。内容が同じなら書き換えない。記録に失敗しても、操作の結果は変えず、警告の文を返す。
+`record` は、成功した操作（`embed-dlid` の書き込みの実行・`index-dlid` と `index-docs` の構築）が、`--key` と
+確定した対象指定を記録する。内容が同じなら書き換えない。記録に失敗しても、操作の結果は変えず、警告の文を返す。
+[文書スコープ]はキーごとの対象範囲の唯一の定義で、[ToC]は別に対象指定を持たない。同じキーの既存の記録と違う
+指定で置き換えるときは、変更前後（`ScopeRecord.changed`）と警告を返す。呼び出す 3 つの入口は、それぞれの結果の
+`scope_changed` と `warnings` に載せ、SKILL.md が、利用者へ伝える手順を持つ。
+
+## `--key` だけの実行
+
+読み取りだけの検査は、`--key` だけを渡したとき、そのキーの記録を[Index 対象指定]として使う（`parse_namespace`。
+要件 REQ-002 §6.1.9）。呼び出し元が対象指定を書き写さなくてよい。書き込む操作は、この入口を使わない。
 
 ## 失敗
 
@@ -37,7 +45,7 @@ import state_store
 import target_spec
 
 RECORD_GUIDANCE = (
-    "`embed-dlid`（書き込みの実行）か `index-docs` を `--key` と対象指定で実行して範囲を記録するか、"
+    "`embed-dlid`（書き込みの実行）・`index-dlid`・`index-docs` のいずれかを `--key` と対象指定で実行して範囲を記録するか、"
     "`--key` と `--paths`・`--dirs` で対象を指定する"
 )
 
@@ -65,24 +73,63 @@ class ReadScope:
     warnings: list[str] = field(default_factory=list)
 
 
-def record(root: str | Path, skill: str, spec: target_spec.TargetSpec) -> list[str]:
-    """`spec`（`--key` を持つ、確定した対象指定）を[文書スコープ]として記録し、警告の文の配列を返す。
+@dataclass
+class ScopeRecord:
+    """`record` の結果。
+
+    - `warnings`: 呼び出し元の結果の `warnings` へ足す自然文。記録の失敗と、記録の変更を含む
+    - `changed`: 同じキーの既存の記録を、違う指定で置き換えたときの `{"before": …, "after": …}`。初回の記録と、
+      同じ内容の記録は `None`。呼び出し元の結果の `scope_changed` へ載せる
+    """
+
+    warnings: list[str] = field(default_factory=list)
+    changed: dict | None = None
+
+
+def record(root: str | Path, skill: str, spec: target_spec.TargetSpec) -> ScopeRecord:
+    """`spec`（`--key` を持つ、確定した対象指定）を[文書スコープ]として記録する。
 
     記録に失敗しても、呼び出し元の操作は失敗にしない。操作の本体はすでに完了しているためである。
+    同じキーの既存の記録と違う指定で置き換えたときは、変更前と後を返して警告する（要件 REQ-002 §6.1.9）。
     """
     if spec.key is None:
-        return []
+        return ScopeRecord()
     scope = {
         "key": spec.key,
         "paths": list(spec.paths),
         "dirs": list(spec.dirs),
         "exclude": list(spec.exclude),
     }
+    outcome = ScopeRecord()
+    before = None
     try:
-        state_store.save_document_scope(Path(root), skill, scope)
+        before = state_store.load_document_scope(Path(root), spec.key)
     except state_store.StateStoreError as exc:
-        return [f"文書スコープを記録できなかった（操作は完了している）: {exc}"]
-    return []
+        if exc.kind != state_store.KIND_MISSING:
+            outcome.warnings.append(
+                f"文書スコープ {spec.key!r} の既存の記録を読めなかったので、変更の有無を確かめられない"
+                f"（新しい指定で置き換える）: {exc}"
+            )
+    try:
+        written = state_store.save_document_scope(Path(root), skill, scope)
+    except state_store.StateStoreError as exc:
+        outcome.warnings.append(
+            f"文書スコープを記録できなかった（操作は完了している）: {exc}"
+        )
+        return outcome
+    if written and before is not None:
+        after = state_store.load_document_scope(Path(root), spec.key)
+        outcome.changed = {"before": before, "after": after}
+        outcome.warnings.append(
+            f"文書スコープ {spec.key!r} を、既存の記録と違う指定で置き換えた（変更前: {_brief(before)}、"
+            f"変更後: {_brief(after)}）。このキーの DLID 索引・ToC が新しい範囲と合わなくなりうる"
+            "（再構築が要りうる）。利用者へ伝える"
+        )
+    return outcome
+
+
+def _brief(scope: dict) -> str:
+    return f"paths={scope['paths']}, dirs={scope['dirs']}, exclude={scope['exclude']}"
 
 
 def resolve(
@@ -163,3 +210,48 @@ def _to_spec(root: str, scope: dict, follow: bool) -> target_spec.TargetSpec:
             ],
             state_store.KIND_CORRUPT,
         ) from exc
+
+
+def is_key_only(namespace) -> bool:
+    """`--key` だけが渡されたか（実キーで、対象の指定を併せて渡していない）。
+
+    この形のとき、対象指定は記録された[文書スコープ]から来る。呼び出し側は、結果に指定の出所を示すために使う。
+    """
+    key = getattr(namespace, "key", None)
+    return key not in (
+        None,
+        "",
+        target_spec.RESERVED_KEY,
+    ) and not target_spec.has_target_arguments(namespace)
+
+
+def parse_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
+    """読み取りだけの検査の[Index 対象指定]を作る。
+
+    `--key` だけを渡したときは、そのキーの記録された[文書スコープ]を使う。それ以外（対象の指定を併せて渡した、
+    `--target-file`、`--all`、`--key` なし、`--key all`）は、`target_spec.parse_namespace` に任せる。反する指定は
+    そちらが拒否する。記録が無い・受理できないときは、何も読まずに `TargetSpecError` で失敗する。
+    """
+    if is_key_only(namespace):
+        return recorded_spec(root, namespace.key)
+    return target_spec.parse_namespace(namespace, root)
+
+
+def recorded_spec(root: str | Path, key: str) -> target_spec.TargetSpec:
+    """`key` の記録された[文書スコープ]を、引数で渡した指定と同じ規則で検証し直して返す。"""
+    root = os.path.abspath(root)
+    follow = target_spec.load_follow_symlinks(root)
+    try:
+        scope = state_store.load_document_scope(Path(root), key)
+    except state_store.StateStoreError as exc:
+        if exc.kind == state_store.KIND_MISSING:
+            raise target_spec.TargetSpecError(
+                [
+                    f"[ToC 識別キー] {key!r} の文書スコープが記録されていない。{RECORD_GUIDANCE}"
+                ]
+            ) from exc
+        raise target_spec.TargetSpecError([str(exc)]) from exc
+    try:
+        return _to_spec(root, scope, follow)
+    except ScopeRegistryError as exc:
+        raise target_spec.TargetSpecError(list(exc.errors)) from exc

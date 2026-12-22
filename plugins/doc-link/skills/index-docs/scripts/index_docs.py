@@ -197,25 +197,18 @@ import backend_config  # noqa: E402
 import backend_select  # noqa: E402
 import build_state_machine as bsm  # noqa: E402
 import change_set as cs  # noqa: E402
-from clock import utc_now  # noqa: E402
 import detail_file  # noqa: E402
+import dlid_index  # noqa: E402
 import docdb_contract  # noqa: E402
 import docdb_sync  # noqa: E402
 import scope_registry  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
+import toc_change  # noqa: E402
 import toc_candidate  # noqa: E402
 import update_plan  # noqa: E402
-from reference_check import (  # noqa: E402
-    STATUS_ABSENT,
-    STATUS_MATCH,
-    DirectoryScanner,
-    ReferenceCheckError,
-    build_index,
-    check_document,
-    relocate,
-)
 
 SKILL = "index-docs"
 WORK_DIR_PARTS = (*state_store.TEMP_ROOT, SKILL)
@@ -271,7 +264,7 @@ class BuildFailed(Exception):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
 
     advance = subcommands.add_parser(
@@ -609,7 +602,7 @@ def _prepare(
         )
     session.apply(bsm.EVENT_EXPAND_SCOPE, bsm.BuildFacts(scope_validated=True))
     try:
-        changes = cs.build_change_set(root, toc_key, expansion.files)
+        changes = toc_change.build_change_set(root, toc_key, expansion.files)
     except cs.ChangeFailure as exc:
         if exc.kind == cs.FAILURE_DOCUMENT_UNREADABLE:
             raise BuildFailed(STAGE_IDS, _change_problems(exc)) from exc
@@ -811,45 +804,6 @@ def _issue_wave(
     }
 
 
-def _reference_report(results) -> tuple[dict, list[dict]]:
-    """参照検査結果の（分類ごとの件数、一致以外の検出事項の全件）を返す。
-
-    件数は標準出力へ、検出事項は明細ファイルへ出す（検出事項は件数に比例して大きくなるため）。
-    """
-    summary: dict[str, int] = {}
-    findings = []
-    for found in results.values():
-        for result in found:
-            summary[result.status] = summary.get(result.status, 0) + 1
-            if result.status != STATUS_MATCH:
-                findings.append(result.to_dict())
-    findings.sort(
-        key=lambda item: (
-            item["source_path"],
-            item["reference"]["line"],
-            item["reference"]["dlid"],
-        )
-    )
-    return dict(sorted(summary.items())), findings
-
-
-def _relocate_absent(root: Path, files, results: dict) -> dict:
-    """指定ディレクトリ内に不在だった参照を、[Index 対象リスト]の文書の中から探し直す（要件 D-062）。
-
-    ID 未付与・ID 重複で[ToC]に入れなかった文書も、[Index 対象リスト]の文書なので探す対象である。
-    不在の参照が 1 件も無ければ、対象文書を読み直さない。
-    """
-    if not any(
-        result.status == STATUS_ABSENT for found in results.values() for result in found
-    ):
-        return results
-    index = build_index(root, files)
-    return {
-        doc_id: [relocate(result, index) for result in found]
-        for doc_id, found in results.items()
-    }
-
-
 def _candidate_failed(exc: toc_candidate.CandidateFailure) -> BuildFailed:
     return BuildFailed(exc.report.stage, list(exc.report.problems), publication=True)
 
@@ -869,43 +823,18 @@ def _finish(
     `require_ai_fields` が偽（[doc-db]を使う構築）のとき、候補の検査は、[文書情報]の[内容ハッシュ]を求めない。
     """
     session.apply(bsm.EVENT_ACQUIRE_INFO, bsm.BuildFacts(info_acquired=True))
-    now = utc_now()
     try:
-        read_scope = scope_registry.resolve(root, expansion.files)
-    except scope_registry.ScopeRegistryError as exc:
-        raise BuildFailed(
-            STAGE_REFERENCES,
-            [
-                toc_candidate.CandidateProblem(
-                    None, None, "references", "; ".join(exc.errors)
-                )
-            ],
-        ) from exc
-    scanner = DirectoryScanner(root, read_scope.files)
-    results = {}
-    problems: list[toc_candidate.CandidateProblem] = []
-    for item in changes.confirmed_documents:
-        try:
-            results[item.doc_link_id] = check_document(
-                root, item.path, checked_at=now, scanner=scanner
-            )
-        except ReferenceCheckError as exc:
-            problems.append(
-                toc_candidate.CandidateProblem(
-                    item.doc_link_id, item.path, "references", str(exc)
-                )
-            )
-    if problems:
-        raise BuildFailed(STAGE_REFERENCES, problems)
-    results = _relocate_absent(root, expansion.files, results)
+        results, scope_warnings = dlid_index.check_references(
+            root, expansion.files, changes.confirmed_documents
+        )
+    except dlid_index.ReferenceFailure as exc:
+        raise BuildFailed(STAGE_REFERENCES, list(exc.problems)) from exc
     session.apply(
         bsm.EVENT_CHECK_REFERENCES, bsm.BuildFacts(references_classified=True)
     )
 
     try:
-        candidate = toc_candidate.assemble_candidate(
-            root, toc_key, spec, changes, results
-        )
+        candidate = toc_candidate.assemble_candidate(root, toc_key, changes, results)
         toc_candidate.validate_candidate(
             root, candidate, changes.confirmed_documents, require_ai_fields
         )
@@ -920,18 +849,21 @@ def _finish(
     reported = changes.with_first_old_paths(
         _first_old_paths(_read_moves(root, toc_key))
     )
-    reference_summary, reference_findings = _reference_report(results)
+    reference_summary, reference_findings = dlid_index.reference_report(results)
     detail_path = _write_detail(
         root, toc_key, candidate["version"], reported, generated, reference_findings
     )
     try:
-        written = toc_candidate.publish_candidate(root, SKILL, candidate)
+        written = toc_candidate.publish_candidate(
+            root, SKILL, candidate, changes.confirmed_documents
+        )
     except toc_candidate.CandidateFailure as exc:
         raise _candidate_failed(exc) from exc
     session.apply(bsm.EVENT_COMMIT, bsm.BuildFacts(commit_succeeded=True))
     _clear_moves(root, toc_key)
     if build is not None:
         _remove_build(root, build["build_id"])
+    scope = scope_registry.record(root, SKILL, spec)
     return {
         "action": ACTION_DONE,
         "state": session.build.state,
@@ -950,9 +882,10 @@ def _finish(
         "problems": [problem.to_dict() for problem in expansion.problems],
         "warnings": [
             *expansion.warnings,
-            *read_scope.warnings,
-            *scope_registry.record(root, SKILL, spec),
+            *scope_warnings,
+            *scope.warnings,
         ],
+        "scope_changed": scope.changed,
     }
 
 

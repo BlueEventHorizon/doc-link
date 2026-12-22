@@ -30,9 +30,9 @@ REQ-001 D-024・D-026・D-027、Agent とのデータ受け渡し規約を実装
 `confirm_rebuild` は、検査に使った[ToC 識別キー]と[Index 対象指定]（`target_spec.TargetSpec.to_dict` の形）も、
 `.temp/doc-link/query-docs/target-<符号化した[ToC 識別キー]>.json` の対象指定ファイルへ書き、その絶対パスを
 `target_file` に返す（要件 D-063）。再構築（`index-docs`）と、再構築の後の `prepare` は、このファイルを
-`--target-file` で受け取る。AI が保存済みの指定を引数へ書き写さないので、検査した対象と再構築する対象が同じになる。
-再構築が別の対象で行われたときは、`--choice rebuild` の `prepare` が、このファイルの指定と[確定 ToC]の指定の
-違いを再構築必要として検出し、障害にする。対象指定ファイルは、同じ[ToC 識別キー]の次の確認が置き換える。
+`--target-file` で受け取る。AI が記録済みの指定を引数へ書き写さないので、検査した対象と再構築する対象が同じになる。
+再構築が別の対象で行われたときは、`--choice rebuild` の `prepare` が、このファイルの指定と、記録された[文書スコープ]
+（[ToC]は対象指定を持たない）の違いを検出し、障害にする。対象指定ファイルは、同じ[ToC 識別キー]の次の確認が置き換える。
 
 ## 検索基盤（DES-011、REQ-006）
 
@@ -136,7 +136,9 @@ import detail_file
 import docdb_contract
 import docdb_search
 import docdb_sync
+import scope_registry
 import state_store
+import target_spec
 import toc_check
 
 SKILL = "query-docs"
@@ -509,13 +511,18 @@ def _fix(
     try:
         toc = state_store.load_confirmed_toc(root, toc_key)
         infos = {
-            entry["doc_link_id"]: state_store.load_document_info(
-                root, entry["doc_link_id"]
-            )
+            entry["doc_link_id"]: {
+                **state_store.load_toc_document(root, entry["doc_link_id"]),
+                "path": state_store.load_dlid_record(root, entry["doc_link_id"])[
+                    "path"
+                ],
+            }
             for entry in toc["documents"]
         }
     except state_store.StateStoreError as exc:
-        raise SearchError([f"[ToC]・[文書情報]を読めない: {exc}"]) from exc
+        raise SearchError(
+            [f"[ToC]・[ToC]の文書ごとの情報・[DLID 索引]の記録を読めない: {exc}"]
+        ) from exc
 
     # 検索 AI は ID を見ず、書かない。セクションは見出しの名前で答え、名前から ID への対応は、固定した状態に持つ
     sections: dict[str, list[dict]] = {doc_id: [] for doc_id in infos}
@@ -798,6 +805,26 @@ def check_task(task: str) -> None:
         raise SearchError(["検索のタスクが空である"])
 
 
+def _check_rebuilt_with_the_checked_target(root: Path, toc_key: str, spec) -> None:
+    """再構築が、検査した対象（対象指定ファイルの指定）で行われたかを、記録された[文書スコープ]と比べて確かめる。
+
+    [ToC]は対象指定を持たないので、再構築が別の対象で行われたことは、所属する文書の差だけでは分からない
+    （所属が同じなら差が出ない）。再構築（`index-docs`）は[文書スコープ]を記録するので、その記録が、
+    検査した対象と違えば、別の対象で再構築されたと判断して、黙って検索しない。
+    """
+    try:
+        recorded = scope_registry.recorded_spec(root, toc_key)
+    except target_spec.TargetSpecError as exc:
+        raise SearchError(
+            [
+                "再構築を選んだが、再構築後の[文書スコープ]を読めない。旧版で黙って検索しない。`index-docs` の結果を確かめる",
+                *exc.errors,
+            ]
+        ) from exc
+    if recorded.to_dict() != spec.to_dict():
+        raise _rebuild_mismatch()
+
+
 def prepare(
     root: Path,
     toc_key: str,
@@ -814,6 +841,8 @@ def prepare(
         raise SearchError([f"二択の選択結果が正しくない: {choice!r}"])
     check_task(task)
 
+    if choice == CHOICE_REBUILD and spec is not None:
+        _check_rebuilt_with_the_checked_target(root, toc_key, spec)
     result = toc_check.check_toc(root, toc_key, spec)
     if result.status == toc_check.STATUS_UNDETERMINABLE:
         raise SearchError(

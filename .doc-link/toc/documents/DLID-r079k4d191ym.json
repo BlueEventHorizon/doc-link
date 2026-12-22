@@ -1,0 +1,36 @@
+{
+  "applied_hash": "4b8c72941935339c56d9d7c621848ee422171bcfa037c019f7a7c7abcb01eddb",
+  "content_hash": "4b8c72941935339c56d9d7c621848ee422171bcfa037c019f7a7c7abcb01eddb",
+  "doc_link_id": "DLID-r079k4d191ym",
+  "keywords": [
+    "カスタム Agent",
+    "継承型 SKILL",
+    "fork 型 SKILL",
+    "起動経路",
+    "多重防御",
+    "allowlist",
+    "ScheduleWakeup",
+    "subagent_type",
+    "Bash subprocess"
+  ],
+  "purpose": "SKILL とカスタム Agent を組み合わせてプラグインを組むときの、特定のプロジェクトに依らない規約を示す。",
+  "summary": [
+    "起動経路は短縮名称で書き、「subagent」を単独で使わず、subagent_type には組み込み Agent 名か定義済みのカスタム Agent 名だけを書く",
+    "隔離 context が要る処理はカスタム Agent にし、fork 型 SKILL は既定で避ける",
+    "起動経路は上から順に判定する。Bash subprocess、汎用 Agent、カスタム Agent、継承型 SKILL の順",
+    "継承型 SKILL の $ARGUMENTS には親 context を貼らず、最小限のパラメータだけにする",
+    "カスタム Agent は frontmatter に name / description / tools / model を書き、禁止事項を否定形で書く",
+    "書き込む Agent には、対象の限定・無関係な refactor の禁止・修正後の構文検証を課す",
+    "多重防御は Agent 境界・Role 制約・allowlist・物理 deny の 4 層で示される",
+    "別スキルの呼び出しは Skill ツールで起動させ、自身を Skill ツールで呼ばない",
+    "Agent の完了を ScheduleWakeup で待たず、ターンを終えて完了通知を待つ"
+  ],
+  "tasks": [
+    "カスタム Agent の定義の作成・レビュー",
+    "SKILL の起動経路の選択",
+    "継承型 SKILL の作成",
+    "別スキルの呼び出しの記述",
+    "Agent の完了待ちの実装"
+  ],
+  "title": "Claude Code 作成ガイド（SKILL / カスタム Agent）"
+}

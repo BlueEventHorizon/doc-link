@@ -32,6 +32,7 @@
   利用者が `--exclude` で自分で除外したもの（`excluded`）は、検査の失敗ではないので、影響しない
 - `counts`: `missing_document_id`（[文書 ID]が無い文書）・`missing_section_id`（[セクション ID]の無い見出し）・
   `duplicates`（重複する[DLID]）・`unclosed_frontmatter`（frontmatter の閉じる行が無い文書）の件数
+- `target_spec`: 検査に使った対象指定。`--key` だけを渡したときは、記録された文書スコープである（要件 AC-064）
 - `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定、読めないディレクトリ、
   除外名のディレクトリの指定（`fixed_excluded`）など。残りの対象は検査する
 - `guidance`: 検出後にすべきことの案内（自然文の配列）
@@ -79,7 +80,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
 import embed_plan  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
+import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation  # noqa: E402
 from markdown_reader import has_unclosed_frontmatter, read_document  # noqa: E402
@@ -101,7 +104,7 @@ GUIDANCE_UNCLOSED = (
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     target_spec.add_target_arguments(parser)
     return parser
@@ -186,7 +189,7 @@ def detect(root: Path, files: list[str]) -> tuple[dict, dict]:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
@@ -197,6 +200,7 @@ def execute(args: argparse.Namespace) -> int:
         return script_output.emit_error(
             [f"{problem.path}: {problem.reason}" for problem in exc.problems]
         )
+    result["target_spec"] = spec.to_dict()
     result["problems"] = [problem.to_dict() for problem in expansion.problems]
     result["warnings"] = list(expansion.warnings)
     if any(

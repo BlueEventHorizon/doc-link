@@ -6,13 +6,12 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
-import change_set  # noqa: E402
+import dlid_index  # noqa: E402
+import dlid_index_check  # noqa: E402
 import impact_candidates  # noqa: E402
 import state_store  # noqa: E402
-import toc_candidate  # noqa: E402
-import toc_check  # noqa: E402
-from content_hash import RECORD_LENGTH, document_content_hash, title_value  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
+import target_spec  # noqa: E402
+from content_hash import RECORD_LENGTH, title_value  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
@@ -24,7 +23,6 @@ S_A = "DLID-00000000s001"
 S_B1 = "DLID-00000000s002"
 S_B2 = "DLID-00000000s003"
 S_C = "DLID-00000000s004"
-WHEN = "2026-11-13T00:00:00+00:00"
 OLD = "e" * RECORD_LENGTH
 
 
@@ -49,6 +47,7 @@ class ImpactTestBase(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         self.root = Path(self._tmp.name)
+        self.members = {}
 
     def write(self, path, text):
         target = self.root / path
@@ -56,54 +55,37 @@ class ImpactTestBase(unittest.TestCase):
         target.write_bytes(text.encode("utf-8"))
 
     def build(self, files, key=KEY):
-        """`files` は {パス: (文書 ID, 本文)}。[文書情報]と[確定 ToC]を index-docs が確定した状態にする。"""
-        for path, (doc_id, text) in files.items():
+        """`files` は {パス: (文書 ID, 本文)}。[DLID 索引]を index-dlid が確定した状態にする（[ToC]は作らない）。"""
+        for path, (_, text) in files.items():
             self.write(path, text)
-            state_store.save_document_info(
-                self.root,
-                "test",
-                {
-                    "doc_link_id": doc_id,
-                    "path": path,
-                    "title": "t",
-                    "purpose": "p",
-                    "summary": [],
-                    "tasks": [],
-                    "keywords": [],
-                    "content_hash": document_content_hash(text),
-                },
-            )
         paths = list(files)
         spec = TargetSpec(key=key, paths=tuple(paths))
-        cs = change_set.build_change_set(self.root, key, paths)
-        results = {
-            item.doc_link_id: check_document(
-                self.root,
-                item.path,
-                checked_at=WHEN,
-                scanner=DirectoryScanner(
-                    self.root, [doc.path for doc in cs.confirmed_documents]
-                ),
-            )
-            for item in cs.confirmed_documents
-        }
-        toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
+        dlid_index.build(self.root, "test", spec, paths)
         self.paths = paths
         self.spec = spec
+        self.members.setdefault(key, {}).update(
+            {doc_id: path for path, (doc_id, _) in files.items()}
+        )
 
     def hashes(self, key=KEY):
-        """title に書く値（[確定 ToC]の完全なハッシュの先頭 12 桁）。"""
-        toc = state_store.load_confirmed_toc(self.root, key)
+        """title に書く値（記録した完全なハッシュの先頭 12 桁）。`key` で構築した文書のもの。"""
+        records = [
+            state_store.load_dlid_record(self.root, doc_id)
+            for doc_id in self.members[key]
+        ]
         return (
+            {r["doc_link_id"]: title_value(r["indexed_hash"]) for r in records},
             {
-                e["doc_link_id"]: title_value(e["applied_hash"])
-                for e in toc["documents"]
+                e["section_id"]: title_value(e["content_hash"])
+                for r in records
+                for e in r["sections"]
             },
-            {e["section_id"]: title_value(e["content_hash"]) for e in toc["sections"]},
         )
 
     def enumerate(self, key=KEY):
-        return impact_candidates.enumerate_impact(self.root, key)
+        return impact_candidates.enumerate_impact(
+            self.root, key, sorted(self.members.get(key, {}))
+        )
 
     def referrers(self, result):
         return [
@@ -149,23 +131,19 @@ class ComparisonTest(ImpactTestBase):
         self.build(self.files())
         docs, secs = self.hashes()
         self.write("a.md", a_text(doc=OLD, sec=secs[S_B2]))
-        # a.md の記録だけを書き換えた現物は、[ToC]が最新のままで、旧い記録の参照だけを返す
+        # a.md の記録だけを書き換えた現物は、[DLID 索引]が最新のままで、旧い記録の参照だけを返す
         result = self.enumerate()
         self.assertEqual(self.referrers(result), [(ID_B, ID_A, ID_B, OLD)])
         self.assertEqual(
             result.changed_documents[0].referrers[0].current_hash, docs[ID_B]
         )
 
-    def test_record_equal_to_current_returns_nothing_and_toc_stays_up_to_date(self):
+    def test_record_equal_to_current_returns_nothing_and_index_stays_up_to_date(self):
         self.build(self.files())
         docs, secs = self.hashes()
-        before_hash = document_content_hash(a_text())
         self.write("a.md", a_text(doc=docs[ID_B], sec=secs[S_B2]))
-        self.assertEqual(
-            document_content_hash(a_text(doc=docs[ID_B], sec=secs[S_B2])), before_hash
-        )
-        check = toc_check.check_toc(self.root, KEY, self.spec)
-        self.assertEqual(check.status, toc_check.STATUS_UP_TO_DATE)
+        check = dlid_index_check.check_dlid_index(self.root, self.spec)
+        self.assertEqual(check.status, dlid_index_check.STATUS_UP_TO_DATE)
         result = self.enumerate()
         self.assertEqual(result.changed_documents, ())
         self.assertEqual(result.scanned_documents, ("a.md",))
@@ -180,11 +158,11 @@ class ComparisonTest(ImpactTestBase):
     def test_record_in_state_is_not_used(self):
         self.build(self.files())
         docs, secs = self.hashes()
-        # [確定 ToC]は記録を持たず、現物の記録だけが一致している
+        # [DLID 索引]は記録を持たず、現物の記録だけが一致している
         self.write("a.md", a_text(doc=docs[ID_B], sec=secs[S_B2]))
-        toc = state_store.load_confirmed_toc(self.root, KEY)
+        record = state_store.load_dlid_record(self.root, ID_A)
         self.assertTrue(
-            all("recorded_content_hash" not in e for e in toc["references"])
+            all("recorded_content_hash" not in e for e in record["references"])
         )
         self.assertEqual(self.enumerate().changed_documents, ())
 
@@ -287,7 +265,7 @@ class StructureTest(ImpactTestBase):
         first = result.changed_documents[1].referrers[0]
         self.assertEqual(first.definition, f'[b]: b.md "{ID_B}"')
 
-    def test_reference_whose_target_is_not_in_the_toc_is_not_returned(self):
+    def test_reference_whose_target_is_not_in_the_index_is_not_returned(self):
         a = a_text(extra=f'[x]: x.md "{ID_NONE}"\n[y]: b.md "{"DLID-00000000s999"}"\n')
         self.build({"a.md": (ID_A, a), "b.md": (ID_B, b_text())})
         result = self.enumerate()
@@ -300,12 +278,11 @@ class StructureTest(ImpactTestBase):
         result = self.enumerate()
         self.assertEqual(result.changed_documents, ())
         self.assertEqual(result.scanned_documents, ())
-        self.assertEqual(result.toc_version, 1)
-        self.assertEqual(result.target_spec["key"], KEY)
+        self.assertEqual(result.toc_key, KEY)
 
 
 class OtherKeyTargetTest(ImpactTestBase):
-    """参照先が、検査する[ToC 識別キー]に所属せず、別のキーにだけ所属する（Issue #14）。"""
+    """参照先が、検査する[ToC 識別キー]の対象に入らず、別のキーの対象にだけ入る（Issue #14）。"""
 
     def build_two_keys(self, a=None, b=None):
         self.build({"b.md": (ID_B, b if b is not None else b_text())}, key="two")
@@ -351,23 +328,10 @@ class OtherKeyTargetTest(ImpactTestBase):
         self.assertEqual(document_ref.current_hash, new_docs[ID_B])
         self.assertEqual(section_ref.current_hash, new_secs[S_B2])
 
-    def test_document_info_not_yet_in_any_toc_is_not_compared(self):
-        # 要約だけが保存され、どの[確定 ToC]にもまだ入っていない文書は、確定した値を持たない
+    def test_record_without_confirmed_facts_is_not_compared(self):
+        # パスだけの記録（[索引済みハッシュ]が未確定）の文書は、確定した値を持たない
         self.build({"a.md": (ID_A, a_text())}, key="one")
-        state_store.save_document_info(
-            self.root,
-            "test",
-            {
-                "doc_link_id": ID_B,
-                "path": "b.md",
-                "title": "t",
-                "purpose": "p",
-                "summary": [],
-                "tasks": [],
-                "keywords": [],
-                "content_hash": "h",
-            },
-        )
+        dlid_index.record_path(self.root, "test", ID_B, "b.md")
         self.assertEqual(self.enumerate("one").changed_documents, ())
 
     def test_section_recorded_in_several_documents_outside_the_key(self):
@@ -387,14 +351,15 @@ class OtherKeyTargetTest(ImpactTestBase):
 
     def test_broken_document_info_outside_the_key_fails(self):
         self.build_two_keys()
-        state_store.document_info_path(self.root, ID_B).write_bytes(b"{broken")
+        state_store.dlid_record_path(self.root, ID_B).write_bytes(b"{broken")
         with self.assertRaises(impact_candidates.ImpactFailure) as caught:
             self.enumerate("one")
         self.assertTrue(any("corrupt" in line for line in caught.exception.errors))
 
 
 class FailureTest(ImpactTestBase):
-    def test_missing_toc_fails(self):
+    def test_missing_index_fails(self):
+        self.members[KEY] = {ID_A: "a.md"}
         with self.assertRaises(impact_candidates.ImpactFailure) as caught:
             self.enumerate()
         self.assertTrue(caught.exception.errors)
@@ -412,15 +377,15 @@ class FailureTest(ImpactTestBase):
         with self.assertRaises(impact_candidates.ImpactFailure):
             self.enumerate()
 
-    def test_toc_and_source_that_disagree_fail(self):
+    def test_index_and_source_that_disagree_fail(self):
         self.build({"a.md": (ID_A, a_text()), "b.md": (ID_B, b_text())})
         self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# A {S_A}\n")
         with self.assertRaises(impact_candidates.ImpactFailure):
             self.enumerate()
 
-    def test_missing_document_info_fails(self):
+    def test_missing_record_fails(self):
         self.build({"a.md": (ID_A, a_text()), "b.md": (ID_B, b_text())})
-        state_store.document_info_path(self.root, ID_A).unlink()
+        state_store.dlid_record_path(self.root, ID_A).unlink()
         with self.assertRaises(impact_candidates.ImpactFailure):
             self.enumerate()
 

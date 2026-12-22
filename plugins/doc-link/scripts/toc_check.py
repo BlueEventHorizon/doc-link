@@ -6,7 +6,7 @@ REQ-001 D-026・D-027・D-036・D-039 を実装する。`check-toc` と `query-d
 読むだけである。
 
 使う部品: 対象指定の再解釈と展開は `target_spec`、変更集合（新規・離脱・パス変更・内容変更・参照記述の変更・
-セクション）は `change_set.build_change_set`、生成が必要な文書の件数は `update_plan.build_update_plan`、管理状態の
+セクション）は `toc_change.build_change_set`、生成が必要な文書の件数は `update_plan.build_update_plan`、管理状態の
 読取りは `state_store`。これらを再実装しない。
 
 ## 入力と出力
@@ -14,8 +14,10 @@ REQ-001 D-026・D-027・D-036・D-039 を実装する。`check-toc` と `query-d
 `check_toc(project_root, toc_key=None, spec=None)` が `TocCheck` を返す。
 
 - `toc_key`: [ToC 識別キー]。省略時は `spec.key`。どちらも無いときは `ValueError`
-- `spec`: 呼び出し元が渡す完全な[Index 対象指定]（`TargetSpec`）。渡されたときは、[確定 ToC]に保存した指定より
-  優先して現在の一覧を走査する。渡されないときは、保存した `target_spec` を `TargetSpec.from_dict` で再解釈する。
+- `spec`: 呼び出し元が渡す完全な[Index 対象指定]（`TargetSpec`）。渡されたときは、記録された[文書スコープ]より
+  優先して現在の一覧を走査する（記録は読まない・書かない）。渡されないときは、キーの記録された[文書スコープ]を
+  `scope_registry.recorded_spec` で読む。[ToC]は対象指定を持たず、[文書スコープ]が対象範囲の唯一の定義である。
+  記録が無い・解釈できないときは判定不能である（`causes` に記録の方法の案内を持つ）。
   `spec` と `toc_key` が対応しない（`spec.key` が `toc_key` と違う）ときは
   `ValueError` である（呼び出し側の誤り）
 - `TocCheck.status` は次の 4 つを区別する。「判定できなかった」を、ほかの 3 つのどれにも読み替えない
@@ -29,8 +31,6 @@ REQ-001 D-026・D-027・D-036・D-039 を実装する。`check-toc` と `query-d
 - `sections`: セクションごとの変更（`change_set.SectionChange`）
 - `excluded`: ID 未付与・ID 重複で[確定 Index 対象リスト]に入れなかった文書。`excluded_in_toc` は、そのうち
   [確定 ToC]に入っている[文書 ID]の文書
-- `target_spec_changed`: 渡された対象指定が、[確定 ToC]に保存した指定と違うか。`saved_target_spec` は、違うときの
-  保存済みの指定（違わないとき、渡されないときは `None`）
 - `counts`: 変更種別ごとの件数と、除外した文書の件数（`missing_id`・`duplicate_id`・`excluded_in_toc`）。
   `scale`: 再構築が必要なときの規模の件数
 - `ai_needed`: [AI 生成フィールド]が要る文書の件数（`update_plan` の生成対象。未生成の文書と、生成した時点の
@@ -49,12 +49,12 @@ REQ-001 D-026・D-027・D-036・D-039 を実装する。`check-toc` と `query-d
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
-- 照合は `change_set.build_change_set` の判定をそのまま使う。[正式な参照]の title（D-039）を除いた[内容ハッシュ]と
+- 照合は `toc_change.build_change_set` の判定をそのまま使う。[正式な参照]の title（D-039）を除いた[内容ハッシュ]と
   参照記述の比較値（記録語を含まない）で比べるので、title の書き込み・書き換えだけでは差にならない。参照先の
   付け替えは、参照記述の比較値の差になる
 - 再構築必要の条件は、次のどれかがあること。
-  - 渡された対象指定が、保存した指定と違う（要件 REQ-003 §7）。文書に差が無くても、再構築すると新しい指定が
-    保存される。保存した指定が解釈できないときも、違うものとして扱う。規模の件数は、すべて 0 でありうる
+  - （対象指定の違いそのものは、再構築必要にしない。[ToC]は対象指定を持たないので、範囲を狭めれば、外れた文書が
+    離脱として現れ、範囲を変えても所属する文書が変わらなければ、再構築は要らない。要件 REQ-003 §7.5）
   - 変更集合に、変更のある文書（新規・離脱・パス変更・内容変更・参照の違い）がある
   - セクションの変更がある
   - [確定 ToC]に入っている文書で、今回 ID 重複として除外されたものがある。再構築すると[確定 ToC]から除かれる。
@@ -80,6 +80,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+import scope_registry
 import state_store
 import target_spec as target_spec_module
 import update_plan
@@ -95,8 +96,8 @@ from change_set import (
     DocumentChange,
     ExcludedDocument,
     SectionChange,
-    build_change_set,
 )
+from toc_change import build_change_set
 from target_spec import TargetSpec, TargetSpecError
 
 STATUS_NOT_BUILT = "not_built"
@@ -105,9 +106,9 @@ STATUS_REBUILD_NEEDED = "rebuild_needed"
 STATUS_UNDETERMINABLE = "undeterminable"
 
 SPEC_SOURCE_GIVEN = "given"
-SPEC_SOURCE_SAVED = "saved"
+SPEC_SOURCE_RECORDED = "recorded"
 
-CAUSE_TARGET_SPEC = "target_spec"
+CAUSE_SCOPE = "document_scope"
 CAUSE_EXPANSION = "expansion"
 
 
@@ -157,8 +158,6 @@ class TocCheck:
     version: int | str | None = None
     spec_source: str | None = None
     target_spec: dict | None = None
-    target_spec_changed: bool = False
-    saved_target_spec: dict | None = None
     documents: tuple[DocumentChange, ...] = ()
     sections: tuple[SectionChange, ...] = ()
     excluded: tuple[ExcludedDocument, ...] = ()
@@ -179,8 +178,6 @@ class TocCheck:
             "version": self.version,
             "target_spec_source": self.spec_source,
             "target_spec": self.target_spec,
-            "target_spec_changed": self.target_spec_changed,
-            "saved_target_spec": self.saved_target_spec,
             "counts": self.counts,
             "scale": self.scale.to_dict() if self.scale else None,
             "ai_fields_needed": self.ai_needed,
@@ -228,14 +225,6 @@ def _check_key_and_spec(toc_key: str, spec: TargetSpec | None) -> None:
         )
 
 
-def _same_target_spec(saved: object, given: TargetSpec) -> bool:
-    """渡された対象指定が、保存した指定と同じか。保存した指定を解釈できないときは、違うものとする。"""
-    try:
-        return TargetSpec.from_dict(saved).to_dict() == given.to_dict()
-    except (TargetSpecError, KeyError, TypeError, AttributeError):
-        return False
-
-
 def _count(documents: Iterable[DocumentChange], kind: str) -> int:
     return sum(1 for document in documents if kind in document.kinds)
 
@@ -244,8 +233,14 @@ def check_toc(
     project_root: str | Path,
     toc_key: str | None = None,
     spec: TargetSpec | None = None,
+    spec_source: str = SPEC_SOURCE_GIVEN,
 ) -> TocCheck:
-    """[確定 ToC]と現物を照合する。対象文書と管理状態を読むだけで、何も書き込まない。"""
+    """[確定 ToC]と現物を照合する。対象文書と管理状態を読むだけで、何も書き込まない。
+
+    `spec` を渡したとき、結果に示す出所は `spec_source` である（既定は `given`）。記録された[文書スコープ]から
+    呼び出し側が作った指定を渡すときは、`SPEC_SOURCE_RECORDED` を渡す。`spec` を渡さないときは、この関数が
+    記録を読み、出所は `recorded` である。
+    """
     root = Path(project_root)
     key = toc_key if toc_key is not None else (spec.key if spec is not None else None)
     if key is None:
@@ -263,27 +258,18 @@ def check_toc(
         )
 
     if spec is not None:
-        used, source = spec, SPEC_SOURCE_GIVEN
+        used, source = spec, spec_source
     else:
+        # [ToC]は対象指定を持たない。キーの[文書スコープ]が、対象範囲の唯一の定義である
         try:
-            used = TargetSpec.from_dict(
-                toc["target_spec"], target_spec_module.load_follow_symlinks(root)
-            )
-        except (TargetSpecError, KeyError, TypeError, AttributeError) as exc:
-            reason = (
-                "; ".join(exc.errors)
-                if isinstance(exc, TargetSpecError)
-                else f"保存済みの対象指定を解釈できない: {type(exc).__name__}: {exc}"
-            )
+            used = scope_registry.recorded_spec(root, key)
+        except TargetSpecError as exc:
             return _undeterminable(
                 key,
-                [Cause(f"{key} の target_spec", reason, CAUSE_TARGET_SPEC)],
+                [Cause(f"{key} の文書スコープ", "; ".join(exc.errors), CAUSE_SCOPE)],
                 version=toc["version"],
             )
-        source = SPEC_SOURCE_SAVED
-    spec_changed = spec is not None and not _same_target_spec(
-        toc.get("target_spec"), spec
-    )
+        source = SPEC_SOURCE_RECORDED
     common = {
         "version": toc["version"],
         "spec_source": source,
@@ -350,8 +336,6 @@ def check_toc(
     }
     result = {
         **common,
-        "target_spec_changed": spec_changed,
-        "saved_target_spec": toc.get("target_spec") if spec_changed else None,
         "documents": changed,
         "sections": change_set.sections,
         "excluded": change_set.excluded,
@@ -368,7 +352,7 @@ def check_toc(
     result["ai_needed"] = len(plan.generation_targets)
     result["ai_unfilled"] = len(plan.unfilled_targets)
 
-    if not (changed or change_set.sections or excluded_in_toc or spec_changed):
+    if not (changed or change_set.sections or excluded_in_toc):
         return TocCheck(status=STATUS_UP_TO_DATE, toc_key=key, **result)
 
     scale = Scale(

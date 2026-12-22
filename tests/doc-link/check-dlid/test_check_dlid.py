@@ -18,6 +18,8 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import check_dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
@@ -52,7 +54,7 @@ class CheckTestBase(unittest.TestCase):
 
     def record(self, key, doc_id, path, section_ids):
         """管理状態に、文書とその[セクション ID]を記録する（`state_store` の検証を通る最小の内容）。"""
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "embed-dlid",
             {
@@ -66,13 +68,12 @@ class CheckTestBase(unittest.TestCase):
                 "content_hash": "h",
             },
         )
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root,
             "embed-dlid",
             {
                 "toc_key": key,
                 "version": 1,
-                "target_spec": {},
                 "documents": [{"doc_link_id": doc_id, "applied_hash": "h"}],
                 "sections": [
                     {
@@ -306,6 +307,48 @@ class DetectionTest(CheckTestBase):
         )
 
 
+class KeyOnlyTest(CheckTestBase):
+    """`--key` だけを渡したとき、記録された[文書スコープ]を使い、使った対象指定を結果に示す（要件 AC-064）。"""
+
+    KEY = "k"
+
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+        import scope_registry
+        import target_spec
+
+        self.write("a.md", DOC)
+        self.write("other/b.md", "# no ids\n")
+        scope_registry.record(
+            self.root,
+            "embed-dlid",
+            target_spec.TargetSpec(key=self.KEY, paths=["a.md"]),
+        )
+
+    def test_the_recorded_target_is_used_and_shown(self):
+        code, stdout = self.run_stdout("--key", self.KEY)
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["target_spec"]["key"], self.KEY)
+        self.assertEqual(stdout["target_spec"]["paths"], ["a.md"])
+        self.assertTrue(stdout["clean"])
+
+    def test_the_record_decides_which_documents_are_checked(self):
+        # other/b.md（ID なし）は記録の範囲外なので、検出されない。
+        _, stdout = self.run_stdout("--key", self.KEY)
+        self.assertEqual(stdout["counts"]["missing_document_id"], 0)
+
+    def test_an_explicit_target_wins_and_is_shown(self):
+        _, stdout = self.run_stdout("--key", self.KEY, "--paths", "other/b.md")
+        self.assertEqual(stdout["target_spec"]["paths"], ["other/b.md"])
+        self.assertEqual(stdout["counts"]["missing_document_id"], 1)
+
+    def test_a_key_without_a_record_fails_with_guidance(self):
+        code, stdout = self.run_stdout("--key", "no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("記録されていない", "".join(stdout["errors"]))
+
+
 class ReadOnlyTest(CheckTestBase):
     def test_documents_and_state_are_unchanged(self):
         self.write("a.md", "# T\n")
@@ -347,7 +390,8 @@ class FailureTest(CheckTestBase):
 
     def test_broken_management_state_exits_1(self):
         self.write("a.md", "# T\n")
-        self.write(".doc-link/tocs/k.json", "{broken")
+        name = state_store.encode_name("DLID-0123456789ab") + ".json"
+        self.write(f".doc-link/documents/{name}", "{broken")
         before = self.snapshot()
         code, result = self.run_main("--key", "k", "--paths", "a.md")
         self.assertEqual(code, 1, result)
@@ -409,7 +453,15 @@ class DetailFileTest(CheckTestBase):
         self.assertEqual(code, 0)
         self.assertEqual(
             set(stdout),
-            {"clean", "counts", "guidance", "problems", "warnings", "detail_path"},
+            {
+                "clean",
+                "counts",
+                "guidance",
+                "problems",
+                "warnings",
+                "detail_path",
+                "target_spec",
+            },
         )
         self.assertEqual(
             stdout["counts"],

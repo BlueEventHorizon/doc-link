@@ -6,7 +6,7 @@ REQ-003 §11.2.3・§11.2.4・FR-004・AC-017・AC-018・AC-020、REQ-001 D-024�
 ときにこのモジュールの 3 つの操作を呼ぶ。状態遷移のガードは `build_state_machine` が持つ。
 
 使う部品（再実装しない）: 変更集合は `change_set`、[確定 ToC]の保存・読取り・検査・一括置き換えは `state_store`、
-参照の検査結果は `reference_check`、対象指定は `target_spec`。[文書情報]の要約の保存は `update_plan` が先に行う。
+参照の検査結果は `reference_check`。[文書情報]の要約の保存は `update_plan` が先に行う。
 この処理が組み立てる候補は `state_store.CONFIRMED_TOC_FIELDS` の形であり、文書ごとに決まる値（[反映済みハッシュ]・
 セクションエントリ・参照・最終検査状態）を[文書情報]のファイルへ、キーごとに決まる値を[確定 ToC]のファイルへ
 分けて書くのは `state_store.save_confirmed_toc` である。
@@ -66,7 +66,7 @@ B-08 にあたる。公開は B-07（候補検査済み → 完了）の処理�
 - `version`: 前の版（`state_store.load_confirmed_toc`）から決める。前の版が無ければ `1`。前の版があり、`version`
   を除く内容が同じなら前の版のまま（再実行で不要な差分を作らない。NFR-003）。違えば前の版に 1 を足す。前の版が
   整数でないときは次の版を決められないので、組み立ての失敗にする
-- `target_spec`: 渡された[Index 対象指定]の `to_dict()`
+- [ToC]は対象指定を持たない（対象範囲の唯一の定義は[文書スコープ]。`scope_registry` が記録する）
 - [文書情報]の要約（タイトル・目的・概要・適用作業・キーワード）は候補に含めない（D-024）。指定されていない
   キーの[確定 ToC]のファイルは、読まず・書かず・根拠にしない
 - 離脱した文書（`UpdatePlan.departed`）と、ID 未付与・重複で除外した文書は、[確定 Index 対象リスト]に無いので
@@ -94,40 +94,20 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import dlid_index
 import state_store
-from change_set import ChangeSet, ConfirmedDocument, current_sections
+from change_set import ChangeSet, ConfirmedDocument
 from markdown_reader import read_document
-from reference_check import STATUS_UNRESOLVED, ReferenceCheckResult
-from target_spec import TargetSpec
+from reference_check import ReferenceCheckResult
 
 STAGE_ASSEMBLY = "candidate_assembly"
 STAGE_VALIDATION = "candidate_validation"
 STAGE_PUBLISH = "publish"
 
-RESULT_SUCCESS = "success"
-RESULT_FAILURE = "failure"
-
-KIND_UNKNOWN = "unknown"
-
 FIRST_VERSION = 1
 
-
-@dataclass(frozen=True)
-class CandidateProblem:
-    """失敗の 1 件。対象の[文書 ID]・パス・フィールドが特定できなければ `None`。"""
-
-    doc_link_id: str | None
-    path: str | None
-    field: str | None
-    cause: str
-
-    def to_dict(self) -> dict:
-        return {
-            "doc_link_id": self.doc_link_id,
-            "path": self.path,
-            "field": self.field,
-            "cause": self.cause,
-        }
+# 失敗の 1 件は、[DLID 索引]の組み立てと同じ型で表す（[ToC]は[DLID 索引]に依存する）。
+CandidateProblem = dlid_index.IndexProblem
 
 
 @dataclass(frozen=True)
@@ -228,72 +208,6 @@ def _read_current(root: Path, toc_key: str, confirmed: Sequence[ConfirmedDocumen
     return current
 
 
-def _outside_section_owners(
-    root: Path, toc_key: str, member_ids: set[str], section_ids: set[str]
-) -> dict[str, str]:
-    """候補に入らない文書の[文書情報]から、[セクション ID]の所属文書を引く。1 つに決まるものだけを返す。"""
-    if not section_ids:
-        return {}
-    try:
-        infos = state_store.load_all_document_infos(root)
-    except state_store.StateStoreError as exc:
-        raise _failure(
-            root,
-            toc_key,
-            STAGE_ASSEMBLY,
-            [
-                CandidateProblem(
-                    None,
-                    str(exc.path) if exc.path else None,
-                    "references",
-                    f"[文書情報]を読めない（{exc.kind}）: {exc}",
-                )
-            ],
-        ) from exc
-    owners: dict[str, set[str]] = {}
-    for info in infos:
-        if info["doc_link_id"] in member_ids or info["applied_hash"] is None:
-            continue
-        for entry in info["sections"]:
-            if entry["section_id"] in section_ids:
-                owners.setdefault(entry["section_id"], set()).add(info["doc_link_id"])
-    return {
-        section_id: next(iter(found))
-        for section_id, found in owners.items()
-        if len(found) == 1
-    }
-
-
-def _reference_entry(
-    doc_id: str, position: int, result: ReferenceCheckResult, section_owner: dict
-) -> dict:
-    reference = result.reference
-    recorded_path = reference.path
-    if reference.fragment is not None:
-        recorded_path += "#" + reference.fragment
-    kind = result.target_kind or KIND_UNKNOWN
-    if kind == "section":
-        target_section_id = reference.dlid
-        target_doc_id = section_owner.get(reference.dlid, reference.dlid)
-    else:
-        target_section_id = None
-        target_doc_id = reference.dlid
-    return {
-        "source_doc_id": doc_id,
-        "source_section_id": None,
-        "position": position,
-        "target_doc_id": target_doc_id,
-        "target_section_id": target_section_id,
-        "recorded_path": recorded_path,
-        "kind": kind,
-        "check": {
-            "scope": result.directory or "",
-            "result": result.status,
-            "found_path": result.current_path,
-        },
-    }
-
-
 def _reverse_entries(references: list[dict]) -> list[dict]:
     keys = {_reverse_key(entry) for entry in references}
     return [
@@ -361,7 +275,6 @@ def _next_version(root: Path, toc_key: str, previous: dict | None, candidate: di
 def assemble_candidate(
     project_root: str | Path,
     toc_key: str,
-    target_spec: TargetSpec,
     change_set: ChangeSet,
     reference_results: Mapping[str, Sequence[ReferenceCheckResult]],
 ) -> dict:
@@ -397,84 +310,21 @@ def assemble_candidate(
             {"doc_link_id": item.doc_link_id, "applied_hash": hashes[item.doc_link_id]}
         )
 
-    section_values = current_sections(current)
-    section_owner = {sid: value.doc_link_id for sid, value in section_values.items()}
-    member_ids = {item.doc_link_id for item in confirmed}
-    outside_ids = {
-        result.reference.dlid
-        for doc_id, results in reference_results.items()
-        if doc_id in member_ids
-        for result in results
-        if result.target_kind == "section"
-        and result.reference.dlid not in section_owner
-    }
-    section_owner = {
-        **_outside_section_owners(root, toc_key, member_ids, outside_ids),
-        **section_owner,
-    }
-    sections = [
-        {
-            "doc_link_id": value.doc_link_id,
-            "section_id": section_id,
-            "heading": value.heading,
-            "position": value.position,
-            "content_hash": value.content_hash,
-        }
-        for section_id, value in sorted(
-            section_values.items(), key=lambda kv: (kv[1].doc_link_id, kv[1].position)
-        )
-    ]
-
-    references: list[dict] = []
-    last_checks: list[dict] = []
-    for item in confirmed:
-        if item.doc_link_id not in reference_results:
-            problems.append(
-                CandidateProblem(
-                    item.doc_link_id,
-                    item.path,
-                    "references",
-                    "参照の検査結果が渡されていない",
-                )
-            )
-            continue
-        results = sorted(
-            reference_results[item.doc_link_id], key=lambda r: r.reference.line
-        )
-        mismatched = [r for r in results if r.source_path != item.path]
-        if mismatched:
-            problems.append(
-                CandidateProblem(
-                    item.doc_link_id,
-                    item.path,
-                    "references",
-                    f"参照の検査結果の参照元が文書のパスと違う: {mismatched[0].source_path}",
-                )
-            )
-            continue
-        for position, result in enumerate(results):
-            references.append(
-                _reference_entry(item.doc_link_id, position, result, section_owner)
-            )
-        failed = any(result.status == STATUS_UNRESOLVED for result in results)
-        last_checks.append(
-            {
-                "doc_link_id": item.doc_link_id,
-                "result": RESULT_FAILURE if failed else RESULT_SUCCESS,
-            }
-        )
+    try:
+        facts = dlid_index.assemble_facts(root, confirmed, current, reference_results)
+    except dlid_index.FactsFailure as exc:
+        problems += exc.problems
     if problems:
         raise _failure(root, toc_key, STAGE_ASSEMBLY, problems)
 
     candidate = {
         "toc_key": toc_key,
         "version": FIRST_VERSION,
-        "target_spec": target_spec.to_dict(),
         "documents": documents,
-        "sections": sections,
-        "references": references,
-        "reverse_references": _reverse_entries(references),
-        "last_checks": last_checks,
+        "sections": facts["sections"],
+        "references": facts["references"],
+        "reverse_references": _reverse_entries(facts["references"]),
+        "last_checks": facts["last_checks"],
     }
     candidate["version"] = _next_version(root, toc_key, previous, candidate)
     return candidate
@@ -555,14 +405,14 @@ def _document_info_problems(
     for entry in candidate["documents"]:
         doc_id = entry["doc_link_id"]
         try:
-            info = state_store.load_document_info(root, doc_id)
+            info = state_store.load_toc_document(root, doc_id)
         except state_store.StateStoreError as exc:
             problems.append(
                 CandidateProblem(
                     doc_id,
                     paths.get(doc_id),
                     "document_info",
-                    f"[文書情報]を読めない（{exc.kind}）: {exc}",
+                    f"[ToC]の文書ごとの情報を読めない（{exc.kind}）: {exc}",
                 )
             )
             continue
@@ -572,7 +422,7 @@ def _document_info_problems(
                     doc_id,
                     paths.get(doc_id),
                     "document_info",
-                    "[文書情報]の[内容ハッシュ]が[反映済みハッシュ]と一致しない",
+                    "[ToC]の文書ごとの情報の[内容ハッシュ]が[反映済みハッシュ]と一致しない",
                 )
             )
     return problems
@@ -611,17 +461,39 @@ def validate_candidate(
 # --- 公開 --------------------------------------------------------------------
 
 
-def publish_candidate(project_root: str | Path, skill: str, candidate: dict) -> bool:
-    """検査済みの候補を公開する。[文書情報]か[確定 ToC]のファイルを書き換えたとき真。
+def publish_candidate(
+    project_root: str | Path,
+    skill: str,
+    candidate: dict,
+    confirmed_documents: Iterable[ConfirmedDocument],
+) -> bool:
+    """検査済みの候補を公開する。[DLID 索引]の記録・[ToC]の文書ごとの情報・[確定 ToC]のファイルのどれかを
+    書き換えたとき真。
 
-    文書ごとの値を[文書情報]へ書いてから、[確定 ToC]のファイルを置き換える。失敗したときは `CandidateFailure`
+    文書ごとの事実を[DLID 索引]の記録へ書き（`dlid_index.publish_records`）、反映済みハッシュを[ToC]の
+    文書ごとの情報へ書いてから、[確定 ToC]のファイルを置き換える。失敗したときは `CandidateFailure`
     （段階 `publish`）で、[確定 ToC]のファイルは置き換わらない。
     """
     root = Path(project_root)
+    toc_key = candidate.get("toc_key") if isinstance(candidate, dict) else None
     try:
-        return state_store.save_confirmed_toc(root, skill, candidate)
+        state_store.validate_confirmed_toc(candidate)
+        hashes = {
+            entry["doc_link_id"]: entry["applied_hash"]
+            for entry in candidate["documents"]
+        }
+        written = dlid_index.publish_records(
+            root, skill, tuple(confirmed_documents), hashes, candidate
+        )
+        return state_store.save_confirmed_toc(root, skill, candidate) or written
+    except dlid_index.FactsFailure as exc:
+        raise _failure(
+            root,
+            toc_key if isinstance(toc_key, str) else "",
+            STAGE_PUBLISH,
+            list(exc.problems),
+        ) from exc
     except state_store.StateStoreError as exc:
-        toc_key = candidate.get("toc_key") if isinstance(candidate, dict) else None
         raise _failure(
             root,
             toc_key if isinstance(toc_key, str) else "",
@@ -641,14 +513,13 @@ def build_and_publish(
     project_root: str | Path,
     skill: str,
     toc_key: str,
-    target_spec: TargetSpec,
     change_set: ChangeSet,
     reference_results: Mapping[str, Sequence[ReferenceCheckResult]],
 ) -> PublishResult:
     """組み立て → 検査 → 公開を順に行う。どの段階の失敗も `CandidateFailure`。"""
-    candidate = assemble_candidate(
-        project_root, toc_key, target_spec, change_set, reference_results
-    )
+    candidate = assemble_candidate(project_root, toc_key, change_set, reference_results)
     validate_candidate(project_root, candidate, change_set.confirmed_documents)
-    written = publish_candidate(project_root, skill, candidate)
+    written = publish_candidate(
+        project_root, skill, candidate, change_set.confirmed_documents
+    )
     return PublishResult(candidate, written)

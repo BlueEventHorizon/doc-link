@@ -610,6 +610,45 @@ class RecordedScopeTest(CheckLinksTestBase):
         self.assertEqual(self.work_files(), [])
 
 
+class KeyOnlyTest(CheckLinksTestBase):
+    """`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を対象指定として使う（要件 AC-064）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.make_fixture()
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(key="k", paths=("src/main.md",)),
+        )
+
+    def test_key_only_checks_the_recorded_scope_like_the_explicit_target(self):
+        code, explicit = self.run_main("--key", "k", "--paths", "src/main.md")
+        before = self.snapshot()
+        code_only, result = self.run_main("--key", "k")
+        self.assertEqual(code_only, code)
+        self.assertEqual(result["summary"], explicit["summary"])
+        self.assertEqual(result["findings"], explicit["findings"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_the_used_target_is_shown_in_the_result(self):
+        _, result = self.run_main("--key", "k")
+        self.assertEqual(result["scope"]["target"]["paths"], ["src/main.md"])
+
+    def test_an_explicit_target_wins_over_the_record(self):
+        _, result = self.run_main("--key", "k", "--paths", "ref/a.md")
+        self.assertEqual(result["scope"]["target"]["paths"], ["ref/a.md"])
+
+    def test_a_key_without_a_record_fails_with_the_guidance_and_writes_nothing(self):
+        before = self.snapshot()
+        code, result = self.run_stdout("--key", "no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("index-dlid", "".join(result["errors"]))
+        self.assertNotIn("findings", result)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.work_files(), [])
+
+
 class CleanTest(CheckLinksTestBase):
     def test_no_findings_returns_empty_guidance(self):
         self.write("ref/a.md", REF_A)

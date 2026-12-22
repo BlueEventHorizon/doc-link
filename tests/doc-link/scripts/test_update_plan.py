@@ -9,6 +9,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import toc_change  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import update_plan  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
@@ -57,17 +61,16 @@ class Base(unittest.TestCase):
             "content_hash": content_hash,
         }
         info.update(overrides)
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         return info
 
     def save_toc(self, key, doc_ids_hashes):
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root,
             "test",
             {
                 "toc_key": key,
                 "version": 1,
-                "target_spec": {},
                 "documents": [
                     {"doc_link_id": i, "applied_hash": h} for i, h in doc_ids_hashes
                 ],
@@ -79,7 +82,7 @@ class Base(unittest.TestCase):
         )
 
     def plan(self, key, files):
-        cs = change_set.build_change_set(self.root, key, files)
+        cs = toc_change.build_change_set(self.root, key, files)
         return update_plan.build_update_plan(self.root, cs)
 
     def by_id(self, plan):
@@ -100,7 +103,7 @@ class PlanTest(Base):
         self.assertEqual(plan.generation_targets, ())
         outcomes = update_plan.apply_path_updates(self.root, "test", plan)
         self.assertEqual([o.status for o in outcomes], ["saved"])
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info["path"], "new.md")
         self.assertEqual(info["purpose"], "old purpose")
         self.assertEqual(info["title"], "old title")
@@ -160,14 +163,12 @@ class PlanTest(Base):
         self.write("b.md", doc(ID_B, "# B"))
         plan = self.plan("main", ["b.md"])
         self.assertEqual(plan.departed, (ID_A,))
-        self.assertEqual(
-            state_store.load_document_info(self.root, ID_A)["path"], "a.md"
-        )
+        self.assertEqual(state_fixtures.load_document(self.root, ID_A)["path"], "a.md")
 
     def test_corrupt_document_info_fails_with_kind(self):
         text = doc(ID_A, "# A")
         self.write("a.md", text)
-        path = state_store.document_info_path(self.root, ID_A)
+        path = state_store.toc_document_path(self.root, ID_A)
         path.parent.mkdir(parents=True)
         path.write_text("{broken", encoding="utf-8")
         with self.assertRaises(change_set.ChangeFailure) as caught:
@@ -178,10 +179,10 @@ class PlanTest(Base):
     def test_unreadable_document_and_unreadable_info_are_reported_together(self):
         self.write("a.md", doc(ID_A, "# A"))
         self.write("b.md", doc(ID_B, "# B"))
-        cs = change_set.build_change_set(self.root, "main", ["a.md", "b.md"])
-        # 変更集合を作った後に、a.md を読めなくし、B の[文書情報]を壊す
+        cs = toc_change.build_change_set(self.root, "main", ["a.md", "b.md"])
+        # 変更集合を作った後に、a.md を読めなくし、B の[ToC]の文書ごとの情報を壊す
         (self.root / "a.md").write_bytes(b"\xff\xfe\x00")
-        info_path = state_store.document_info_path(self.root, ID_B)
+        info_path = state_store.toc_document_path(self.root, ID_B)
         info_path.parent.mkdir(parents=True)
         info_path.write_text("{broken", encoding="utf-8")
         with self.assertRaises(change_set.ChangeFailure) as caught:
@@ -194,7 +195,7 @@ class PlanTest(Base):
 
     def test_unreadable_document_alone_is_reported(self):
         self.write("a.md", doc(ID_A, "# A"))
-        cs = change_set.build_change_set(self.root, "main", ["a.md"])
+        cs = toc_change.build_change_set(self.root, "main", ["a.md"])
         (self.root / "a.md").write_bytes(b"\xff\xfe\x00")
         with self.assertRaises(change_set.ChangeFailure) as caught:
             update_plan.build_update_plan(self.root, cs)
@@ -236,15 +237,15 @@ class StoreTest(Base):
         self.assertEqual(failed.kind, update_plan.KIND_REJECTED)
         self.assertEqual(failed.failures[0].field, "purpose")
         self.assertNotIn("260", failed.failures[0].reason)
-        info_a = state_store.load_document_info(self.root, ID_A)
+        info_a = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info_a["title"], "A")  # H1 を優先
         self.assertEqual(info_a["tasks"], ["task"])
         self.assertEqual(info_a["content_hash"], plan.documents[0].content_hash)
         with self.assertRaises(state_store.StateStoreError) as caught:
-            state_store.load_document_info(self.root, ID_B)
+            state_fixtures.load_document(self.root, ID_B)
         self.assertEqual(caught.exception.kind, "missing")
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_C)["purpose"], "c purpose"
+            state_fixtures.load_document(self.root, ID_C)["purpose"], "c purpose"
         )
 
     def test_generated_title_is_used_without_h1(self):
@@ -253,12 +254,12 @@ class StoreTest(Base):
             self.root, "test", plan, {ID_B: generated(title="From AI")}
         )
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_B)["title"], "From AI"
+            state_fixtures.load_document(self.root, ID_B)["title"], "From AI"
         )
 
     def test_earlier_save_is_kept_when_later_save_raises(self):
         plan = self.setup_two()
-        real = state_store.save_document_info
+        real = state_store.save_toc_document
         calls = []
 
         def flaky(root, skill, info):
@@ -267,7 +268,7 @@ class StoreTest(Base):
                 raise state_store.StateStoreError("write", "disk full")
             return real(root, skill, info)
 
-        with mock.patch.object(state_store, "save_document_info", flaky):
+        with mock.patch.object(state_store, "save_toc_document", flaky):
             outcomes = update_plan.store_generated(
                 self.root,
                 "test",
@@ -276,7 +277,7 @@ class StoreTest(Base):
             )
         self.assertEqual([o.status for o in outcomes], ["saved", "failed", "saved"])
         self.assertEqual(outcomes[1].kind, "write")
-        self.assertEqual(state_store.load_document_info(self.root, ID_A)["title"], "A")
+        self.assertEqual(state_fixtures.load_document(self.root, ID_A)["title"], "A")
 
     def test_missing_and_unplanned_results_fail(self):
         plan = self.setup_two()
@@ -321,7 +322,7 @@ class UnfilledTest(Base):
         )  # [文書情報]がまだ無い新規の文書は、未生成ではない
         outcomes = update_plan.apply_unfilled(self.root, "test", plan)
         self.assertEqual([o.status for o in outcomes], [update_plan.STATUS_SAVED])
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(
             (
                 info["title"],
@@ -339,7 +340,7 @@ class UnfilledTest(Base):
         self.write("a.md", doc(ID_A, "body only"))
         plan = self.plan("main", ["a.md"])
         update_plan.apply_unfilled(self.root, "test", plan)
-        self.assertEqual(state_store.load_document_info(self.root, ID_A)["title"], "")
+        self.assertEqual(state_fixtures.load_document(self.root, ID_A)["title"], "")
 
     def test_the_unfilled_info_is_a_generation_target_marked_unfilled(self):
         self.write("a.md", doc(ID_A, "# Title", "body"))
@@ -362,7 +363,7 @@ class UnfilledTest(Base):
         self.assertEqual(self.by_id(plan)[ID_A].action, update_plan.ACTION_GENERATE)
         self.assertEqual(plan.unfilled_targets, ())
         update_plan.apply_unfilled(self.root, "test", plan)
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info["path"], "new.md")
         self.assertEqual(info["purpose"], "old purpose")
         self.assertEqual(info["content_hash"], h)
@@ -385,7 +386,7 @@ class UnfilledTest(Base):
 
     def test_unreadable_info_is_a_failure_not_replaced(self):
         self.write("a.md", doc(ID_A, "# Title", "body"))
-        path = state_store.document_info_path(self.root, ID_A)
+        path = state_store.toc_document_path(self.root, ID_A)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("{broken", encoding="utf-8")
         with self.assertRaises(change_set.ChangeFailure):

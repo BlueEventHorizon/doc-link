@@ -30,6 +30,9 @@ import embed_dlid  # noqa: E402
 import index_docs  # noqa: E402
 import query_docs  # noqa: E402
 import resolve_dlid  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import worker_io  # noqa: E402
 
@@ -121,6 +124,16 @@ def _force_toc_backend(testcase):
     testcase.addCleanup(patcher.stop)
 
 
+# 構築の確定で書き換わる値（[反映済みハッシュ]・[索引済みハッシュ]・節・参照・最終検査状態）。これ以外が「変わらない項目」
+CONFIRMED_FACTS = (
+    "applied_hash",
+    "indexed_hash",
+    "sections",
+    "references",
+    "last_check",
+)
+
+
 class ScenarioBase(unittest.TestCase):
     """一時ディレクトリをプロジェクトルートとする、シナリオの共通の土台。"""
 
@@ -164,15 +177,13 @@ class ScenarioBase(unittest.TestCase):
         return state_store.load_confirmed_toc(self.root, key)
 
     def info(self, doc_id):
-        return state_store.load_document_info(self.root, doc_id)
+        return state_fixtures.load_document(self.root, doc_id)
 
     def summary(self, doc_id):
         """[文書情報]のうち、構築の確定で変わらない項目（現在パス・要約・要約を生成した時点の[内容ハッシュ]）。"""
         info = self.info(doc_id)
         return {
-            name: value
-            for name, value in info.items()
-            if name not in state_store.UNCONFIRMED_FACTS
+            name: value for name, value in info.items() if name not in CONFIRMED_FACTS
         }
 
     # --- 入口 script ---

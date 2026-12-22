@@ -27,7 +27,7 @@
     `heading`（見出しの文字列。行末の[DLID]を含む。アンカーの元もこの文字列）と `anchor`
   - `not_at_recorded_path` のとき: `recorded_paths`（記録されたパスのすべて。現在の実体パスではない）
   - `resolved` のとき: `content_hash`（title に記録する形の[内容ハッシュ]＝先頭 12 桁。得られないときは `null`）と `content_hash_state`
-    （`recorded`・`differs`・`unavailable`）
+    （`recorded`・`unavailable`）
 
 ## 仕様の解釈
 
@@ -35,22 +35,20 @@
   あるとき、またはまったく渡されないときは、何も解決せず終了コード 1 のエラーにする。認識できない値を
   「記録が無い」と取り違えない
 - 同じ[DLID]が複数回渡されたときは、結果を 1 つにする
-- 文書の[DLID]は、その[文書情報]があれば文書とする。[文書情報]が無いとき、全キーの[確定 ToC]の
-  セクションエントリに同じ[セクション ID]があれば、セクションとする。どちらにも無ければ `no_record`
-- セクションの候補は、セクションエントリの所属文書（`doc_link_id`）のうち、[文書情報]を持つものすべて
-  （記録の順に重複なし）。[文書情報]を持つ候補が無ければ `no_record`。記録されたパスは候補ごとに
-  その[文書情報]の `path`
+- 文書の[DLID]は、その[DLID 索引]の記録があれば文書とする。記録が無いとき、確定した事実（[索引済みハッシュ]
+  を持つ記録）のセクションに同じ[セクション ID]があれば、セクションとする。どちらにも無ければ `no_record`。
+  どの[ToC]に入っているかは問わず、[ToC]は読まない
+- セクションの候補は、そのセクションを持つ確定した事実の文書すべて（文書 ID の昇順）。記録されたパスは
+  候補ごとにその[DLID 索引]の記録の `path`
 - 候補を順に、記録されたパスの現物と照合し、最初に一致した候補だけを解決済みにする。文書は frontmatter の
   `doc_link_id`、セクションは見出しの行の末尾の[DLID]（同じ文書に同じ[DLID]の見出しが複数あれば最初の
   もの）と照合する。ファイルが無い・読めない・UTF-8 でない・プロジェクトルートの外を指す・[DLID]が
   一致しない場合は不一致であり、どの候補も一致しなければ `not_at_recorded_path`
-- [内容ハッシュ]は現物から計算しない。文書は[文書情報]の `applied_hash` を使い、未記録なら旧形式の
-  [確定 ToC]の文書エントリに記録された `applied_hash` が 1 つに定まる場合だけ使う。文書の要約を生成した
-  時点の `content_hash` は使わない。セクションは一致した候補の文書に属する全キーのセクションエントリの
-  `content_hash` を使い、記録によって異なるときは `null` と `differs`。値が得られないときは `null` と
-  `unavailable`、値が得られたときは `recorded`
+- [内容ハッシュ]は現物から計算しない。文書は[DLID 索引]の記録の `indexed_hash`、セクションは一致した候補の
+  記録の `sections` の `content_hash` を使う。文書の要約を生成した時点の `content_hash` は使わない。
+  値が得られないときは `null` と `unavailable`、値が得られたときは `recorded`
 - 管理状態を読めない（`StateStoreError` の `missing` 以外の `kind`）ときは、全体を失敗にして終了コード 1 で
-  `kind` と対象を返す。「無い」（`.doc-link/` や[文書情報]が存在しない）は `no_record` であり、失敗ではない
+  `kind` と対象を返す。「無い」（`.doc-link/` や[DLID 索引]の記録が存在しない）は `no_record` であり、失敗ではない
 
 ## 終了コード
 
@@ -69,6 +67,7 @@ from pathlib import Path
 # 共通モジュールは、プラグイン直下の scripts/（このファイルの 3 つ上の scripts/）にある。
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 from content_hash import title_value  # noqa: E402
@@ -79,7 +78,6 @@ STATUS_NOT_AT_PATH = "not_at_recorded_path"
 STATUS_NO_RECORD = "no_record"
 
 HASH_RECORDED = "recorded"
-HASH_DIFFERS = "differs"
 HASH_UNAVAILABLE = "unavailable"
 
 
@@ -87,42 +85,29 @@ class _Records:
     """管理状態の記録。読めないときは `StateStoreError` を送出する。"""
 
     def __init__(self, root: Path) -> None:
-        self.root = root
-        self.tocs = [
-            state_store.load_confirmed_toc(root, key)
-            for key in state_store.list_toc_keys(root)
-        ]
-        self._infos: dict[str, dict | None] = {}
+        self.infos: dict[str, dict] = {
+            info["doc_link_id"]: info
+            for info in state_store.load_all_dlid_records(root)
+        }
 
     def document_info(self, doc_id: str) -> dict | None:
-        if doc_id not in self._infos:
-            try:
-                self._infos[doc_id] = state_store.load_document_info(self.root, doc_id)
-            except state_store.StateStoreError as exc:
-                if exc.kind != state_store.KIND_MISSING:
-                    raise
-                self._infos[doc_id] = None
-        return self._infos[doc_id]
+        return self.infos.get(doc_id)
 
-    def section_entries(self, section_id: str) -> list[dict]:
+    def section_owners(self, section_id: str) -> list[str]:
+        """そのセクションを持つ、確定した事実の文書の文書 ID（昇順）。"""
         return [
-            entry
-            for toc in self.tocs
-            for entry in toc["sections"]
-            if entry["section_id"] == section_id
+            doc_id
+            for doc_id, info in sorted(self.infos.items())
+            if info["indexed_hash"] is not None
+            and any(entry["section_id"] == section_id for entry in info["sections"])
         ]
 
-    def document_hash(self, doc_id: str, info: dict) -> str | None:
-        if info["applied_hash"] is not None:
-            return info["applied_hash"]
-        # 旧形式では文書情報に確定値が無く、キーごとの確定 ToC が保持する。
-        hashes = {
-            entry["applied_hash"]
-            for toc in self.tocs
-            for entry in toc["documents"]
-            if entry["doc_link_id"] == doc_id
-        }
-        return hashes.pop() if len(hashes) == 1 else None
+    def section_hash(self, doc_id: str, section_id: str) -> str:
+        return next(
+            entry["content_hash"]
+            for entry in self.infos[doc_id]["sections"]
+            if entry["section_id"] == section_id
+        )
 
 
 class _Documents:
@@ -166,7 +151,7 @@ def _resolve_document(
     document = documents.read(info["path"])
     if document is None or document.frontmatter.doc_link_id != dlid:
         return _not_at_path(dlid, "document", [info["path"]])
-    recorded = records.document_hash(dlid, info)
+    recorded = info["indexed_hash"]
     return {
         "dlid": dlid,
         "kind": "document",
@@ -178,15 +163,9 @@ def _resolve_document(
 
 
 def _resolve_section(
-    dlid: str, entries: list[dict], records: _Records, documents: _Documents
+    dlid: str, owners: list[str], records: _Records, documents: _Documents
 ) -> dict:
-    candidates = []
-    for doc_id in _unique([entry["doc_link_id"] for entry in entries]):
-        info = records.document_info(doc_id)
-        if info is not None:
-            candidates.append((doc_id, info["path"]))
-    if not candidates:
-        return _no_record(dlid)
+    candidates = [(doc_id, records.infos[doc_id]["path"]) for doc_id in owners]
     for doc_id, path in candidates:
         document = documents.read(path)
         if document is None:
@@ -194,17 +173,7 @@ def _resolve_section(
         heading = next((h for h in document.headings if h.section_id == dlid), None)
         if heading is None:
             continue
-        hashes = {
-            entry["content_hash"] for entry in entries if entry["doc_link_id"] == doc_id
-        }
-        if len(hashes) > 1:
-            content_hash, state = None, HASH_DIFFERS
-        elif hashes == {""} or not hashes:
-            content_hash, state = None, HASH_UNAVAILABLE
-        else:
-            (content_hash,) = hashes
-            content_hash = title_value(content_hash)
-            state = HASH_RECORDED
+        recorded = records.section_hash(doc_id, dlid)
         return {
             "dlid": dlid,
             "kind": "section",
@@ -212,8 +181,8 @@ def _resolve_section(
             "path": path,
             "heading": heading.text,
             "anchor": heading.anchor,
-            "content_hash": content_hash,
-            "content_hash_state": state,
+            "content_hash": title_value(recorded) if recorded else None,
+            "content_hash_state": HASH_RECORDED if recorded else HASH_UNAVAILABLE,
         }
     return _not_at_path(dlid, "section", _unique([path for _, path in candidates]))
 
@@ -241,19 +210,27 @@ def resolve(root: Path, dlids: list[str]) -> dict:
         if info is not None:
             results.append(_resolve_document(dlid, info, records, documents))
             continue
-        entries = records.section_entries(dlid)
-        if entries:
-            results.append(_resolve_section(dlid, entries, records, documents))
+        owners = records.section_owners(dlid)
+        if owners:
+            results.append(_resolve_section(dlid, owners, records, documents))
         else:
             results.append(_no_record(dlid))
     return {"results": results}
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     parser.add_argument("dlids", nargs="*", metavar="DLID")
     return parser
+
+
+def _invalid_value_message(value: str) -> str:
+    message = f"[DLID]として認識できない値: {value!r}"
+    if script_args.is_joined_option(value):
+        # [DLID]は位置引数なので、連結したオプションは、引数のエラーにならず値として届く
+        return f"{message}。{script_args.joined_option_message(value)}"
+    return message
 
 
 def execute(args: argparse.Namespace) -> int:
@@ -262,7 +239,7 @@ def execute(args: argparse.Namespace) -> int:
     invalid = [value for value in args.dlids if not is_dlid(value)]
     if invalid:
         return script_output.emit_error(
-            [f"[DLID]として認識できない値: {value!r}" for value in invalid]
+            [_invalid_value_message(value) for value in invalid]
         )
     root = Path(os.path.abspath(args.project_root))
     try:

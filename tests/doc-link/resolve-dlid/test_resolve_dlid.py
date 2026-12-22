@@ -17,6 +17,8 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import resolve_dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 
 DOC_A = "DLID-0123456789ab"
@@ -43,7 +45,7 @@ class Base(unittest.TestCase):
         target.write_bytes(text.encode("utf-8"))
 
     def save_info(self, doc_id, path, content_hash="doc-hash"):
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "index-docs",
             {
@@ -64,7 +66,6 @@ class Base(unittest.TestCase):
         return {
             "toc_key": key,
             "version": 1,
-            "target_spec": {},
             "documents": [
                 {"doc_link_id": d, "applied_hash": applied_hash} for d in doc_ids
             ],
@@ -86,16 +87,8 @@ class Base(unittest.TestCase):
         }
 
     def save_toc(self, key, sections, *, applied_hash="applied-hash-extra"):
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root, "index-docs", self.toc_of(key, sections, applied_hash)
-        )
-
-    def write_previous_toc(self, key, sections, *, applied_hash="previous-hash"):
-        """ひとつ前の保存形式（文書ごとの値を[確定 ToC]のファイルが持つ）で書く。"""
-        path = state_store.confirmed_toc_path(self.root, key)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(
-            state_store.serialize(self.toc_of(key, sections, applied_hash))
         )
 
     def snapshot(self):
@@ -253,56 +246,18 @@ class NoRecordTest(Base):
         self.assertEqual(item["status"], "no_record")
         self.assertFalse((self.root / ".doc-link").exists())
 
-    def test_section_whose_documents_have_no_info_is_no_record(self):
-        # ひとつ前の保存形式では、[確定 ToC]のファイルだけがあり[文書情報]が無い状態がありうる
+    def test_section_of_a_document_without_confirmed_facts_is_no_record(self):
+        # 文書情報はあるが、確定した事実（反映済みハッシュ・セクション）がまだ無い文書
         self.write("docs/a.md", doc_text(DOC_A, ("Sec One", SEC_1)))
-        self.write_previous_toc("k", [(DOC_A, SEC_1, "Sec One", "h")])
+        self.save_info(DOC_A, "docs/a.md")
         item, _ = self.one(SEC_1)
         self.assertEqual(item["status"], "no_record")
+        item, _ = self.one(DOC_A)
+        self.assertEqual(item["status"], "resolved")
+        self.assertEqual(item["content_hash_state"], "unavailable")
 
 
 class ContentHashTest(Base):
-    def test_document_uses_the_previous_toc_if_the_info_has_no_applied_hash(self):
-        self.write("docs/a.md", doc_text(DOC_A, ("Sec One", SEC_1)))
-        self.save_info(DOC_A, "docs/a.md")
-        for key in ("k1", "k2"):
-            self.write_previous_toc(key, [(DOC_A, SEC_1, "Sec One", "sec-hash-1")])
-        item, _ = self.one(DOC_A)
-        self.assertEqual(item["content_hash"], "previous-has")
-        self.assertEqual(item["content_hash_state"], "recorded")
-
-    def test_document_prefers_the_confirmed_value_in_the_info_to_the_previous_toc(self):
-        self.basic_state()
-        self.write_previous_toc("k2", [(DOC_A, SEC_1, "Sec One", "sec-hash-1")])
-        item, _ = self.one(DOC_A)
-        self.assertEqual(item["content_hash"], "applied-hash")
-        self.assertEqual(item["content_hash_state"], "recorded")
-
-    def test_document_does_not_use_the_summary_when_no_unique_hash_was_confirmed(self):
-        self.write("docs/a.md", doc_text(DOC_A, ("Sec One", SEC_1)))
-        self.save_info(DOC_A, "docs/a.md")
-        for conflicting in (False, True):
-            with self.subTest(conflicting=conflicting):
-                if conflicting:
-                    self.write_previous_toc("k1", [(DOC_A, SEC_1, "Sec One", "sec")])
-                    self.write_previous_toc(
-                        "k2", [(DOC_A, SEC_1, "Sec One", "sec")], applied_hash="other"
-                    )
-                item, _ = self.one(DOC_A)
-                self.assertEqual(item["status"], "resolved")
-                self.assertIsNone(item["content_hash"])
-                self.assertEqual(item["content_hash_state"], "unavailable")
-
-    def test_section_hash_differing_between_records(self):
-        # 同じ文書の値は[ToC 識別キー]によらず 1 つである。記録が食い違うのは、ひとつ前の保存形式の
-        # [確定 ToC]が残っているときだけである
-        self.basic_state()
-        self.write_previous_toc("k2", [(DOC_A, SEC_1, "Sec One", "other-hash")])
-        item, _ = self.one(SEC_1)
-        self.assertEqual(item["status"], "resolved")
-        self.assertIsNone(item["content_hash"])
-        self.assertEqual(item["content_hash_state"], "differs")
-
     def test_same_section_hash_in_several_records(self):
         self.basic_state()
         self.save_toc("k2", [(DOC_A, SEC_1, "Sec One", "sec-hash-1")])
@@ -327,6 +282,42 @@ class ContentHashTest(Base):
                 self.assertEqual(item["status"], "resolved")
                 self.assertIsNone(item["content_hash"])
                 self.assertEqual(item["content_hash_state"], "unavailable")
+
+
+class IndependentOfTocTest(Base):
+    """解決は、記録された事実だけで決まり、[ToC]の有無・状態に依らない。"""
+
+    def test_resolves_without_any_toc(self):
+        self.basic_state()
+        shutil.rmtree(self.root / ".doc-link" / "toc")
+        for dlid in (DOC_A, SEC_1):
+            with self.subTest(dlid=dlid):
+                item, _ = self.one(dlid)
+                self.assertEqual(item["status"], "resolved")
+                self.assertEqual(item["path"], "docs/a.md")
+
+    def test_broken_toc_file_does_not_affect_the_result(self):
+        self.basic_state()
+        self.write(".doc-link/toc/broken.json", "{broken")
+        (self.root / ".doc-link" / "toc" / "dir.json").mkdir()
+        for dlid in (DOC_A, SEC_1):
+            with self.subTest(dlid=dlid):
+                item, _ = self.one(dlid)
+                self.assertEqual(item["status"], "resolved")
+
+    def test_section_of_a_document_that_left_every_toc_is_resolved(self):
+        # 文書が[確定 ToC]から外れても、記録された事実は残る。文書の DLID と節の DLID は同じに解決される
+        self.basic_state()
+        self.write("docs/b.md", doc_text(DOC_B, ("Sec Two", SEC_2)))
+        self.save_info(DOC_B, "docs/b.md")
+        self.save_toc("k", [(DOC_B, SEC_2, "Sec Two", "sec-hash-2")])
+        for dlid, expected_path in ((DOC_A, "docs/a.md"), (SEC_1, "docs/a.md")):
+            with self.subTest(dlid=dlid):
+                item, _ = self.one(dlid)
+                self.assertEqual(item["status"], "resolved")
+                self.assertEqual(item["path"], expected_path)
+        item, _ = self.one(SEC_1)
+        self.assertEqual(item["content_hash"], "sec-hash-1")
 
 
 class MovedSectionCandidatesTest(Base):
@@ -359,30 +350,18 @@ class MovedSectionCandidatesTest(Base):
 class FailureTest(Base):
     def test_broken_state_is_a_failure_not_no_record(self):
         self.basic_state()
-        for relative in (
-            ".doc-link/documents/" + state_store.encode_name(UNKNOWN) + ".json",
-            ".doc-link/tocs/broken.json",
-        ):
-            with self.subTest(path=relative):
-                self.write(relative, "{broken")
-                before = self.snapshot()
-                code, result = self.run_main(UNKNOWN)
-                self.assertEqual(code, 1)
-                self.assertIn("corrupt", result["errors"][0])
-                self.assertIn(Path(relative).name, result["errors"][0])
-                self.assertEqual(self.snapshot(), before)
-                (self.root / relative).unlink()
-
-    def test_missing_document_info_of_a_toc_document_is_a_failure(self):
-        self.basic_state()
-        state_store.document_info_path(self.root, DOC_A).unlink()
-        code, result = self.run_main(SEC_1)
+        relative = ".doc-link/documents/" + state_store.encode_name(UNKNOWN) + ".json"
+        self.write(relative, "{broken")
+        before = self.snapshot()
+        code, result = self.run_main(UNKNOWN)
         self.assertEqual(code, 1)
         self.assertIn("corrupt", result["errors"][0])
+        self.assertIn(Path(relative).name, result["errors"][0])
+        self.assertEqual(self.snapshot(), before)
 
     def test_unreadable_state_is_a_failure(self):
         self.basic_state()
-        (self.root / ".doc-link" / "tocs" / "dir.json").mkdir()
+        (self.root / ".doc-link" / "documents" / "dir.json").mkdir()
         code, result = self.run_main(DOC_A)
         self.assertEqual(code, 1)
         self.assertIn("unreadable", result["errors"][0])

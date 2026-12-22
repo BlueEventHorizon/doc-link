@@ -122,7 +122,9 @@ def record(root: str | Path, skill: str, spec: target_spec.TargetSpec) -> ScopeR
         )
         return outcome
     if written and before is not None:
-        after = state_store.load_document_scope(Path(root), spec.key)
+        # 保存した値が、そのまま記録の内容である。読み直さない。読み直しに失敗すると、保存まで終えた操作を、
+        # 呼び出し元が失敗として受け取ってしまう（この関数は、記録の失敗で操作を失敗にしない）。
+        after = state_store.normalize_document_scope(scope)
         outcome.changed = {"before": before, "after": after}
         outcome.warnings.append(
             f"文書スコープ {spec.key!r} を、既存の記録と違う指定で置き換えた（変更前: {_brief(before)}、"

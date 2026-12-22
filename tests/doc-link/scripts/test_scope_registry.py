@@ -70,6 +70,34 @@ class RecordTest(RegistryBase):
             state_store.load_document_scope(self.root, "specs")["dirs"], ["docs/other"]
         )
 
+    def test_a_failure_to_reload_after_saving_does_not_fail_the_operation(self):
+        # Issue #65: 保存まで終えたあとに読み直さない。読み直しの失敗が、完了した操作を失敗にしてはならない
+        self.record("docs", paths=["a.md"])
+        real = state_store.load_document_scope
+        calls = []
+
+        def load_once(root, key):
+            calls.append(key)
+            if len(calls) > 1:
+                raise state_store.StateStoreError(
+                    state_store.KIND_UNREADABLE, "injected"
+                )
+            return real(root, key)
+
+        with mock.patch.object(state_store, "load_document_scope", load_once):
+            outcome = self.record("docs", paths=["b.md"])
+        self.assertEqual(calls, ["docs"])
+        self.assertEqual(outcome.changed["before"]["paths"], ["a.md"])
+        self.assertEqual(outcome.changed["after"]["paths"], ["b.md"])
+        self.assertEqual(real(self.root, "docs")["paths"], ["b.md"])
+
+    def test_the_reported_after_is_what_was_stored_even_for_an_unordered_spec(self):
+        self.record("docs", paths=["a.md"])
+        outcome = self.record("docs", paths=["c.md", "b.md", "b.md"], dirs=["z", "y"])
+        stored = state_store.load_document_scope(self.root, "docs")
+        self.assertEqual(outcome.changed["after"], stored)
+        self.assertEqual(stored["paths"], ["b.md", "c.md"])
+
     def test_the_first_record_and_the_same_content_do_not_warn(self):
         first = self.record("specs", dirs=["docs/specs"])
         again = self.record("specs", dirs=["docs/specs"])

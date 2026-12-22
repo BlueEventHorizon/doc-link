@@ -948,7 +948,7 @@ def _session(root: Path, toc_key: str | None) -> bsm.BuildSession:
 
 def _parse_target(args, root: Path):
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_writer_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         raise Rejected(exc.errors) from exc
     return spec, spec.key

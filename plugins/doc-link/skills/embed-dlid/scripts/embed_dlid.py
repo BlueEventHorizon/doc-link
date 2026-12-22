@@ -302,7 +302,7 @@ def execute(args: argparse.Namespace) -> int:
     run = sm.EmbedRun()
 
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_writer_namespace(args, root)
         origins = _parse_origins(root, getattr(args, "origin", None))
     except (target_spec.TargetSpecError, InputRejected) as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))

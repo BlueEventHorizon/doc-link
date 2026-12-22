@@ -414,6 +414,26 @@ doc_link_id: {ID_A}
                 self.assertIn("--dirs .", "".join(result["errors"]))
 
 
+class KeyOnlyTest(Base):
+    """`--key` だけの実行は、記録された[文書スコープ]を使う。記録が無いキーは拒否する。"""
+
+    def test_a_key_alone_without_a_record_is_rejected_without_building(self):
+        code, result = self.run_main("advance", "--key", "k")
+        self.assertEqual(code, 1)
+        self.assertIn("記録されていない", "".join(result["errors"]))
+
+    def test_a_key_alone_builds_with_the_recorded_scope(self):
+        self.build("k", ["docs/a.md", "docs/b.md"])
+        code, result = self.run_main("advance", "--key", "k")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "done")
+        self.assertIsNone(result["scope_changed"])
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "k")["paths"],
+            ["docs/a.md", "docs/b.md"],
+        )
+
+
 class IdempotenceTest(Base):
     def test_rerun_does_not_rewrite_toc_or_document_info(self):
         self.build("k", ALL)

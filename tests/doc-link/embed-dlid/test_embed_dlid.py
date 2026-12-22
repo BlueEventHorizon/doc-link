@@ -110,6 +110,30 @@ class PlanCommandTest(EntryTestBase):
                     self.assertIn("--dirs .", "".join(result["errors"]))
         self.assertEqual(self.snapshot(), before)
 
+    def test_a_key_alone_without_a_record_is_rejected_and_nothing_is_written(self):
+        self.write("docs/a.md", "# T\n")
+        before = self.snapshot()
+        for command in ("plan", "apply"):
+            with self.subTest(command=command):
+                code, result = self.run_main(command, "--key", "k")
+                self.assertEqual(code, 1)
+                self.assertIn("記録されていない", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_key_alone_applies_to_the_recorded_scope(self):
+        self.write("docs/a.md", "# T\n")
+        self.write("docs/old/b.md", "# U\n")
+        code, result = self.run_main(
+            "apply", "--key", "k", "--dirs", "docs", "--exclude", "docs/old"
+        )
+        self.assertEqual(code, 0, result)
+        self.write("docs/c.md", "# V\n")
+        code, result = self.run_main("apply", "--key", "k")
+        self.assertEqual(code, 0, result)
+        self.assertIsNone(result["scope_changed"])
+        self.assertIn("doc_link_id", self.read("docs/c.md"))
+        self.assertNotIn("doc_link_id", self.read("docs/old/b.md"))
+
     def test_directory_dot_skips_the_fixed_excluded_directories(self):
         self.write("docs/a.md", "# T\n")
         self.write(".temp/x/ignored.md", "# I\n")

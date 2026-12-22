@@ -66,6 +66,7 @@ import detail_file  # noqa: E402
 import dlid_index  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
+import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
 
 SKILL = "index-dlid"
@@ -102,7 +103,7 @@ def _failed(stage: str, problems) -> int:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_writer_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
     try:

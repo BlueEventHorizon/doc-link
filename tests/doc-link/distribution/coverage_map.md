@@ -536,6 +536,19 @@
 - 6 範囲外参照 → `scenarios/test_scenario_6_out_of_scope_reference.py::OutOfScopeReferenceScenarioTest::test_scenario_6_documents_outside_the_target_list_are_not_read`
 - 7 後からの参照 → `scenarios/test_scenario_7_later_reference.py::LaterReferenceScenarioTest::test_scenario_7_new_reference_is_extracted_without_writing_the_target`
 
+## 実体のテスト用プロジェクト（`fixtures/sample-project`）
+
+見出しの形（setext・閉じた ATX・引用や箇条書きの中・コードや HTML の中）、識別子の状態（無い・不正・重複・旧形式・frontmatter の変種）、参照の種類、除外と未作成の置き場、改行コードと BOM を持つ実体の文書へ、全スキルの入口 script を通す。`.doc_structure.yaml` は置かず、呼び出し元が渡す形の引数だけで動かす。
+
+- 問題の無い範囲は `clean`。宣言した未作成・除外の置き場は失敗にしない → `scenarios/test_sample_project.py::CleanScopeTest::test_specs_is_clean_with_a_declared_but_missing_and_an_excluded_place`
+- 見出しの形・識別子の状態ごとの検出（コード・コメントの中は数えない。引用・箇条書きの中は数える。重複、不正、frontmatter の変種） → `scenarios/test_sample_project.py::EdgeDetectionTest::test_counts`、`scenarios/test_sample_project.py::EdgeDetectionTest::test_headings_inside_code_and_comments_are_not_headings`、`scenarios/test_sample_project.py::EdgeDetectionTest::test_headings_inside_a_quote_and_a_list_are_headings`
+- 付与が、見出しの形を保って識別子だけを足し、書けない文書は書かず、2 回目は何も変えない → `scenarios/test_sample_project.py::EmbedTest::test_the_form_of_each_heading_is_kept_and_only_the_id_is_added`、`scenarios/test_sample_project.py::EmbedTest::test_every_writable_document_gets_ids_and_the_unclosed_one_is_reported`、`scenarios/test_sample_project.py::EmbedTest::test_a_second_apply_changes_nothing`
+- 改行コード・末尾の空白を保ち、BOM で始まる文書には書かず報告する → `scenarios/test_sample_project.py::FormatVariantTest::test_line_endings_and_trailing_text_are_kept`、`scenarios/test_sample_project.py::FormatVariantTest::test_a_document_starting_with_a_bom_is_reported_and_not_written`
+- 参照の種類ごとの検出 → `scenarios/test_sample_project.py::ReferencesTest::test_reference_findings_by_category`
+- キー省略の検査が、すべての文書スコープを使い、変更・移動を挟んでも正しい → `scenarios/test_sample_project.py::KeylessChecksTest::test_a_change_and_a_move_make_the_index_stale_and_impact_waits`、`scenarios/test_sample_project.py::KeylessChecksTest::test_find_referrers_over_all_scopes`
+- 解決・発行 → `scenarios/test_sample_project.py::ResolveAndIssueTest::test_resolve_documents_sections_old_form_and_unknown`、`scenarios/test_sample_project.py::ResolveAndIssueTest::test_issued_ids_are_distinct_valid_and_unused`
+- ToC をキー省略で検査する → `scenarios/test_sample_project.py::TocTest::test_every_toc_is_checked_per_key_and_a_key_without_a_toc_is_named`
+
 ## 配布物の適合（このディレクトリの検査）
 
 - 配布物が開発文書を参照しない → `distribution/test_distribution_references.py::DistributionReferenceTest::test_distributed_documents_do_not_refer_to_development_documents`

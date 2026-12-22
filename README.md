@@ -53,6 +53,17 @@ For Codex CLI or a copy-based installation that does not use a marketplace, use 
 - [uv](https://docs.astral.sh/uv/). The skills run scripts with `uv run`; uv supplies Python 3.15 or later and the `markdown-it-py` dependency.
 - Optional: doc-db (`doc-db-mcp-server`). When doc-link uses this search backend, it skips AI-generated document metadata. The OpenAI inference option in doc-db requires an API key.
 
+### Upgrading
+
+In 0.2.13, doc-link stores its state (`.doc-link/`) in a new layout: the DLID index (`documents/`) and the ToC (`toc/`) are separate. A project that still has the old layout (a ToC in `tocs/`) fails with a message that a migration is needed. Run the migration once per project, from the root of this repository. The first command only reports counts and writes nothing:
+
+```sh
+uv run --locked tools/migrations/migrate_state_layout.py ~/projects/my-project          # report only
+uv run --locked tools/migrations/migrate_state_layout.py ~/projects/my-project --apply  # migrate
+```
+
+Details are in [tools/migrations/README.md](tools/migrations/README.md) (Japanese).
+
 ## Usage
 
 Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of documents) and a target selection (`--dirs` or `--paths`):

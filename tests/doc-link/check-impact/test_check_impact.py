@@ -370,6 +370,17 @@ class KeyOnlyTest(CheckImpactTestBase):
         self.assertEqual(self.pairs(result), self.pairs(explicit))
         self.assertGreater(result["counts"]["changed_documents"], 0)
 
+    def test_without_a_key_runs_on_every_recorded_scope(self):
+        self.changed()
+        _, only = self.run_main("--key", KEY)
+        before = self.snapshot()
+        code, result = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "up_to_date")
+        self.assertEqual(result["counts"], only["counts"])
+        self.assertEqual(self.pairs(result), self.pairs(only))
+        self.assertEqual(self.snapshot(), before)
+
     def test_the_used_target_is_shown_in_the_result(self):
         self.changed()
         _, result = self.run_main("--key", KEY)

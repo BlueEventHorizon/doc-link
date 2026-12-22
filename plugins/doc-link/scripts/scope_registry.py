@@ -227,9 +227,44 @@ def is_key_only(namespace) -> bool:
     ) and not target_spec.has_target_arguments(namespace)
 
 
-def parse_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
+def is_keyless(namespace) -> bool:
+    """`--key` も対象の指定も渡されていないか（廃止した `--all` と `--target-file` は、渡された指定に数える）。"""
+    return getattr(
+        namespace, "key", None
+    ) is None and not target_spec.has_target_arguments(namespace)
+
+
+def all_recorded_spec(root: str | Path) -> target_spec.TargetSpec:
+    """記録されたすべての[文書スコープ]の合算を、1 つの対象指定にして返す。
+
+    読み取りだけの検査が `--key` を省略したときに使う。記録が 1 つも無い、または読めない・壊れているときは、
+    空の範囲として扱わず、`TargetSpecError` で失敗する。
+    """
+    root = os.path.abspath(root)
+    follow = target_spec.load_follow_symlinks(root)
+    try:
+        keys = state_store.list_scope_keys(Path(root))
+        scopes = [state_store.load_document_scope(Path(root), key) for key in keys]
+    except state_store.StateStoreError as exc:
+        raise target_spec.TargetSpecError([str(exc)]) from exc
+    if not scopes:
+        raise target_spec.TargetSpecError(
+            [f"文書スコープが 1 つも記録されていない。{RECORD_GUIDANCE}"]
+        )
+    try:
+        specs = tuple(_to_spec(root, scope, follow) for scope in scopes)
+    except ScopeRegistryError as exc:
+        raise target_spec.TargetSpecError(list(exc.errors)) from exc
+    return target_spec.TargetSpec(scopes=specs, follow_symlinks=follow)
+
+
+def parse_namespace(
+    namespace, root: str | Path, allow_all_scopes: bool = False
+) -> target_spec.TargetSpec:
     """読み取りだけの検査の[Index 対象指定]を作る。
 
+    - `allow_all_scopes` が真で、`--key` も対象の指定も渡されていないときは、記録されたすべての[文書スコープ]の
+      合算を使う（`all_recorded_spec`）。ToC のようにキーごとに持つものを検査する入口は、偽のままにする
     - `--key` だけを渡したときは、そのキーの記録された[文書スコープ]を使う
     - 記録があるキーに対象の指定を併せて渡したときは、記録と同じなら通し、違うなら拒否する。[文書スコープ]が
       キーごとの対象範囲の唯一の定義なので、検査が別の範囲を使えないようにする（要件 REQ-002 §6.1.9）
@@ -239,6 +274,8 @@ def parse_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
 
     記録が無く対象の指定も無いとき、記録を受理できないときは、何も読まずに `TargetSpecError` で失敗する。
     """
+    if allow_all_scopes and is_keyless(namespace):
+        return all_recorded_spec(root)
     if is_key_only(namespace):
         return recorded_spec(root, namespace.key)
     given = target_spec.parse_namespace(namespace, root)

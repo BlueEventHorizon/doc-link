@@ -322,6 +322,72 @@ class ParseNamespaceTest(RegistryBase):
         with self.assertRaises(target_spec.TargetSpecError):
             self.parse("--key", "specs", "--dirs", "docs")
 
+    def parse_all_scopes(self, *argv):
+        return scope_registry.parse_namespace(
+            self.namespace(*argv), self.root, allow_all_scopes=True
+        )
+
+    def test_without_a_key_every_recorded_scope_is_used(self):
+        self.write("docs/a.md")
+        self.write("rules/r.md")
+        self.record("specs", dirs=["docs"])
+        self.record("rules", dirs=["rules"])
+        spec = self.parse_all_scopes()
+        self.assertEqual(len(spec.scopes), 2)
+        self.assertEqual(
+            target_spec.expand(spec, self.root).files, ["docs/a.md", "rules/r.md"]
+        )
+        self.assertEqual(target_spec.label_of(spec), "all")
+        self.assertIsNone(spec.to_dict()["key"])
+        self.assertEqual(len(spec.to_dict()["scopes"]), 2)
+
+    def test_an_exclude_of_one_scope_does_not_remove_documents_of_another(self):
+        self.write("docs/a.md")
+        self.write("docs/plan/p.md")
+        self.write("rules/plan/r.md")
+        self.record("specs", dirs=["docs"], exclude=["plan"])
+        self.record("rules", dirs=["rules"])
+        spec = self.parse_all_scopes()
+        self.assertEqual(
+            target_spec.expand(spec, self.root).files,
+            ["docs/a.md", "rules/plan/r.md"],
+        )
+
+    def test_a_document_in_two_scopes_is_counted_once(self):
+        self.write("docs/a.md")
+        self.record("specs", dirs=["docs"])
+        self.record("wide", dirs=["docs"], paths=["docs/a.md"])
+        spec = self.parse_all_scopes()
+        self.assertEqual(target_spec.expand(spec, self.root).files, ["docs/a.md"])
+
+    def test_without_a_key_and_without_any_record_fails_with_guidance(self):
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
+            self.parse_all_scopes()
+        self.assertIn("1 つも記録されていない", "".join(caught.exception.errors))
+
+    def test_without_a_key_a_corrupt_record_fails(self):
+        self.record("specs", dirs=["docs"])
+        self.record_path("specs").write_bytes(b"{broken")
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse_all_scopes()
+
+    def test_the_removed_and_keyless_target_forms_are_still_rejected(self):
+        self.record("specs", dirs=["docs"])
+        for argv in (
+            ("--all",),
+            ("--key", "all"),
+            ("--dirs", "docs"),
+            ("--paths", "a.md"),
+        ):
+            with self.subTest(argv=argv):
+                with self.assertRaises(target_spec.TargetSpecError):
+                    self.parse_all_scopes(*argv)
+
+    def test_the_default_still_rejects_a_run_without_a_key(self):
+        self.record("specs", dirs=["docs"])
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse()
+
     def test_a_key_without_a_record_fails_with_guidance(self):
         with self.assertRaises(target_spec.TargetSpecError) as caught:
             self.parse("--key", "specs")

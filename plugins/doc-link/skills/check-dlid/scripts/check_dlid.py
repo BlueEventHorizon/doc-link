@@ -189,7 +189,7 @@ def detect(root: Path, files: list[str]) -> tuple[dict, dict]:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = scope_registry.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
@@ -209,7 +209,7 @@ def execute(args: argparse.Namespace) -> int:
         result["clean"] = False
         result["guidance"].append(GUIDANCE_UNCHECKED)
     return detail_file.emit_with_detail(
-        root, SKILL, target_spec.toc_key_of(spec), result, detail
+        root, SKILL, target_spec.label_of(spec), result, detail
     )
 
 

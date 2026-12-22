@@ -246,6 +246,25 @@ class KeyOnlyTest(FindTestBase):
         self.assertEqual(result["scope"]["target"]["dirs"], ["docs/specs"])
         self.assertEqual(self.snapshot(), before)
 
+    def test_without_a_key_scans_every_recorded_scope(self):
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(key="other", dirs=("docs/other",)),
+        )
+        # 補助関数 run_main は、`--key` が無いと既定の指定を足すので、入口を直接呼ぶ
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = entry.main(["--project-root", str(self.root), "--dlids", TARGET])
+        result = json.loads(out.getvalue())
+        detail = json.loads(Path(result["detail_path"]).read_text("utf-8"))
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            sorted(site["path"] for site in self.sites(detail, TARGET)),
+            ["docs/other/out.md", "docs/specs/in.md"],
+        )
+        self.assertIsNone(result["scope"]["target"]["key"])
+
     def test_a_target_different_from_the_record_is_rejected(self):
         code, result, _detail = self.run_main(
             "--dlids", TARGET, "--key", "specs", "--dirs", "docs/other"

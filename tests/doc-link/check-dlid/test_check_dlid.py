@@ -291,11 +291,18 @@ class DetectionTest(CheckTestBase):
     def test_no_target_is_rejected_without_reading_documents(self):
         self.write("docs/a.md", "# T\n")
         before = self.snapshot()
-        for args in ((), ("--all",)):
-            with self.subTest(args=args):
-                code, result = self.run_main(*args)
-                self.assertEqual(code, 1)
-                self.assertIn("--dirs .", "".join(result["errors"]))
+        code, result = self.run_main("--all")
+        self.assertEqual(code, 1)
+        self.assertIn("--dirs .", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_no_key_and_no_target_without_a_recorded_scope_is_rejected(self):
+        # `--key` も対象も無い実行は、記録されたすべての文書スコープを使う。記録が無ければ読まずに失敗する
+        self.write("docs/a.md", "# T\n")
+        before = self.snapshot()
+        code, result = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("1 つも記録されていない", "".join(result["errors"]))
         self.assertEqual(self.snapshot(), before)
 
     def test_directory_dot_checks_the_whole_project_explicitly(self):
@@ -348,6 +355,27 @@ class KeyOnlyTest(CheckTestBase):
         code, stdout = self.run_stdout("--key", self.KEY, "--paths", "a.md")
         self.assertEqual(code, 0)
         self.assertEqual(stdout["target_spec"]["paths"], ["a.md"])
+
+    def test_without_a_key_every_recorded_scope_is_checked(self):
+        import scope_registry
+        import target_spec
+
+        scope_registry.record(
+            self.root,
+            "embed-dlid",
+            target_spec.TargetSpec(key="k2", paths=["other/b.md"]),
+        )
+        code, stdout = self.run_stdout()
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["counts"]["missing_document_id"], 1)
+        self.assertIsNone(stdout["target_spec"]["key"])
+        self.assertEqual(len(stdout["target_spec"]["scopes"]), 2)
+
+    def test_without_a_key_and_without_a_record_fails_with_guidance(self):
+        (self.root / ".doc-link" / "scopes" / f"{self.KEY}.json").unlink()
+        code, stdout = self.run_stdout()
+        self.assertEqual(code, 1)
+        self.assertIn("1 つも記録されていない", "".join(stdout["errors"]))
 
     def test_a_key_without_a_record_fails_with_guidance(self):
         code, stdout = self.run_stdout("--key", "no-such-key")

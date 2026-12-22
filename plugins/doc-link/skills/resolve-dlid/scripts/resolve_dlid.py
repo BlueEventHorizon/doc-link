@@ -67,6 +67,7 @@ from pathlib import Path
 # 共通モジュールは、プラグイン直下の scripts/（このファイルの 3 つ上の scripts/）にある。
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 from content_hash import title_value  # noqa: E402
@@ -218,10 +219,18 @@ def resolve(root: Path, dlids: list[str]) -> dict:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     parser.add_argument("dlids", nargs="*", metavar="DLID")
     return parser
+
+
+def _invalid_value_message(value: str) -> str:
+    message = f"[DLID]として認識できない値: {value!r}"
+    if script_args.is_joined_option(value):
+        # [DLID]は位置引数なので、連結したオプションは、引数のエラーにならず値として届く
+        return f"{message}。{script_args.joined_option_message(value)}"
+    return message
 
 
 def execute(args: argparse.Namespace) -> int:
@@ -230,7 +239,7 @@ def execute(args: argparse.Namespace) -> int:
     invalid = [value for value in args.dlids if not is_dlid(value)]
     if invalid:
         return script_output.emit_error(
-            [f"[DLID]として認識できない値: {value!r}" for value in invalid]
+            [_invalid_value_message(value) for value in invalid]
         )
     root = Path(os.path.abspath(args.project_root))
     try:

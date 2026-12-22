@@ -202,6 +202,7 @@ import dlid_index  # noqa: E402
 import docdb_contract  # noqa: E402
 import docdb_sync  # noqa: E402
 import scope_registry  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
@@ -263,7 +264,7 @@ class BuildFailed(Exception):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
 
     advance = subcommands.add_parser(

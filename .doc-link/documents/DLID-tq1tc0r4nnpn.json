@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-tq1tc0r4nnpn",
-  "indexed_hash": "a408f541ad7463a3f270ab49a8c9d1bcc82c559bf5b6c379d2899f3b8a9b28e0",
+  "indexed_hash": "ab3176470818b8119526504b5de192371dfbecf8b223d150b39305dedf787760",
   "last_check": {
     "result": "success"
   },
@@ -8,15 +8,27 @@
   "references": [],
   "sections": [
     {
+      "content_hash": "04920add4efc4027fa111166ac0e172d1de076ed1726b21ba37e650981bdf390",
+      "heading": "引数解析 [MANDATORY]",
+      "position": 3,
+      "section_id": "dl-vh3tcc"
+    },
+    {
+      "content_hash": "1825b9ed992ff6f8904b762c48cc898ef4196b5d71a101a1a84c4453df8e23b2",
+      "heading": "doc-link 実装ルール",
+      "position": 0,
+      "section_id": "DLID-9qpga2gvjnmx"
+    },
+    {
       "content_hash": "29c8de874a3ef9b3471088265b0e77c4c7b51f34d4d7c0063aebd30a04a6e8c5",
       "heading": "SKILL の実行モデル [MANDATORY]",
-      "position": 4,
+      "position": 5,
       "section_id": "DLID-nrwvj497nqt8"
     },
     {
       "content_hash": "369929aba738988147c7683776b5de0ccace7ca022b78be4dd0f397fbebbd6ea",
       "heading": "テスト [MANDATORY]",
-      "position": 5,
+      "position": 6,
       "section_id": "DLID-avzfrasm4v19"
     },
     {
@@ -28,7 +40,7 @@
     {
       "content_hash": "6c85ac9b804ef02bd83cf60fff60094e4b66cbc0a5c89378a113f8150b8d6570",
       "heading": "Node.js [MANDATORY]",
-      "position": 3,
+      "position": 4,
       "section_id": "DLID-6ehnfvsjn4yq"
     },
     {
@@ -36,12 +48,6 @@
       "heading": "実行と依存 [MANDATORY]",
       "position": 2,
       "section_id": "DLID-q71wr7vxtx6z"
-    },
-    {
-      "content_hash": "c0576a83c0d59cd18e8b5068c0dd06d9211c7a99133de9af2e2ecbe22505d6c5",
-      "heading": "doc-link 実装ルール",
-      "position": 0,
-      "section_id": "DLID-9qpga2gvjnmx"
     }
   ]
 }

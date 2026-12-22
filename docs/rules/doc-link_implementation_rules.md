@@ -26,6 +26,13 @@ doc-link の実装に固有のルール。`plugin_` で始まる汎用の規範�
   - markdown-it-py（CommonMark 準拠の Markdown パーサーが標準ライブラリに無いため）
 - 外部コマンドの呼び出しは Bash で行う
 
+## 引数解析 [MANDATORY]<!-- dl-vh3tcc -->
+
+- script の引数解析は、`scripts/script_args.py` の `ArgumentParser` で行う。`argparse.ArgumentParser` を直接使わない
+- 理由は、`--key specs` のようにオプション名と値が空白でつながった引数を、原因と直し方を示して拒否するためである。素の `argparse` は「unrecognized arguments」としか言わず、原因が読み取れない
+- 位置引数で値を受ける script は、値が `script_args.is_joined_option` に当たるとき、同じ原因を添えて拒否する
+- 試験が、素の `argparse.ArgumentParser` の使用と、全入口 script の拒否を検査する（`tests/doc-link/scripts/test_script_args.py`）
+
 ## Node.js [MANDATORY] <!-- DLID-6ehnfvsjn4yq -->
 
 - Node.js を使わない。Node.js で動くツール・パッケージに依存しない

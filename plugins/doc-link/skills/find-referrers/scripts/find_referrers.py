@@ -82,6 +82,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
@@ -93,7 +94,7 @@ SKILL = "find-referrers"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     parser.add_argument("--dlids", nargs="+", action="extend", default=None)
     target_spec.add_target_arguments(parser)

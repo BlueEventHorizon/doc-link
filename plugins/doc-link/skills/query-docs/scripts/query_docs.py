@@ -109,6 +109,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import backend_config  # noqa: E402
 import backend_select  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import search_prepare  # noqa: E402
 import target_spec  # noqa: E402
@@ -117,7 +118,7 @@ EXIT_SEARCH_FAILED = 3
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
 
     prepare = subcommands.add_parser("prepare", help="検索前検査を行い、次の行動を返す")

@@ -67,6 +67,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import backend_config  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 
 OPERATION_SHOW = "show"
@@ -74,7 +75,7 @@ OPERATION_SET = "set"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     parser.add_argument("--backend", choices=backend_config.BACKENDS, default=None)
     parser.add_argument(

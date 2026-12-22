@@ -55,4 +55,4 @@ ToC を使う検索で、script が、検索のタスクの語を、対象のす
 [req-004]: ../../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
 [des-006]: ../../design/DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
 [search-quality-record]: ../../../reference/search_quality/search_quality_record.md
-[doc-link-implementation-rules]: ../../../rules/doc-link_implementation_rules.md "a408f541ad74 DLID-tq1tc0r4nnpn"
+[doc-link-implementation-rules]: ../../../rules/doc-link_implementation_rules.md "ab3176470818 DLID-tq1tc0r4nnpn"

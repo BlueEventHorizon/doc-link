@@ -64,6 +64,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 import change_set  # noqa: E402
 import detail_file  # noqa: E402
 import dlid_index  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 
@@ -76,7 +77,7 @@ STAGE_DETAIL = "result_detail"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     target_spec.add_target_arguments(parser)
     return parser

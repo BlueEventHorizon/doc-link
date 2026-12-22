@@ -75,6 +75,7 @@ import embed_plan  # noqa: E402
 import embed_state_machine as sm  # noqa: E402
 import link_anchor  # noqa: E402
 import scope_registry  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
@@ -96,7 +97,7 @@ class InputRejected(Exception):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("plan", "付与計画を作る（何も書き込まない）"),

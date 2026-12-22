@@ -184,32 +184,6 @@ def add_target_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--exclude", nargs="+", action="extend", default=None)
     parser.add_argument("--exclude-json", default=None)
     parser.add_argument("--target-file", default=None)
-    _explain_options_joined_with_values(parser)
-
-
-JOINED_OPTION_MESSAGE = (
-    "引数 {item!r} は 1 つの値として渡されている。オプション名と値は、空白でつなげず、"
-    "別々の引数として渡す（例: `--key specs` は `--key` と `specs` の 2 つの引数）"
-)
-
-
-def _explain_options_joined_with_values(parser: argparse.ArgumentParser) -> None:
-    """`--key specs` のように、オプション名と値が空白でつながった 1 つの引数を、原因を示して拒否する。
-
-    `argparse` は空白を含む `--…` を位置引数として扱い、「unrecognized arguments」としか言わないので、
-    原因（引数の区切り）が読み取れない。対象指定を受ける全 script がこの関数を通るので、ここに集約する。
-    終了コード `2`・標準出力が空であることは変わらない（`argparse` 自身の `error` で終える）。
-    """
-    parse_known_args = parser.parse_known_args
-
-    def checked(args=None, namespace=None):
-        known, extras = parse_known_args(args, namespace)
-        for item in extras:
-            if item.startswith("--") and any(char.isspace() for char in item):
-                parser.error(JOINED_OPTION_MESSAGE.format(item=item))
-        return known, extras
-
-    parser.parse_known_args = checked
 
 
 def has_target_arguments(namespace: argparse.Namespace) -> bool:

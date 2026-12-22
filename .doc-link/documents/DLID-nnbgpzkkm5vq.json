@@ -1,24 +1,10 @@
 {
-  "applied_hash": "fbbbd7f0a9c5aff1bbca954779dfb26d7bf6041ca077216af40ce5bdda6cd7f8",
-  "content_hash": "fbbbd7f0a9c5aff1bbca954779dfb26d7bf6041ca077216af40ce5bdda6cd7f8",
   "doc_link_id": "DLID-nnbgpzkkm5vq",
-  "keywords": [
-    "文書検索",
-    "検索前検査",
-    "確定 ToC",
-    "対象指定ファイル",
-    "本文の語の照合",
-    "検索 AI",
-    "関連の強弱",
-    "鮮度判定",
-    "resolve-dlid",
-    "反映済みハッシュ"
-  ],
+  "indexed_hash": "1e3529391b207f2324da07e36b9e80e58904dc2aa9b3c18075ad85b311fc2c46",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-006_search.md",
-  "purpose": "文書検索の入口から結果の確定までの処理と、管理状態の記録を用いた DLID の解決方法を定める。",
   "references": [
     {
       "check": {
@@ -28,7 +14,7 @@
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "DES-003_data-model.md#2-情報と識別子",
+      "recorded_path": "DES-003_data-model.md#2-情報と識別子-",
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
       "target_section_id": "DLID-m8vs7s3gahbx"
@@ -54,7 +40,7 @@
       },
       "kind": "section",
       "position": 4,
-      "recorded_path": "DES-008_content-rules.md#1-文書-idの読取りと書込み",
+      "recorded_path": "DES-008_content-rules.md#1-文書-idの読取りと書込み-",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
       "target_section_id": "DLID-cf1n0ndmf0fe"
@@ -67,7 +53,7 @@
       },
       "kind": "section",
       "position": 1,
-      "recorded_path": "DES-011_backend-switch.md#2-基盤判定",
+      "recorded_path": "DES-011_backend-switch.md#2-基盤判定-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-1m0mz21ac6eg"
@@ -80,7 +66,7 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "DES-011_backend-switch.md#71-検索前検査",
+      "recorded_path": "DES-011_backend-switch.md#71-検索前検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-h87td10ebpf7"
@@ -93,7 +79,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "DES-011_backend-switch.md#74-検索結果の契約",
+      "recorded_path": "DES-011_backend-switch.md#74-検索結果の契約-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-tg62wwpqbmsy"
@@ -106,7 +92,7 @@
       },
       "kind": "section",
       "position": 11,
-      "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク",
+      "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-99p6p9nf7npz"
@@ -119,7 +105,7 @@
       },
       "kind": "section",
       "position": 6,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-018-dlidの解決",
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-018-dlidの解決-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-8vajyevfatkv"
@@ -132,7 +118,7 @@
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理",
+      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5ht9ebyeq2m3"
@@ -145,7 +131,7 @@
       },
       "kind": "section",
       "position": 12,
-      "recorded_path": "../requirement/REQ-003_toc.md#75-tocのメタデータ",
+      "recorded_path": "../requirement/REQ-003_toc.md#75-tocのメタデータ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-ef9szvy6w2cj"
@@ -158,7 +144,7 @@
       },
       "kind": "section",
       "position": 8,
-      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築",
+      "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-7hjmngynv8sb"
@@ -171,7 +157,7 @@
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索",
+      "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索-",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
       "target_section_id": "DLID-481cwc8365a3"
@@ -184,7 +170,7 @@
       },
       "kind": "section",
       "position": 10,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-zacf5tmy6x4x"
@@ -197,7 +183,7 @@
       },
       "kind": "section",
       "position": 13,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査",
+      "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-jhkngqtfdnhn"
@@ -205,16 +191,16 @@
   ],
   "sections": [
     {
-      "content_hash": "0cc1680ccbae89d0ce2ea99cef40ff9ca0002827b6839df171bf341793ec55d2",
-      "heading": "3. [DLID]の解決",
-      "position": 3,
-      "section_id": "DLID-m0xegzfyhc3k"
-    },
-    {
-      "content_hash": "21e8d0663502a85498cb346d34dbfd42a82a56939736077306b1f417e081ba4a",
+      "content_hash": "04b78714750b473ef6ba5de0b0f1bcfb23b98d0b04472714bbc903be5b78e712",
       "heading": "1. 検索前の判定",
       "position": 1,
       "section_id": "DLID-ksmh21dbz9zv"
+    },
+    {
+      "content_hash": "4a16853016a1f7d8b59864bf1fe1ef3bc15b1c396b83b1265da19e96e626f561",
+      "heading": "3. [DLID]の解決",
+      "position": 3,
+      "section_id": "DLID-m0xegzfyhc3k"
     },
     {
       "content_hash": "8a57de6a4d250b45479c9a55d6a64385e305e180aba8a2a4f3a06c3363ecdad1",
@@ -223,26 +209,10 @@
       "section_id": "DLID-p07g3hc4e4xd"
     },
     {
-      "content_hash": "90e624341b5143510108cce20f3da630c66774b3611c8f91096aca7383c076f3",
+      "content_hash": "f9c8da6c1eff8544ee4a9a804190c1a22839df4334194cff51086b2a2beb9908",
       "heading": "DES-006 文書検索設計",
       "position": 0,
       "section_id": "DLID-wwna81gbj3jz"
     }
-  ],
-  "summary": [
-    "空の検索タスクを先に拒否し、確定 ToC の対象指定と現物を照合して未構築・再構築の要否・判定不能を区別する。",
-    "ToC 基盤で再構築が必要なら、規模を示して再構築後に検索するか既存版を使うかを確認し、やり直しまで対象指定ファイルを --target-file で引き継ぐ。",
-    "検索には ToC のキー・版・鮮度を固定し、パスを現在の実体として断定せず、関連の強弱・理由・必要なセクションを候補に付ける。",
-    "ToC の全所属文書を検索 AI に割り当て、文書情報と見出しに加え、検索語を本文に決定論的に照合した結果を渡す。照合で検索対象を絞らない。",
-    "検索 AI は文書を1件ずつ yes・maybe・no で判定する。script は応答形式と見出しを検査し、全件の応答が保存されない検索は失敗とする。",
-    "ToC 基盤の結果は担当順で、関連度の順位は付けない。既存版を使う場合は所属のみを旧版から取り、最新の文書情報を表示する。",
-    "resolve-dlid は確定済みの記録と記録パスの現物を照合し、解決結果・パス・記録済み内容ハッシュを返す。別の場所を探索せず、管理状態や文書に書き込まない。"
-  ],
-  "tasks": [
-    "query-docs の検索前検査と再構築・検索の分岐を実装または検証する",
-    "検索 AI の担当割り当て・本文照合・応答検査を実装する",
-    "検索結果の鮮度・候補の関連度・正常な0件と失敗を判定する",
-    "resolve-dlid の現物照合と内容ハッシュの返却を実装または検証する"
-  ],
-  "title": "DES-006 文書検索設計"
+  ]
 }

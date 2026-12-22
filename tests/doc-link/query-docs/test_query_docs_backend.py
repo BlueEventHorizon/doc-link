@@ -15,11 +15,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backend_select  # noqa: E402
 import change_set  # noqa: E402
+import scope_registry  # noqa: E402
+import toc_change  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 from test_query_docs import (  # noqa: E402
     A_TEXT,
     ID_A,
@@ -96,7 +101,7 @@ class Base(QueryTestBase):
     def unfill(self, *doc_ids):
         """[doc-db]を使う構築が作る、[AI 生成フィールド]が未生成の[文書情報]にする。"""
         for doc_id in doc_ids:
-            info = state_store.load_document_info(self.root, doc_id)
+            info = state_fixtures.load_document(self.root, doc_id)
             info.update(
                 {
                     "purpose": "",
@@ -106,12 +111,12 @@ class Base(QueryTestBase):
                     "content_hash": "",
                 }
             )
-            state_store.save_document_info(self.root, "test", info)
+            state_fixtures.save_document(self.root, "test", info)
 
     def stale(self, doc_id):
-        info = state_store.load_document_info(self.root, doc_id)
+        info = state_fixtures.load_document(self.root, doc_id)
         info["content_hash"] = "0" * 64
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
 
 
 class DocdbSearchTest(Base):
@@ -166,7 +171,11 @@ class DocdbSearchTest(Base):
         code, result = self.prepare()
         self.assertEqual(code, 1, result)
         self.assertIn("リランクが失敗", " ".join(result["errors"]))
-        self.assertNotIn("provider detail", json.dumps(result))
+        # REQ-006 FR-021: doc-db が返した警告の文を、書き換えずに含める
+        self.assertIn(
+            "doc-db が返した文: rerank failed, kept merged order: provider detail",
+            " ".join(result["errors"]),
+        )
         self.assertNotIn("documents", result)
         self.assertEqual([query[3] for query in client.queried], ["rerank"])
 
@@ -207,9 +216,10 @@ class DocdbSearchTest(Base):
     def build_empty(self):
         """[Index 対象文書]が 0 件の[確定 ToC]を、index-docs が確定した状態として保存する。"""
         (self.root / "empty").mkdir()
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, dirs=("empty",))
-        cs = change_set.build_change_set(self.root, KEY, [])
-        toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, {})
+        spec = TargetSpec(key=KEY, dirs=("empty",))
+        cs = toc_change.build_change_set(self.root, KEY, [])
+        toc_candidate.build_and_publish(self.root, "test", KEY, cs, {})
+        scope_registry.record(self.root, "test", spec)
 
     def prepare_empty(self):
         return self.run_main("prepare", "--task", TASK, "--key", KEY, "--dirs", "empty")
@@ -368,6 +378,25 @@ class DocdbFailureTest(Base):
         self.assertEqual(result["reason_code"], "docdb_openai_failed")
         self.assertFalse(result["cause_presumed"])
 
+    def test_the_stop_report_carries_the_text_doc_db_returned(self):
+        error = docdb_client.ToolError(
+            "quota exceeded for the project",
+            code=-32603,
+            data={"code": "EMBEDDING_FAILED"},
+        )
+        code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertIn(
+            "doc-db が返した文: quota exceeded for the project", result["message"]
+        )
+
+    def test_the_stop_report_without_doc_db_text_has_no_such_line(self):
+        error = docdb_client.TransportError("x", "TransportError（OSError）")
+        error.retried = True
+        code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        self.assert_stopped_for_a_choice(code, result)
+        self.assertNotIn("doc-db が返した文", result["message"])
+
     def test_an_internal_error_without_an_identifier_is_presumed_for_old_versions_only(
         self,
     ):
@@ -436,7 +465,7 @@ class DocdbFailureTest(Base):
                     "m", code=-32603, data={"code": "INTERNAL_ERROR"}
                 )
             ),
-            FakeDocDb(query_error=docdb_client.HttpError(500, "secret body", "u")),
+            FakeDocDb(query_error=docdb_client.HttpError(500, "body text", "u")),
             FakeDocDb(query={"results": "broken"}),
         )
         for client in cases:
@@ -446,7 +475,39 @@ class DocdbFailureTest(Base):
                 self.assertNotIn("search_id", result)
                 self.assertNotIn("options", result)
                 self.assertNotIn("backend_switch", result)
-                self.assertNotIn("secret body", json.dumps(result, ensure_ascii=False))
+
+    def test_a_fault_report_carries_the_text_doc_db_returned(self):
+        # REQ-006 FR-021: 障害の報告に、doc-db が返した文（同期の errors・エラーの message・HTTP の本文）を含める
+        cases = (
+            (
+                FakeDocDb(
+                    job={
+                        "status": "done",
+                        "errors": ['path "a.md": local_path を解決できません'],
+                    }
+                ),
+                'path "a.md": local_path を解決できません',
+            ),
+            (
+                FakeDocDb(
+                    query_error=docdb_client.ToolError(
+                        "KEY_TRASHED: ゴミ箱にある",
+                        code=-31002,
+                        data={"code": "KEY_TRASHED"},
+                    )
+                ),
+                "KEY_TRASHED: ゴミ箱にある",
+            ),
+            (
+                FakeDocDb(query_error=docdb_client.HttpError(500, "body text", "u")),
+                "body text",
+            ),
+        )
+        for client, text in cases:
+            with self.subTest(text=text):
+                code, result = self.stop_result(client)
+                self.assertEqual(code, 1, result)
+                self.assertIn(f"doc-db が返した文: {text}", " ".join(result["errors"]))
 
     def test_an_uninstalled_doc_db_continues_as_toc_without_a_notice(self):
         # AC-038: 未導入は利用者の状態。何も知らせず、ToC で続ける
@@ -663,6 +724,22 @@ class StartupPermissionTest(Base):
         self.assertEqual(result["action"], "docdb_startup_failed")
         self.assertEqual(result["cause"], "exited_early")
         self.assertNotIn("backend_switch", result)
+
+    def test_a_failed_start_report_carries_the_text_doc_db_returned(self):
+        # REQ-006 FR-021: 接続の確認の失敗で doc-db が返した文は、検出した分類の後ろに、書き換えずに載る
+        self.build()
+        self.use_real_decide(
+            docdb_runtime.Availability(
+                docdb_runtime.STATUS_UNAVAILABLE,
+                "failed",
+                docdb_runtime.CAUSE_RECONNECT_FAILED,
+                "initialize の失敗。doc-db が返した文: session limit reached",
+            )
+        )
+        code, result = self.prepare("--docdb-startup", "start")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "docdb_startup_failed")
+        self.assertIn("doc-db が返した文: session limit reached", result["message"])
 
     def test_declining_continues_as_toc_with_the_notice_and_never_connects(self):
         self.build()

@@ -9,13 +9,18 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import scope_registry  # noqa: E402
+import toc_change  # noqa: E402
 import search_prepare as sp  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -71,15 +76,16 @@ class SearchTestBase(unittest.TestCase):
         a_text=A_TEXT,
         paths=("a.md", "b.md"),
         titles=(TITLE_A, TITLE_B),
+        spec=None,
     ):
-        """[文書情報]と[確定 ToC]を、index-docs が確定した状態として保存する。"""
+        """[文書情報]と[確定 ToC]を保存し、[文書スコープ]を記録する（index-docs が確定した状態）。"""
         self.write("a.md", a_text)
         self.write("b.md", B_TEXT)
         for path, doc_id, title in (
             ("a.md", ID_A, titles[0]),
             ("b.md", ID_B, titles[1]),
         ):
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -95,13 +101,22 @@ class SearchTestBase(unittest.TestCase):
                     ),
                 },
             )
-        spec = TargetSpec(mode=MODE_TARGETS, key=key, paths=tuple(paths))
-        cs = change_set.build_change_set(self.root, key, list(paths))
+        if spec is None:
+            spec = TargetSpec(key=key, paths=tuple(paths))
+        cs = toc_change.build_change_set(self.root, key, list(paths))
         results = {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(
+                    self.root, [doc.path for doc in cs.confirmed_documents]
+                ),
+            )
             for item in cs.confirmed_documents
         }
-        toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
+        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        scope_registry.record(self.root, "test", spec)
 
     def snapshot(self, include_temp=False):
         return {
@@ -259,9 +274,9 @@ class FixTest(SearchTestBase):
     def test_documents_of_a_worker_are_in_ascending_path_order(self):
         # 並びは[文書 ID]ではなく、記録されたパスの昇順
         self.build()
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         info["path"] = "z.md"
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         payload = sp._fix(self.root, KEY, TASK, sp.FRESHNESS_CURRENT, "up_to_date")
         fixed = self.fixed_state(payload["search_id"])
         self.assertEqual(list(fixed["workers"].values()), [[ID_B, ID_A]])
@@ -345,7 +360,7 @@ class FixTest(SearchTestBase):
 
     def test_unreadable_document_info_is_an_error(self):
         self.build()
-        state_store.document_info_path(self.root, ID_B).write_bytes(b"{broken")
+        state_store.toc_document_path(self.root, ID_B).write_bytes(b"{broken")
         with self.assertRaises(sp.SearchError):
             sp._fix(self.root, KEY, TASK, sp.FRESHNESS_CURRENT, "up_to_date")
 
@@ -664,6 +679,13 @@ class NextItemTest(SearchTestBase):
             with self.subTest(bad=bad):
                 with self.assertRaises(sp.SearchError):
                     sp.split_worker_id(bad)
+
+
+class WorkerIdBoundaryTest(unittest.TestCase):
+    def test_a_branch_number_with_too_many_digits_is_rejected_as_a_malformed_id(self):
+        # Issue #64 の同種: 桁数が整数の変換の上限を超えても ValueError のまま漏らさない
+        with self.assertRaises(sp.SearchError):
+            sp.split_worker_id("SEARCH-0123abcd-" + "9" * 5000)
 
 
 class SubmitAnswerTest(SearchTestBase):
@@ -1329,16 +1351,15 @@ class ConfirmRebuildDetailTest(SearchTestBase):
             path,
             self.root / ".temp" / "doc-link" / "query-docs" / f"target-{KEY}.json",
         )
-        saved = state_store.load_confirmed_toc(self.root, KEY)["target_spec"]
-        self.assertEqual(json.loads(path.read_bytes().decode("utf-8")), saved)
+        recorded = scope_registry.recorded_spec(self.root, KEY)
         self.assertEqual(
-            target_spec.load_target_file(path, self.root),
-            TargetSpec.from_dict(saved),
+            json.loads(path.read_bytes().decode("utf-8")), recorded.to_dict()
         )
+        self.assertEqual(target_spec.load_target_file(path, self.root), recorded)
 
     def test_target_file_holds_the_given_spec_when_one_is_given(self):
         self.build()
-        given = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=("a.md",))
+        given = TargetSpec(key=KEY, paths=("a.md",))
         payload = sp.prepare(self.root, KEY, given, TASK)
         self.assertEqual(payload["action"], sp.ACTION_CONFIRM_REBUILD)
         self.assertEqual(
@@ -1362,9 +1383,30 @@ class ConfirmRebuildDetailTest(SearchTestBase):
         self.build(a_text=A_TEXT + "more\n", paths=("a.md",))
         with self.assertRaises(sp.SearchError):
             sp.prepare(self.root, KEY, checked, TASK, sp.CHOICE_REBUILD)
-        # 保存済みの指定で検査すると、別の対象の再構築を検出できない（最新と判定する）
+        # 記録された文書スコープで検査すると、別の対象の再構築を検出できない（最新と判定する）
         unchecked = sp.prepare(self.root, KEY, None, TASK, sp.CHOICE_REBUILD)
         self.assertEqual(unchecked["action"], sp.ACTION_INVOKE_WORKER)
+
+    def test_rebuild_with_another_spec_and_the_same_documents_is_detected_by_the_scope(
+        self,
+    ):
+        # 所属する文書が同じでも、再構築した対象が、検査した対象と違えば、黙って検索しない（記録された文書スコープと比べる）
+        self.build()
+        self.write("a.md", A_TEXT + "more\n")
+        confirm = sp.prepare(self.root, KEY, None, TASK)
+        checked = target_spec.load_target_file(confirm["target_file"], self.root)
+        self.build(a_text=A_TEXT + "more\n", spec=TargetSpec(key=KEY, dirs=(".",)))
+        with self.assertRaises(sp.SearchError):
+            sp.prepare(self.root, KEY, checked, TASK, sp.CHOICE_REBUILD)
+
+    def test_rebuild_with_the_same_spec_is_not_a_mismatch(self):
+        self.build()
+        self.write("a.md", A_TEXT + "more\n")
+        confirm = sp.prepare(self.root, KEY, None, TASK)
+        checked = target_spec.load_target_file(confirm["target_file"], self.root)
+        self.build(a_text=A_TEXT + "more\n")
+        payload = sp.prepare(self.root, KEY, checked, TASK, sp.CHOICE_REBUILD)
+        self.assertEqual(payload["action"], sp.ACTION_INVOKE_WORKER)
 
     def test_unwritable_detail_is_a_failure(self):
         self.build()

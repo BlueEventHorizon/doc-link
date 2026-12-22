@@ -10,8 +10,9 @@
 """対象文書へ[DLID]を付与する（embed-dlid の入口 script）。
 
 利用者の文書へ書き込む唯一の入口である。書き込むのは[DLID]だけで（frontmatter の `doc_link_id` と、見出しの
-行の末尾）、管理状態（`.doc-link/`）は書き換えない。対象は `index-docs` と同じ `--key` と[Index 対象指定]
-（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
+行の末尾）、管理状態（`.doc-link/`）は、`apply` が成功したときの[文書スコープ]の記録（`scope_registry.record`）
+のほかは書き換えない。対象は `index-docs` と同じ `--key` と[Index 対象指定]
+（`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
 付与計画は `embed_plan`、書き込みと検証・取消しは `dlid_writer`、遷移のガードは `embed_state_machine` を使う。
 
 ## 呼び出し方
@@ -28,6 +29,11 @@ script は確認せず、AI が JSON を組み立てない。
   原本の指定を求める重複が残るとき、何も書き込まず、終了コード 3 で返す
 
 `--project-root` はプロジェクトルート（既定は現在のディレクトリ）。対象指定のパスは、ここからの相対パスである。
+対象の指定が無い実行（引数なしを含む）と、廃止した `--all` は、文書を読み書きせずに拒否する（終了コード 1）。
+書き込むのは、対象指定が示す文書から除外を引いたものだけである。読むのは、その対象と、記録された[文書スコープ]を
+展開した文書（読む範囲。`scope_registry`）で、ID の衝突の照合と、付与で壊れるリンクの警告に使う。読む範囲の文書は
+書き込まない。`apply` が成功して完了したときは、`--key` と対象指定を[文書スコープ]として記録する（`plan` は記録しない）。
+読む範囲を確定できないとき（記録が読めない・壊れている）は、何も読み書きせずに拒否する（終了コード 1）。
 
 `apply` の各実行は `開始` から始まる。失敗した実行の再実行（E-07）は、新しい実行として文書を読み直し、
 書き込み済みの[DLID]を既存の[DLID]として付与計画を作り直す。
@@ -56,6 +62,7 @@ ID の件数）・`replaced`（置き換えた[DLID]の件数。`document_ids`�
 
 import argparse
 import os
+import re
 import sys
 from functools import partial
 from pathlib import Path
@@ -68,11 +75,14 @@ import dlid_writer  # noqa: E402
 import embed_plan  # noqa: E402
 import embed_state_machine as sm  # noqa: E402
 import link_anchor  # noqa: E402
+import scope_registry  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
 from markdown_reader import is_dlid  # noqa: E402
 
+SKILL = "embed-dlid"
 EXIT_AWAITING_ORIGIN = 3
 EXIT_NOT_WRITTEN = 4
 
@@ -88,7 +98,7 @@ class InputRejected(Exception):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (
         ("plan", "付与計画を作る（何も書き込まない）"),
@@ -109,6 +119,21 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _parse_line_number(text: str) -> int | None:
+    """`--origin` の section の LINE（1 始まり）を、0 始まりの行番号にして返す。整数でないときは `None`。
+
+    `str.isdigit()` は `²` などの数字も真にし、`int()` は全角・アラビア・インド数字を受理し、桁数が上限を超えると
+    `ValueError` になる。計画が返す LINE は ASCII の数字だけなので、それ以外は受理しない。
+    """
+    if re.fullmatch(r"[0-9]+", text) is None:
+        return None
+    try:
+        number = int(text)
+    except ValueError:  # 桁数が整数の変換の上限を超える
+        return None
+    return number - 1 if number >= 1 else None
+
+
 def _parse_origins(root: Path, raw: list[list[str]] | None) -> dict[str, tuple]:
     """`--origin` を、重複した[DLID]の値から（パス、種別、行）への対応にする。"""
     origins: dict[str, tuple] = {}
@@ -127,12 +152,12 @@ def _parse_origins(root: Path, raw: list[list[str]] | None) -> dict[str, tuple]:
                 continue
             number = None
         else:
-            if not line.isdigit() or int(line) < 1:
+            number = _parse_line_number(line)
+            if number is None:
                 errors.append(
                     f"--origin の section の LINE は 1 以上の整数である: {line}"
                 )
                 continue
-            number = int(line) - 1
         if dlid_value in origins:
             errors.append(f"同じ[DLID]の原本が複数指定された: {dlid_value}")
             continue
@@ -260,9 +285,9 @@ def _broken_link_warnings(
         documents = len({link.source_path for link in scan.links})
         warnings.append(
             "[セクション ID]の付与または再発行で、アンカーが変わり、解決しなくなったリンクまたは別の見出しを指すようになったリンクがある"
-            f"（{len(scan.links)} 件、{documents} 文書）。付与の対象外の文書も検査対象に含む。"
-            "プロジェクト全体（`--all`）で `check-links` を実行し、別の見出しに解決して一覧に出ないリンクや現在のアンカーが不明なリンクは書き込み差分を確認して、"
-            "[プロジェクト管理 AI]がリンクを直す"
+            f"（{len(scan.links)} 件、{documents} 文書）。読む範囲（対象の文書と、記録された文書スコープの文書）の外の文書は読まないので数えていない。"
+            "同じ対象指定で `check-links` を実行し、別の見出しに解決して一覧に出ないリンクや現在のアンカーが不明なリンクは書き込み差分を確認して、"
+            "[プロジェクト管理 AI]がリンクを直す。読む範囲の外の文書からのリンクは、その文書を対象に含めて検査する"
         )
     if scan.unreadable:
         warnings.append(
@@ -293,7 +318,7 @@ def execute(args: argparse.Namespace) -> int:
     run = sm.EmbedRun()
 
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_writer_namespace(args, root)
         origins = _parse_origins(root, getattr(args, "origin", None))
     except (target_spec.TargetSpecError, InputRejected) as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -307,13 +332,12 @@ def execute(args: argparse.Namespace) -> int:
 
     expansion = target_spec.expand(spec, root)
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
-    # 新しく発行する値は、対象の外も含むプロジェクトの全 Markdown と照合する（D-076）。
-    reserved = target_spec.expand(target_spec.TargetSpec(target_spec.MODE_ALL), root)
-    reserved_unreadable = [
-        problem.path
-        for problem in reserved.problems
-        if problem.reason == target_spec.PROBLEM_UNREADABLE
-    ]
+    try:
+        read_scope = scope_registry.resolve(root, expansion.files)
+    except scope_registry.ScopeRegistryError as exc:
+        run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
+        return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
+    # 新しく発行する値は、対象文書・読む範囲の文書・同じ発行で採用した値と照合する。読む範囲の外は読まない（D-076）。
     issue = partial(issue_dlid, config.dlid_format)
 
     try:
@@ -321,8 +345,7 @@ def execute(args: argparse.Namespace) -> int:
             root,
             expansion.files,
             issue=issue,
-            reserved_files=reserved.files,
-            reserved_unreadable=reserved_unreadable,
+            read_files=read_scope.outside,
         )
         if origins:
             plan = embed_plan.build_plan(
@@ -330,8 +353,7 @@ def execute(args: argparse.Namespace) -> int:
                 expansion.files,
                 origins=_resolve_origins(plan, origins),
                 issue=issue,
-                reserved_files=reserved.files,
-                reserved_unreadable=reserved_unreadable,
+                read_files=read_scope.outside,
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -356,7 +378,7 @@ def execute(args: argparse.Namespace) -> int:
 
     common = {
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": [*expansion.warnings, *plan.warnings],
+        "warnings": [*expansion.warnings, *read_scope.warnings, *plan.warnings],
         "duplicates": [_duplicate_to_dict(report) for report in plan.duplicates],
     }
 
@@ -397,9 +419,7 @@ def execute(args: argparse.Namespace) -> int:
         **common,
         "warnings": [
             *common["warnings"],
-            *_broken_link_warnings(
-                root, texts_before, sorted({*expansion.files, *reserved.files})
-            ),
+            *_broken_link_warnings(root, texts_before, read_scope.files),
         ],
     }
     written_counts = _counts(
@@ -408,8 +428,18 @@ def execute(args: argparse.Namespace) -> int:
     )
     if result.succeeded:
         run.apply(sm.EVENT_WRITE, sm.Facts(written_and_verified=True))
+        scope = scope_registry.record(root, SKILL, spec)
+        common = {
+            **common,
+            "warnings": [*common["warnings"], *scope.warnings],
+        }
         return _emit(
-            {"state": run.state, "written_counts": written_counts, **common},
+            {
+                "state": run.state,
+                "written_counts": written_counts,
+                "scope_changed": scope.changed,
+                **common,
+            },
             script_output.EXIT_OK,
         )
 

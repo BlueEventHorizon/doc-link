@@ -15,6 +15,8 @@ SKILL_SCRIPTS_DIR = (
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import check_links  # noqa: E402
+import scope_registry  # noqa: E402
+import target_spec  # noqa: E402
 from content_hash import (  # noqa: E402
     RECORD_LENGTH,
     document_content_hash,
@@ -123,7 +125,16 @@ class CategoriesTest(CheckLinksTestBase):
         super().setUp()
         self.make_fixture()
         self.before = self.snapshot()
-        self.code, self.result = self.run_main("--key", "k", "--paths", "src/main.md")
+        # 参照先のディレクトリも対象に含める（対象外の文書は読まれない）
+        self.code, self.result = self.run_main(
+            "--key",
+            "k",
+            "--paths",
+            "src/main.md",
+            "ref/a.md",
+            "ref/sub/b.md",
+            "ref/plain.md",
+        )
         self.by_category = {}
         for finding in self.result["findings"]:
             self.by_category.setdefault(finding["category"], []).append(finding)
@@ -308,7 +319,7 @@ class SuggestedTitleTest(CheckLinksTestBase):
         found, _ = self.findings_of("# M\n\n[r]: ../ref/a.md\n")
         title = found["../ref/a.md"]["suggested_title"]
         self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md "{title}"\n')
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
@@ -318,7 +329,7 @@ class SuggestedTitleTest(CheckLinksTestBase):
         found, _ = self.findings_of(f"# M\n\n[r]: ../ref/a.md#{anchor}\n")
         title = found[f"../ref/a.md#{anchor}"]["suggested_title"]
         self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md#{anchor} "{title}"\n')
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
@@ -377,7 +388,7 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
         title = found[0]["suggested_title"]
         anchor = found[0]["current_anchor"]
         self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md#{anchor} "{title}"\n')
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
@@ -393,6 +404,21 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
         self.assertEqual(finding["line"], 5)
         self.assertEqual(finding["source_path"], "src/m.md")
         self.assertNotIn("suggested_title", finding)
+
+    def test_a_link_to_the_original_anchor_of_a_spaced_comment_id_gets_the_current_anchor(
+        self,
+    ):
+        # Issue #53: 直前に空白のあるコメントは、GitHub のアンカーの末尾に `-` を付ける
+        text = "# M <!-- dl-aaaaaa -->\n\n## 概要 <!-- dl-bbbbbb -->\n\n[s](#概要) [t](#概要-)\n"
+        found, _ = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual([f["target"] for f in found], ["#概要"])
+        self.assertEqual(found[0]["current_anchor"], "概要-")
+
+    def test_a_link_to_the_anchor_of_a_glued_comment_id_is_not_a_finding(self):
+        text = "# M<!-- dl-aaaaaa -->\n\n## 概要<!-- dl-bbbbbb -->\n\n[s](#概要)\n"
+        found, result = self.findings_of(text, "self_fragment_unresolved")
+        self.assertEqual(found, [])
+        self.assertEqual(result["findings"], [])
 
     def test_a_same_document_definition_is_detected(self):
         text = "# M DLID-4444444444dd\n\n[s][r]\n\n[r]: #m\n"
@@ -530,12 +556,119 @@ class NonReferenceLinksTest(CheckLinksTestBase):
         self.assertEqual(finding["target"], "../ref/a.md")
 
 
+class RecordedScopeTest(CheckLinksTestBase):
+    """参照先を探す範囲は、対象と記録された[文書スコープ]である（AC-060）。"""
+
+    MAIN_ONLY = f'# M\n\n[ok]: ../ref/a.md "{DOC_A}"\n'
+
+    def setUp(self):
+        super().setUp()
+        self.write("ref/a.md", REF_A)
+        self.write("src/main.md", self.MAIN_ONLY)
+
+    def record(self, key, **spec):
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(
+                key=key, **{name: tuple(value) for name, value in spec.items()}
+            ),
+        )
+
+    def categories(self, result):
+        return [finding["category"] for finding in result["findings"]]
+
+    def test_a_reference_into_an_unrecorded_range_is_absent(self):
+        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.categories(result), ["absent"])
+        self.assertEqual(result["summary"]["matched_references"], 0)
+
+    def test_a_reference_into_another_recorded_key_matches(self):
+        self.record("ref", dirs=["ref"])
+        before = self.snapshot()
+        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.categories(result), [])
+        self.assertEqual(result["summary"]["matched_references"], 1)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_the_documents_of_the_recorded_range_are_not_checked_as_sources(self):
+        self.write("ref/b.md", f'# B\n\n[x]: ../nowhere/z.md "{DOC_GONE}"\n')
+        self.record("ref", dirs=["ref"])
+        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.categories(result), [])
+        self.assertNotIn("ref/b.md", json.dumps(result, ensure_ascii=False))
+
+    def test_a_corrupt_record_fails_before_the_check(self):
+        self.record("ref", dirs=["ref"])
+        (self.root / ".doc-link" / "scopes" / "ref.json").write_text("{")
+        code, result = self.run_stdout("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 1)
+        self.assertTrue(result["errors"])
+        self.assertEqual(self.work_files(), [])
+
+
+class KeyOnlyTest(CheckLinksTestBase):
+    """`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を対象指定として使う（要件 AC-064）。"""
+
+    def setUp(self):
+        super().setUp()
+        self.make_fixture()
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(key="k", paths=("src/main.md",)),
+        )
+
+    def test_key_only_checks_the_recorded_scope_like_the_explicit_target(self):
+        code, explicit = self.run_main("--key", "k", "--paths", "src/main.md")
+        before = self.snapshot()
+        code_only, result = self.run_main("--key", "k")
+        self.assertEqual(code_only, code)
+        self.assertEqual(result["summary"], explicit["summary"])
+        self.assertEqual(result["findings"], explicit["findings"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_the_used_target_is_shown_in_the_result(self):
+        _, result = self.run_main("--key", "k")
+        self.assertEqual(result["scope"]["target"]["paths"], ["src/main.md"])
+
+    def test_without_a_key_every_recorded_scope_is_checked(self):
+        _, only = self.run_main("--key", "k")
+        before = self.snapshot()
+        code, result = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["findings"], only["findings"])
+        self.assertIsNone(result["scope"]["target"]["key"])
+        self.assertEqual(len(result["scope"]["target"]["scopes"]), 1)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_target_different_from_the_record_is_rejected(self):
+        before = self.snapshot()
+        code, result = self.run_stdout("--key", "k", "--paths", "ref/a.md")
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("findings", result)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_key_without_a_record_fails_with_the_guidance_and_writes_nothing(self):
+        before = self.snapshot()
+        code, result = self.run_stdout("--key", "no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("index-dlid", "".join(result["errors"]))
+        self.assertNotIn("findings", result)
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.work_files(), [])
+
+
 class CleanTest(CheckLinksTestBase):
     def test_no_findings_returns_empty_guidance(self):
         self.write("ref/a.md", REF_A)
         self.write("src/m.md", f'# M\n\n[x]: ../ref/a.md "{HASH} {DOC_A}"\n')
         before = self.snapshot()
-        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["guidance"], [])
@@ -544,11 +677,27 @@ class CleanTest(CheckLinksTestBase):
 
     def test_directory_target_and_all_mode(self):
         self.make_fixture()
-        for args in (("--key", "k", "--dirs", "src"), ()):
+        for args in (
+            ("--key", "k", "--dirs", "src"),
+            ("--key", "k", "--dirs", "."),
+        ):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 0)
                 self.assertTrue(result["findings"])
+
+    def test_no_target_is_rejected(self):
+        self.make_fixture()
+        code, result = self.run_main("--all")
+        self.assertEqual(code, 1)
+        self.assertIn("--dirs .", "".join(result["errors"]))
+
+    def test_no_key_and_no_target_without_a_recorded_scope_is_rejected(self):
+        # `--key` も対象も無い実行は、記録されたすべての文書スコープを使う。記録が無ければ読まずに失敗する
+        self.make_fixture()
+        code, result = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("1 つも記録されていない", "".join(result["errors"]))
 
     def test_missing_target_is_reported_and_processing_continues(self):
         self.write("ref/a.md", REF_A)

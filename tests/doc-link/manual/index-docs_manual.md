@@ -44,6 +44,6 @@
 - テスト用の文書を、最初の姿に戻す（移動と追記を元に戻す。`alpha` の title の記録語は、`beta` が最初の姿のときの値）
 - 確認が作った状態を削除する。削除するのは、未追跡の次のファイルだけである
   - `.doc-link/documents/DLID-a1a1a1a1a1a1.json`・`DLID-b1b1b1b1b1b1.json`・`DLID-c1c1c1c1c1c1.json`・`DLID-d1d1d1d1d1d1.json`
-  - `.doc-link/tocs/e2e.json`・`e2e2.json`
+  - `.doc-link/toc/e2e.json`・`e2e2.json`
   - `.temp/doc-link/index-docs/detail-e2e.json`・`detail-e2e2.json`
 - `git status` で、テスト用の文書と手順書以外に、未追跡のファイルが残っていないことを確かめる

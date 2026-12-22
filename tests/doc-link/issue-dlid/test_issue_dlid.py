@@ -1,4 +1,4 @@
-"""`issue_dlid`（書き込まない[DLID]の発行の入口 script）のテスト。FR-030・AC-057。"""
+"""`issue_dlid`（書き込まない[DLID]の発行の入口 script）のテスト。FR-030・AC-057・AC-060。"""
 
 import contextlib
 import io
@@ -19,6 +19,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import embed_plan  # noqa: E402
 import issue_dlid as entry  # noqa: E402
+import scope_registry  # noqa: E402
+import state_store  # noqa: E402
+import target_spec  # noqa: E402
 from dlid import MAX_ISSUE_ATTEMPTS  # noqa: E402
 from markdown_reader import is_dlid  # noqa: E402
 
@@ -45,6 +48,22 @@ class IssueTestBase(unittest.TestCase):
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
+        if "--key" not in args:
+            # 既定では、プロジェクト全体を対象として明示する
+            args = (*args, "--key", "k", "--dirs", ".")
+        return self.run_raw(*args)
+
+    def record(self, key, **spec):
+        """[文書スコープ]を記録する（`embed-dlid`・`index-docs` が成功したときの記録と同じ）。"""
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(
+                key=key, **{name: tuple(value) for name, value in spec.items()}
+            ),
+        )
+
+    def run_raw(self, *args):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = entry.main(["--project-root", str(self.root), *args])
@@ -79,7 +98,10 @@ class CountTest(IssueTestBase):
                     contextlib.redirect_stderr(io.StringIO()),
                     self.assertRaises(SystemExit) as caught,
                 ):
-                    entry.main(["--project-root", str(self.root), "--count", value])
+                    entry.main(
+                        ["--project-root", str(self.root), "--count", value]
+                        + ["--key", "k", "--dirs", "."]
+                    )
                 self.assertEqual(caught.exception.code, 2)
 
 
@@ -107,16 +129,138 @@ class FormatTest(IssueTestBase):
         self.assertNotIn("dlids", result)
 
 
+class NoTargetTest(IssueTestBase):
+    """対象指定なしの実行。読む範囲は、記録された[文書スコープ]（AC-060）。"""
+
+    def test_without_records_it_fails_with_guidance_and_writes_nothing(self):
+        self.write("a.md", "# A dl-aaaaaa\n")
+        before = self.snapshot()
+        for args in ((), ("--count", "2"), ("--key", "specs")):
+            with self.subTest(args=args):
+                code, result = self.run_raw(*args)
+                self.assertEqual(code, 1)
+                message = "".join(result["errors"])
+                self.assertIn("embed-dlid", message)
+                self.assertIn("index-docs", message)
+                self.assertNotIn("dlids", result)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_all_flag_is_rejected_even_with_records(self):
+        self.record("k", dirs=["."])
+        code, result = self.run_raw("--all")
+        self.assertEqual(code, 1)
+        self.assertNotIn("dlids", result)
+
+    def test_the_read_scope_is_every_recorded_scope(self):
+        self.write("docs/specs/a.md", "# A dl-aaaaaa\n")
+        self.write("docs/rules/b.md", "# B dl-bbbbbb\n")
+        self.write("docs/other/c.md", "# C dl-cccccc\n")
+        self.record("specs", dirs=["docs/specs"])
+        self.record("rules", dirs=["docs/rules"])
+        values = ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc", "dl-dddddd"]
+        with mock.patch.object(entry, "issue_dlid", sequence(values)):
+            code, result = self.run_raw()
+        self.assertEqual(code, 0)
+        # 別のキーの文書の値は引き直す。記録の無い範囲（docs/other）は読まないので、衝突にならない
+        self.assertEqual(result["dlids"], ["dl-cccccc"])
+        self.assertEqual(result["warnings"], [])
+
+    def test_a_key_narrows_the_read_scope_to_that_scope(self):
+        self.write("docs/specs/a.md", "# A dl-aaaaaa\n")
+        self.write("docs/rules/b.md", "# B dl-bbbbbb\n")
+        self.record("specs", dirs=["docs/specs"])
+        self.record("rules", dirs=["docs/rules"])
+        with mock.patch.object(
+            entry, "issue_dlid", sequence(["dl-aaaaaa", "dl-bbbbbb"])
+        ):
+            code, result = self.run_raw("--key", "specs")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["dlids"], ["dl-bbbbbb"])
+
+    def test_a_key_without_a_record_fails_with_guidance(self):
+        self.record("specs", dirs=["docs/specs"])
+        code, result = self.run_raw("--key", "rules")
+        self.assertEqual(code, 1)
+        self.assertIn("rules", "".join(result["errors"]))
+        self.assertNotIn("dlids", result)
+
+    def test_a_corrupt_record_fails_and_returns_no_value(self):
+        self.record("specs", dirs=["docs/specs"])
+        state_store.document_scope_path(self.root, "specs").write_text(
+            "{", encoding="utf-8"
+        )
+        code, result = self.run_raw()
+        self.assertEqual(code, 1)
+        self.assertNotIn("dlids", result)
+
+    def test_an_unreadable_document_in_the_read_scope_is_reported(self):
+        self.write("docs/ok.md", "# A dl-aaaaaa\n")
+        self.root.joinpath("docs/bad.md").write_bytes(b"\xff\xfe\x00")
+        self.record("specs", dirs=["docs"])
+        with mock.patch.object(
+            entry, "issue_dlid", sequence(["dl-aaaaaa", "dl-bbbbbb"])
+        ):
+            code, result = self.run_raw()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["dlids"], ["dl-bbbbbb"])
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertTrue(result["warnings"][0].startswith("docs/bad.md:"))
+
+    def test_a_target_is_added_to_the_recorded_scopes(self):
+        self.write("docs/specs/a.md", "# A dl-aaaaaa\n")
+        self.write("work/w.md", "# W dl-wwwwww\n")
+        self.record("specs", dirs=["docs/specs"])
+        values = ["dl-aaaaaa", "dl-wwwwww", "dl-dddddd"]
+        with mock.patch.object(entry, "issue_dlid", sequence(values)):
+            code, result = self.run_raw("--key", "work", "--paths", "work/w.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["dlids"], ["dl-dddddd"])
+
+    def test_it_records_nothing(self):
+        self.write("a.md", "# A\n")
+        self.record("specs", dirs=["."])
+        before = self.snapshot()
+        self.run_raw("--count", "3")
+        self.run_raw("--key", "other", "--dirs", ".")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_target_without_a_key_is_rejected(self):
+        code, result = self.run_raw("--dirs", ".")
+        self.assertEqual(code, 1)
+        self.assertNotIn("dlids", result)
+
+
 class CollisionTest(IssueTestBase):
-    def test_values_in_any_markdown_under_the_root_are_not_returned(self):
-        # 索引に入っていない文書、別の[ToC 識別キー]になりうるディレクトリの文書を含む
+    def test_values_in_the_target_documents_are_not_returned(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# A dl-bbbbbb\n")
         self.write("other/deep/b.md", "# B dl-cccccc\n")
         values = ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc", "dl-dddddd"]
         with mock.patch.object(entry, "issue_dlid", sequence(values)):
-            code, result = self.run_main()
+            code, result = self.run_raw("--key", "k", "--dirs", ".")
         self.assertEqual(code, 0)
         self.assertEqual(result["dlids"], ["dl-dddddd"])
+
+    def test_documents_outside_the_target_and_the_records_are_not_read(self):
+        self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# A dl-bbbbbb\n")
+        self.write("other/deep/b.md", "# B dl-cccccc\n")
+        self.write("other/bad.md", "")
+        self.root.joinpath("other/bad.md").write_bytes(b"\xff\xfe\x00")
+        values = ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
+        with mock.patch.object(entry, "issue_dlid", sequence(values)):
+            code, result = self.run_raw("--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        # 対象の外で記録も無い b.md の dl-cccccc は照合しない。読まないので bad.md の警告も無い
+        self.assertEqual(result["dlids"], ["dl-cccccc"])
+        self.assertEqual(result["warnings"], [])
+
+    def test_an_excluded_document_is_not_collated(self):
+        self.write("a.md", "# A dl-aaaaaa\n")
+        self.write("old/b.md", "# B dl-bbbbbb\n")
+        values = ["dl-aaaaaa", "dl-bbbbbb"]
+        with mock.patch.object(entry, "issue_dlid", sequence(values)):
+            code, result = self.run_raw("--key", "k", "--dirs", ".", "--exclude", "old")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["dlids"], ["dl-bbbbbb"])
 
     def test_values_adopted_in_the_same_call_are_not_returned_again(self):
         values = ["dl-aaaaaa", "dl-aaaaaa", "dl-bbbbbb"]
@@ -126,16 +270,29 @@ class CollisionTest(IssueTestBase):
         self.assertEqual(result["dlids"], ["dl-aaaaaa", "dl-bbbbbb"])
 
     def test_fixed_exclusions_are_not_collated(self):
-        # 照合の範囲は --all と同じ走査であり、固定の除外の配下は読まない
+        # 固定の除外の配下は、対象に入らないので読まない
         self.write("node_modules/x.md", "# X dl-aaaaaa\n")
         with mock.patch.object(entry, "issue_dlid", sequence(["dl-aaaaaa"])):
             code, result = self.run_main()
         self.assertEqual(code, 0)
         self.assertEqual(result["dlids"], ["dl-aaaaaa"])
 
+    def test_a_recorded_scope_outside_the_target_is_collated_and_not_written(self):
+        self.write("a.md", "# A dl-aaaaaa\n")
+        self.write("docs/rules/b.md", "# B dl-bbbbbb\n")
+        self.record("rules", dirs=["docs/rules"])
+        before = self.snapshot()
+        with mock.patch.object(
+            entry, "issue_dlid", sequence(["dl-bbbbbb", "dl-cccccc"])
+        ):
+            code, result = self.run_raw("--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["dlids"], ["dl-cccccc"])
+        self.assertEqual(self.snapshot(), before)
+
     def test_the_state_is_not_collated(self):
         # [確定 ToC]と管理状態には頼らない。記録にだけある[DLID]は衝突にならない
-        self.write(".doc-link/tocs/all/current.json", '{"documents": ["dl-aaaaaa"]}')
+        self.write(".doc-link/toc/all.json", '{"documents": ["dl-aaaaaa"]}')
         with mock.patch.object(entry, "issue_dlid", sequence(["dl-aaaaaa"])):
             code, result = self.run_main()
         self.assertEqual(code, 0)
@@ -177,7 +334,7 @@ class WritesNothingTest(IssueTestBase):
     def test_documents_state_and_setting_are_unchanged(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# A\n\n## S\n")
         self.write(".doc-link/config.json", '{"dlid_format": "short"}')
-        self.write(".doc-link/tocs/all/current.json", "{}")
+        self.write(".doc-link/toc/all.json", "{}")
         before = self.snapshot()
         code, _ = self.run_main("--count", "5")
         self.assertEqual(code, 0)
@@ -193,7 +350,7 @@ class WrittenValuesTest(IssueTestBase):
             "a.md",
             f"---\ndoc_link_id: {doc_id}\n---\n# A {section_id}\n\n## 付けていない見出し\n",
         )
-        plan = embed_plan.build_plan(self.root, ["a.md"], reserved_files=["a.md"])
+        plan = embed_plan.build_plan(self.root, ["a.md"])
         self.assertEqual(plan.duplicates, ())
         self.assertEqual(
             [(i.kind, i.replaces) for i in plan.items], [("section", None)]

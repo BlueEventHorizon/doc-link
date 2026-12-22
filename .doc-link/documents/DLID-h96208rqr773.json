@@ -1,24 +1,10 @@
 {
-  "applied_hash": "12d38ee686472cef58865803b060f4518e1f69379f885703b03f4df4c050061d",
-  "content_hash": "12d38ee686472cef58865803b060f4518e1f69379f885703b03f4df4c050061d",
   "doc_link_id": "DLID-h96208rqr773",
-  "keywords": [
-    "文書検索",
-    "FR-006",
-    "ToC",
-    "取りこぼし",
-    "本文照合",
-    "再構築確認",
-    "対象指定ファイル",
-    "検索結果",
-    "AC-019",
-    "AC-052"
-  ],
+  "indexed_hash": "d107b450cb81f59bc737c66bb1fe00682f072cb5645875c06c2d32f9df047f91",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/requirement/REQ-004_search.md",
-  "purpose": "検索基盤が ToC のときの文書検索の要件を定める。取りこぼしを出さない検索、タスクの語と本文の照合、検索前の再構築確認、検索結果の項目を規定する。",
   "references": [
     {
       "check": {
@@ -28,7 +14,7 @@
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領",
+      "recorded_path": "REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-3wc02prwb6x7"
@@ -41,7 +27,7 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "REQ-003_toc.md#fr-004-tocの構築と再構築",
+      "recorded_path": "REQ-003_toc.md#fr-004-tocの構築と再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-7hjmngynv8sb"
@@ -54,7 +40,7 @@
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "REQ-005_references.md#fr-016-不整合検査",
+      "recorded_path": "REQ-005_references.md#fr-016-不整合検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-jhkngqtfdnhn"
@@ -75,7 +61,7 @@
   ],
   "sections": [
     {
-      "content_hash": "093a0400bb4ec8c31ca45ba942bba4115ef48bea3c0cd71d89be47fa965c604f",
+      "content_hash": "138f2eccc9011a4eb946f88f099da93ff71a1b44e6f4dc0e14afcce924595f2d",
       "heading": "FR-006 文書検索",
       "position": 2,
       "section_id": "DLID-481cwc8365a3"
@@ -87,49 +73,28 @@
       "section_id": "DLID-cmd4kkw7c34y"
     },
     {
-      "content_hash": "7c235c8a847f6ba4de3762b8efba4f24101cd315f11f2f4983497c7c5db33a4e",
+      "content_hash": "83cc1f2199bb15e88ad09441f2eaca0230fd3fcdd4d8c1a28ffed0e6cd28a475",
       "heading": "12. 文書検索",
       "position": 1,
       "section_id": "DLID-r6j09pswcpzg"
     },
     {
-      "content_hash": "8bf359b3642c3f3e487c5a44845ba5a3dcfe36ae2421511b9286f1127b14d526",
+      "content_hash": "bf71e4f4e517a2c7570098c051f723c6a1ac4220d95fe045a120b18164e32c79",
       "heading": "doc-link 要件定義書 — 文書検索",
       "position": 0,
       "section_id": "DLID-tc02dcf51xb4"
     },
     {
-      "content_hash": "cb2c132c98d9519d758bc1719cae114e42eb4e0e471c2337259aa48c62bfd7b6",
+      "content_hash": "c9ad990e242d46d6ed8fd5f073364aba171ed79a397bd68801ee5ff591693b73",
       "heading": "受け入れ条件",
       "position": 3,
       "section_id": "DLID-4g7wbsyxbr16"
     },
     {
-      "content_hash": "e38a10246136185bd5b945921045acd43cfff54e0760c3615a7a2cd45cf7a88a",
+      "content_hash": "f27d574b428f8a15d263c202606eb5ef9aa4331d16f8fe4e50385419445f2c69",
       "heading": "AC-019 検索前の[ToC]再構築確認",
       "position": 4,
       "section_id": "DLID-36g5pqvaxrh9"
     }
-  ],
-  "summary": [
-    "FR-006 文書検索: 与えられたタスクに関連する文書を検索する",
-    "取りこぼしを出さないことを優先し、迷う文書は結果に含める（D-056）",
-    "タスクの語を ToC 所属文書の本文と照合し、関連判断の材料にする（D-074）",
-    "引用符で囲まれた語句が本文に無い文書は yes としない",
-    "--key 指定のキーの ToC を検索し、省略時は予約キー all を検索する",
-    "ToC が未構築なら初回構築が必要と返し、既存 ToC は検索前に再構築要否を検査する",
-    "再構築が必要なときは二択（再構築してから検索 / 既存 ToC のまま検索）を示す（D-010）",
-    "確認時に対象指定ファイルのパスと、再構築の規模の件数を返す（D-063）",
-    "検索結果に文書 ID・パス・理由・該当セクション・ToC の状態を含める",
-    "受け入れ条件 AC-019 と AC-052"
-  ],
-  "tasks": [
-    "文書検索の挙動の設計・実装",
-    "検索前の ToC 再構築要否の検査の実装",
-    "タスクの語と本文の照合の実装・検証",
-    "検索結果の項目の設計",
-    "検索の受け入れテストの作成",
-    "検索 AI の判断規則の作成"
-  ],
-  "title": "doc-link 要件定義書 — 文書検索"
+  ]
 }

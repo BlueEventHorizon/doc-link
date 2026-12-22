@@ -1,24 +1,10 @@
 {
-  "applied_hash": "8877747e0af75cbed0e0f712f453f9ae42dd8696f885efee6c1bfe35a0c66830",
-  "content_hash": "8877747e0af75cbed0e0f712f453f9ae42dd8696f885efee6c1bfe35a0c66830",
   "doc_link_id": "DLID-4beh25rg3ar8",
-  "keywords": [
-    "ADR-012",
-    "backend-switch",
-    "config-backend",
-    "backend_config.py",
-    ".doc-link/config.json",
-    "検索基盤",
-    "強制スイッチ",
-    "代替案",
-    "Issue #28",
-    "FR-029"
-  ],
+  "indexed_hash": "8877747e0af75cbed0e0f712f453f9ae42dd8696f885efee6c1bfe35a0c66830",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/adr/ADR-012_backend_switch.md",
-  "purpose": "検索基盤の強制スイッチの設定を書く入口を SKILL `config-backend` だけに置く決定と、採らなかった 3 つの代替案およびその棄却理由の前提を記録する。",
   "references": [
     {
       "check": {
@@ -97,25 +83,5 @@
       "position": 5,
       "section_id": "DLID-pzrnh7rt1c9q"
     }
-  ],
-  "summary": [
-    "Issue #28 への対応として、設定ファイル `.doc-link/config.json` を読み書きする入口の決定を記録する",
-    "コンテキスト: コードと仕様には採った形だけが残り、検討した案と不採用の理由が分からない",
-    "決定: 設定を書く入口を SKILL `config-backend` だけに置き、書式を知る主体を `backend_config.py` だけにする",
-    "doc-link の処理（索引の構築・検索）は設定を書かない",
-    "仕様の本文は REQ-006 FR-029 と DES-011 §2.1・§2.4 が持ち、本 ADR は棄却案と前提だけを持つ",
-    "代替案 1: 処理が設定を書く案（ToC への切り替えで `toc` を書く等）の棄却理由",
-    "代替案 2: 書式を公開して利用者が手で編集するだけにする案の棄却理由",
-    "代替案 3: 呼び出しごとの上書き指定（引数）を設ける案の棄却理由と再検討の条件",
-    "影響: 渡された内容から導ける影響は示されていない"
-  ],
-  "tasks": [
-    "検索基盤の強制スイッチの設定を扱う SKILL や script の設計・実装",
-    "`config-backend` SKILL の変更・レビュー",
-    "`backend_config.py` の変更・レビュー",
-    "処理が設定ファイルを書き換える提案の可否判断",
-    "呼び出しごとの基盤の上書き指定（引数）を設ける提案の検討",
-    "設定ファイルの手編集だけにする運用案の検討"
-  ],
-  "title": "ADR-012 backend-switch の決定記録"
+  ]
 }

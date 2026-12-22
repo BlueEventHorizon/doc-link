@@ -18,6 +18,8 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import check_dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
@@ -52,7 +54,7 @@ class CheckTestBase(unittest.TestCase):
 
     def record(self, key, doc_id, path, section_ids):
         """管理状態に、文書とその[セクション ID]を記録する（`state_store` の検証を通る最小の内容）。"""
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "embed-dlid",
             {
@@ -66,13 +68,12 @@ class CheckTestBase(unittest.TestCase):
                 "content_hash": "h",
             },
         )
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root,
             "embed-dlid",
             {
                 "toc_key": key,
                 "version": 1,
-                "target_spec": {},
                 "documents": [{"doc_link_id": doc_id, "applied_hash": "h"}],
                 "sections": [
                     {
@@ -243,13 +244,45 @@ class DetectionTest(CheckTestBase):
         self.assertEqual(result["problems"], [{"path": "nope.md", "reason": "missing"}])
         self.assertEqual([d["path"] for d in result["missing_document_id"]], ["a.md"])
 
-    def test_unchecked_target_makes_the_result_not_clean(self):
+    def test_a_target_that_does_not_exist_does_not_make_the_result_not_clean(self):
         self.write("a.md", DOC)
         code, result = self.run_main("--key", "k", "--paths", "a.md", "nope.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["missing_document_id"], [])
+        self.assertEqual(result["problems"], [{"path": "nope.md", "reason": "missing"}])
+        self.assertTrue(result["clean"])
+        self.assertEqual(result["guidance"], [])
+
+    def test_a_directory_not_made_yet_does_not_make_the_result_not_clean(self):
+        self.write("docs/a.md", DOC)
+        code, result = self.run_main(
+            "--key", "k", "--dirs", "docs", "later", "docs/**/plan"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            sorted((p["path"], p["reason"]) for p in result["problems"]),
+            [("docs/**/plan", "no_match"), ("later", "missing")],
+        )
+        self.assertTrue(result["clean"])
+
+    def test_an_existing_target_with_findings_is_still_not_clean_when_another_is_missing(
+        self,
+    ):
+        self.write("a.md", "# T\n")
+        code, result = self.run_main("--key", "k", "--paths", "a.md", "nope.md")
+        self.assertEqual(code, 0)
         self.assertFalse(result["clean"])
-        self.assertTrue(any("検査できていない" in line for line in result["guidance"]))
+        self.assertEqual([d["path"] for d in result["missing_document_id"]], ["a.md"])
+
+    def test_a_file_that_is_not_markdown_makes_the_result_not_clean(self):
+        self.write("a.md", DOC)
+        self.write("b.txt", "x\n")
+        code, result = self.run_main("--key", "k", "--paths", "a.md", "b.txt")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            result["problems"], [{"path": "b.txt", "reason": "not_markdown"}]
+        )
+        self.assertFalse(result["clean"])
 
     def test_directory_with_a_fixed_excluded_name_is_reported_and_not_clean(self):
         self.write("docs/build/x.md", DOC)
@@ -287,13 +320,99 @@ class DetectionTest(CheckTestBase):
         )
         self.assertTrue(result["clean"])
 
-    def test_all_mode_without_arguments(self):
+    def test_no_target_is_rejected_without_reading_documents(self):
         self.write("docs/a.md", "# T\n")
+        before = self.snapshot()
+        code, result = self.run_main("--all")
+        self.assertEqual(code, 1)
+        self.assertIn("--dirs .", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_no_key_and_no_target_without_a_recorded_scope_is_rejected(self):
+        # `--key` も対象も無い実行は、記録されたすべての文書スコープを使う。記録が無ければ読まずに失敗する
+        self.write("docs/a.md", "# T\n")
+        before = self.snapshot()
         code, result = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("1 つも記録されていない", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+    def test_directory_dot_checks_the_whole_project_explicitly(self):
+        self.write("docs/a.md", "# T\n")
+        code, result = self.run_main("--key", "k", "--dirs", ".")
         self.assertEqual(code, 0)
         self.assertEqual(
             [d["path"] for d in result["missing_document_id"]], ["docs/a.md"]
         )
+
+
+class KeyOnlyTest(CheckTestBase):
+    """`--key` だけを渡したとき、記録された[文書スコープ]を使い、使った対象指定を結果に示す（要件 AC-064）。"""
+
+    KEY = "k"
+
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+        import scope_registry
+        import target_spec
+
+        self.write("a.md", DOC)
+        self.write("other/b.md", "# no ids\n")
+        scope_registry.record(
+            self.root,
+            "embed-dlid",
+            target_spec.TargetSpec(key=self.KEY, paths=["a.md"]),
+        )
+
+    def test_the_recorded_target_is_used_and_shown(self):
+        code, stdout = self.run_stdout("--key", self.KEY)
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["target_spec"]["key"], self.KEY)
+        self.assertEqual(stdout["target_spec"]["paths"], ["a.md"])
+        self.assertTrue(stdout["clean"])
+
+    def test_the_record_decides_which_documents_are_checked(self):
+        # other/b.md（ID なし）は記録の範囲外なので、検出されない。
+        _, stdout = self.run_stdout("--key", self.KEY)
+        self.assertEqual(stdout["counts"]["missing_document_id"], 0)
+
+    def test_a_target_different_from_the_record_is_rejected(self):
+        code, stdout = self.run_stdout("--key", self.KEY, "--paths", "other/b.md")
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(stdout["errors"]))
+        self.assertNotIn("counts", stdout)
+
+    def test_the_same_target_as_the_record_is_accepted(self):
+        code, stdout = self.run_stdout("--key", self.KEY, "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["target_spec"]["paths"], ["a.md"])
+
+    def test_without_a_key_every_recorded_scope_is_checked(self):
+        import scope_registry
+        import target_spec
+
+        scope_registry.record(
+            self.root,
+            "embed-dlid",
+            target_spec.TargetSpec(key="k2", paths=["other/b.md"]),
+        )
+        code, stdout = self.run_stdout()
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["counts"]["missing_document_id"], 1)
+        self.assertIsNone(stdout["target_spec"]["key"])
+        self.assertEqual(len(stdout["target_spec"]["scopes"]), 2)
+
+    def test_without_a_key_and_without_a_record_fails_with_guidance(self):
+        (self.root / ".doc-link" / "scopes" / f"{self.KEY}.json").unlink()
+        code, stdout = self.run_stdout()
+        self.assertEqual(code, 1)
+        self.assertIn("1 つも記録されていない", "".join(stdout["errors"]))
+
+    def test_a_key_without_a_record_fails_with_guidance(self):
+        code, stdout = self.run_stdout("--key", "no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("記録されていない", "".join(stdout["errors"]))
 
 
 class ReadOnlyTest(CheckTestBase):
@@ -337,7 +456,8 @@ class FailureTest(CheckTestBase):
 
     def test_broken_management_state_exits_1(self):
         self.write("a.md", "# T\n")
-        self.write(".doc-link/tocs/k.json", "{broken")
+        name = state_store.encode_name("DLID-0123456789ab") + ".json"
+        self.write(f".doc-link/documents/{name}", "{broken")
         before = self.snapshot()
         code, result = self.run_main("--key", "k", "--paths", "a.md")
         self.assertEqual(code, 1, result)
@@ -399,7 +519,15 @@ class DetailFileTest(CheckTestBase):
         self.assertEqual(code, 0)
         self.assertEqual(
             set(stdout),
-            {"clean", "counts", "guidance", "problems", "warnings", "detail_path"},
+            {
+                "clean",
+                "counts",
+                "guidance",
+                "problems",
+                "warnings",
+                "detail_path",
+                "target_spec",
+            },
         )
         self.assertEqual(
             stdout["counts"],
@@ -458,11 +586,11 @@ class DetailFileTest(CheckTestBase):
             {"missing_document_id": [], "missing_section_id": [], "duplicates": []},
         )
 
-    def test_all_mode_uses_the_reserved_key(self):
+    def test_the_detail_file_is_named_after_the_key(self):
         self.write("a.md", "# T\n")
-        code, stdout = self.run_stdout()
+        code, stdout = self.run_stdout("--key", "k", "--paths", "a.md")
         self.assertEqual(code, 0)
-        self.assertEqual(Path(stdout["detail_path"]), self.detail_file("all"))
+        self.assertEqual(Path(stdout["detail_path"]), self.detail_file("k"))
 
     def test_only_the_detail_file_is_written(self):
         self.write("a.md", "# T\n")

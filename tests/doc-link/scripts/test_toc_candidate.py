@@ -10,11 +10,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import toc_change  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import RECORD_LENGTH, document_content_hash, section_content_hashes  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "main"
 OTHER_KEY = "other"
@@ -30,7 +34,7 @@ S3 = "DLID-00000000s003"
 RECORD = "c" * RECORD_LENGTH
 WHEN = "2026-11-13T00:00:00+00:00"
 FILES = ["docs/a.md", "docs/b.md"]
-SPEC = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=tuple(FILES))
+SPEC = TargetSpec(key=KEY, paths=tuple(FILES))
 
 A_TEXT = f"""---
 doc_link_id: {ID_A}
@@ -90,7 +94,7 @@ class Base(unittest.TestCase):
         for path in files:
             text = self.read(path)
             doc_id = state_store_doc_id(text)
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -106,26 +110,37 @@ class Base(unittest.TestCase):
             )
 
     def change_set(self, files=FILES, key=KEY):
-        return change_set.build_change_set(self.root, key, files)
+        return toc_change.build_change_set(self.root, key, files)
 
-    def results(self, cs):
+    def results(self, cs, scope=None):
+        """参照の検査が読むのは[Index 対象リスト]（`scope`）の文書だけである。既定は、対象と docs/sub/y.md。"""
+        scope = (
+            [*(doc.path for doc in cs.confirmed_documents), "docs/sub/y.md"]
+            if scope is None
+            else scope
+        )
         return {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(self.root, scope),
+            )
             for item in cs.confirmed_documents
         }
 
-    def inputs(self, files=FILES, key=KEY):
+    def inputs(self, files=FILES, key=KEY, scope=None):
         self.save_infos(files)
         cs = self.change_set(files, key)
-        return cs, self.results(cs)
+        return cs, self.results(cs, scope)
 
-    def assemble(self, files=FILES, key=KEY):
-        cs, results = self.inputs(files, key)
-        return toc_candidate.assemble_candidate(self.root, key, SPEC, cs, results)
+    def assemble(self, files=FILES, key=KEY, scope=None):
+        cs, results = self.inputs(files, key, scope)
+        return toc_candidate.assemble_candidate(self.root, key, cs, results)
 
     def publish(self, files=FILES, key=KEY, skill="test"):
         cs, results = self.inputs(files, key)
-        return toc_candidate.build_and_publish(self.root, skill, key, SPEC, cs, results)
+        return toc_candidate.build_and_publish(self.root, skill, key, cs, results)
 
     def toc_bytes(self, key=KEY):
         path = state_store.confirmed_toc_path(self.root, key)
@@ -133,8 +148,8 @@ class Base(unittest.TestCase):
 
     def info_bytes(self):
         return {
-            doc_id: state_store.document_info_path(self.root, doc_id).read_bytes()
-            for doc_id in state_store.list_document_ids(self.root)
+            doc_id: state_store.toc_document_path(self.root, doc_id).read_bytes()
+            for doc_id in state_store.list_dlid_ids(self.root)
         }
 
     def snapshot(self):
@@ -159,7 +174,7 @@ class AssembleTest(Base):
         state_store.validate_confirmed_toc(candidate)
         self.assertEqual(candidate["toc_key"], KEY)
         self.assertEqual(candidate["version"], 1)
-        self.assertEqual(candidate["target_spec"], SPEC.to_dict())
+        self.assertNotIn("target_spec", candidate)
 
     def test_documents_have_applied_hash_of_whole_document(self):
         candidate = self.assemble()
@@ -327,7 +342,7 @@ class AssembleTest(Base):
         cs, results = self.inputs()
         del results[ID_B]
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, results)
+            toc_candidate.assemble_candidate(self.root, KEY, cs, results)
         report = caught.exception.report
         self.assertEqual(report.stage, toc_candidate.STAGE_ASSEMBLY)
         self.assertEqual(report.problems[0].doc_link_id, ID_B)
@@ -339,14 +354,14 @@ class AssembleTest(Base):
         cs, results = self.inputs()
         results[ID_B] = results[ID_A]
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, results)
+            toc_candidate.assemble_candidate(self.root, KEY, cs, results)
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_ASSEMBLY)
 
     def test_unreadable_document_fails_assembly(self):
         cs, results = self.inputs()
         (self.root / "docs/b.md").unlink()
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, results)
+            toc_candidate.assemble_candidate(self.root, KEY, cs, results)
         problem = caught.exception.report.problems[0]
         self.assertEqual((problem.doc_link_id, problem.path), (ID_B, "docs/b.md"))
 
@@ -354,7 +369,7 @@ class AssembleTest(Base):
         self.save_infos()
         before = self.snapshot()
         cs = self.change_set()
-        toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, self.results(cs))
+        toc_candidate.assemble_candidate(self.root, KEY, cs, self.results(cs))
         self.assertEqual(self.snapshot(), before)
 
 
@@ -374,12 +389,12 @@ class VersionTest(Base):
 
     def test_non_integer_previous_version_fails_assembly(self):
         candidate = self.assemble()
-        state_store.save_confirmed_toc(
+        state_fixtures.save_confirmed_toc(
             self.root, "test", {**candidate, "version": "release-1"}
         )
         cs, results = self.inputs()
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, results)
+            toc_candidate.assemble_candidate(self.root, KEY, cs, results)
         report = caught.exception.report
         self.assertEqual(report.stage, toc_candidate.STAGE_ASSEMBLY)
         self.assertEqual(report.problems[0].field, "version")
@@ -388,10 +403,10 @@ class VersionTest(Base):
     def test_corrupt_previous_toc_fails_assembly(self):
         cs, results = self.inputs()
         path = state_store.confirmed_toc_path(self.root, KEY)
-        path.parent.mkdir(parents=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("{", encoding="utf-8")
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, results)
+            toc_candidate.assemble_candidate(self.root, KEY, cs, results)
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_ASSEMBLY)
 
 
@@ -400,7 +415,7 @@ class ValidateTest(Base):
         super().setUp()
         self.cs, results = self.inputs()
         self.candidate = toc_candidate.assemble_candidate(
-            self.root, KEY, SPEC, self.cs, results
+            self.root, KEY, self.cs, results
         )
 
     def validate(self, candidate=None, confirmed=None):
@@ -497,15 +512,15 @@ class ValidateTest(Base):
         self.assertIn("必須フィールド", report.problems[0].cause)
 
     def test_missing_document_info_rejected(self):
-        state_store.document_info_path(self.root, ID_B).unlink()
+        state_store.toc_document_path(self.root, ID_B).unlink()
         report = self.fails(self.candidate, "document_info")
         self.assertEqual(report.problems[0].doc_link_id, ID_B)
         self.assertEqual(report.problems[0].path, "docs/b.md")
 
     def test_document_info_with_other_hash_rejected(self):
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         info["content_hash"] = "0" * 64
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         self.fails(self.candidate, "document_info")
 
     def test_validation_does_not_write(self):
@@ -559,9 +574,7 @@ class PublishTest(Base):
         infos = self.info_bytes()
         with mock.patch("state_store.os.replace", side_effect=OSError("boom")):
             with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-                toc_candidate.build_and_publish(
-                    self.root, "test", KEY, SPEC, cs, results
-                )
+                toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
         report = caught.exception.report
         self.assertEqual(report.stage, toc_candidate.STAGE_PUBLISH)
         self.assertTrue(report.confirmed_toc_present)
@@ -569,7 +582,7 @@ class PublishTest(Base):
         # 確定済みの[文書情報]は戻らない（追記後の[内容ハッシュ]のまま）
         self.assertEqual(self.info_bytes(), infos)
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_B)["content_hash"],
+            state_fixtures.load_document(self.root, ID_B)["content_hash"],
             document_content_hash(B_TEXT + "\n追記\n"),
         )
         leftovers = list((self.root / ".temp").rglob("*.tmp"))
@@ -579,9 +592,7 @@ class PublishTest(Base):
         cs, results = self.inputs()
         with mock.patch("state_store.os.replace", side_effect=OSError("boom")):
             with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-                toc_candidate.build_and_publish(
-                    self.root, "test", KEY, SPEC, cs, results
-                )
+                toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_PUBLISH)
         self.assertFalse(caught.exception.report.confirmed_toc_present)
         self.assertIsNone(self.toc_bytes())
@@ -595,16 +606,16 @@ class PublishTest(Base):
         broken = dict(results)
         del broken[ID_A]
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.build_and_publish(self.root, "test", KEY, SPEC, cs, broken)
+            toc_candidate.build_and_publish(self.root, "test", KEY, cs, broken)
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_ASSEMBLY)
         self.assertEqual(self.toc_bytes(), old)
 
         # 検査の失敗（[文書情報]の[内容ハッシュ]が[反映済みハッシュ]と一致しない）
-        info = state_store.load_document_info(self.root, ID_B)
+        info = state_fixtures.load_document(self.root, ID_B)
         info["content_hash"] = "0" * 64
-        state_store.save_document_info(self.root, "test", info)
+        state_fixtures.save_document(self.root, "test", info)
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.build_and_publish(self.root, "test", KEY, SPEC, cs, results)
+            toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
         report = caught.exception.report
         self.assertEqual(report.stage, toc_candidate.STAGE_VALIDATION)
         self.assertTrue(report.confirmed_toc_present)
@@ -619,7 +630,7 @@ class PublishTest(Base):
         candidate = state_store.load_confirmed_toc(self.root, KEY)
         del candidate["documents"]
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.publish_candidate(self.root, "test", candidate)
+            toc_candidate.publish_candidate(self.root, "test", candidate, ())
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_PUBLISH)
         self.assertEqual(self.toc_bytes(), old)
 
@@ -632,9 +643,7 @@ class PublishTest(Base):
         cs, results = self.inputs()
         with mock.patch("state_store.os.replace", side_effect=OSError("boom")):
             with self.assertRaises(toc_candidate.CandidateFailure):
-                toc_candidate.build_and_publish(
-                    self.root, "test", KEY, SPEC, cs, results
-                )
+                toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
         self.assertEqual(self.toc_bytes(OTHER_KEY), other)
         self.write("docs/b.md", B_TEXT)
 
@@ -654,7 +663,7 @@ class DocumentValuesTest(Base):
         candidate = self.publish().candidate
         applied = {d["doc_link_id"]: d["applied_hash"] for d in candidate["documents"]}
         for doc_id in (ID_A, ID_B):
-            info = state_store.load_document_info(self.root, doc_id)
+            info = state_fixtures.load_document(self.root, doc_id)
             self.assertEqual(info["applied_hash"], applied[doc_id])
             self.assertEqual(
                 sorted(s["section_id"] for s in info["sections"]),
@@ -681,19 +690,19 @@ class DocumentValuesTest(Base):
         real = os.replace
         calls = []
 
-        def fail_on_second(src, dst):
+        def fail_on_fourth(src, dst):
+            # 書く順は、[DLID 索引]の記録 A・B、[ToC]の文書ごとの情報 A・B、[確定 ToC]のファイル。
+            # 4 つ目（B の文書ごとの情報）で失敗させると、A は 2 つとも書き終え、B は記録だけが新しい
             calls.append(dst)
-            if len(calls) == 2:
+            if len(calls) == 4:
                 raise OSError("boom")
             real(src, dst)
 
-        with mock.patch("state_store.os.replace", side_effect=fail_on_second):
+        with mock.patch("state_store.os.replace", side_effect=fail_on_fourth):
             with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-                toc_candidate.build_and_publish(
-                    self.root, "test", KEY, SPEC, cs, results
-                )
+                toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_PUBLISH)
-        # [確定 ToC]のファイルは置き換わっていない。書き終えた[文書情報]は戻らない
+        # [確定 ToC]のファイルは置き換わっていない。書き終えた記録・文書ごとの情報は戻らない
         self.assertEqual(self.toc_bytes(), old)
         # 残りは、次の検査が変更として検出し、やり直すと収束する
         remaining = self.change_set()
@@ -706,7 +715,7 @@ class DocumentValuesTest(Base):
             [ID_B],
         )
         result = toc_candidate.build_and_publish(
-            self.root, "test", KEY, SPEC, remaining, self.results(remaining)
+            self.root, "test", KEY, remaining, self.results(remaining)
         )
         self.assertTrue(result.written)
         self.assertTrue(all(c.unchanged for c in self.change_set().documents))
@@ -714,7 +723,7 @@ class DocumentValuesTest(Base):
     def test_check_time_is_not_recorded(self):
         # 検査の時点は記録しない。時点が違うだけの検査結果から、同じ候補ができる
         cs, results = self.inputs()
-        candidate = toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, results)
+        candidate = toc_candidate.assemble_candidate(self.root, KEY, cs, results)
         for entry in candidate["last_checks"]:
             self.assertNotIn("checked_at", entry)
         for entry in candidate["references"]:
@@ -727,13 +736,14 @@ class DocumentValuesTest(Base):
             for doc_id, found in results.items()
         }
         self.assertEqual(
-            candidate, toc_candidate.assemble_candidate(self.root, KEY, SPEC, cs, later)
+            candidate, toc_candidate.assemble_candidate(self.root, KEY, cs, later)
         )
 
     def test_section_owner_is_found_in_a_document_info_outside_the_candidate(self):
         # 参照先のセクションの所属文書が、別のキーにだけ所属する
         self.publish(files=["docs/b.md"], key=OTHER_KEY)
-        candidate = self.assemble(files=["docs/a.md"])
+        # docs/b.md は[Index 対象リスト]にあるが、この候補の確定した文書ではない
+        candidate = self.assemble(files=["docs/a.md"], scope=["docs/a.md", "docs/b.md"])
         (entry,) = [r for r in candidate["references"] if r["target_section_id"] == S3]
         self.assertEqual(entry["kind"], "section")
         self.assertEqual(entry["target_doc_id"], ID_B)
@@ -748,16 +758,23 @@ class DocumentValuesTest(Base):
         )
 
     def test_section_owner_without_any_record_stays_the_section_id(self):
-        candidate = self.assemble(files=["docs/a.md"])
+        candidate = self.assemble(files=["docs/a.md"], scope=["docs/a.md", "docs/b.md"])
         (entry,) = [r for r in candidate["references"] if r["target_section_id"] == S3]
         self.assertEqual(entry["target_doc_id"], S3)
 
-    def test_broken_document_info_outside_the_candidate_fails_the_assembly(self):
+    def test_broken_record_outside_the_candidate_fails_the_assembly(self):
         self.publish(files=["docs/b.md"], key=OTHER_KEY)
-        state_store.document_info_path(self.root, ID_B).write_bytes(b"{broken")
+        state_store.dlid_record_path(self.root, ID_B).write_bytes(b"{broken")
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            self.assemble(files=["docs/a.md"])
+            self.assemble(files=["docs/a.md"], scope=["docs/a.md", "docs/b.md"])
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_ASSEMBLY)
+
+    def test_a_section_in_a_document_outside_the_target_list_is_not_found(self):
+        self.publish(files=["docs/b.md"], key=OTHER_KEY)
+        candidate = self.assemble(files=["docs/a.md"])
+        refs = [r for r in candidate["references"] if r["recorded_path"] == "b.md"]
+        # docs/b.md は[Index 対象リスト]の外なので読まれず、参照先は見つからない
+        self.assertEqual({r["check"]["result"] for r in refs}, {"absent"})
 
 
 class ReportTest(unittest.TestCase):

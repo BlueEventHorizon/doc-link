@@ -185,9 +185,9 @@ class WriteScopeTest(ConfigBackendTestBase):
         self.root.joinpath("a.md").write_text(DOCUMENT, encoding="utf-8")
         state = self.root / ".doc-link"
         (state / "documents").mkdir(parents=True)
-        (state / "tocs").mkdir(parents=True)
+        (state / "toc").mkdir(parents=True)
         (state / "documents" / "DLID-x.json").write_text("{}", encoding="utf-8")
-        (state / "tocs" / "k.json").write_text("{}", encoding="utf-8")
+        (state / "toc" / "k.json").write_text("{}", encoding="utf-8")
         before = self.snapshot()
         self.run_main("--backend", "toc")
         after = self.snapshot()
@@ -347,6 +347,55 @@ class DlidFormatEntryTest(ConfigBackendTestBase):
                 self.assertEqual(code, 1)
                 self.assertIn("dlid_format", result["errors"][0])
                 self.assertEqual(self.config.read_bytes(), b'{"dlid_format": "d~"}')
+
+
+class SymlinksEntryTest(ConfigBackendTestBase):
+    """`--symlinks` で、シンボリックリンクの扱い（`skip` が既定、`follow`）を読み・書く。"""
+
+    def test_show_reports_the_default_and_the_stored_policy(self):
+        code, result = self.run_main()
+        self.assertEqual((code, result["symlinks"]), (0, "skip"))
+        self.put(b'{"symlinks": "follow"}')
+        code, result = self.run_main()
+        self.assertEqual((code, result["symlinks"]), (0, "follow"))
+
+    def test_set_writes_the_policy_and_keeps_the_other_settings(self):
+        self.put(b'{"backend": "toc"}')
+        code, result = self.run_main("--symlinks", "follow")
+        self.assertEqual(code, 0)
+        self.assertTrue(result["changed"])
+        self.assertEqual(
+            (result["symlinks"], result["previous_symlinks"]), ("follow", "skip")
+        )
+        self.assertEqual(result["backend"], "toc")
+        self.assertIn("symlinks", result["notice"])
+        self.assertEqual(
+            json.loads(self.config.read_text("utf-8")),
+            {"backend": "toc", "symlinks": "follow"},
+        )
+
+    def test_set_with_the_same_policy_changes_nothing(self):
+        code, result = self.run_main("--symlinks", "skip")
+        self.assertEqual((code, result["changed"]), (0, False))
+        self.assertFalse(self.config.exists())
+
+    def test_a_value_outside_the_definition_exits_2_and_writes_nothing(self):
+        for value in ("maybe", "FOLLOW", ""):
+            with self.subTest(value=value):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as raised:
+                        self.run_main("--symlinks", value)
+                self.assertEqual(raised.exception.code, 2)
+                self.assertFalse(self.config.exists())
+
+    def test_an_unacceptable_policy_in_the_file_is_reported_and_kept(self):
+        self.put(b'{"symlinks": "maybe"}')
+        for args in ((), ("--symlinks", "follow")):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("symlinks", result["errors"][0])
+                self.assertEqual(self.config.read_bytes(), b'{"symlinks": "maybe"}')
 
 
 if __name__ == "__main__":

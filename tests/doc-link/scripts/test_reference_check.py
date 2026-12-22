@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
@@ -11,6 +12,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 import reference_check as rc  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
 from references import extract_references  # noqa: E402
+from target_spec import FIXED_EXCLUDED_DIR_NAMES  # noqa: E402
 
 ID_SRC = "DLID-0123456789ab"
 ID_DOC = "DLID-abcdefghjkmn"
@@ -41,8 +43,27 @@ class CheckBase(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def check(self, source="docs/src.md"):
-        results = rc.check_document(self.root, source, checked_at=WHEN)
+    def target_files(self):
+        """[Index 対象リスト]に当たるもの: 固定の除外の名前のディレクトリの外にある Markdown すべて。"""
+        return sorted(
+            path.relative_to(self.root).as_posix()
+            for path in self.root.rglob("*.md")
+            if not set(path.relative_to(self.root).parts[:-1])
+            & FIXED_EXCLUDED_DIR_NAMES
+        )
+
+    def scanner(self, scope=None):
+        return rc.DirectoryScanner(
+            self.root, self.target_files() if scope is None else scope
+        )
+
+    def document(self, source="docs/src.md", scope=None):
+        return rc.check_document(
+            self.root, source, checked_at=WHEN, scanner=self.scanner(scope)
+        )
+
+    def check(self, source="docs/src.md", scope=None):
+        results = self.document(source, scope)
         self.assertEqual(len(results), 1)
         return results[0]
 
@@ -137,21 +158,43 @@ class StatusTest(CheckBase):
         self.assertEqual(result.status, rc.STATUS_ABSENT)
         self.assertEqual(result.absent_reason, rc.ABSENT_DIRECTORY_UNREADABLE)
 
-    def test_directory_with_a_fixed_excluded_name_is_scanned_when_the_reference_names_it(
-        self,
-    ):
+    def test_documents_outside_the_target_list_are_not_read(self):
+        self.write("docs/b.md", target_doc())
+        self.write("docs/src.md", source_doc("b.md"))
+        result = self.check(scope=["docs/src.md"])
+        # docs/b.md は対象リストに無いので、同じ指定ディレクトリにあっても読まない
+        self.assertEqual(result.status, rc.STATUS_ABSENT)
+        self.assertEqual(result.absent_reason, rc.ABSENT_NOT_FOUND)
+        self.assertEqual(result.scanned_file_count, 1)
+
+    def test_documents_outside_the_target_list_are_never_opened(self):
+        self.write("docs/b.md", target_doc())
+        self.write("docs/src.md", source_doc("b.md"))
+        opened = []
+        real = rc._read_text
+
+        def spy(path):
+            opened.append(Path(path).name)
+            return real(path)
+
+        with mock.patch.object(rc, "_read_text", spy):
+            self.check(scope=["docs/src.md"])
+        self.assertNotIn("b.md", opened)
+
+    def test_directory_with_a_fixed_excluded_name_is_not_read_even_if_named(self):
         self.write("docs/build/b.md", target_doc())
         self.write("docs/src.md", source_doc("build/b.md"))
         result = self.check()
-        self.assertEqual(result.status, rc.STATUS_MATCH)
-        self.assertEqual(result.current_path, "docs/build/b.md")
+        self.assertEqual(result.status, rc.STATUS_ABSENT)
+        self.assertEqual(result.absent_reason, rc.ABSENT_NOT_FOUND)
+        self.assertEqual(result.directory, "docs/build")
+        self.assertEqual(result.scanned_file_count, 0)
 
-    def test_moved_inside_a_fixed_excluded_designated_directory_is_found(self):
+    def test_moved_inside_a_fixed_excluded_directory_is_not_found(self):
         self.write("docs/build/sub/b.md", target_doc())
         self.write("docs/src.md", source_doc("build/b.md"))
         result = self.check()
-        self.assertEqual(result.status, rc.STATUS_PATH_MISMATCH)
-        self.assertEqual(result.current_path, "docs/build/sub/b.md")
+        self.assertEqual(result.status, rc.STATUS_ABSENT)
 
     def test_fixed_excluded_directory_below_the_designated_one_is_not_scanned(self):
         self.write("docs/build/b.md", target_doc())
@@ -223,7 +266,7 @@ class UnresolvedTest(CheckBase):
 
     def test_unreadable_source_raises(self):
         with self.assertRaises(rc.ReferenceCheckError):
-            rc.check_document(self.root, "docs/none.md", checked_at=WHEN)
+            self.document("docs/none.md")
 
 
 class FragmentTest(CheckBase):
@@ -305,7 +348,7 @@ class ScopeAndReadOnlyTest(CheckBase):
     def test_default_checked_at_is_given(self):
         self.write("docs/b.md", target_doc())
         self.write("docs/src.md", source_doc("b.md"))
-        result = rc.check_document(self.root, "docs/src.md")[0]
+        result = rc.check_document(self.root, "docs/src.md", scanner=self.scanner())[0]
         self.assertTrue(result.checked_at)
 
     def test_check_reference_with_extracted_reference(self):
@@ -314,7 +357,11 @@ class ScopeAndReadOnlyTest(CheckBase):
         self.write("docs/src.md", text)
         (reference,) = extract_references(text)
         result = rc.check_reference(
-            self.root, "docs/src.md", reference, checked_at=WHEN
+            self.root,
+            "docs/src.md",
+            reference,
+            checked_at=WHEN,
+            scanner=self.scanner(),
         )
         self.assertEqual(result.status, rc.STATUS_MATCH)
 
@@ -325,8 +372,8 @@ class ScopeAndReadOnlyTest(CheckBase):
         self.write("docs/src2.md", source_doc("nothing/b.md"))
         self.write(".doc-link/state.json", '{"x": 1}\n')
         before = self.snapshot()
-        rc.check_document(self.root, "docs/src.md", checked_at=WHEN)
-        rc.check_document(self.root, "docs/src2.md", checked_at=WHEN)
+        self.document("docs/src.md")
+        self.document("docs/src2.md")
         self.assertEqual(self.snapshot(), before)
 
     def snapshot(self):

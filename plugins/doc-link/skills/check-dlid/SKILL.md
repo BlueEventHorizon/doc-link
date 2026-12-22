@@ -11,7 +11,8 @@ description: 対象の Markdown 文書の DLID（文書 ID とセクション ID
 
 ## 引数
 
-- ToC 識別キーと Index 対象指定だけを受け取る。`index-docs` と同じ形式である（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。単体モードは `--all`、または引数なし）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
+- ToC 識別キーと Index 対象指定だけを受け取る。`index-docs` と同じ形式である（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。対象の指定を渡すときは `--key` が必要で、プロジェクト全体は `--dirs .` と明示する。廃止した `--all` は、文書を読み書きせずに拒否される。`--key` も対象の指定も無い実行は、記録されたすべての文書スコープを使う。シンボリックリンクは、設定 `symlinks`（既定は対象にしない）に従う）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
+- `--key` だけを渡したときは、そのキーの記録された文書スコープ（`embed-dlid`・`index-dlid`・`index-docs` が成功したときに記録した対象指定）を対象指定として使う。使った対象指定は結果に示される。記録が無い・受理できないときは、何も読まずに失敗し、記録の方法が案内される。記録があるキーに対象指定を併せて渡したときは、記録と同じ指定なら記録を使い、違う指定は何も読まずに拒否する（記録と渡した指定が結果に示される。範囲を変えるのは、`embed-dlid`・`index-dlid`・`index-docs` が新しい指定を記録するときである）。記録が無いキーに対象指定を併せて渡したとき（最初の検査など）は、渡した指定を使い、記録しない。`--key` も対象指定も渡さないときは、記録されたすべての文書スコープを合わせた範囲を対象指定として使う（各文書スコープは自分の除外で展開し、文書の和集合を対象にする。使った範囲は結果の `target_spec` の `scopes` に示される）。記録が 1 つも無いときは、何も読まずに失敗し、記録の方法が案内される
 - 受け取った引数を、解釈せずにそのまま script へ渡す。引数の検証は script が行い、反する指定は拒否される
 - 親の文脈（作業の指示・差分・文書の本文など）を引数へ足さない
 
@@ -34,7 +35,8 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/check_dlid.py" --project-root "${CL
 
 - `clean` が真のときは、検出事項が無いことを報告する
 - `counts`: 文書 ID が無い文書（`missing_document_id`）、セクション ID の無い見出し（`missing_section_id`）、重複する DLID（`duplicates`）、frontmatter の閉じる行が無い文書（`unclosed_frontmatter`）の件数。`unclosed_frontmatter` が 1 以上のときは、その文書に `embed-dlid` が書き込めないことも伝える
-- `problems`・`warnings`: 存在しない・Markdown でない指定など。あれば、あわせて報告する
+- `target_spec`: 検査に使った対象指定。`--key` だけを渡したときは、どの範囲を検査したかをここで示す
+- `problems`・`warnings`: 存在しない・Markdown でない指定など。あれば、あわせて報告する。存在しない指定（まだ作っていないディレクトリなど）は、検査する文書が無いだけなので、`clean` を偽にしない。読めない・飛ばした対象は、検査できていないので、`clean` を偽にする
 - `guidance`: あれば、そのまま案内する
 
 明細ファイルは、報告に該当箇所の一覧が要るときだけ読む。DLID の付与のために読む必要は無い（`embed-dlid` が同じ検出を行う）。件数が多いときは、一度に全部を読まない。

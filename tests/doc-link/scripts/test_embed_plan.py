@@ -1,5 +1,6 @@
 import sys
 import tempfile
+import shutil
 import unittest
 from pathlib import Path
 
@@ -7,6 +8,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import embed_plan  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 from dlid import (  # noqa: E402
     KIND_DOCUMENT,
@@ -37,7 +41,7 @@ class PlanTestBase(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(text.encode("utf-8"))
 
-    def record(self, key, doc_id, path, section_ids=(), previous_format=False):
+    def record(self, key, doc_id, path, section_ids=()):
         # 配列のフィールドには最小の 1 件を入れる（sections は走査しない[セクション ID]）。
         reference = {
             "source_doc_id": doc_id,
@@ -53,7 +57,7 @@ class PlanTestBase(unittest.TestCase):
                 "found_path": None,
             },
         }
-        state_store.save_document_info(
+        state_fixtures.save_document(
             self.root,
             "embed-dlid",
             {
@@ -70,7 +74,6 @@ class PlanTestBase(unittest.TestCase):
         toc = {
             "toc_key": key,
             "version": 1,
-            "target_spec": {},
             "documents": [{"doc_link_id": doc_id, "applied_hash": "h"}],
             "sections": [
                 {
@@ -93,13 +96,7 @@ class PlanTestBase(unittest.TestCase):
             ],
             "last_checks": [{"doc_link_id": doc_id, "result": "unprocessed"}],
         }
-        if previous_format:
-            # ひとつ前の保存形式（文書ごとの値を[確定 ToC]のファイルが持つ）
-            toc_path = state_store.confirmed_toc_path(self.root, key)
-            toc_path.parent.mkdir(parents=True, exist_ok=True)
-            toc_path.write_bytes(state_store.serialize(toc))
-        else:
-            state_store.save_confirmed_toc(self.root, "embed-dlid", toc)
+        state_fixtures.save_confirmed_toc(self.root, "embed-dlid", toc)
 
     def snapshot(self):
         return {
@@ -390,15 +387,41 @@ class UniqueIssuanceTest(PlanTestBase):
         self.assertEqual([i.dlid for i in plan.items], ["dl-bbbbbb"])
         self.assertEqual(issue.calls, ["dl-aaaaaa", "dl-bbbbbb"])
 
-    def test_collision_with_a_document_outside_the_target(self):
+    def test_collision_with_another_target_document(self):
+        self.write("a.md", "# T\n")
+        self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
+        issue = self.sequence(["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"])
+        plan = embed_plan.build_plan(self.root, ["a.md", "other/b.md"], issue=issue)
+        self.assertEqual([i.dlid for i in plan.items], ["dl-dddddd", "dl-eeeeee"])
+
+    def test_a_document_outside_the_target_is_not_collated(self):
+        self.write("a.md", "# T\n")
+        self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
+        issue = self.sequence(["dl-aaaaaa", "dl-cccccc"])
+        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+        self.assertEqual([i.dlid for i in plan.items], ["dl-aaaaaa", "dl-cccccc"])
+
+    def test_a_read_file_is_collated_and_not_planned(self):
         self.write("a.md", "# T\n")
         self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
         issue = self.sequence(["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"])
         plan = embed_plan.build_plan(
-            self.root, ["a.md"], issue=issue, reserved_files=["a.md", "other/b.md"]
+            self.root, ["a.md"], issue=issue, read_files=["other/b.md"]
         )
         self.assertEqual([i.dlid for i in plan.items], ["dl-dddddd", "dl-eeeeee"])
+        self.assertEqual({i.path for i in plan.items}, {"a.md"})
         self.assertEqual(plan.warnings, ())
+
+    def test_an_unreadable_read_file_becomes_a_plan_warning(self):
+        self.write("a.md", "# T\n")
+        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
+        issue = self.sequence(["dl-aaaaaa", "dl-bbbbbb"])
+        plan = embed_plan.build_plan(
+            self.root, ["a.md"], issue=issue, read_files=["bad.md"]
+        )
+        self.assertEqual(len(plan.items), 2)
+        self.assertEqual(len(plan.warnings), 1)
+        self.assertTrue(plan.warnings[0].startswith("bad.md:"))
 
     def test_values_adopted_in_the_same_plan_are_not_issued_again(self):
         self.write("a.md", "# T\n\n## S\n")
@@ -433,62 +456,10 @@ class UniqueIssuanceTest(PlanTestBase):
         plan = embed_plan.build_plan(self.root, ["a.md"], issue=self.sequence(values))
         self.assertEqual([i.dlid for i in plan.items], ["dl-bbbbbb"])
 
-    def test_an_unreadable_reserved_document_is_a_warning_not_a_failure(self):
-        self.write("a.md", "# T\n")
-        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
-        plan = embed_plan.build_plan(
-            self.root,
-            ["a.md"],
-            issue=fixed_issuer(),
-            reserved_files=["bad.md", "missing.md"],
-        )
-        self.assertEqual(len(plan.items), 2)
-        self.assertEqual(len(plan.warnings), 2)
-        self.assertTrue(plan.warnings[0].startswith("bad.md:"))
-        self.assertTrue(plan.warnings[1].startswith("missing.md:"))
-
-    def test_an_unreadable_reserved_directory_is_a_warning_when_issuing(self):
-        self.write("a.md", "# T\n")
-        plan = embed_plan.build_plan(
-            self.root,
-            ["a.md"],
-            issue=fixed_issuer(),
-            reserved_unreadable=["locked"],
-        )
-        self.assertEqual(len(plan.items), 2)
-        self.assertEqual(len(plan.warnings), 1)
-        self.assertTrue(plan.warnings[0].startswith("locked:"))
-
-    def test_an_unreadable_reserved_directory_is_not_reported_without_issuing(self):
-        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")
-        plan = embed_plan.build_plan(
-            self.root, ["a.md"], issue=fixed_issuer(), reserved_unreadable=["locked"]
-        )
-        self.assertEqual(plan.warnings, ())
-
-    def test_reserved_documents_are_not_read_when_nothing_is_issued(self):
-        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")
-        plan = embed_plan.build_plan(
-            self.root, ["a.md"], issue=fixed_issuer(), reserved_files=["missing.md"]
-        )
-        self.assertEqual(plan.items, ())
-        self.assertEqual(plan.warnings, ())
-
     def test_an_unreadable_target_document_still_fails(self):
         with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(
-                self.root, ["missing.md"], issue=fixed_issuer(), reserved_files=[]
-            )
+            embed_plan.build_plan(self.root, ["missing.md"], issue=fixed_issuer())
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_DOCUMENT_UNREADABLE)
-
-    def test_reserved_documents_do_not_become_duplicates(self):
-        # 照合だけに読む文書の[DLID]は、重複の検出にも書き込みにも加わらない
-        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T\n")
-        self.write("b.md", f"---\ndoc_link_id: {ID_A}\n---\n# T\n")
-        plan = embed_plan.build_plan(
-            self.root, ["a.md"], issue=fixed_issuer(), reserved_files=["b.md"]
-        )
-        self.assertEqual(plan.duplicates, ())
 
 
 class FailureTest(PlanTestBase):
@@ -503,9 +474,9 @@ class FailureTest(PlanTestBase):
 
     def test_corrupt_state_fails_with_kind_kept(self):
         self.write("a.md", "# T\n")
-        tocs = self.root / ".doc-link" / "tocs"
-        tocs.mkdir(parents=True)
-        (tocs / "k.json").write_text("{not json", encoding="utf-8")
+        documents = self.root / ".doc-link" / "documents"
+        documents.mkdir(parents=True)
+        (documents / "k.json").write_text("{not json", encoding="utf-8")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md"])
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_STATE_UNREADABLE)
@@ -523,7 +494,7 @@ class FailureTest(PlanTestBase):
         self.write("a.md", text)
         self.write("b.md", text)
         self.record("k", ID_A, "a.md")
-        info = state_store.document_info_path(self.root, ID_A)
+        info = state_store.dlid_record_path(self.root, ID_A)
         info.write_text("{broken", encoding="utf-8")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md", "b.md"])
@@ -531,29 +502,51 @@ class FailureTest(PlanTestBase):
             caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
         )
 
-    def test_missing_document_info_means_no_recorded_path(self):
-        # ひとつ前の保存形式では、[確定 ToC]のファイルだけがあり[文書情報]が無い状態がありうる
-        text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
-        self.write("a.md", text)
-        self.write("b.md", text)
-        self.record("k", ID_A, "a.md", previous_format=True)
-        state_store.document_info_path(self.root, ID_A).unlink()
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
-        self.assertEqual(plan.duplicates[0].recorded_paths, ())
-        self.assertEqual(plan.duplicates[0].candidates, ())
-
-    def test_missing_document_info_of_a_toc_document_fails(self):
+    def test_toc_files_are_not_read(self):
+        # 原本の候補は[文書情報]の確定した事実だけで決まる。[ToC]のファイルの有無・状態に依らない
         text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
         self.write("a.md", text)
         self.write("b.md", text)
         self.record("k", ID_A, "a.md")
-        state_store.document_info_path(self.root, ID_A).unlink()
-        with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["a.md", "b.md"])
-        self.assertEqual(caught.exception.kind, embed_plan.FAILURE_STATE_UNREADABLE)
-        self.assertEqual(
-            caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
+        shutil.rmtree(self.root / ".doc-link" / "toc")
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
+        self.assertEqual([c.path for c in plan.duplicates[0].candidates], ["a.md"])
+        tocs = self.root / ".doc-link" / "toc"
+        tocs.mkdir()
+        (tocs / "broken.json").write_text("{not json", encoding="utf-8")
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
+
+    def test_document_info_without_confirmed_facts_has_no_recorded_path(self):
+        text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
+        self.write("a.md", text)
+        self.write("b.md", text)
+        state_fixtures.save_document(
+            self.root,
+            "embed-dlid",
+            {
+                "doc_link_id": ID_A,
+                "path": "a.md",
+                "title": "t",
+                "purpose": "p",
+                "summary": [],
+                "tasks": [],
+                "keywords": [],
+                "content_hash": "h",
+            },
         )
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        self.assertEqual(plan.duplicates[0].recorded_paths, ())
+        self.assertEqual(plan.duplicates[0].candidates, ())
+
+    def test_section_id_candidates_come_from_the_recorded_sections(self):
+        self.write("a.md", f"# T {ID_B}\n")
+        self.write("b.md", f"# T {ID_B}\n")
+        self.record("k", ID_A, "b.md", section_ids=[ID_B])
+        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        report = next(d for d in plan.duplicates if d.dlid == ID_B)
+        self.assertEqual(report.recorded_paths, ("b.md",))
 
 
 class ReadOnlyTest(PlanTestBase):

@@ -18,11 +18,15 @@ SKILL_SCRIPTS_DIR = (
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import backend_select  # noqa: E402
+import dlid_index  # noqa: E402
 import index_docs  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
-from change_set import build_change_set  # noqa: E402
+from toc_change import build_change_set  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -233,7 +237,8 @@ class FirstBuildTest(Base):
                     "keywords": 10,
                 },
             )
-        self.assertFalse((self.root / ".doc-link" / "tocs").exists())
+        # 確定する前なので、[確定 ToC]のファイルは無い
+        self.assertFalse((self.root / ".doc-link" / "toc" / "k.json").exists())
 
     def test_target_file_builds_the_same_target_as_the_arguments(self):
         # D-063: 対象指定ファイルだけを渡して、その[ToC 識別キー]と[Index 対象指定]で構築する
@@ -262,13 +267,10 @@ class FirstBuildTest(Base):
                     self.assertEqual(scode, 0, sresult)
         self.assertEqual(result["action"], "done")
         self.assertEqual(result["toc_key"], "k")
-        from_file = self.toc_bytes("k")
+        from_file = state_store.load_document_scope(self.root, "k")
         shutil.rmtree(self.root / ".doc-link")
         self.assertEqual(self.build("k", ALL)[0], 0)
-        self.assertEqual(
-            json.loads(from_file)["target_spec"],
-            json.loads(self.toc_bytes("k"))["target_spec"],
-        )
+        self.assertEqual(from_file, state_store.load_document_scope(self.root, "k"))
 
     def test_target_file_with_other_target_arguments_is_rejected(self):
         target = self.root / "target.json"
@@ -315,7 +317,7 @@ class FirstBuildTest(Base):
         values = {**FIXED, "keywords": ["--backend", "-x", "k3", "k4", "k5"]}
         code, result = self.build("k", ALL, values)
         self.assertEqual(code, 0, result)
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info["keywords"], ["--backend", "-x", "k3", "k4", "k5"])
 
     def test_fixed_values_confirm_the_toc(self):
@@ -333,7 +335,7 @@ class FirstBuildTest(Base):
         self.assertEqual(
             sorted(d["doc_link_id"] for d in toc["documents"]), [ID_A, ID_B, ID_C]
         )
-        info = state_store.load_document_info(self.root, ID_B)
+        info = state_fixtures.load_document(self.root, ID_B)
         self.assertEqual(info["title"], "B")
         self.assertEqual(info["purpose"], FIXED["purpose"])
         self.assertEqual(info["tasks"], FIXED["applicable_tasks"])
@@ -404,10 +406,32 @@ doc_link_id: {ID_A}
         self.assertEqual(result["excluded_counts"]["duplicate"], 2)
         self.assertEqual(result["reference_check"], {"summary": {"duplicate": 1}})
 
-    def test_single_mode_uses_reserved_key(self):
-        code, result = self.run_main("advance")
-        self.assertEqual(code, 0)
-        self.assertEqual(result["toc_key"], "all")
+    def test_no_target_is_rejected_without_building(self):
+        for args in (("advance",), ("advance", "--all")):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("--dirs .", "".join(result["errors"]))
+
+
+class KeyOnlyTest(Base):
+    """`--key` だけの実行は、記録された[文書スコープ]を使う。記録が無いキーは拒否する。"""
+
+    def test_a_key_alone_without_a_record_is_rejected_without_building(self):
+        code, result = self.run_main("advance", "--key", "k")
+        self.assertEqual(code, 1)
+        self.assertIn("記録されていない", "".join(result["errors"]))
+
+    def test_a_key_alone_builds_with_the_recorded_scope(self):
+        self.build("k", ["docs/a.md", "docs/b.md"])
+        code, result = self.run_main("advance", "--key", "k")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "done")
+        self.assertIsNone(result["scope_changed"])
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "k")["paths"],
+            ["docs/a.md", "docs/b.md"],
+        )
 
 
 class IdempotenceTest(Base):
@@ -425,7 +449,7 @@ class IdempotenceTest(Base):
         self.build("k", ALL)
         state_before = self.state_snapshot()
         with mock.patch.object(
-            index_docs, "utc_now", return_value="2099-01-01T00:00:00+00:00"
+            dlid_index, "utc_now", return_value="2099-01-01T00:00:00+00:00"
         ):
             code, result = self.advance("k", ALL)
         self.assertEqual(code, 0)
@@ -451,14 +475,14 @@ class IdempotenceTest(Base):
 
     def test_moved_document_updates_path_only(self):
         self.build("k", ALL)
-        info_before = state_store.load_document_info(self.root, ID_C)
+        info_before = state_fixtures.load_document(self.root, ID_C)
         (self.root / "docs" / "sub").mkdir()
         (self.root / "docs" / "c.md").rename(self.root / "docs" / "sub" / "c.md")
         paths = ["docs/a.md", "docs/b.md", "docs/sub/c.md"]
         code, result = self.advance("k", paths)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "done")
-        info = state_store.load_document_info(self.root, ID_C)
+        info = state_fixtures.load_document(self.root, ID_C)
         self.assertEqual(info["path"], "docs/sub/c.md")
         self.assertEqual(info["purpose"], info_before["purpose"])
 
@@ -477,6 +501,7 @@ DONE_KEYS = {
     "excluded_counts",
     "problems",
     "warnings",
+    "scope_changed",
     "backend",
     "forced",
     "startup",
@@ -772,7 +797,7 @@ class OldVersionKeptTest(Base):
         self.assertEqual(self.toc_bytes("k"), toc_before)
         # 確定済みの[文書情報]は戻らない
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_B)["purpose"],
+            state_fixtures.load_document(self.root, ID_B)["purpose"],
             FIXED["purpose"],
         )
         # 再実行（B-09）で、生成せずに確定する
@@ -817,7 +842,7 @@ class OldVersionKeptTest(Base):
     def test_rejected_generation_fails_build_and_keeps_old_toc_and_saved_info(self):
         self.build("k", ALL)
         toc_before = self.toc_bytes("k")
-        info_c_before = state_store.load_document_info(self.root, ID_C)
+        info_c_before = state_fixtures.load_document(self.root, ID_C)
         self.write("docs/b.md", B_TEXT + "\nmore\n")
         self.write("docs/c.md", C_TEXT + "\nmore\n")
         new_values = {**FIXED, "purpose": "新しい目的"}
@@ -844,9 +869,9 @@ class OldVersionKeptTest(Base):
         self.assertEqual(self.toc_bytes("k"), toc_before)
         # 検証に通った B の[文書情報]は保存されたまま、通らなかった C は旧版のまま
         self.assertEqual(
-            state_store.load_document_info(self.root, ID_B)["purpose"], "新しい目的"
+            state_fixtures.load_document(self.root, ID_B)["purpose"], "新しい目的"
         )
-        self.assertEqual(state_store.load_document_info(self.root, ID_C), info_c_before)
+        self.assertEqual(state_fixtures.load_document(self.root, ID_C), info_c_before)
         # 作業状態は削除される
         self.assertEqual(
             list((self.root / ".temp" / "doc-link" / "index-docs").glob("BUILD-*")),
@@ -951,7 +976,7 @@ class MultipleKeysTest(Base):
         self.assertEqual(applied["two"][ID_B], applied["one"][ID_B])
         self.assertEqual(
             applied["two"][ID_B],
-            state_store.load_document_info(self.root, ID_B)["content_hash"],
+            state_fixtures.load_document(self.root, ID_B)["content_hash"],
         )
         # two の再構築は、内容が同じなので版を変えず、何も書き換えない
         state_before = self.state_snapshot()
@@ -975,6 +1000,84 @@ class MultipleKeysTest(Base):
             self.assertEqual(code, 0, result)
             self.assertFalse(result["published"], key)
         self.assertEqual(self.state_snapshot(), state_before)
+
+
+class ScopeRecordTest(Base):
+    """構築の確定が[文書スコープ]を記録し、別のキーの記録を参照の検査の参照先に使う（AC-060）。"""
+
+    def test_a_build_records_the_key_and_the_target_spec(self):
+        code, result = self.build("one", ["docs/a.md", "docs/b.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "one"),
+            {
+                "key": "one",
+                "paths": ["docs/a.md", "docs/b.md"],
+                "dirs": [],
+                "exclude": [],
+            },
+        )
+
+    def test_a_first_build_and_the_same_spec_do_not_report_a_scope_change(self):
+        _, first = self.build("one", ["docs/a.md", "docs/b.md"])
+        _, again = self.build("one", ["docs/a.md", "docs/b.md"])
+        self.assertIsNone(first["scope_changed"])
+        self.assertIsNone(again["scope_changed"])
+
+    def test_a_build_with_another_spec_reports_the_scope_change_to_the_user(self):
+        self.build("one", ["docs/a.md", "docs/b.md"])
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(
+            result["scope_changed"]["before"]["paths"], ["docs/a.md", "docs/b.md"]
+        )
+        self.assertEqual(result["scope_changed"]["after"]["paths"], ["docs/a.md"])
+        self.assertTrue(any("文書スコープ" in w for w in result["warnings"]))
+
+    def test_a_build_that_is_not_finished_does_not_record(self):
+        code, result = self.advance("one", ALL)
+        self.assertEqual((code, result["action"]), (0, "invoke_toc_updater"))
+        self.assertEqual(state_store.list_scope_keys(self.root), [])
+
+    def test_rebuilding_with_the_same_spec_rewrites_nothing(self):
+        self.build("one", ["docs/a.md", "docs/b.md"])
+        record = state_store.document_scope_path(self.root, "one")
+        os.utime(record, ns=(1_000_000_000, 1_000_000_000))
+        code, _ = self.build("one", ["docs/a.md", "docs/b.md"])
+        self.assertEqual(code, 0)
+        self.assertEqual(record.stat().st_mtime_ns, 1_000_000_000)
+
+    def test_a_reference_into_another_recorded_key_is_found(self):
+        # a.md は b.md を参照する。b.md は、別のキー two の文書スコープにある
+        self.build("two", ["docs/b.md", "docs/c.md"])
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["reference_check"], {"summary": {"match": 1}})
+        # 参照先を読むだけで、別のキーの[確定 ToC]・文書の内容は変わらない
+        self.assertEqual(
+            [
+                d["doc_link_id"]
+                for d in state_store.load_confirmed_toc(self.root, "one")["documents"]
+            ],
+            [ID_A],
+        )
+
+    def test_a_reference_into_a_range_nobody_recorded_stays_absent(self):
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["reference_check"], {"summary": {"absent": 1}})
+
+    def test_a_corrupt_record_fails_the_reference_stage_and_keeps_the_old_toc(self):
+        self.build("two", ["docs/b.md", "docs/c.md"])
+        state_store.document_scope_path(self.root, "two").write_text("{")
+        toc_before = state_store.confirmed_toc_path(self.root, "two").read_bytes()
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, index_docs.EXIT_BUILD_FAILED, result)
+        self.assertEqual(result["stage"], "reference_check")
+        self.assertFalse(state_store.confirmed_toc_path(self.root, "one").exists())
+        self.assertEqual(
+            state_store.confirmed_toc_path(self.root, "two").read_bytes(), toc_before
+        )
 
 
 class ExcludedDocumentsTest(Base):
@@ -1029,11 +1132,11 @@ class PremiseTest(Base):
     def test_submit_twice_is_rejected_and_does_not_overwrite(self):
         build_id = self.advance("k", ALL)[1]["build_id"]
         self.assertEqual(self.submit("k", ALL, build_id, ID_A)[0], 0)
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         other = {**FIXED, "purpose": "別の目的"}
         code, _ = self.submit("k", ALL, build_id, ID_A, other)
         self.assertEqual(code, 1)
-        self.assertEqual(state_store.load_document_info(self.root, ID_A), info)
+        self.assertEqual(state_fixtures.load_document(self.root, ID_A), info)
 
     def test_submit_without_advance_is_rejected(self):
         code, _ = self.submit("k", ALL, "BUILD-12345678", ID_A)
@@ -1175,7 +1278,7 @@ class EntryScriptWithUvTest(Base):
         completed = self.uv_run("advance", *common, "--build-id", build_id)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertEqual(json.loads(completed.stdout)["action"], "done")
-        info = state_store.load_document_info(self.root, ID_A)
+        info = state_fixtures.load_document(self.root, ID_A)
         self.assertEqual(info["purpose"], values["purpose"])
         self.assertEqual(info["keywords"], values["keywords"])
 

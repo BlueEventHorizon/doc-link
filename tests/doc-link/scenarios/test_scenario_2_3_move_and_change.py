@@ -23,6 +23,7 @@ from scenario_support import (  # noqa: E402
 )
 
 from content_hash import RECORD_LENGTH  # noqa: E402
+import state_store  # noqa: E402
 
 KEY = "k"
 OLD_RECORD = "c" * RECORD_LENGTH
@@ -63,11 +64,16 @@ class MoveScenarioTest(ScenarioBase):
             self.resolve_one(ID_C)["status"],
             "not_at_recorded_path",
         )
-        code, stale = self.check_toc(KEY, paths)
+        # 記録された文書スコープは旧パスのまま。検査は記録を使うので、移動前のパスの文書が離脱として現れる
+        code, stale = self.check_toc_recorded(KEY)
         self.assertEqual(code, 0, stale)
         self.assertEqual(stale["status"], "rebuild_needed")
-        self.assertEqual(stale["scale"]["path_changed"], 1)
+        self.assertEqual(stale["scale"]["departed"], 1)
         self.assertEqual(stale["scale"]["ai_generation"], 0)
+        # 新しいパスの指定は、記録と違うので検査では使えない。範囲を変えるのは、書き込む操作（下の再構築）である
+        code, rejected = self.check_toc(KEY, paths)
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(rejected["errors"]))
 
         documents_before = self.snapshot("docs")
         info_other_before = {doc_id: self.summary(doc_id) for doc_id in (ID_A, ID_B)}
@@ -87,8 +93,13 @@ class MoveScenarioTest(ScenarioBase):
             self.assertEqual(self.summary(doc_id), before)
         # [確定 ToC]の現在パス（対象指定のパス）だけが更新される。文書の集合・ハッシュは変わらない
         toc_after = self.toc(KEY)
-        self.assertEqual(toc_before["target_spec"]["paths"], PATHS)
-        self.assertEqual(toc_after["target_spec"]["paths"], paths)
+        # [ToC]は対象指定を持たない。対象範囲は[文書スコープ]が唯一の定義で、変えたことは警告として返る
+        self.assertNotIn("target_spec", toc_after)
+        self.assertEqual(result["scope_changed"]["before"]["paths"], PATHS)
+        self.assertEqual(result["scope_changed"]["after"]["paths"], paths)
+        self.assertEqual(
+            state_store.load_document_scope(self.root, KEY)["paths"], paths
+        )
         self.assertEqual(toc_after["documents"], toc_before["documents"])
         self.assertEqual(toc_after["sections"], toc_before["sections"])
         self.assertEqual(self.resolve_one(ID_C)["path"], "docs/sub/c.md")

@@ -67,6 +67,13 @@ class MapResultsTest(unittest.TestCase):
             ],
         )
 
+    def test_a_comment_glued_to_the_heading_text_is_read(self):
+        found = self.map([hit("docs/a.md", f"文書の題 > 詳細<!-- {SEC_A2} -->")])
+        self.assertEqual(
+            found.documents[0]["sections"],
+            [{"section_id": SEC_A2, "heading": "詳細"}],
+        )
+
     def test_a_dlid_the_document_does_not_have_falls_back_to_the_document(self):
         # コードブロックの内側の `#` の行が見出しとして分割され、実際の見出しと食い違う場合など
         for heading_path in (
@@ -198,7 +205,63 @@ class SearchTest(unittest.TestCase):
                 raised = self.error(exc)
                 self.assertFalse(raised.stop)
                 self.assertTrue(raised.errors)
-                self.assertNotIn("body", " ".join(raised.errors))
+
+    def test_a_fault_carries_the_text_doc_db_returned(self):
+        # DES-011 §8.4: doc-db が返した文（エラーの message・HTTP の本文）を添える。文の無い失敗には何も添えない
+        cases = (
+            (
+                docdb_client.ToolError(
+                    "m", code=-32603, data={"code": "INTERNAL_ERROR"}
+                ),
+                "m",
+            ),
+            (docdb_client.HttpError(500, "body", "u"), "body"),
+        )
+        for exc, text in cases:
+            with self.subTest(exc=type(exc).__name__):
+                raised = self.error(exc)
+                self.assertTrue(
+                    raised.errors[0].endswith(f"。doc-db が返した文: {text}")
+                )
+        raised = self.error(docdb_client.ProtocolError("p"))
+        self.assertNotIn("doc-db が返した文", " ".join(raised.errors))
+
+    def test_an_openai_failure_cause_carries_the_text_doc_db_returned(self):
+        exc = docdb_client.ToolError(
+            "EMBEDDING_FAILED: 取得できませんでした",
+            code=-32603,
+            data={"code": "EMBEDDING_FAILED", "http_status": 401},
+        )
+        raised = self.error(exc)
+        self.assertTrue(raised.stop)
+        self.assertIn("OpenAI の HTTP 401", raised.cause)
+        self.assertTrue(
+            raised.cause.endswith(
+                "。doc-db が返した文: EMBEDDING_FAILED: 取得できませんでした"
+            )
+        )
+
+    def test_a_rerank_failure_carries_the_warning_as_returned(self):
+        warning = "rerank failed, kept merged order: 推論 API が HTTP 401 を返しました"
+        with self.assertRaises(ds.DocdbSearchError) as raised:
+            self.search(FakeClient({"results": [], "warnings": [warning]}))
+        self.assertFalse(raised.exception.stop)
+        self.assertEqual(
+            raised.exception.errors,
+            [
+                f"doc-db のリランクが失敗したため、検索結果を返さなかった。doc-db が返した文: {warning}"
+            ],
+        )
+
+    def test_only_the_rerank_failures_are_carried_in_the_order_returned(self):
+        first = "rerank failed, kept merged order: 推論 API が HTTP 500 を返しました"
+        second = "rerank failed, kept merged order: 推論 API が HTTP 429 を返しました"
+        other = "rerank fell back to local: HTTP 500"
+        with self.assertRaises(ds.DocdbSearchError) as raised:
+            self.search(FakeClient({"results": [], "warnings": [first, other, second]}))
+        (error,) = raised.exception.errors
+        self.assertTrue(error.endswith(f"doc-db が返した文: {first} / {second}"))
+        self.assertNotIn(other, error)
 
     def test_a_malformed_response_is_a_fault(self):
         with self.assertRaises(ds.DocdbSearchError) as raised:

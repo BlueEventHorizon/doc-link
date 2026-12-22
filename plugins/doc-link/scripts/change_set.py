@@ -65,7 +65,6 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-import state_store
 from content_hash import document_content_hash, section_content_hashes
 from dlid import KIND_DOCUMENT, find_duplicates
 from markdown_reader import read_document
@@ -308,13 +307,36 @@ def _reference_dicts(values: tuple[ReferenceValue, ...] | None) -> list[dict] | 
     return None if values is None else [value.to_dict() for value in values]
 
 
-def build_change_set(
-    project_root: str | Path, toc_key: str, files: Iterable[str]
+@dataclass(frozen=True)
+class Baseline:
+    """変更を比べる元の記録。比べる元は、[確定 ToC]（`toc_baseline`）か[DLID 索引]（`dlid_change`）である。
+
+    - `hashes`: [文書 ID]から、記録した[内容ハッシュ]への対応。ここに無い文書は新規である
+    - `paths`: 今回の[確定 Index 対象リスト]にあり、`hashes` に持つ文書の、記録したパス
+    - `references`: `hashes` の文書ごとの、記録した参照
+    - `sections`: 記録したセクション。除外した文書のものを含めない
+    - `first_build`: 記録が無く、初回の構築として扱うとき真
+    - `departable`: `hashes` にあり今回の一覧に無い文書を、対象離脱として判定するとき真
+    """
+
+    hashes: dict[str, str]
+    paths: dict[str, str]
+    references: dict[str, tuple[ReferenceValue, ...]]
+    sections: dict[str, SectionValue]
+    first_build: bool
+    departable: bool
+
+
+def compare_documents(
+    project_root: str | Path, files: Iterable[str], load_baseline
 ) -> ChangeSet:
-    """変更集合を確定する。対象文書と管理状態を読むだけで、何も書き込まない。"""
+    """今回の[Index 対象リスト]を、比べる元（`Baseline`）と照合する。何も書き込まない。
+
+    `load_baseline(root, 文書 ID の集合, 除外した文書 ID の集合)` が `Baseline` を返す。
+    [確定 ToC]との照合と[DLID 索引]との照合は、比べる元だけが違い、この 1 つの実装を使う。
+    """
     root = Path(project_root)
     texts = _read_texts(root, list(files))
-    toc = _load_toc(root, toc_key)
 
     documents = [read_document(text) for _, text in texts]
     confirmed, excluded = _check_ids(texts, documents)
@@ -328,15 +350,14 @@ def build_change_set(
             current[doc_id] = (path, document, text)
     confirmed_documents = tuple(confirmed)
 
-    recorded = _recorded_documents(toc)
-    recorded_paths = _recorded_paths(root, sorted(set(current) & set(recorded)))
+    baseline = load_baseline(root, set(current), excluded_ids)
 
     changes: list[DocumentChange] = []
     for item in confirmed_documents:
         path, document, text = current[item.doc_link_id]
         new_hash = document_content_hash(text)
         new_references = _reference_values(document)
-        if toc is None or item.doc_link_id not in recorded:
+        if baseline.first_build or item.doc_link_id not in baseline.hashes:
             changes.append(
                 DocumentChange(
                     doc_link_id=item.doc_link_id,
@@ -350,9 +371,9 @@ def build_change_set(
                 )
             )
             continue
-        old_path = recorded_paths[item.doc_link_id]
-        old_hash = recorded[item.doc_link_id]
-        old_references = _recorded_references(toc, item.doc_link_id)
+        old_path = baseline.paths[item.doc_link_id]
+        old_hash = baseline.hashes[item.doc_link_id]
+        old_references = baseline.references[item.doc_link_id]
         kinds = []
         if path != old_path:
             kinds.append(CHANGE_PATH)
@@ -372,27 +393,27 @@ def build_change_set(
                 new_references=new_references,
             )
         )
-    for doc_id in sorted(set(recorded) - set(current) - excluded_ids):
-        changes.append(
-            DocumentChange(
-                doc_link_id=doc_id,
-                kinds=(CHANGE_DEPARTED,),
-                old_path=None,
-                new_path=None,
-                old_hash=recorded[doc_id],
-                new_hash=None,
-                old_references=_recorded_references(toc, doc_id),
-                new_references=None,
+    if baseline.departable:
+        for doc_id in sorted(set(baseline.hashes) - set(current) - excluded_ids):
+            changes.append(
+                DocumentChange(
+                    doc_link_id=doc_id,
+                    kinds=(CHANGE_DEPARTED,),
+                    old_path=None,
+                    new_path=None,
+                    old_hash=baseline.hashes[doc_id],
+                    new_hash=None,
+                    old_references=baseline.references[doc_id],
+                    new_references=None,
+                )
             )
-        )
 
-    sections = _section_changes(toc, current, excluded_ids)
     return ChangeSet(
         confirmed_documents=confirmed_documents,
         excluded=tuple(excluded),
         documents=tuple(changes),
-        sections=sections,
-        first_build=toc is None,
+        sections=_section_changes(baseline.sections, current),
+        first_build=baseline.first_build,
     )
 
 
@@ -410,23 +431,6 @@ def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:
     if problems:
         raise ChangeFailure(FAILURE_DOCUMENT_UNREADABLE, problems)
     return texts
-
-
-def _state_failure(exc: state_store.StateStoreError) -> ChangeFailure:
-    return ChangeFailure(
-        FAILURE_STATE_UNREADABLE,
-        [Problem(str(exc.path) if exc.path else None, str(exc), exc.kind)],
-    )
-
-
-def _load_toc(root: Path, toc_key: str) -> dict | None:
-    """[確定 ToC]を読む。無い（初回構築）ときだけ `None`。読めない・壊れているは失敗にする。"""
-    try:
-        return state_store.load_confirmed_toc(root, toc_key)
-    except state_store.StateStoreError as exc:
-        if exc.kind == state_store.KIND_MISSING:
-            return None
-        raise _state_failure(exc) from exc
 
 
 def _check_ids(texts, documents):
@@ -449,32 +453,6 @@ def _check_ids(texts, documents):
     return confirmed, excluded
 
 
-def _recorded_documents(toc: dict | None) -> dict[str, str]:
-    """[確定 ToC]の[文書 ID]から `applied_hash` への対応。"""
-    if toc is None:
-        return {}
-    return {entry["doc_link_id"]: entry["applied_hash"] for entry in toc["documents"]}
-
-
-def _recorded_paths(root: Path, doc_ids: list[str]) -> dict[str, str]:
-    paths: dict[str, str] = {}
-    problems: list[Problem] = []
-    for doc_id in doc_ids:
-        try:
-            paths[doc_id] = state_store.load_document_info(root, doc_id)["path"]
-        except state_store.StateStoreError as exc:
-            problems.append(
-                Problem(
-                    str(exc.path) if exc.path else doc_id,
-                    f"[確定 ToC]の文書の[文書情報]を読めない: {exc}",
-                    exc.kind,
-                )
-            )
-    if problems:
-        raise ChangeFailure(FAILURE_STATE_UNREADABLE, problems)
-    return paths
-
-
 def _reference_values(document) -> tuple[ReferenceValue, ...]:
     values = []
     for position, reference in enumerate(extract_from_document(document)):
@@ -482,21 +460,6 @@ def _reference_values(document) -> tuple[ReferenceValue, ...]:
         if reference.fragment is not None:
             recorded_path += "#" + reference.fragment
         values.append(ReferenceValue(position, reference.dlid, recorded_path))
-    return tuple(
-        sorted(values, key=lambda v: (v.position, v.target_dlid, v.recorded_path))
-    )
-
-
-def _recorded_references(toc: dict, doc_id: str) -> tuple[ReferenceValue, ...]:
-    values = [
-        ReferenceValue(
-            position=entry["position"],
-            target_dlid=entry["target_section_id"] or entry["target_doc_id"],
-            recorded_path=entry["recorded_path"],
-        )
-        for entry in toc["references"]
-        if entry["source_doc_id"] == doc_id
-    ]
     return tuple(
         sorted(values, key=lambda v: (v.position, v.target_dlid, v.recorded_path))
     )
@@ -518,19 +481,10 @@ def current_sections(current) -> dict[str, SectionValue]:
     return sections
 
 
-def _section_changes(toc, current, excluded_ids) -> tuple[SectionChange, ...]:
+def _section_changes(
+    before: dict[str, SectionValue], current
+) -> tuple[SectionChange, ...]:
     now = current_sections(current)
-    before: dict[str, SectionValue] = {}
-    if toc is not None:
-        for entry in toc["sections"]:
-            if entry["doc_link_id"] in excluded_ids:
-                continue
-            before[entry["section_id"]] = SectionValue(
-                entry["doc_link_id"],
-                entry["position"],
-                entry["heading"],
-                entry["content_hash"],
-            )
     changes: list[SectionChange] = []
     for section_id in sorted(set(now) | set(before)):
         old, new = before.get(section_id), now.get(section_id)

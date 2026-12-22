@@ -9,13 +9,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import toc_change  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_sync as sync  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -67,7 +71,7 @@ class Base(unittest.TestCase):
         for path, doc_id in (("a.md", ID_A), ("b.md", ID_B)):
             if path not in paths:
                 continue
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -81,13 +85,20 @@ class Base(unittest.TestCase):
                     "content_hash": document_content_hash(TEXTS[path]),
                 },
             )
-        spec = TargetSpec(mode=MODE_TARGETS, key=KEY, paths=tuple(paths))
-        cs = change_set.build_change_set(self.root, KEY, list(paths))
+        spec = TargetSpec(key=KEY, paths=tuple(paths))
+        cs = toc_change.build_change_set(self.root, KEY, list(paths))
         results = {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(
+                    self.root, [doc.path for doc in cs.confirmed_documents]
+                ),
+            )
             for item in cs.confirmed_documents
         }
-        toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, results)
+        toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
 
     def run_sync(self, client, **kwargs):
         return sync.run_sync(
@@ -181,7 +192,28 @@ class RunSyncTest(Base):
         self.assertEqual(outcome.reason_code, sync.REASON_OPENAI_FAILED)
         self.assertTrue(outcome.presumed)
         self.assertFalse(outcome.contract_met)
-        self.assertNotIn("failed", outcome.cause.replace("失敗", ""))
+        # REQ-006 FR-021: ジョブの errors（doc-db が返した文）を、書き換えずに添える
+        self.assertTrue(
+            outcome.cause.endswith('。doc-db が返した文: path "a.md": embed: failed')
+        )
+
+    def test_job_texts_are_joined_in_order_and_non_strings_are_skipped(self):
+        self.build()
+        job = {
+            "status": "failed",
+            "code": "INTERNAL_ERROR",
+            "errors": ["first", None, "second"],
+        }
+        outcome = self.run_sync(FakeClient([job]))
+        self.assertEqual(outcome.status, sync.STATUS_FAILED)
+        self.assertTrue(
+            outcome.errors[0].endswith("。doc-db が返した文: first / second")
+        )
+
+    def test_a_job_without_texts_adds_nothing(self):
+        self.build()
+        outcome = self.run_sync(FakeClient([{"status": "done", "failed": 2}]))
+        self.assertNotIn("doc-db が返した文", outcome.errors[0])
 
     def test_identifiers_make_the_openai_failure_certain(self):
         self.build()
@@ -201,6 +233,20 @@ class RunSyncTest(Base):
             FakeClient([{"status": "failed", "code": "EMBEDDING_FAILED"}])
         )
         self.assertEqual(outcome.status, sync.STATUS_STOP)
+        # REQ-006 FR-021: 失敗のジョブが doc-db の文（errors）を持つときは、書き換えずに添える
+        outcome = self.run_sync(
+            FakeClient(
+                [
+                    {
+                        "status": "failed",
+                        "code": "EMBEDDING_FAILED",
+                        "errors": ["embed: quota exceeded"],
+                    }
+                ]
+            )
+        )
+        self.assertEqual(outcome.status, sync.STATUS_STOP)
+        self.assertIn("doc-db が返した文: embed: quota exceeded", outcome.cause)
         outcome = self.run_sync(
             FakeClient([{"status": "failed", "code": "INTERNAL_ERROR"}])
         )
@@ -277,6 +323,11 @@ class RunSyncTest(Base):
             with self.subTest(identifier=identifier):
                 outcome = self.run_sync(FakeClient([], start=error(identifier)))
                 self.assertEqual(outcome.status, expected)
+                # REQ-006 FR-021: doc-db が返した文（ToolError の message）は、どの分類でも書き換えずに添える
+                carried = (
+                    outcome.cause if expected == sync.STATUS_STOP else outcome.errors[0]
+                )
+                self.assertTrue(carried.endswith("。doc-db が返した文: m"), carried)
 
     def test_http_and_protocol_errors_are_faults(self):
         self.build()
@@ -287,7 +338,13 @@ class RunSyncTest(Base):
             with self.subTest(exc=type(exc).__name__):
                 outcome = self.run_sync(FakeClient([], start=exc))
                 self.assertEqual(outcome.status, sync.STATUS_FAILED)
-                self.assertNotIn("body", " ".join(outcome.errors))
+        # DES-011 §8.4: HTTP の本文は doc-db が返した文として添える。形式の誤りには添える文が無い
+        outcome = self.run_sync(
+            FakeClient([], start=docdb_client.HttpError(500, "body", "u"))
+        )
+        self.assertTrue(outcome.errors[0].endswith("。doc-db が返した文: body"))
+        outcome = self.run_sync(FakeClient([], start=docdb_client.ProtocolError("p")))
+        self.assertNotIn("doc-db が返した文", outcome.errors[0])
 
     def test_a_missing_job_id_is_a_fault(self):
         self.build()

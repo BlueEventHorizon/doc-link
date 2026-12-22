@@ -33,7 +33,7 @@ def corpus():
     texts = []
     for key in ("specs", "rules"):
         toc = json.loads(
-            (ROOT / ".doc-link" / "tocs" / f"{key}.json").read_text(encoding="utf-8")
+            (ROOT / ".doc-link" / "toc" / f"{key}.json").read_text(encoding="utf-8")
         )
         for entry in toc["documents"]:
             doc_id = entry["doc_link_id"] if isinstance(entry, dict) else entry

@@ -30,6 +30,9 @@ import embed_dlid  # noqa: E402
 import index_docs  # noqa: E402
 import query_docs  # noqa: E402
 import resolve_dlid  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import worker_io  # noqa: E402
 
@@ -50,7 +53,7 @@ FIXED = {
 
 # 付与された DLID の形式（短縮形式 `dl-` + 6 文字、長い形式 `DLID-` + 12 文字。REQ-002 FR-001）
 _ISSUED = r"(?:dl-[0-9a-z]{6}|DLID-[0-9a-z]{12})"
-_SECTION_COMMENT = rf" <!-- ({_ISSUED}) -->$"
+_SECTION_COMMENT = rf"<!-- ({_ISSUED}) -->$"
 _DLID_AT_LINE_END = re.compile(rf"^(#+ .*){_SECTION_COMMENT}", re.MULTILINE)
 _DLID_FRONTMATTER = re.compile(rf"\A---\ndoc_link_id: {_ISSUED}\n---\n\n?")
 
@@ -121,6 +124,16 @@ def _force_toc_backend(testcase):
     testcase.addCleanup(patcher.stop)
 
 
+# 構築の確定で書き換わる値（[反映済みハッシュ]・[索引済みハッシュ]・節・参照・最終検査状態）。これ以外が「変わらない項目」
+CONFIRMED_FACTS = (
+    "applied_hash",
+    "indexed_hash",
+    "sections",
+    "references",
+    "last_check",
+)
+
+
 class ScenarioBase(unittest.TestCase):
     """一時ディレクトリをプロジェクトルートとする、シナリオの共通の土台。"""
 
@@ -164,15 +177,13 @@ class ScenarioBase(unittest.TestCase):
         return state_store.load_confirmed_toc(self.root, key)
 
     def info(self, doc_id):
-        return state_store.load_document_info(self.root, doc_id)
+        return state_fixtures.load_document(self.root, doc_id)
 
     def summary(self, doc_id):
         """[文書情報]のうち、構築の確定で変わらない項目（現在パス・要約・要約を生成した時点の[内容ハッシュ]）。"""
         info = self.info(doc_id)
         return {
-            name: value
-            for name, value in info.items()
-            if name not in state_store.UNCONFIRMED_FACTS
+            name: value for name, value in info.items() if name not in CONFIRMED_FACTS
         }
 
     # --- 入口 script ---
@@ -218,6 +229,10 @@ class ScenarioBase(unittest.TestCase):
 
     def check_toc(self, key, paths):
         return self.run_script(check_toc, "--key", key, "--paths", *paths)
+
+    def check_toc_recorded(self, key):
+        """`--key` だけで、記録された[文書スコープ]を使って検査する。"""
+        return self.run_script(check_toc, "--key", key)
 
     def check_impact(self, key, paths):
         return self.run_script(check_impact, "--key", key, "--paths", *paths)

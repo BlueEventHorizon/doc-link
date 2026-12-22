@@ -10,7 +10,7 @@ doc_link_id: DLID-3f92k3tz4rew
 
 [ToC]の公開状態と構築実行の進捗は別々に変化する。「再構築要」は現在の文書と[確定 ToC]を比較した**判定結果**であり、[ToC]の永続的な状態名ではない。「参照先不在」もディレクトリ走査の**検査結果**であり、構築実行の失敗状態とは別である。
 
-本書は、状態を持つ 3 つの処理（[ToC]の構築・再構築、DLID 付与操作、[doc-db]の同期）と[確定 ToC]の遷移を定める。検索、[DLID]の解決、検査（`check-impact` を含む）は管理状態を変えないので、状態を持たない（要件 [D-038][req-005-fr-015]）。本書の遷移表は許可される遷移の規範である。図は表の可視化であり、表にない状態・イベント・ガードの組合せによる遷移を script は拒否する。図の `[*]` は新しいキー・実行を作成するときの初期値を示し、作成済み対象に対する実行中の遷移ではない。拒否時に新しい[確定 ToC]を作らない。未決のガードを満たしたと推測して遷移させない。
+本書は、状態を持つ 4 つの処理（[ToC]の構築・再構築、DLID 付与操作、[doc-db]の同期、[DLID 索引]の構築）と[確定 ToC]の遷移を定める。検索、[DLID]の解決、検査（`check-impact`・`check-dlid-index` を含む）は管理状態を変えないので、状態を持たない（要件 [D-038][req-005-fr-015]）。本書の遷移表は許可される遷移の規範である。図は表の可視化であり、表にない状態・イベント・ガードの組合せによる遷移を script は拒否する。図の `[*]` は新しいキー・実行を作成するときの初期値を示し、作成済み対象に対する実行中の遷移ではない。拒否時に新しい[確定 ToC]を作らない。未決のガードを満たしたと推測して遷移させない。
 
 <a id="sec-2"></a>
 
@@ -110,7 +110,7 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | E-02 | 対象確定                               | 全対象の[DLID]と見出しを読み、既存の[DLID]と照合した。重複が無い                                                | 計画確定     | 発行する[DLID]と書き込む位置を確定する                                                                                                                                                                |
 | E-03 | 対象確定                               | 照合した結果、重複がある                                                                                        | 原本確認待ち | 原本の候補を利用者へ示す（要件 [D-029][req-002-fr-002]）                                                                                                                                              |
 | E-04 | 原本確認待ち                           | 利用者が原本を確定した                                                                                          | 計画確定     | 原本以外へ発行する[DLID]を計画に加える                                                                                                                                                                |
-| E-05 | 計画確定                               | 全対象に[DLID]を書き込み、再解析で差分が許された書き込みの範囲内と確かめた                                      | 完了         | 書き込んだ件数を返す（要件 [D-040][req-002-sec-9-2]）                                                                                                                                                 |
+| E-05 | 計画確定                               | 全対象に[DLID]を書き込み、再解析で差分が許された書き込みの範囲内と確かめた                                      | 完了         | 書き込んだ件数を返し、[文書スコープ]を記録する（要件 [D-040][req-002-sec-9-2]）                                                                                                                       |
 | E-06 | 開始／対象確定／原本確認待ち／計画確定 | 当該段階の処理が失敗した（書き込めなかった文書が 1 件でもある場合を含む）、または利用者が原本を確定せずに終えた | 失敗         | 検証を通って書き込んだ[DLID]は戻さない。書き込んだ件数と、書き込めなかった文書ごとのパス・問題箇所・原因を返す（要件 [FR-002][req-002-fr-002]、[D-040][req-002-sec-9-2]、[NFR-005][req-001-nfr-005]） |
 | E-07 | 失敗                                   | 再実行を明示的に開始                                                                                            | 開始         | 書き込み済みの[DLID]を既存の[DLID]として照合し直す                                                                                                                                                    |
 
@@ -130,19 +130,65 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | S-06 | 開始／一覧確定／完了待ち | S-04・S-05 以外の失敗、完了待ちの超過                                        | 失敗                  | 切り替えず、止まって、原因を返す                                                                          |
 | S-07 | 開始                     | [確定 ToC]が無い                                                             | 失敗                  | 初回の構築が必要と返す（[REQ-004][req-004]。同期しない）                                                  |
 
-[des-009]: DES-009_verification.md "7cd50231c620 DLID-xmg0jcmep2h2"
-[des-008]: DES-008_content-rules.md "09dd19facd14 DLID-ywa6htx8vq09"
-[req-004]: ../requirement/REQ-004_search.md "12d38ee68647 DLID-h96208rqr773"
-[des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期 "6edc9f731e97 DLID-d7rhtwt0669r"
-[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs "af39ea4aa36b DLID-bxb28mdy9mv6"
-[req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性 "1fbfc79f4a6f DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証 "319438d6c2fe DLID-edwjjf150svm"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作 "96a41836e396 DLID-mkcvqte59nvc"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築 "97b759381961 DLID-7hjmngynv8sb"
-[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定 "0c6fcfa58b88 DLID-3mhrvbx44c87"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理 "651a0ec633c4 DLID-8btcs80840gr"
-[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知 "d2c37608cbfd DLID-dgcb7xq6remn"
-[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類 "f98584129f17 DLID-2fn0zmfkgx72"
+<a id="sec-7"></a>
+
+## 7. [DLID 索引]の構築の実行 <!-- dl-1486v8 -->
+
+[DLID 索引]の構築（`index-dlid`）の実行ごとの状態は次の通り。成功した段階から次へ進む。[ToC]を読まず、書かない。[Index 対象文書]を書き換えない。[ToC]の構築（§3）の B-02・B-03 の ID 確認と変更集合の照合は、D-02・D-03 と同じ照合（`change_set.compare_documents`）で、比べる元だけが違う（[ToC]の構築は旧[確定 ToC]の所属と[反映済みハッシュ]、[DLID 索引]の構築は[DLID 索引]の記録）。B-05 の参照検査は、D-04 と同じ処理を使う。
+
+| 遷移 | 元                                                        | イベント・ガード                     | 次           | 効果・失敗時の意味                                                                                                  |
+| ---- | --------------------------------------------------------- | ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| D-01 | 開始                                                      | 完全な対象指定を検証・展開した       | 対象確定     | [Index 対象リスト]を固定する                                                                                        |
+| D-02 | 対象確定                                                  | 全対象の frontmatter を読み取れた    | ID 確定      | ID 未付与・重複の文書を除外して報告する（要件 [D-036][req-002-sec-9-1]）                                            |
+| D-03 | ID 確定                                                   | [DLID 索引]と現物の比較が成功        | 変更確定     | 変更集合を確定する（`change_set` 段階）                                                                             |
+| D-04 | 変更確定                                                  | 参照先の必要な実走査と結果分類が完了 | 参照検査確定 | 不在・パス不一致は結果として保持し、確定を妨げない（要件 [D-025][req-005-fr-009]）（`reference_check` 段階）        |
+| D-05 | 参照検査確定                                              | [DLID 記録]の値の組み立てが成功      | 記録確定     | 文書ごとの[索引済みハッシュ]・セクション・参照・最終検査状態を組み立てる（`facts_assembly` 段階）                   |
+| D-06 | 記録確定                                                  | 公開が成功                           | 完了         | 文書ごとに[DLID 記録]を書き、[文書スコープ]を記録する。完了結果は、件数と明細ファイルのパスで返す（`publish` 段階） |
+| D-07 | 開始／対象確定／ID 確定／変更確定／参照検査確定／記録確定 | 当該段階の処理が失敗                 | 失敗         | 失敗した段階と原因を返す。確定済みの[DLID 記録]は戻さない。[ToC]は変更しない。自動では再試行しない                  |
+| D-08 | 失敗                                                      | 再実行を明示的に開始                 | 開始         | 未完了処理を再評価する                                                                                              |
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> Started
+    Started: 開始
+    ScopeReady: 対象確定
+    IdsReady: ID確定
+    ChangesReady: 変更確定
+    RefsReady: 参照検査確定
+    FactsReady: 記録確定
+    Finished: 完了
+    Failed: 失敗
+    Started --> ScopeReady: 対象展開成功
+    ScopeReady --> IdsReady: ID確認成功
+    IdsReady --> ChangesReady: 差分判定成功
+    ChangesReady --> RefsReady: 参照検査完了
+    RefsReady --> FactsReady: 記録の組み立て成功
+    FactsReady --> Finished: 公開成功
+    Started --> Failed: 対象指定拒否
+    ScopeReady --> Failed: 処理失敗
+    IdsReady --> Failed: 処理失敗
+    ChangesReady --> Failed: 処理失敗
+    RefsReady --> Failed: 処理失敗
+    FactsReady --> Failed: 処理失敗
+    Failed --> Started: 再実行
+```
+
+`開始` で対象指定を拒否した場合も D-07 の失敗結果を返す。
+
+[des-009]: DES-009_verification.md "05e0c97abfc3 DLID-xmg0jcmep2h2"
+[des-008]: DES-008_content-rules.md "33783bf23911 DLID-ywa6htx8vq09"
+[req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
+[des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期- "6edc9f731e97 DLID-d7rhtwt0669r"
+[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
+[req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
+[req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "f1de61f29d37 DLID-7hjmngynv8sb"
+[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "0c6fcfa58b88 DLID-3mhrvbx44c87"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "651a0ec633c4 DLID-8btcs80840gr"
+[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知- "f7ed236730ee DLID-dgcb7xq6remn"
+[des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類- "34dbee54b604 DLID-2fn0zmfkgx72"

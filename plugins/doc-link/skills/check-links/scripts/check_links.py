@@ -9,7 +9,8 @@
 # ///
 """対象文書の参照を検査して、検出事項を報告する（check-links の入口 script）。
 
-[Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。管理状態は読みもしない。リンクを直すのは
+[Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。管理状態のうち読むのは[文書スコープ]だけで、
+参照先を探す範囲（読む範囲）を確定するために使う（`scope_registry`。要件 REQ-002 §6.1.9）。リンクを直すのは
 [プロジェクト管理 AI]である。書くのは、結果の明細の作業ファイル（`.temp/doc-link/check-links/`）だけである。
 対象は `index-docs` と同じ `--key` と[Index 対象指定]で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
 [正式な参照]の抽出は `references`、指定ディレクトリの実走査による検査と、不在の参照先を[Index 対象リスト]の中から
@@ -36,9 +37,10 @@
 - `fragment_mismatch`: フラグメントが参照先のセクションへ解決しない。`current_anchor` に、その[DLID]のセクションへ
   届く現在のアンカー（title が文書の[DLID]のときは `null`）
 - `missing_section`: 存在しないセクションへの参照（下の解釈を参照）
-- `absent`: 指定ディレクトリ内にも、今回の[Index 対象リスト]の文書の中にも見つからない。`absent_reason` に、
+- `absent`: 読む範囲の指定ディレクトリ内にも、今回の[Index 対象リスト]の文書の中にも見つからない。`absent_reason` に、
   指定ディレクトリの走査の結果の区別（`not_found`・`directory_missing`・`directory_unreadable`・`not_directory`）。
-  [Index 対象リスト]の外へ移動した文書は探さないので、不在のままである
+  [Index 対象リスト]の外へ移動した文書と、読む範囲（対象と記録された[文書スコープ]を展開した文書）の外の文書は
+  探さないので、不在のままである
 - `duplicate`: 同じ[DLID]が複数見つかった。`duplicate_paths` に見つけたもの
 - `unresolved`: リンク先パスを参照元から解決できない。`unresolved_reason` は `outside_root`・`not_markdown`
 
@@ -82,12 +84,12 @@
   `unreadable_documents`・`documents_without_id`（[文書 ID]の無い文書）の件数
 - `scope`: 対象指定 `target`、参照先を探して走査したディレクトリの数 `directory_count`、時点 `checked_at`。
   ディレクトリは参照を検査するたびに足されるので、参照が 1 件も無いときは 0 になる
-- `problems`・`warnings`: 対象指定の展開が報告したもの。[文書 ID]の無い文書があるときの警告は、件数だけを持つ
+- `problems`・`warnings`: 対象指定の展開と、読む範囲の確定が報告したもの。[文書 ID]の無い文書があるときの警告は、件数だけを持つ
 - `guidance`: 検出後の案内
 - `detail_path`: 明細ファイルの絶対パス。検出が 0 件でも書く
 
 明細ファイル（`.temp/doc-link/check-links/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]の次の実行が
-置き換える。`--all` と引数なしは `all`）
+置き換える）
 
 - `findings`・`unverified_links`・`unreadable_documents`: 上の検出事項と、検査できなかったものの全件
 - `directories`: 参照先を探して走査したディレクトリ
@@ -123,7 +125,7 @@
 | code | 意味                                                                                                  |
 | ---- | ----------------------------------------------------------------------------------------------------- |
 | 0    | 検査を完了した（検出事項の有無に関わらない。対象が 0 件でも完了である。読めない文書は結果に残す）     |
-| 1    | 区別のないエラー（対象指定の拒否、明細ファイルを書けない）                                            |
+| 1    | 区別のないエラー（対象指定の拒否、文書スコープの記録を読めない、明細ファイルを書けない）              |
 | 2    | 引数を受理できない（`argparse`）                                                                      |
 """
 
@@ -140,6 +142,8 @@ import detail_file  # noqa: E402
 import link_anchor  # noqa: E402
 import reference_check  # noqa: E402
 from clock import utc_now  # noqa: E402
+import scope_registry  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
 from content_hash import (  # noqa: E402
@@ -208,7 +212,7 @@ _FORMAL_CATEGORIES = frozenset(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     target_spec.add_target_arguments(parser)
     return parser
@@ -524,12 +528,16 @@ def _warning_without_id(count: int) -> str:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
     expansion = target_spec.expand(spec, root)
-    scanner = reference_check.DirectoryScanner(root)
+    try:
+        read_scope = scope_registry.resolve(root, expansion.files)
+    except scope_registry.ScopeRegistryError as exc:
+        return script_output.emit_error(exc.errors)
+    scanner = reference_check.DirectoryScanner(root, read_scope.files)
     targets = _Targets(str(root))
     checked_at = utc_now()
 
@@ -564,7 +572,7 @@ def execute(args: argparse.Namespace) -> int:
         )
     _relocate_absent(absent, index, scanner)
 
-    warnings = list(expansion.warnings)
+    warnings = [*expansion.warnings, *read_scope.warnings]
     if without_id:
         warnings.append(_warning_without_id(len(without_id)))
 
@@ -598,7 +606,7 @@ def execute(args: argparse.Namespace) -> int:
         "documents_without_id": without_id,
     }
     return detail_file.emit_with_detail(
-        root, SKILL, target_spec.toc_key_of(spec), summary, detail
+        root, SKILL, target_spec.label_of(spec), summary, detail
     )
 
 

@@ -73,7 +73,7 @@ class LoadTest(unittest.TestCase):
         import state_store
 
         self.write(b'{"backend": "toc"}')
-        self.assertEqual(state_store.list_document_ids(self.root), [])
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
         self.assertEqual(state_store.list_toc_keys(self.root), [])
 
 
@@ -188,10 +188,10 @@ class SaveTest(unittest.TestCase):
 
     def test_does_not_touch_the_state_directories(self):
         (self.root / ".doc-link" / "documents").mkdir(parents=True)
-        (self.root / ".doc-link" / "tocs").mkdir(parents=True)
+        (self.root / ".doc-link" / "toc").mkdir(parents=True)
         backend_config.save(self.root, "toc")
         self.assertEqual(list((self.root / ".doc-link" / "documents").iterdir()), [])
-        self.assertEqual(list((self.root / ".doc-link" / "tocs").iterdir()), [])
+        self.assertEqual(list((self.root / ".doc-link" / "toc").iterdir()), [])
 
 
 class DlidFormatTest(unittest.TestCase):
@@ -272,6 +272,71 @@ class DlidFormatTest(unittest.TestCase):
         before = backend_config.config_path(self.root).read_bytes()
         with self.assertRaises(backend_config.BackendConfigError):
             backend_config.save(self.root, dlid_format="long")
+        self.assertEqual(backend_config.config_path(self.root).read_bytes(), before)
+
+
+class SymlinksTest(unittest.TestCase):
+    """シンボリックリンクの扱い（`symlinks`。`skip` が既定、`follow` でたどる）の読み書き。"""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def put(self, data: bytes):
+        path = backend_config.config_path(self.root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def stored(self):
+        return json.loads(backend_config.config_path(self.root).read_text("utf-8"))
+
+    def test_the_default_is_skip_without_a_file_or_a_key(self):
+        self.assertEqual(backend_config.load(self.root).symlinks, "skip")
+        self.put(b"{}")
+        self.assertEqual(backend_config.load(self.root).symlinks, "skip")
+
+    def test_skip_and_follow_are_accepted(self):
+        for value in ("skip", "follow"):
+            with self.subTest(value=value):
+                self.put(f'{{"symlinks": "{value}"}}'.encode())
+                self.assertEqual(backend_config.load(self.root).symlinks, value)
+
+    def test_invalid_symlink_values_are_rejected(self):
+        for raw in ('"maybe"', '"FOLLOW"', "true", "1", "null", '""'):
+            with self.subTest(raw=raw):
+                self.put(f'{{"symlinks": {raw}}}'.encode())
+                with self.assertRaises(backend_config.BackendConfigError) as raised:
+                    backend_config.load(self.root)
+                self.assertIn("symlinks", raised.exception.errors[0])
+
+    def test_saving_symlinks_keeps_the_other_keys(self):
+        self.put(b'{"backend": "toc", "dlid_format": "long"}')
+        result = backend_config.save(self.root, symlinks="follow")
+        self.assertTrue(result.changed)
+        self.assertEqual(
+            (result.previous_symlinks, result.symlinks), ("skip", "follow")
+        )
+        self.assertEqual(
+            self.stored(),
+            {"backend": "toc", "dlid_format": "long", "symlinks": "follow"},
+        )
+
+    def test_saving_the_default_without_a_file_does_not_create_one(self):
+        result = backend_config.save(self.root, symlinks="skip")
+        self.assertFalse(result.changed)
+        self.assertFalse(backend_config.config_path(self.root).exists())
+
+    def test_an_invalid_symlinks_argument_writes_nothing(self):
+        with self.assertRaises(ValueError):
+            backend_config.save(self.root, symlinks="maybe")
+        self.assertFalse(backend_config.config_path(self.root).exists())
+
+    def test_an_unacceptable_file_is_never_overwritten_by_a_symlinks_change(self):
+        self.put(b'{"symlinks": "maybe"}')
+        before = backend_config.config_path(self.root).read_bytes()
+        with self.assertRaises(backend_config.BackendConfigError):
+            backend_config.save(self.root, symlinks="follow")
         self.assertEqual(backend_config.config_path(self.root).read_bytes(), before)
 
 

@@ -50,7 +50,7 @@
 - `detail_path`: 明細ファイルの絶対パス。箇所が 0 件でも書く
 
 明細ファイル（`.temp/doc-link/find-referrers/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]の次の実行が
-置き換える。`--all` と引数なしは `all`）
+置き換える）
 
 - `referrers`: 渡された順（重複を除く）の[DLID]ごとの `{"dlid", "sites"}`。箇所の無い[DLID]は `sites` が空の配列
 - `scanned_documents`: 読んだ文書のパス
@@ -82,7 +82,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
+import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
 from clock import utc_now  # noqa: E402
 from markdown_reader import MarkdownDocument, is_dlid, read_document  # noqa: E402
@@ -92,7 +94,7 @@ SKILL = "find-referrers"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     parser.add_argument("--dlids", nargs="+", action="extend", default=None)
     target_spec.add_target_arguments(parser)
@@ -159,7 +161,7 @@ def execute(args: argparse.Namespace) -> int:
     dlids = _unique(args.dlids)
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
@@ -207,7 +209,7 @@ def execute(args: argparse.Namespace) -> int:
         "unreadable_documents": unreadable,
     }
     return detail_file.emit_with_detail(
-        root, SKILL, target_spec.toc_key_of(spec), summary, detail
+        root, SKILL, target_spec.label_of(spec), summary, detail
     )
 
 

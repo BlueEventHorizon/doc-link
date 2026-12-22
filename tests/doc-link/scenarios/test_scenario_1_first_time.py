@@ -4,7 +4,10 @@ DLID 付与操作 → 対象指定 → ID 確認 → 変更集合 → 必要情�
 各 SKILL の入口 script を通して 1 本の流れで確かめる。AI の生成は固定値の差し込みで代替する。
 """
 
+import contextlib
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,6 +22,7 @@ from scenario_support import (  # noqa: E402
     strip_dlids,
 )
 
+import index_dlid  # noqa: E402
 from content_hash import title_value  # noqa: E402
 
 KEY = "k"
@@ -42,14 +46,14 @@ class FirstTimeScenarioTest(ScenarioBase):
         return documents, sections
 
     def test_scenario_1_from_embedding_to_searchable(self):
-        # 1. DLID 付与操作。書き込まれた差分は[DLID]だけで、管理状態は作られない
+        # 1. DLID 付与操作。書き込まれた差分は[DLID]だけで、管理状態は[文書スコープ]の記録だけが作られる
         code, embedded = self.embed(KEY, PATHS)
         self.assertEqual(code, 0, embedded)
         self.assertEqual(embedded["state"], "完了")
         self.assertEqual(strip_dlids(self.read("docs/a.md")), A_ORIGINAL)
         self.assertEqual(strip_dlids(self.read("docs/b.md")), B_ORIGINAL)
         self.assertTrue(self.read("docs/a.md").startswith("---\ndoc_link_id: dl-"))
-        self.assertEqual(self.state_snapshot(), {})
+        self.assertEqual(list(self.state_snapshot()), [".doc-link/scopes/k.json"])
         # a.md は H1 と H2、b.md は H1 だけである（文書の ID 2 件、セクション ID 3 件）
         self.assertEqual(
             embedded["written_counts"],
@@ -84,7 +88,8 @@ class FirstTimeScenarioTest(ScenarioBase):
             d["doc_link_id"] for b in invoked["batches"] for d in b["documents"]
         ]
         self.assertEqual(sorted(requested), sorted([id_a, id_b]))
-        self.assertFalse((self.root / ".doc-link" / "tocs").exists())
+        # 確定する前なので、[確定 ToC]のファイルは無い
+        self.assertFalse((self.root / ".doc-link" / "toc" / f"{KEY}.json").exists())
         for doc_id in requested:
             code, stored = self.submit(KEY, PATHS, invoked["build_id"], doc_id)
             self.assertEqual(code, 0, stored)
@@ -199,10 +204,54 @@ class FirstTimeScenarioTest(ScenarioBase):
             (section["status"], section["kind"], section["path"]),
             ("resolved", "section", "docs/a.md"),
         )
-        self.assertEqual(section["heading"], f"Part <!-- {section_part} -->")
+        self.assertEqual(section["heading"], f"Part<!-- {section_part} -->")
         self.assertEqual(section["anchor"], "part")
         self.assertEqual(self.snapshot("docs"), docs_before)
         self.assertEqual(self.state_snapshot(), state_before)
+
+
+class SameRecordsTest(ScenarioBase):
+    """[ToC]の構築（`index-docs`）と[DLID 索引]の構築（`index-dlid`）で、[DLID 記録]の値が同じになる（AC-061）。"""
+
+    def test_index_docs_and_index_dlid_write_the_same_dlid_records(self):
+        self.write("docs/a.md", A_ORIGINAL)
+        self.write("docs/b.md", B_ORIGINAL)
+        code, embedded = self.embed(KEY, PATHS)
+        self.assertEqual(code, 0, embedded)
+
+        other = tempfile.TemporaryDirectory()
+        self.addCleanup(other.cleanup)
+        other_root = Path(other.name)
+        for path in PATHS:
+            target = other_root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((self.root / path).read_bytes())
+
+        code, built = self.build(KEY, PATHS)
+        self.assertEqual(code, 0, built)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = index_dlid.main(
+                ["--project-root", str(other_root), "--key", KEY, "--paths", *PATHS]
+            )
+        self.assertEqual(code, 0, out.getvalue())
+
+        via_toc = self.snapshot(".doc-link/documents")
+        via_index = {
+            str(p.relative_to(other_root)): p.read_bytes()
+            for p in sorted((other_root / ".doc-link" / "documents").rglob("*"))
+            if p.is_file()
+        }
+        self.assertEqual(len(via_toc), 2)
+        self.assertEqual(via_toc, via_index)
+        self.assertEqual(
+            self.snapshot(".doc-link/scopes"),
+            {
+                str(p.relative_to(other_root)): p.read_bytes()
+                for p in sorted((other_root / ".doc-link" / "scopes").rglob("*"))
+                if p.is_file()
+            },
+        )
 
 
 if __name__ == "__main__":

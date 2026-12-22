@@ -24,7 +24,9 @@ markdown-it-py の解析結果を使い、独自の正規表現で判定しな�
 - 見出しは、引用ブロックやリストの中のものも、markdown-it-py が見出しとして解析したものはすべて見出しとする。
   セクションの範囲は、文書内の出現順で、その見出し以後の最初の「同じ階層以上（レベルの数字が同じか小さい）」の
   見出しの直前まで（なければ文書の末尾まで）とする
-- 見出しの[セクション ID]は、見出しの末尾にある DLID 専用の HTML コメント、または旧形式の末尾の平文の DLID から読む
+- 見出しの[セクション ID]は、見出しの末尾にある DLID 専用の HTML コメント（直前の空白の有無を問わない）、
+  または旧形式の末尾の平文の DLID から読む。アンカーの元になる表示文字列は、コメント直前の空白を残す
+  （GitHub は見出しの末尾の空白を残す）。新しく書く表記は直前に空白を置かない
 - 見出しのアンカーの元になる表示文字列は、テキスト・コード・文字参照の展開結果・画像の代替テキストを連結し、
   行内の改行（setext の複数行）は `\\n` のまま残す。`\\n` は制御文字（Cc）なので取り除かれる。HTML のタグ
   （行内 HTML）は文字列に含めない
@@ -45,6 +47,7 @@ from dataclasses import dataclass, field
 from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
+from markdown_it.rules_inline import autolink, link
 from markdown_it.token import Token
 
 # [DLID]の書式の定義は、ここだけが持つ（要件 REQ-002 FR-001）。認識・末尾の語の取り出し・本文からの除去は、
@@ -123,9 +126,7 @@ def _heading_id(inline: Token) -> tuple[str | None, str]:
         comment = children[-1].content
         match = _DLID_COMMENT_PATTERN.fullmatch(comment)
         if match and content.endswith(comment):
-            prefix = content[: -len(comment)]
-            if not prefix or prefix.endswith((" ", "\t")):
-                return match[1], comment
+            return match[1], comment
     legacy = find_dlid_at_end(content)
     return legacy, legacy or ""
 
@@ -170,6 +171,14 @@ class Heading:
     # 末尾の[セクション ID]を除いた見出しから作ったアンカー。[セクション ID]を付ける前の見出しが持っていた
     # アンカーを、付与後の文書だけから復元するために使う。[セクション ID]が無ければ `anchor` と同じ。
     anchor_before_id: str
+
+    @property
+    def id_is_separated(self) -> bool:
+        """コメント形式の[セクション ID]の直前に空白があるか（GitHub のアンカーの末尾に `-` が付く表記）。"""
+        if not self.id_markup.startswith("<!--"):
+            return False
+        before = self.text[: -len(self.id_markup)]
+        return before.strip() != "" and before != before.rstrip(" \t")
 
     @property
     def text_without_id(self) -> str:
@@ -334,7 +343,32 @@ def _read_scalar(raw: str | None) -> str | None:
 
 
 def _markdown_parser() -> MarkdownIt:
-    return MarkdownIt("commonmark")
+    parser = MarkdownIt("commonmark")
+    for name, rule in (("link", link), ("autolink", autolink)):
+        parser.inline.ruler.at(name, _recording_position(rule))
+    return parser
+
+
+def _recording_position(rule):
+    """インラインのルールを包み、リンクの開始位置を、`link_open` トークンの `meta["pos"]` に残す。
+
+    markdown-it-py のインラインのトークンは、ソースの位置を持たない。リンクの行を、前のトークンの
+    `softbreak` を数えて求めると、コードスパン・インラインの HTML・画像の説明・リンク先と title の間など、
+    トークンにならない改行の分だけずれる。位置はルールが一致した時点の `state.pos`（段落のソース上の文字位置）である。
+    """
+
+    def recording(state, silent: bool) -> bool:
+        start = state.pos
+        index = len(state.tokens)
+        matched = rule(state, silent)
+        if matched and not silent:
+            for token in state.tokens[index:]:
+                if token.type == "link_open":
+                    token.meta["pos"] = start
+                    break
+        return matched
+
+    return recording
 
 
 def parse_markdown(text: str) -> tuple[list[Token], dict]:
@@ -401,11 +435,8 @@ def _read_headings(
                 break
         section_id, id_markup = _heading_id(inline)
         display = _display_text(inline)
-        if id_markup.startswith("<!--"):
-            prefix = inline.content.rstrip()[: -len(id_markup)]
-            separation = prefix[len(prefix.rstrip(" \t")) :]
-            if separation and display.endswith(separation):
-                display = display[: -len(separation)]
+        # コメント形式の ID は描画されないので表示文字列に入らない。直前の空白は、GitHub が見出しの末尾に
+        # 残してアンカーの末尾に `-` を付けるので、`display` に残す（`shown` は付与前の見出しの文字列）。
         shown = display.rstrip()
         if (
             section_id is not None
@@ -438,13 +469,18 @@ def _display_text(inline: Token) -> str:
         elif child.type in ("softbreak", "hardbreak"):
             parts.append("\n")
         elif child.type == "image":
-            parts.append(
-                "".join(
-                    grand.content
-                    for grand in child.children or []
-                    if grand.type in ("text", "text_special", "code_inline")
-                )
-            )
+            parts.append(_alt_text(child))
+    return "".join(parts)
+
+
+def _alt_text(image: Token) -> str:
+    """画像の説明（`alt`）の文字列。説明の中の画像（`![a ![b](x)](y)`）の説明も含める（CommonMark の仕様）。"""
+    parts: list[str] = []
+    for child in image.children or []:
+        if child.type in ("text", "text_special", "code_inline"):
+            parts.append(child.content)
+        elif child.type == "image":
+            parts.append(_alt_text(child))
     return "".join(parts)
 
 
@@ -480,14 +516,12 @@ def _read_links(tokens: list[Token], offset: int) -> tuple[Link, ...]:
     for token in tokens:
         if token.type != "inline":
             continue
-        # 段落が複数行のとき、リンクの行は段落の先頭行に、それまでの改行の数を足したものである。
-        line = (token.map[0] if token.map else 0) + offset
+        # 段落が複数行のとき、リンクの行は段落の先頭行に、段落のソースのリンクの位置までの改行の数を足したものである。
+        first_line = (token.map[0] if token.map else 0) + offset
         for child in token.children or []:
-            if child.type in ("softbreak", "hardbreak"):
-                line += 1
-                continue
             if child.type != "link_open":
                 continue
+            line = first_line + token.content.count("\n", 0, child.meta["pos"])
             kind = "autolink" if child.markup == "autolink" else "link"
             links.append(
                 Link(

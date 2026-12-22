@@ -34,9 +34,10 @@ command・選択肢）の結果を返す。実行ファイルが無い・[doc-db
 `=` でつなぐ。AI は JSON・パス・検索 ID を組み立てない（返された値をそのまま運ぶ）。
 
 1. `prepare --task T [--choice rebuild|existing] [--key K] [対象指定の引数]`: 検索前検査を行い、次の行動（`action`）を返す。
-   `--task` は検索のタスクで、値のまま依頼に書かれる。対象指定の引数（`--all`・`--paths`・`--dirs`・`--exclude` など。
-   規則は `target_spec`）を 1 つも付けないときは、`--key`（省略時は予約キー `all`）の[確定 ToC]に保存された指定を使う。
-   付けたときは、完全な指定として保存済みの指定より優先して比較する。`--choice` は、利用者の二択の選択結果である
+   `--task` は検索のタスクで、値のまま依頼に書かれる。対象指定の引数（`--paths`・`--dirs`・`--exclude` など。
+   規則は `target_spec`）を 1 つも付けないときは、`--key` の記録された[文書スコープ]を使う（[ToC]は対象指定を持たない）。
+   `--key` も対象指定も無いときと、廃止した `--all` は、何も読まずに拒否する（指定し直す案内を返す）。
+   付けたときは、完全な指定として記録された[文書スコープ]より優先して比較する。`--choice` は、利用者の二択の選択結果である
    （`rebuild`: 再構築後に検索、`existing`: 既存版のまま検索。[doc-db]を使うときは `existing` を受け付けない）。
    - `initial_build_required`: 未構築。検索しない。SKILL は `index-docs` による初回構築が必要だと返す
    - `confirm_rebuild`: 再構築が必要。`scale`（新規・離脱・パス変更・内容変更・ID 未付与・ID 重複・AI 生成が必要な件数）と
@@ -92,7 +93,8 @@ command・選択肢）の結果を返す。実行ファイルが無い・[doc-db
 
 ## 仕様の解釈
 
-- 対象指定の引数が無く `--key` だけのとき（または何も無いとき）は、保存済みの指定を使う（FR-006 の「保存された指定を基に検査する」）。
+- 対象指定の引数が無く `--key` だけのときは、保存済みの指定を使う（FR-006 の「保存された指定を基に検査する」）。保存済みの
+  指定も、引数で渡した指定と同じ規則で検証する（廃止した全件モードの指定は拒否する）。
   `check-toc` は対象指定を必須とする点が異なる
 - そのほかの解釈は `search_prepare` の docstring を参照
 """
@@ -107,6 +109,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import backend_config  # noqa: E402
 import backend_select  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import search_prepare  # noqa: E402
 import target_spec  # noqa: E402
@@ -115,7 +118,7 @@ EXIT_SEARCH_FAILED = 3
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
 
     prepare = subcommands.add_parser("prepare", help="検索前検査を行い、次の行動を返す")
@@ -159,19 +162,19 @@ def _has_target_arguments(args: argparse.Namespace) -> bool:
 def _parse_search_target(args: argparse.Namespace, root: Path):
     """[ToC 識別キー]と、完全な対象指定（無ければ `None`）を返す。"""
     if not _has_target_arguments(args):
+        if args.key is None:
+            raise search_prepare.SearchError(
+                [f"対象の指定がない。{target_spec.ALL_MODE_GUIDANCE}"]
+            )
         if args.key == target_spec.RESERVED_KEY:
             # index-docs・check-toc と同じく、予約キーを --key に指定させない（要件 D-014）
-            raise search_prepare.SearchError(
-                [
-                    "--key all は予約語なので指定できない（既定の ToC は --key を省いて検索する）"
-                ]
-            )
-        return (target_spec.RESERVED_KEY if args.key is None else args.key), None
+            raise search_prepare.SearchError(["--key all は予約語なので指定できない"])
+        return args.key, None
     try:
         spec = target_spec.parse_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         raise search_prepare.SearchError(exc.errors) from exc
-    return spec.key or target_spec.RESERVED_KEY, spec
+    return spec.key, spec
 
 
 def _prepare(args: argparse.Namespace, root: Path) -> int:

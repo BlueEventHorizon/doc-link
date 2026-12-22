@@ -14,8 +14,8 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 - `origins`: 利用者が確定した原本の指定。重複した[DLID]の値から、原本とする箇所（`DlidLocation`。
   `DuplicateReport.locations` の要素そのもの）への対応。無ければ空
 - `issue`: [DLID]を 1 つ発行する関数（形式は呼び出し側が決める）。テストで固定値にできる
-- `reserved_files`: 発行する値との照合だけに読む文書のパス（対象文書の外）。書き込まない・重複の検出にも使わない
-- `reserved_unreadable`: `reserved_files` を集める走査で読めなかったディレクトリ。発行するときに `warnings` に載せる
+- `read_files`: 発行する値との照合だけに読む文書のパス（読む範囲のうち対象文書の外。`scope_registry.resolve` の `outside`）。
+  書き込まない・重複の検出にも使わない。読めない文書は、照合から外して `EmbedPlan.warnings` に載せる
 
 `EmbedPlan.items` が発行計画（書き込む[DLID]と位置）、`EmbedPlan.duplicates` が重複の報告（すべての該当箇所と
 原本の候補）、`EmbedPlan.unresolved` が利用者の原本の指定をまだ受けていない重複である。`unresolved` が
@@ -45,10 +45,10 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 - 重複の検出は `dlid.find_duplicates` による、対象文書の中の複数の箇所である。管理状態は、重複した[DLID]の
   「記録されたパス」を得るために読む。対象文書に 1 箇所しかない[DLID]は、管理状態の記録のパスと違っても
   重複とせず、報告しない（文書の移動・セクションの移動は変更集合の仕事であり、付与操作の対象ではない）
-- 管理状態の[DLID]の収集は、全キーの[確定 ToC]の `documents` の `doc_link_id` と `sections` の `section_id` である。
-  [セクション ID]のパスは、その `doc_link_id` の文書のパスである。パスは[文書情報]（`state_store.load_document_info`
-  の `path`）から得る。[文書情報]が無い（`missing`）か、記録の無い[DLID]は「記録されたパスが無い」とする。
-  それ以外の管理状態の読取りの失敗は、`kind` を保って失敗にする。管理状態のキーが 1 件も無いことは、失敗でない
+- 管理状態の[DLID]の収集は、確定した事実を持つ[DLID 索引]の全記録の `doc_link_id` と `sections` の `section_id` である
+  （どの[ToC]に入っているかは問わず、[ToC]は読まない）。[セクション ID]のパスは、その `doc_link_id` の文書のパスである。
+  パスは記録（`state_store.load_dlid_record` の `path`）から得る。記録の無い[DLID]は「記録されたパスが無い」とする。
+  管理状態の読取りの失敗は、`kind` を保って失敗にする。記録が 1 件も無いことは、失敗でない
 - 原本の候補は、記録されたパスのどれかと一致するパスの箇所である。候補が 1 つに絞れても、利用者が原本を指定する
   まで計画は確定しない（D-029、E-03 → E-04）。計画は候補を示すだけで、原本を決めない
 - 原本の指定が、重複していない[DLID]を指す、または重複の箇所のどれにも当たらないとき、`PlanFailure` で拒否する。
@@ -60,11 +60,9 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
   `DuplicateReport.implied_by_reissue` を真にして、`unresolved` に含めない（`origin` は `None` のまま）。
   2 つ以上残る重複は、利用者の指定を求める。再発行する文書が決まるのは、その[文書 ID]の原本が指定されてからである
 - 発行する値は、計画を作る時点で `issue` で発行し、`dlid.UniqueIssuer` で照合する。候補が、対象文書・
-  `reserved_files`（照合だけに読む文書）の[DLID]・同じ計画で採用した値のどれかと同じなら、その候補だけを
-  引き直す（D-076）。`dlid.MAX_ISSUE_ATTEMPTS` 回続けて衝突したときは `PlanFailure`（`FAILURE_ISSUANCE`）にする。
-  照合する文書は、発行が要るときに初めて読む。`reserved_files` の読めない文書と `reserved_unreadable` の
-  ディレクトリは失敗にせず、`EmbedPlan.warnings` に載せる（照合から外れる）。読めない対象文書はこれまでどおり
-  失敗である。管理状態の[DLID]とは照合しない（文書に無い[DLID]は、衝突として扱わない）
+  `read_files` の文書・同じ計画で採用した値のどれかと同じなら、その候補だけを引き直す（D-076）。`read_files` の
+  外の文書は、照合のためにも読まない。`dlid.MAX_ISSUE_ATTEMPTS` 回続けて衝突したときは `PlanFailure`（`FAILURE_ISSUANCE`）にする。
+  読めない対象文書は失敗である。管理状態の[DLID]とは照合しない（文書に無い[DLID]は、衝突として扱わない）
 - 同じパスの文書が `files` に複数回現れても、別の文書として数える（`dlid.find_duplicates` と同じ）
 - 文書は UTF-8 で厳密に読む。デコードできない・読めない文書は、すべて集めて `PlanFailure` にする
 """
@@ -157,6 +155,7 @@ class DuplicateReport:
 class EmbedPlan:
     items: tuple[IssueItem, ...]
     duplicates: tuple[DuplicateReport, ...]
+    # 照合から外した文書とその原因（`read_files` の読めなかった文書）
     warnings: tuple[str, ...] = ()
 
     @property
@@ -177,14 +176,13 @@ def build_plan(
     files: Iterable[str],
     origins: Mapping[str, DlidLocation] | None = None,
     issue: Callable[[], str] = issue_dlid,
-    reserved_files: Iterable[str] = (),
-    reserved_unreadable: Iterable[str] = (),
+    read_files: Iterable[str] = (),
 ) -> EmbedPlan:
     """付与計画を作る。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
     paths = list(files)
     texts = _read_texts(root, paths)
-    issuer = UniqueIssuer(root, issue, texts, reserved_files, reserved_unreadable)
+    issuer = UniqueIssuer(root, issue, texts, read_files)
     documents = {index: read_document(text) for index, (_, text) in enumerate(texts)}
 
     duplicates = find_duplicates(texts)
@@ -237,31 +235,24 @@ def _state_failure(exc: state_store.StateStoreError) -> PlanFailure:
     )
 
 
-def _recorded_owners(root: Path) -> dict[str, set[str]]:
-    """全キーの[確定 ToC]に記録された[DLID]から、所属する文書の[文書 ID]の集合への対応。"""
+def _recorded_paths(root: Path) -> dict[str, tuple[str, ...]]:
+    """[DLID]から、その[DLID]を持つと記録された文書のパス（昇順）への対応。
+
+    確定した事実（[索引済みハッシュ]を持つ[DLID 索引]の記録）の文書だけが、[DLID]の持ち主として記録される。
+    どの[ToC]に入っているかは問わない。
+    """
     owners: dict[str, set[str]] = {}
     try:
-        for key in state_store.list_toc_keys(root):
-            toc = state_store.load_confirmed_toc(root, key)
-            for entry in toc["documents"]:
-                owners.setdefault(entry["doc_link_id"], set()).add(entry["doc_link_id"])
-            for entry in toc["sections"]:
-                owners.setdefault(entry["section_id"], set()).add(entry["doc_link_id"])
+        infos = state_store.load_all_dlid_records(root)
     except state_store.StateStoreError as exc:
         raise _state_failure(exc) from exc
-    return owners
-
-
-def _recorded_paths(root: Path, owner_ids: set[str]) -> tuple[str, ...]:
-    paths: set[str] = set()
-    for doc_id in owner_ids:
-        try:
-            paths.add(state_store.load_document_info(root, doc_id)["path"])
-        except state_store.StateStoreError as exc:
-            if exc.kind == state_store.KIND_MISSING:
-                continue  # [文書情報]が無い[DLID]は、記録されたパスが無い
-            raise _state_failure(exc) from exc
-    return tuple(sorted(paths))
+    for info in infos:
+        if info["indexed_hash"] is None:
+            continue  # 確定した事実が無い文書は、[DLID]の持ち主として記録されていない
+        owners.setdefault(info["doc_link_id"], set()).add(info["path"])
+        for entry in info["sections"]:
+            owners.setdefault(entry["section_id"], set()).add(info["path"])
+    return {dlid: tuple(sorted(paths)) for dlid, paths in owners.items()}
 
 
 def _report_duplicates(
@@ -289,13 +280,13 @@ def _report_duplicates(
             )
     if not duplicates:
         # 管理状態は重複の記録のパスを得るためだけに読む。重複が無いときも、読めないことは失敗にする。
-        _recorded_owners(root)
+        _recorded_paths(root)
         return []
 
-    owners = _recorded_owners(root)
+    recorded = _recorded_paths(root)
     reports = []
     for duplicate in duplicates:
-        paths = _recorded_paths(root, owners.get(duplicate.dlid, set()))
+        paths = recorded.get(duplicate.dlid, ())
         reports.append(
             DuplicateReport(
                 dlid=duplicate.dlid,

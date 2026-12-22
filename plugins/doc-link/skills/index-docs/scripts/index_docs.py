@@ -16,7 +16,8 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 対象の指定は `target_spec`、ID 確認と変更集合は `change_set`、更新計画と[文書情報]の保存は `update_plan`、
 生成結果の検証は `update_plan` が使う `ai_output_validator`、参照の検査は `reference_check`、候補の組み立て・検査・
 一括公開は `toc_candidate`、管理状態の書き込みは `state_store` を使う。このファイルは段階の処理を再実装せず、
-順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。
+順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。参照の検査が参照先を探す
+範囲（読む範囲）は `scope_registry` が確定し、構築を確定したときに `--key` と対象指定を[文書スコープ]として記録する。
 
 ## 検索基盤（DES-011、REQ-006）
 
@@ -45,8 +46,8 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 ## 呼び出し方
 
 4 つのサブコマンドを持つ。すべて `--project-root`（既定は現在のディレクトリ）を取る。`advance` と `submit` は、
-`--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude`・`--all` など。規則は `target_spec`）も取る。
-単体モード（`--all`・引数なし）の[ToC 識別キー]は、予約キー `all` である。`request` と `deliver` は `toc-updater`
+`--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude` など。規則は `target_spec`）も取る。
+対象の指定が無い実行（引数なしを含む）と、廃止した `--all` は、文書を読み書きせずに拒否する。`request` と `deliver` は `toc-updater`
 （カスタム Agent）が呼ぶので、識別値（構築 ID と[文書 ID]）だけを取り、対象指定を取らない（記録した作業状態から
 読む）。
 
@@ -196,24 +197,18 @@ import backend_config  # noqa: E402
 import backend_select  # noqa: E402
 import build_state_machine as bsm  # noqa: E402
 import change_set as cs  # noqa: E402
-from clock import utc_now  # noqa: E402
 import detail_file  # noqa: E402
+import dlid_index  # noqa: E402
 import docdb_contract  # noqa: E402
 import docdb_sync  # noqa: E402
+import scope_registry  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
+import toc_change  # noqa: E402
 import toc_candidate  # noqa: E402
 import update_plan  # noqa: E402
-from reference_check import (  # noqa: E402
-    STATUS_ABSENT,
-    STATUS_MATCH,
-    DirectoryScanner,
-    ReferenceCheckError,
-    build_index,
-    check_document,
-    relocate,
-)
 
 SKILL = "index-docs"
 WORK_DIR_PARTS = (*state_store.TEMP_ROOT, SKILL)
@@ -269,7 +264,7 @@ class BuildFailed(Exception):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     subcommands = parser.add_subparsers(dest="command", required=True)
 
     advance = subcommands.add_parser(
@@ -607,7 +602,7 @@ def _prepare(
         )
     session.apply(bsm.EVENT_EXPAND_SCOPE, bsm.BuildFacts(scope_validated=True))
     try:
-        changes = cs.build_change_set(root, toc_key, expansion.files)
+        changes = toc_change.build_change_set(root, toc_key, expansion.files)
     except cs.ChangeFailure as exc:
         if exc.kind == cs.FAILURE_DOCUMENT_UNREADABLE:
             raise BuildFailed(STAGE_IDS, _change_problems(exc)) from exc
@@ -809,45 +804,6 @@ def _issue_wave(
     }
 
 
-def _reference_report(results) -> tuple[dict, list[dict]]:
-    """参照検査結果の（分類ごとの件数、一致以外の検出事項の全件）を返す。
-
-    件数は標準出力へ、検出事項は明細ファイルへ出す（検出事項は件数に比例して大きくなるため）。
-    """
-    summary: dict[str, int] = {}
-    findings = []
-    for found in results.values():
-        for result in found:
-            summary[result.status] = summary.get(result.status, 0) + 1
-            if result.status != STATUS_MATCH:
-                findings.append(result.to_dict())
-    findings.sort(
-        key=lambda item: (
-            item["source_path"],
-            item["reference"]["line"],
-            item["reference"]["dlid"],
-        )
-    )
-    return dict(sorted(summary.items())), findings
-
-
-def _relocate_absent(root: Path, files, results: dict) -> dict:
-    """指定ディレクトリ内に不在だった参照を、[Index 対象リスト]の文書の中から探し直す（要件 D-062）。
-
-    ID 未付与・ID 重複で[ToC]に入れなかった文書も、[Index 対象リスト]の文書なので探す対象である。
-    不在の参照が 1 件も無ければ、対象文書を読み直さない。
-    """
-    if not any(
-        result.status == STATUS_ABSENT for found in results.values() for result in found
-    ):
-        return results
-    index = build_index(root, files)
-    return {
-        doc_id: [relocate(result, index) for result in found]
-        for doc_id, found in results.items()
-    }
-
-
 def _candidate_failed(exc: toc_candidate.CandidateFailure) -> BuildFailed:
     return BuildFailed(exc.report.stage, list(exc.report.problems), publication=True)
 
@@ -867,32 +823,18 @@ def _finish(
     `require_ai_fields` が偽（[doc-db]を使う構築）のとき、候補の検査は、[文書情報]の[内容ハッシュ]を求めない。
     """
     session.apply(bsm.EVENT_ACQUIRE_INFO, bsm.BuildFacts(info_acquired=True))
-    now = utc_now()
-    scanner = DirectoryScanner(root)
-    results = {}
-    problems: list[toc_candidate.CandidateProblem] = []
-    for item in changes.confirmed_documents:
-        try:
-            results[item.doc_link_id] = check_document(
-                root, item.path, checked_at=now, scanner=scanner
-            )
-        except ReferenceCheckError as exc:
-            problems.append(
-                toc_candidate.CandidateProblem(
-                    item.doc_link_id, item.path, "references", str(exc)
-                )
-            )
-    if problems:
-        raise BuildFailed(STAGE_REFERENCES, problems)
-    results = _relocate_absent(root, expansion.files, results)
+    try:
+        results, scope_warnings = dlid_index.check_references(
+            root, expansion.files, changes.confirmed_documents
+        )
+    except dlid_index.ReferenceFailure as exc:
+        raise BuildFailed(STAGE_REFERENCES, list(exc.problems)) from exc
     session.apply(
         bsm.EVENT_CHECK_REFERENCES, bsm.BuildFacts(references_classified=True)
     )
 
     try:
-        candidate = toc_candidate.assemble_candidate(
-            root, toc_key, spec, changes, results
-        )
+        candidate = toc_candidate.assemble_candidate(root, toc_key, changes, results)
         toc_candidate.validate_candidate(
             root, candidate, changes.confirmed_documents, require_ai_fields
         )
@@ -907,18 +849,21 @@ def _finish(
     reported = changes.with_first_old_paths(
         _first_old_paths(_read_moves(root, toc_key))
     )
-    reference_summary, reference_findings = _reference_report(results)
+    reference_summary, reference_findings = dlid_index.reference_report(results)
     detail_path = _write_detail(
         root, toc_key, candidate["version"], reported, generated, reference_findings
     )
     try:
-        written = toc_candidate.publish_candidate(root, SKILL, candidate)
+        written = toc_candidate.publish_candidate(
+            root, SKILL, candidate, changes.confirmed_documents
+        )
     except toc_candidate.CandidateFailure as exc:
         raise _candidate_failed(exc) from exc
     session.apply(bsm.EVENT_COMMIT, bsm.BuildFacts(commit_succeeded=True))
     _clear_moves(root, toc_key)
     if build is not None:
         _remove_build(root, build["build_id"])
+    scope = scope_registry.record(root, SKILL, spec)
     return {
         "action": ACTION_DONE,
         "state": session.build.state,
@@ -935,7 +880,12 @@ def _finish(
             for reason in (cs.REASON_MISSING, cs.REASON_DUPLICATE)
         },
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": list(expansion.warnings),
+        "warnings": [
+            *expansion.warnings,
+            *scope_warnings,
+            *scope.warnings,
+        ],
+        "scope_changed": scope.changed,
     }
 
 
@@ -998,10 +948,10 @@ def _session(root: Path, toc_key: str | None) -> bsm.BuildSession:
 
 def _parse_target(args, root: Path):
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_writer_namespace(args, root)
     except target_spec.TargetSpecError as exc:
         raise Rejected(exc.errors) from exc
-    return spec, spec.key or target_spec.RESERVED_KEY
+    return spec, spec.key
 
 
 def _docdb_done(root, toc_key, spec, session, expansion, changes, decision, info: dict):
@@ -1256,7 +1206,9 @@ def deliver(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
         build = _read_build(root, args.build_id)
-        spec = target_spec.TargetSpec.from_dict(build["target_spec"])
+        spec = target_spec.TargetSpec.from_dict(
+            build["target_spec"], target_spec.load_follow_symlinks(root)
+        )
         toc_key = build["toc_key"]
         if not isinstance(toc_key, str):
             raise Rejected([f"識別値の作業状態に[ToC 識別キー]が無い: {args.build_id}"])

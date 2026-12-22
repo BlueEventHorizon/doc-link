@@ -1,6 +1,6 @@
 """[doc-db]の MCP（Streamable HTTP）エンドポイントを直接叩く軽量クライアント（標準ライブラリだけ）。
 
-DES-011 §2.2・§5・§7、REQ-006 FR-027・FR-028・NFR-009 を実装する。入口 script ではないので、PEP 723 と
+DES-011 §2.2・§5・§7・§8.3・§8.4、REQ-006 FR-021・FR-027・FR-028・NFR-009 を実装する。入口 script ではないので、PEP 723 と
 ロックは持たない。`http://localhost:<port>/mcp` へ JSON-RPC を、`initialize` → `notifications/initialized` →
 `tools/call` の順に送る。`Mcp-Session-Id` は、同じ `Client` の間、保持する。サーバーは JSON と SSE
 （`text/event-stream`）のどちらでも応答しうるので、どちらも同じ JSON-RPC の応答（dict）へ解析する。
@@ -13,9 +13,14 @@ DES-011 §2.2・§5・§7、REQ-006 FR-027・FR-028・NFR-009 を実装する。
 ## 情報保護（要件 NFR-009）[MANDATORY]
 
 認証情報（OpenAI の鍵）を読まず、渡さず、出力しない。環境変数を読まない。設定ファイルの本文も例外・戻り値に載せない。
-例外が持つのは、失敗の分類・HTTP の状態コード・URL（localhost とポートだけ）・[doc-db]の識別子（`error.data.code`）
-である。HTTP の本文・JSON-RPC のエラーの文言は、利用者向けの出力に載せないので、例外の `detail` には入れない
-（`ToolError.message` と `HttpError.body` は、呼び出し側が出力しない前提で保持する）。
+
+## [doc-db]が返した文（DES-011 §8.3・§8.4、REQ-006 FR-021）
+
+例外の `detail` は、失敗の分類（プラグインが組み立てる自然文）である。[doc-db]が返した文（JSON-RPC のエラーの
+`message`、`isError` の結果の文、HTTP のエラーの本文）は、`docdb_text` に、書き換えずに持つ。[doc-db]が文を
+返していない失敗（応答が得られない・形式の誤り・設定）では `None` である。プラグインが作った代わりの文を
+`docdb_text` に入れない。文に認証情報を含めないのは、[doc-db]の契約である（REQ-006 FR-028）。報告の文へは
+`append_docdb_text` で添える。
 
 ## テスト境界
 
@@ -48,12 +53,42 @@ HTTP_SESSION_EXPIRED = 404
 _PORT_LINE = re.compile(r"^\s*port\s*:\s*(\d+)\s*(?:#.*)?$", re.MULTILINE)
 
 
-class DocDbClientError(Exception):
-    """クライアントの基底の例外。`detail` は、利用者向けの出力に載せてよい、失敗の分類（自然文）。"""
+def _non_blank(text) -> str | None:
+    """空白を除いて空でない文字列なら、そのまま（書き換えずに）返す。それ以外は `None`。"""
+    return text if isinstance(text, str) and text.strip() else None
 
-    def __init__(self, message: str, detail: str | None = None):
+
+def append_docdb_text(text: str, docdb_texts) -> str:
+    """報告の文 `text` の後ろに、[doc-db]が返した文を添える（DES-011 §8.4）。
+
+    `docdb_texts` は、文 1 つ（`str`）か、文の並びか、`None`。空の文は除く。添える文が無ければ `text` のまま。
+    複数のときは、返された順に ` / ` でつなぐ。書き換えず、切り詰めない。
+    """
+    if docdb_texts is None:
+        return text
+    if isinstance(docdb_texts, str):
+        docdb_texts = [docdb_texts]
+    texts = [item for item in docdb_texts if _non_blank(item) is not None]
+    if not texts:
+        return text
+    return f"{text}。doc-db が返した文: {' / '.join(texts)}"
+
+
+class DocDbClientError(Exception):
+    """クライアントの基底の例外。
+
+    `detail` は、失敗の分類（プラグインが組み立てる自然文）。`docdb_text` は、[doc-db]が返した文（無ければ `None`）。
+    """
+
+    def __init__(
+        self,
+        message: str,
+        detail: str | None = None,
+        docdb_text: str | None = None,
+    ):
         super().__init__(message)
         self.detail = detail if detail is not None else type(self).__name__
+        self.docdb_text = _non_blank(docdb_text)
 
 
 class PortUnavailable(DocDbClientError):
@@ -78,7 +113,11 @@ class HttpError(DocDbClientError):
     """HTTP の 4xx・5xx。接続は確立している。"""
 
     def __init__(self, status: int, body: str, url: str):
-        super().__init__(f"HTTP {status} ({url})", f"HttpError: HTTP {status} ({url})")
+        super().__init__(
+            f"HTTP {status} ({url})",
+            f"HttpError: HTTP {status} ({url})",
+            docdb_text=body,
+        )
         self.status = status
         self.body = body
         self.url = url
@@ -91,10 +130,20 @@ class ProtocolError(DocDbClientError):
 class ToolError(DocDbClientError):
     """`tools/call` が、エラーを返した。`code`（数値）・`identifier`（`error.data.code`。無ければ `None`）を持つ。
 
-    判別は識別子だけで行う。文言・数値の `code` では判別しない（要件 FR-028）。
+    判別は識別子だけで行う。文言・数値の `code` では判別しない（要件 FR-028）。`message` は[doc-db]が返した文で、
+    空白だけ・文字列でないときは、`fallback` を例外の文にし、`docdb_text` を `None` にする（DES-011 §8.3）。
     """
 
-    def __init__(self, message: str, code: int | None = None, data=None):
+    def __init__(
+        self,
+        message,
+        code: int | None = None,
+        data=None,
+        *,
+        fallback: str = "doc-db がエラーを返した",
+    ):
+        docdb_text = _non_blank(message)
+        message = docdb_text if docdb_text is not None else fallback
         identifier = None
         if isinstance(data, dict) and isinstance(data.get("code"), str):
             identifier = data["code"]
@@ -107,7 +156,7 @@ class ToolError(DocDbClientError):
         status = data.get("http_status") if isinstance(data, dict) else None
         if isinstance(status, int) and not isinstance(status, bool):
             detail += f"（OpenAI の HTTP {status}）"
-        super().__init__(message, detail)
+        super().__init__(message, detail, docdb_text)
         self.message = message
         self.code = code
         self.data = data
@@ -279,8 +328,13 @@ class Client:
                 "initialize が空の応答を返した", "ProtocolError: initialize が空"
             )
         if "error" in response:
+            error = response["error"]
+            error = error if isinstance(error, dict) else {}
+            # [doc-db]が返した文（error.message）は、書き換えずに持つ（DES-011 §8.3）。報告へは probe が添える
             raise ProtocolError(
-                "initialize が失敗した", "ProtocolError: initialize の失敗"
+                "initialize が失敗した",
+                "ProtocolError: initialize の失敗",
+                docdb_text=error.get("message"),
             )
         self.session_id = headers.get("mcp-session-id")
         self._initialized = True
@@ -312,9 +366,8 @@ class Client:
         if "error" in response:
             error = response["error"]
             error = error if isinstance(error, dict) else {}
-            message = error.get("message")
             raise ToolError(
-                message if isinstance(message, str) else "doc-db がエラーを返した",
+                error.get("message"),
                 code=error.get("code") if isinstance(error.get("code"), int) else None,
                 data=error.get("data"),
             )
@@ -375,7 +428,7 @@ def _unwrap_result(name: str, result: dict) -> dict:
     """`tools/call` の result から、tool の応答の本文を取り出す。`isError` の真は `ToolError`（識別子なし）。"""
     if result.get("isError"):
         raise ToolError(
-            _text_content(result) or f"tools/call({name}) が isError を返した"
+            _text_content(result), fallback=f"tools/call({name}) が isError を返した"
         )
     structured = result.get("structuredContent")
     if isinstance(structured, dict):

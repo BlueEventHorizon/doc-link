@@ -17,6 +17,8 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import find_referrers as entry  # noqa: E402
+import scope_registry  # noqa: E402
+import target_spec  # noqa: E402
 
 TARGET = "dl-7q2gkh"
 OTHER = "dl-8r3hmj"
@@ -79,6 +81,9 @@ class FindTestBase(unittest.TestCase):
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON、明細の JSON または None）を返す。"""
+        if "--key" not in args:
+            # 対象の指定が無い実行は拒否される。既定ではプロジェクト全体を明示する
+            args = (*args, "--key", "k", "--dirs", ".")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = entry.main(["--project-root", str(self.root), *args])
@@ -106,7 +111,7 @@ class SitesTest(FindTestBase):
         self.write("docs/a.md", REFERRING)
 
     def test_every_form_is_found_with_line_and_innermost_section(self):
-        code, result, detail = self.run_main("--dlids", TARGET, "--all")
+        code, result, detail = self.run_main("--dlids", TARGET)
         self.assertEqual(code, 0)
         got = [
             (site["line"], site["section_id"], site["heading_line"])
@@ -133,7 +138,9 @@ class SitesTest(FindTestBase):
         self.assertTrue(any("節の DLID が無い" in w for w in result["warnings"]))
 
     def test_exact_match_only_and_unreferenced_dlids_are_empty(self):
-        code, result, detail = self.run_main("--dlids", OTHER, SEC_1, DOC_A, "--all")
+        code, result, detail = self.run_main(
+            "--dlids", OTHER, SEC_1, DOC_A, "--key", "k", "--dirs", "."
+        )
         self.assertEqual(code, 0)
         self.assertEqual(
             [item["dlid"] for item in detail["referrers"]], [OTHER, SEC_1, DOC_A]
@@ -145,7 +152,9 @@ class SitesTest(FindTestBase):
         self.assertEqual(result["warnings"], [])
 
     def test_duplicated_dlids_are_returned_once_in_the_given_order(self):
-        code, result, detail = self.run_main("--dlids", OTHER, TARGET, OTHER, "--all")
+        code, result, detail = self.run_main(
+            "--dlids", OTHER, TARGET, OTHER, "--key", "k", "--dirs", "."
+        )
         self.assertEqual(code, 0)
         self.assertEqual(
             [item["dlid"] for item in detail["referrers"]], [OTHER, TARGET]
@@ -211,9 +220,69 @@ class ScopeTest(FindTestBase):
         self.assertEqual(self.sites(detail, TARGET), [])
 
 
+class KeyOnlyTest(FindTestBase):
+    """`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を対象指定として使う（要件 AC-064）。"""
+
+    BODY = f'[x][r]\n\n[r]: b.md "{TARGET}"\n'
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/specs/in.md", self.BODY)
+        self.write("docs/other/out.md", self.BODY)
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(key="specs", dirs=("docs/specs",)),
+        )
+
+    def test_key_only_scans_the_recorded_scope(self):
+        before = self.snapshot()
+        code, result, detail = self.run_main("--dlids", TARGET, "--key", "specs")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [site["path"] for site in self.sites(detail, TARGET)], ["docs/specs/in.md"]
+        )
+        self.assertEqual(detail["scanned_documents"], ["docs/specs/in.md"])
+        self.assertEqual(result["scope"]["target"]["dirs"], ["docs/specs"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_without_a_key_scans_every_recorded_scope(self):
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(key="other", dirs=("docs/other",)),
+        )
+        # 補助関数 run_main は、`--key` が無いと既定の指定を足すので、入口を直接呼ぶ
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = entry.main(["--project-root", str(self.root), "--dlids", TARGET])
+        result = json.loads(out.getvalue())
+        detail = json.loads(Path(result["detail_path"]).read_text("utf-8"))
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            sorted(site["path"] for site in self.sites(detail, TARGET)),
+            ["docs/other/out.md", "docs/specs/in.md"],
+        )
+        self.assertIsNone(result["scope"]["target"]["key"])
+
+    def test_a_target_different_from_the_record_is_rejected(self):
+        code, result, _detail = self.run_main(
+            "--dlids", TARGET, "--key", "specs", "--dirs", "docs/other"
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("detail_path", result)
+
+    def test_a_key_without_a_record_fails_with_the_guidance(self):
+        code, result, _detail = self.run_main("--dlids", TARGET, "--key", "no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("index-dlid", "".join(result["errors"]))
+        self.assertNotIn("detail_path", result)
+
+
 class RejectTest(FindTestBase):
     def test_no_dlids_is_rejected(self):
-        code, result, _detail = self.run_main("--all")
+        code, result, _detail = self.run_main()
         self.assertEqual(code, 1)
         self.assertTrue(result["errors"])
 
@@ -240,9 +309,9 @@ class RejectTest(FindTestBase):
 class WritesNothingTest(FindTestBase):
     def test_documents_and_state_are_unchanged(self):
         self.write("docs/a.md", REFERRING)
-        self.write(".doc-link/tocs/specs.json", "{}\n")
+        self.write(".doc-link/toc/specs.json", "{}\n")
         before = self.snapshot()
-        code, _result, _detail = self.run_main("--dlids", TARGET, "--all")
+        code, _result, _detail = self.run_main("--dlids", TARGET)
         self.assertEqual(code, 0)
         self.assertEqual(self.snapshot(), before)
         written = [
@@ -252,7 +321,7 @@ class WritesNothingTest(FindTestBase):
         ]
         self.assertEqual(
             written,
-            [os.path.join(".temp", "doc-link", "find-referrers", "detail-all.json")],
+            [os.path.join(".temp", "doc-link", "find-referrers", "detail-k.json")],
         )
 
 

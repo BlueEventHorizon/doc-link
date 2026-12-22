@@ -278,8 +278,8 @@ class HeadingTest(unittest.TestCase):
 
     def test_comment_ids_preserve_visible_heading_and_anchor(self):
         headings = self.headings(
-            f"# Title\n\n## Title <!-- {SHORT_A} --> ##\n\n"
-            f"Three\nFour <!-- {ID_A} -->\n====\n\n# Title {ID_B}\n"
+            f"# Title\n\n## Title<!-- {SHORT_A} --> ##\n\n"
+            f"Three\nFour<!-- {ID_A} -->\n====\n\n# Title {ID_B}\n"
         )
         self.assertEqual([h.section_id for h in headings], [None, SHORT_A, ID_A, ID_B])
         self.assertEqual(
@@ -296,12 +296,49 @@ class HeadingTest(unittest.TestCase):
             ["title", "title-1", "threefour", f"title-{ID_B.lower()}"],
         )
 
+    def test_a_comment_after_a_separating_space_is_read_and_keeps_the_space_in_the_anchor(
+        self,
+    ):
+        # GitHub は見出しの末尾の空白を残し、アンカーの末尾に `-` が付く（Issue #53）
+        spaced = self.headings(f"# Title <!-- {SHORT_A} -->\n")[0]
+        glued = self.headings(f"# Title<!-- {SHORT_A} -->\n")[0]
+        plain = self.headings("# Title\n")[0]
+        for heading in (spaced, glued):
+            self.assertEqual(heading.section_id, SHORT_A)
+            self.assertEqual(heading.id_markup, f"<!-- {SHORT_A} -->")
+            self.assertEqual(heading.text_without_id, "Title")
+            self.assertEqual(heading.anchor_before_id, "title")
+        self.assertEqual(spaced.anchor, "title-")
+        self.assertEqual(glued.anchor, plain.anchor)
+
+    def test_the_anchor_of_each_heading_kind_is_the_same_as_without_the_id(self):
+        # 新しく書く表記（区切り空白なし）は、ATX・閉じ `#`・Setext・同名見出しのアンカーを変えない
+        cases = (
+            ("## 概要", f"## 概要<!-- {SHORT_A} -->"),
+            ("## 概要 ##", f"## 概要<!-- {SHORT_A} --> ##"),
+            ("Overview\n---", f"Overview<!-- {SHORT_A} -->\n---"),
+            ("Two\nLines\n===", f"Two\nLines<!-- {SHORT_A} -->\n==="),
+            ("> ## A", f"> ## A<!-- {SHORT_A} -->"),
+            ("## `code`", f"## `code`<!-- {SHORT_A} -->"),
+        )
+        for before, after in cases:
+            with self.subTest(after=after):
+                self.assertEqual(
+                    [h.anchor for h in self.headings(after)],
+                    [h.anchor for h in self.headings(before)],
+                )
+        before = "## A\n## A\n## A\n"
+        after = f"## A<!-- {SHORT_A} -->\n## A<!-- {SHORT_B} -->\n## A\n"
+        self.assertEqual(
+            [h.anchor for h in self.headings(after)],
+            [h.anchor for h in self.headings(before)],
+        )
+
     def test_only_a_trailing_dlid_comment_on_the_heading_counts(self):
         for text in (
             f"# Title\n\n<!-- {SHORT_A} -->\n",
             f"# Title `<!-- {SHORT_A} -->`\n",
             f"# Title \\<!-- {SHORT_A} -->\n",
-            f"# Title<!-- {SHORT_A} -->\n",
             f"# Title <!-- {SHORT_A} --> tail\n",
             f"# Title <!-- note: {SHORT_A} -->\n",
         ):
@@ -520,6 +557,53 @@ class LinkRulesTest(unittest.TestCase):
             ],
         )
 
+    def test_inline_link_line_counts_newlines_that_are_not_tokens(self):
+        # Issue #66: コードスパン・インラインの HTML・画像の説明・リンク先と title の間の改行は、
+        # softbreak のトークンにならない。リンクの行は、ソース上の位置から求める
+        cases = {
+            "code span": "`one\ntwo` [t](b.md)\n",
+            "two code spans": "`a\nb` `c\nd` [t](b.md)\n",
+            "inline html": "<span\nclass=x>y</span> [t](b.md)\n",
+            "image description": "![a\nb](i.png) [t](b.md)\n",
+            "between destination and title": '[a](x.md\n"T") [t](b.md)\n',
+            "link text": "[a\nb](x.md) [t](b.md)\n",
+            "emphasis": "*a\nb* [t](b.md)\n",
+            "in a block quote": "> `a\n> b` [t](b.md)\n",
+            "in a list item": "- `a\n  b` [t](b.md)\n",
+            "after a hard break": "a\\\n`b\nc` [t](b.md)\n",
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                expected = [
+                    index
+                    for index, row in enumerate(text.split("\n"))
+                    if "[t](b.md)" in row
+                ]
+                actual = [
+                    link.line for link in self.read(text).links if link.href == "b.md"
+                ]
+                self.assertEqual(actual, expected)
+
+    def test_inline_link_line_with_frontmatter_offset_and_code_span_newline(self):
+        doc = self.read("---\nk: v\n---\n# T\n\n`one\ntwo` [t](b.md)\n")
+        self.assertEqual([link.line for link in doc.links], [6])
+
+    def test_autolink_line_after_a_code_span_with_a_newline(self):
+        doc = self.read("`a\nb` <https://example.com>\n")
+        self.assertEqual(
+            [(link.kind, link.line) for link in doc.links], [("autolink", 1)]
+        )
+
+    def test_link_like_text_in_a_code_span_is_not_a_link(self):
+        self.assertEqual(self.read("`[x](b.md)` and `[y]\n(c.md)`\n").links, ())
+
+    def test_the_example_reported_in_issue_66(self):
+        doc = self.read(
+            "# ![outer ![inner](i.png)](o.png)\n\n`one\ntwo` [target](b.md)\n"
+        )
+        self.assertEqual([(link.href, link.line) for link in doc.links], [("b.md", 3)])
+        self.assertEqual([heading.anchor for heading in doc.headings], ["outer-inner"])
+
     def test_inline_link_line_in_separate_blocks_is_the_block_line(self):
         doc = self.read("[a](./a.md)\n\n- [b](./b.md)\n\n> [c](./c.md)\n")
         self.assertEqual([link.line for link in doc.links], [0, 2, 4])
@@ -596,6 +680,18 @@ class AnchorTest(unittest.TestCase):
         self.assertEqual(
             self.anchors("# **bold** `code` [link](x.md) ![img alt](i.png)\n"),
             ["bold-code-link-img-alt"],
+        )
+
+    def test_the_description_of_a_nested_image_is_part_of_the_text(self):
+        # Issue #66: 説明の中の画像の説明も含める（markdown-it-py は alt="outer inner" と描画する）
+        self.assertEqual(
+            self.anchors("# ![outer ![inner](i.png)](o.png)\n"), ["outer-inner"]
+        )
+        self.assertEqual(
+            self.anchors("# ![a ![b ![c](1.png)](2.png)](3.png)\n"), ["a-b-c"]
+        )
+        self.assertEqual(
+            self.anchors("# x ![a `k` ![b](1.png)](2.png) y\n"), ["x-a-k-b-y"]
         )
 
     def test_entity_is_expanded_before_removal(self):

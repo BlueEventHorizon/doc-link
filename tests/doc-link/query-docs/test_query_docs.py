@@ -21,12 +21,17 @@ import worker_io  # noqa: E402
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 import backend_select  # noqa: E402
 import change_set  # noqa: E402
+import scope_registry  # noqa: E402
+import toc_change  # noqa: E402
 import search_prepare  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import check_document  # noqa: E402
-from target_spec import MODE_TARGETS, TargetSpec  # noqa: E402
+from reference_check import DirectoryScanner, check_document  # noqa: E402
+from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -72,7 +77,7 @@ class QueryTestBase(unittest.TestCase):
         self.write("a.md", A_TEXT)
         self.write("b.md", B_TEXT)
         for path, doc_id in (("a.md", ID_A), ("b.md", ID_B)):
-            state_store.save_document_info(
+            state_fixtures.save_document(
                 self.root,
                 "test",
                 {
@@ -88,13 +93,21 @@ class QueryTestBase(unittest.TestCase):
                     ),
                 },
             )
-        spec = TargetSpec(mode=MODE_TARGETS, key=key, paths=tuple(paths))
-        cs = change_set.build_change_set(self.root, key, list(paths))
+        spec = TargetSpec(key=key, paths=tuple(paths))
+        cs = toc_change.build_change_set(self.root, key, list(paths))
         results = {
-            item.doc_link_id: check_document(self.root, item.path, checked_at=WHEN)
+            item.doc_link_id: check_document(
+                self.root,
+                item.path,
+                checked_at=WHEN,
+                scanner=DirectoryScanner(
+                    self.root, [doc.path for doc in cs.confirmed_documents]
+                ),
+            )
             for item in cs.confirmed_documents
         }
-        toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
+        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        scope_registry.record(self.root, "test", spec)
 
     def snapshot(self):
         return {

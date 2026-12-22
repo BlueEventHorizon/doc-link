@@ -1,52 +1,29 @@
 {
-  "applied_hash": "81252a8e9df8cd2a1ebd69e864e1fe328729395f2ef725595dd9e0e050cfb1a9",
-  "content_hash": "81252a8e9df8cd2a1ebd69e864e1fe328729395f2ef725595dd9e0e050cfb1a9",
   "doc_link_id": "dl-fnqtx8",
-  "keywords": [
-    "セクション ID",
-    "Setext",
-    "移行",
-    "フラグメント",
-    "クエリ",
-    "内容ハッシュ",
-    "明示アンカー"
-  ],
+  "indexed_hash": "8865902a606561c06941146b4b70e318f84f51f5be94f0bd0018d6eb4d0736c2",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/dlid-comment/design/DES-012_dlid-comment.md",
-  "purpose": "旧形式のセクション ID をコメント形式に移行するスクリプトの処理と検証方法を定める。",
   "references": [],
   "sections": [
     {
-      "content_hash": "7378084c01b535e454f545ed7582bb2bab57b26dc7707eeeb288494020296eec",
+      "content_hash": "520ecb5def9401ae6f27fe540c64cdce0d764f8178b0c068173b23354f9ab11d",
       "heading": "DES-012 セクション ID の移行",
       "position": 0,
       "section_id": "dl-dbefkj"
+    },
+    {
+      "content_hash": "5a9ca294336a431dd8d5b0a775b449f650900064c099b8968abe90290fa5627b",
+      "heading": "移行計画とリンクの同定",
+      "position": 1,
+      "section_id": "dl-znb19a"
     },
     {
       "content_hash": "75ab62d09be7281034a2377f3ec3e58928cc66844b62506551b1cf76df11e9d2",
       "heading": "参照ハッシュの引き継ぎ",
       "position": 2,
       "section_id": "dl-p215th"
-    },
-    {
-      "content_hash": "cfa29a06178d1c50701182c51736c7e8330c052e6b4329c59fae862523303b2b",
-      "heading": "移行計画とリンクの同定",
-      "position": 1,
-      "section_id": "dl-znb19a"
     }
-  ],
-  "summary": [
-    "移行前後の見出しを対応づける",
-    "コメント化で構文が変わる Setext 見出しを報告する",
-    "クエリの原文を保持してリンク先を照合する",
-    "明示アンカーと同名見出しを考慮し、一意なフラグメントだけを変更する",
-    "試行時の入力を適用前に再確認する",
-    "一致済みの内容ハッシュだけを更新し再解析する"
-  ],
-  "tasks": [
-    "移行スクリプトの実装と検証"
-  ],
-  "title": "DES-012 セクション ID の移行"
+  ]
 }

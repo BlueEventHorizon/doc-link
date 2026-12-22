@@ -32,9 +32,10 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 と、見出しのコメ�
 
 - frontmatter の `doc_link_id`: キーがあればその行の値だけを[DLID]に置き換え、無ければ閉じる行の直前へ
   `doc_link_id: <DLID>` の行を足す。frontmatter が無い文書は、先頭に `doc_link_id` だけの frontmatter を新設する
-- 見出しの行の末尾: 見出しのテキストの末尾に、空白 1 つで区切って[DLID]だけの HTML コメントを置く。ATX 見出しに閉じの `#` の列が
+- 見出しの行の末尾: 見出しのテキストの末尾に、区切り空白を置かず[DLID]だけの HTML コメントを直接続けて置く
+  （空白があると GitHub のアンカーが変わる）。ATX 見出しに閉じの `#` の列が
   あればその前に置く。setext 見出しはテキストの最後の行の末尾に置く。再発行（`replaces` が値を持つ）では、見出しの
-  末尾の ID 表記全体を置き換える
+  末尾の ID 表記全体と、その直前の空白を置き換える。テキストの末尾が奇数個の `\\` のときは書かずに報告する
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -46,7 +47,7 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 と、見出しのコメ�
 - 既存の `doc_link_id` の行は、値の部分だけを[DLID]に置き換える。キーの書き方（引用符で囲んだキーを含む）、
   `:` の前後の空白、行末のコメントは変えない（[DLID]以外を書き換えないため）。値の範囲は
   `markdown_reader.key_value_span` が決める。値が無い行では、値を置く位置に[DLID]を足す
-- 行末の空白: ATX 見出しは、見出しのテキストの直後に区切りと ID のコメントを挿入し、後続の空白・閉じの `#` はそのまま残す。
+- 行末の空白: ATX 見出しは、見出しのテキストの直後に ID のコメントを挿入し、後続の空白・閉じの `#` はそのまま残す。
   setext 見出しは、最後のテキスト行の末尾の空白を除いた位置の直後に挿入し、末尾の空白は残す
 - 閉じる行の無い frontmatter の文書には書き込まず、失敗として報告する。計画（`FrontmatterPosition`）は、
   frontmatter が無い場合と閉じる行が無い場合を区別できないので、原文の先頭の空行を除いた最初の行が `---` かで
@@ -423,6 +424,7 @@ def edit_heading_line(
         if not body.startswith(content, position):
             raise _Refused(location, "見出しのテキストを行から特定できない")
         end = position + len(content)
+        text_start = position
     else:
         index = heading.end_line - 2
         if index < heading.start_line:
@@ -430,13 +432,29 @@ def edit_heading_line(
         body, newline = _split_newline(lines[index])
         end = len(body.rstrip(" \t"))
         content = body[:end]
+        text_start = 0
     if heading.id_markup:
         if not content.endswith(heading.id_markup):
             raise _Refused(location, "見出しの末尾の語が置き換える[DLID]と違う")
-        new_body = body[: end - len(heading.id_markup)] + comment + body[end:]
+        # 既存の ID 表記と、その直前の区切り空白を置き換える（空白は GitHub のアンカーを変える）。
+        cut = end - len(heading.id_markup)
+        while cut > text_start and body[cut - 1] in " \t":
+            cut -= 1
     else:
-        new_body = body[:end] + " " + comment + body[end:]
+        cut = end
+    _require_unescaped_comment(location, body[:cut])
+    new_body = body[:cut] + comment + body[end:]
     return index, new_body + newline
+
+
+def _require_unescaped_comment(location: str, before: str) -> None:
+    """コメントの直前の文字が奇数個の `\\` だと、コメントの `<` がエスケープされるので書けない。"""
+    trailing = len(before) - len(before.rstrip("\\"))
+    if trailing % 2:
+        raise _Refused(
+            location,
+            "見出しのテキストの末尾が `\\` なので、直後にコメントを置けない（手動で確認する）",
+        )
 
 
 def _edit_frontmatter(
@@ -730,11 +748,12 @@ def _verify_structure(
             continue
         comment = heading_id_comment(item.dlid)
         if old.id_markup:
-            expected_text = old.text[: -len(old.id_markup)] + comment
-        elif old.text:
-            expected_text = old.text + " " + comment
+            before_id = old.text[: -len(old.id_markup)]
+            if before_id.strip():
+                before_id = before_id.rstrip(" \t")
+            expected_text = before_id + comment
         else:
-            expected_text = comment
+            expected_text = old.text + comment
         if (
             new.text != expected_text
             or new.section_id != item.dlid

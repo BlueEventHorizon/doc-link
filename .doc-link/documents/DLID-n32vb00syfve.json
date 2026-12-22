@@ -1,23 +1,10 @@
 {
-  "applied_hash": "c00bc6b2c77887ff9ca0dbe405e38f454beecb5cba3f99032ae324e8d0089232",
-  "content_hash": "c00bc6b2c77887ff9ca0dbe405e38f454beecb5cba3f99032ae324e8d0089232",
   "doc_link_id": "DLID-n32vb00syfve",
-  "keywords": [
-    "Claude Code",
-    "起動経路",
-    "fork 型 SKILL",
-    "カスタム Agent",
-    "subagent_type",
-    "context: fork",
-    "出典",
-    "ScheduleWakeup",
-    "background"
-  ],
+  "indexed_hash": "c00bc6b2c77887ff9ca0dbe405e38f454beecb5cba3f99032ae324e8d0089232",
   "last_check": {
     "result": "success"
   },
   "path": "docs/rules/plugin_claude_code_reference.md",
-  "purpose": "SKILL と Agent を組み合わせてプラグインを組むときに依拠する、Claude Code の仕組みの事実と、この文書群が定める語彙を集める。出典の記し方も定める。",
   "references": [
     {
       "check": {
@@ -70,23 +57,5 @@
       "position": 3,
       "section_id": "DLID-b0y85e04y1rw"
     }
-  ],
-  "summary": [
-    "出典の記し方（調査日・版・出典、公式・観測・公式 Issue の区別）",
-    "起動経路 5 種と短縮名称（継承型 SKILL・fork 型 SKILL・汎用 Agent・カスタム Agent・Bash subprocess）",
-    "各起動経路の手順書・親 context・出力の違い",
-    "`context: fork` の不具合の公式 Issue 一覧と Anthropic の対応",
-    "`subagent_type` の値域（組み込み Agent 名とカスタム Agent 名）",
-    "プラグインの Agent の `<plugin>:<name>` 名前空間",
-    "Agent の起動に関する観測（background 動作、AskUserQuestion の不在）",
-    "`ScheduleWakeup` は `/loop` 動的モード専用であること"
-  ],
-  "tasks": [
-    "SKILL と Agent を組み合わせたプラグインの設計",
-    "Agent ツールの `subagent_type` の指定",
-    "fork 型 SKILL の採否の判断",
-    "Claude Code の挙動を文書に記録するときの出典の記述",
-    "background で動く Agent の完了待ちの設計"
-  ],
-  "title": "Claude Code リファレンス（SKILL / プラグイン / Agent）"
+  ]
 }

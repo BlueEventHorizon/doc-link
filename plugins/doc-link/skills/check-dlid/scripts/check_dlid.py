@@ -12,7 +12,7 @@
 [Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。読むだけである。書くのは、結果の明細の作業ファイル
 （`.temp/doc-link/check-dlid/`）だけである。[文書 ID]の無い文書、[セクション ID]の無い見出し、重複する[DLID]を
 報告し、検出があれば `embed-dlid` の実行を案内する。
-対象は `index-docs` と同じ `--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude`・`--all` など）で決め、
+対象は `index-docs` と同じ `--key` と[Index 対象指定]（`--paths`・`--dirs`・`--exclude` など）で決め、
 引数の検証と展開は共通モジュール `target_spec` を使う。検出は `embed_plan.build_plan`（付与計画。`embed-dlid`
 が書き込みの前に使うものと同じ）の結果から取り出す。検出の規則を別に実装しない。
 
@@ -27,11 +27,14 @@
 検出事項の明細は明細ファイルへ書く（要件 D-061。[DLID]の無い見出しが多くても、標準出力の大きさが変わらないように
 するため）。
 
-- `clean`: 検出事項が 1 つも無く、指定された対象をすべて検査できたとき真。`problems` に、検査できなかった対象
-  （読めないディレクトリ・存在しない指定・除外名のディレクトリの指定など）があるときは、偽である。
-  利用者が `--exclude` で自分で除外したもの（`excluded`）は、検査の失敗ではないので、影響しない
+- `clean`: 検出事項が 1 つも無く、存在する対象をすべて検査できたとき真。`problems` に、検査できなかった対象
+  （読めないディレクトリ・除外名のディレクトリの指定・リンクとして飛ばした対象など）があるときは、偽である。
+  利用者が `--exclude` で自分で除外したもの（`excluded`）と、存在しない指定（`missing`・`no_match`）は、
+  検査する文書が無いだけで、検査の失敗ではないので、影響しない（まだ作っていないディレクトリの指定があってよい。
+  `problems` には載せる）
 - `counts`: `missing_document_id`（[文書 ID]が無い文書）・`missing_section_id`（[セクション ID]の無い見出し）・
   `duplicates`（重複する[DLID]）・`unclosed_frontmatter`（frontmatter の閉じる行が無い文書）の件数
+- `target_spec`: 検査に使った対象指定。`--key` だけを渡したときは、記録された文書スコープである（要件 AC-064）
 - `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定、読めないディレクトリ、
   除外名のディレクトリの指定（`fixed_excluded`）など。残りの対象は検査する
 - `guidance`: 検出後にすべきことの案内（自然文の配列）
@@ -39,7 +42,7 @@
 
 ## 明細ファイル
 
-`.temp/doc-link/check-dlid/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]（`--all` と引数なしは `all`）
+`.temp/doc-link/check-dlid/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]
 の次の実行が置き換える。行番号は 1 始まり。
 
 - `missing_document_id`: [文書 ID]が無い文書。`path`、`unclosed_frontmatter`
@@ -79,7 +82,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
 import embed_plan  # noqa: E402
+import script_args  # noqa: E402
 import script_output  # noqa: E402
+import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation  # noqa: E402
 from markdown_reader import has_unclosed_frontmatter, read_document  # noqa: E402
@@ -89,6 +94,16 @@ SKILL = "check-dlid"
 GUIDANCE_DETAIL = (
     "検出事項の明細（文書・行・見出し、重複の該当箇所と原本の候補）は、明細ファイル（`detail_path`）にある。"
     "付与は `embed-dlid` が同じ検出を行って書き込むので、付与のために明細を読む必要は無い"
+)
+# 検査の対象が無いだけで、検査できなかったことにならない指定の問題（`clean` を偽にしない）。
+# 利用者が除外したもの、まだ作っていないなどで存在しない指定。存在しないものには、検査する文書が無い。
+# 存在はするが読めない・飛ばした対象（`unreadable`・`fixed_excluded`・`symlink_skipped` など）は含めない
+NOT_UNCHECKED_REASONS = frozenset(
+    {
+        target_spec.PROBLEM_EXCLUDED,
+        target_spec.PROBLEM_MISSING,
+        target_spec.PROBLEM_NO_MATCH,
+    }
 )
 GUIDANCE_UNCHECKED = (
     "`problems` の対象は検査できていない。指定や権限を直して、もう一度実行する"
@@ -101,7 +116,7 @@ GUIDANCE_UNCLOSED = (
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
     target_spec.add_target_arguments(parser)
     return parser
@@ -186,7 +201,7 @@ def detect(root: Path, files: list[str]) -> tuple[dict, dict]:
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        spec = target_spec.parse_namespace(args, root)
+        spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
@@ -197,15 +212,16 @@ def execute(args: argparse.Namespace) -> int:
         return script_output.emit_error(
             [f"{problem.path}: {problem.reason}" for problem in exc.problems]
         )
+    result["target_spec"] = spec.to_dict()
     result["problems"] = [problem.to_dict() for problem in expansion.problems]
     result["warnings"] = list(expansion.warnings)
     if any(
-        problem.reason != target_spec.PROBLEM_EXCLUDED for problem in expansion.problems
+        problem.reason not in NOT_UNCHECKED_REASONS for problem in expansion.problems
     ):
         result["clean"] = False
         result["guidance"].append(GUIDANCE_UNCHECKED)
     return detail_file.emit_with_detail(
-        root, SKILL, target_spec.toc_key_of(spec), result, detail
+        root, SKILL, target_spec.label_of(spec), result, detail
     )
 
 

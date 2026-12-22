@@ -29,7 +29,9 @@ DES-011 §5、REQ-006 FR-024・AC-043（D-069）を実装する。入口 script 
 | `stop`    | 切り替えず、止まって報告する（利用者が選ぶ）。`reason_code` は `docdb_no_response`（応答なし。1 回の再試行の後も）か `docdb_openai_failed`（OpenAI の失敗） |
 | `failed`  | 障害。止まって、原因を返す（S-06）。`errors` に原因                                                             |
 
-`cause` は、通知の「原因」に載せてよい、固定の語句である。エラーの文言・HTTP の本文は載せない（要件 NFR-009）。
+`cause` は、止まって報告するときの「原因」に載せる文である。プラグインが組み立てた固定の語句に、[doc-db]が返した文（例外の
+`docdb_text`、ジョブの応答の `errors` の文字列）を、`docdb_client.append_docdb_text` で添える（DES-011 §8.4、REQ-006 FR-021）。
+`errors` の要素も同じである。
 """
 
 import os
@@ -103,8 +105,8 @@ def build_document_list(project_root: str | Path, toc_key: str) -> DocumentList:
     toc = state_store.load_confirmed_toc(root, toc_key)
     entries: list[tuple[str, str]] = []
     for member in toc["documents"]:
-        info = state_store.load_document_info(root, member["doc_link_id"])
-        entries.append((info["path"], member["doc_link_id"]))
+        record = state_store.load_dlid_record(root, member["doc_link_id"])
+        entries.append((record["path"], member["doc_link_id"]))
     entries.sort()
     documents: list[dict] = []
     path_to_doc: dict[str, str] = {}
@@ -138,14 +140,28 @@ def _from_exception(exc: docdb_client.DocDbClientError, listed: DocumentList):
             return SyncOutcome(
                 STATUS_STOP,
                 reason_code=REASON_OPENAI_FAILED,
-                cause=f"同期が OpenAI の失敗で失敗した（{exc.detail}）",
+                cause=docdb_client.append_docdb_text(
+                    f"同期が OpenAI の失敗で失敗した（{exc.detail}）", exc.docdb_text
+                ),
                 **base,
             )
     return SyncOutcome(
         STATUS_FAILED,
-        errors=[f"doc-db の同期が失敗した（{exc.detail}）"],
+        errors=[
+            docdb_client.append_docdb_text(
+                f"doc-db の同期が失敗した（{exc.detail}）", exc.docdb_text
+            )
+        ],
         **base,
     )
+
+
+def _job_texts(job: dict) -> list[str]:
+    """ジョブの応答の `errors` のうち、文字列の要素（[doc-db]が返した文。返された順）。"""
+    errors = job.get("errors")
+    if not isinstance(errors, list):
+        return []
+    return [item for item in errors if isinstance(item, str)]
 
 
 def run_sync(
@@ -216,6 +232,7 @@ def run_sync(
         if isinstance(job.get(name), int)
     }
     met = docdb_contract.job_meets_contract(job)
+    texts = _job_texts(job)
     base = {
         "listed": listed.listed,
         "missing": listed.missing,
@@ -230,12 +247,20 @@ def run_sync(
             return SyncOutcome(
                 STATUS_STOP,
                 reason_code=REASON_OPENAI_FAILED,
-                cause=f"同期のジョブが OpenAI の失敗で失敗した（{code}）",
+                cause=docdb_client.append_docdb_text(
+                    f"同期のジョブが OpenAI の失敗で失敗した（{code}）", texts
+                ),
                 **base,
             )
         detail = f"（{code}）" if isinstance(code, str) else ""
         return SyncOutcome(
-            STATUS_FAILED, errors=[f"doc-db の同期のジョブが失敗した{detail}"], **base
+            STATUS_FAILED,
+            errors=[
+                docdb_client.append_docdb_text(
+                    f"doc-db の同期のジョブが失敗した{detail}", texts
+                )
+            ],
+            **base,
         )
     kind, presumed, labels = docdb_contract.classify_job(job)
     if kind is None:
@@ -243,7 +268,10 @@ def run_sync(
             return SyncOutcome(
                 STATUS_FAILED,
                 errors=[
-                    f"doc-db の同期で {counts['failed']} 件の文書が失敗した（原因を示す情報が無い）"
+                    docdb_client.append_docdb_text(
+                        f"doc-db の同期で {counts['failed']} 件の文書が失敗した（失敗の識別子が無い）",
+                        texts,
+                    )
                 ],
                 **base,
             )
@@ -252,14 +280,21 @@ def run_sync(
         return SyncOutcome(
             STATUS_STOP,
             reason_code=REASON_OPENAI_FAILED,
-            cause="同期での文書の Embedding が OpenAI の失敗で失敗した（"
-            + "、".join(labels)
-            + "）",
+            cause=docdb_client.append_docdb_text(
+                "同期での文書の Embedding が OpenAI の失敗で失敗した（"
+                + "、".join(labels)
+                + "）",
+                texts,
+            ),
             presumed=presumed,
             **base,
         )
     return SyncOutcome(
         STATUS_FAILED,
-        errors=["doc-db の同期が失敗した（" + "、".join(labels) + "）"],
+        errors=[
+            docdb_client.append_docdb_text(
+                "doc-db の同期が失敗した（" + "、".join(labels) + "）", texts
+            )
+        ],
         **base,
     )

@@ -4,21 +4,22 @@ DES-011 §2.1・§2.4、REQ-006 FR-020・FR-029・AC-048・AC-050（D-065・D-07
 ので、PEP 723 とロックは持たない。設定ファイルの書式を知るのは、このモジュールだけである。
 
 - 読む（`load`）のは、基盤判定（`backend_select`）と、設定の入口（`config-backend`）と、DLID を発行する入口
-  （`embed-dlid`。発行形式を得る）だけである
+  （`embed-dlid`。発行形式を得る）と、対象を確定する `target_spec`（`symlinks` を得る）だけである
 - 書く（`save`）のは、設定の入口（`config-backend`）だけである。構築・検索・付与は、設定を書かない
 
 ## 設定ファイル
 
-プロジェクトルート直下の `.doc-link/config.json`。JSON のオブジェクト 1 つで、キーは次の 2 つである。
+プロジェクトルート直下の `.doc-link/config.json`。JSON のオブジェクト 1 つで、キーは次の 3 つである。
 
 - `backend`: `"auto"`（[doc-db]を先に試す）か `"toc"`（[doc-db]へ接続も起動もせず、[ToC]を使う）
 - `dlid_format`: 新規に発行する DLID の形式。`markdown_reader.DLID_FORMATS` の名前（`"short"` か `"long"`）
+- `symlinks`: シンボリックリンクの扱い。`"skip"`（対象にしない）か `"follow"`（たどる）。要件 REQ-002 §6.1.4
 
-- ファイルが無い、またはキーが無いときは、`backend` は `auto`、`dlid_format` は `short` である
+- ファイルが無い、またはキーが無いときは、`backend` は `auto`、`dlid_format` は `short`、`symlinks` は `skip` である
 - 読めない（権限・ディレクトリである）、UTF-8 でない、JSON として解釈できない、オブジェクトでない、
   未知のキーがある、各キーの値が定義外のときは、`BackendConfigError` である。既定へ黙って戻さない
   （誤記のまま[doc-db]へ接続しないため）。原因（ファイルと箇所）を自然文の配列で持つ
-- 管理状態（`.doc-link/documents/`・`.doc-link/tocs/`）の走査は、この直下のファイルを読まない
+- 管理状態（`.doc-link/documents/`・`.doc-link/toc/`）の走査は、この直下のファイルを読まない
 
 ## 書き込み
 
@@ -38,6 +39,7 @@ from markdown_reader import DEFAULT_DLID_FORMAT, DLID_FORMATS
 CONFIG_NAME = "config.json"
 KEY_BACKEND = "backend"
 KEY_DLID_FORMAT = "dlid_format"
+KEY_SYMLINKS = "symlinks"
 
 #: 書き込みの一時ファイルの置き場（`.temp/doc-link/<skill>/`）を決める SKILL の名前
 WRITE_SKILL = "config-backend"
@@ -46,7 +48,12 @@ BACKEND_AUTO = "auto"
 BACKEND_TOC = "toc"
 BACKENDS = (BACKEND_AUTO, BACKEND_TOC)
 
-ALLOWED_KEYS = frozenset({KEY_BACKEND, KEY_DLID_FORMAT})
+SYMLINKS_SKIP = "skip"
+SYMLINKS_FOLLOW = "follow"
+SYMLINK_POLICIES = (SYMLINKS_SKIP, SYMLINKS_FOLLOW)
+DEFAULT_SYMLINKS = SYMLINKS_SKIP
+
+ALLOWED_KEYS = frozenset({KEY_BACKEND, KEY_DLID_FORMAT, KEY_SYMLINKS})
 
 
 class BackendConfigError(Exception):
@@ -68,6 +75,7 @@ class BackendConfig:
     present: bool
     dlid_format: str = DEFAULT_DLID_FORMAT
     keys: frozenset[str] = frozenset()
+    symlinks: str = DEFAULT_SYMLINKS
 
 
 @dataclass(frozen=True)
@@ -84,6 +92,8 @@ class SaveResult:
     present_before: bool
     previous_dlid_format: str = DEFAULT_DLID_FORMAT
     dlid_format: str = DEFAULT_DLID_FORMAT
+    previous_symlinks: str = DEFAULT_SYMLINKS
+    symlinks: str = DEFAULT_SYMLINKS
 
 
 def config_path(project_root: str | Path) -> Path:
@@ -133,23 +143,30 @@ def load(project_root: str | Path) -> BackendConfig:
         raise BackendConfigError(
             [f"{shown} の {KEY_DLID_FORMAT} は {names} でなければならない"]
         )
-    return BackendConfig(backend, True, dlid_format, frozenset(data))
+    symlinks = data.get(KEY_SYMLINKS, DEFAULT_SYMLINKS)
+    if not isinstance(symlinks, str) or symlinks not in SYMLINK_POLICIES:
+        names = " か ".join(f'"{name}"' for name in SYMLINK_POLICIES)
+        raise BackendConfigError(
+            [f"{shown} の {KEY_SYMLINKS} は {names} でなければならない"]
+        )
+    return BackendConfig(backend, True, dlid_format, frozenset(data), symlinks)
 
 
 def save(
     project_root: str | Path,
     backend: str | None = None,
     dlid_format: str | None = None,
+    symlinks: str | None = None,
 ) -> SaveResult:
     """設定を書く。指定した項目だけを変え、ほかのキーは保つ。受理できない設定ファイルは上書きしない。
 
-    指定した値が現在の値と同じなら、書き換えない。`backend` が `auto` か `toc` でない、`dlid_format` が
-    定義外、または両方が `None` のときは `ValueError`（何も書かない）。設定ファイルを受理できない、
+    指定した値が現在の値と同じなら、書き換えない。`backend` が `auto` か `toc` でない、`dlid_format` または
+    `symlinks` が定義外、またはすべてが `None` のときは `ValueError`（何も書かない）。設定ファイルを受理できない、
     または書き込みに失敗したときは `BackendConfigError`（旧い設定ファイルは残る）。
     """
-    if backend is None and dlid_format is None:
+    if backend is None and dlid_format is None and symlinks is None:
         raise ValueError(
-            "backend と dlid_format の少なくとも一方を指定しなければならない"
+            "backend・dlid_format・symlinks の少なくとも 1 つを指定しなければならない"
         )
     if backend is not None and (
         not isinstance(backend, str) or backend not in BACKENDS
@@ -163,10 +180,21 @@ def save(
         raise ValueError(
             f"dlid_format は {' か '.join(DLID_FORMATS)} でなければならない: {dlid_format!r}"
         )
+    if symlinks is not None and (
+        not isinstance(symlinks, str) or symlinks not in SYMLINK_POLICIES
+    ):
+        raise ValueError(
+            f"symlinks は {' か '.join(SYMLINK_POLICIES)} でなければならない: {symlinks!r}"
+        )
     current = load(project_root)
     new_backend = current.backend if backend is None else backend
     new_format = current.dlid_format if dlid_format is None else dlid_format
-    if new_backend == current.backend and new_format == current.dlid_format:
+    new_symlinks = current.symlinks if symlinks is None else symlinks
+    if (
+        new_backend == current.backend
+        and new_format == current.dlid_format
+        and new_symlinks == current.symlinks
+    ):
         return SaveResult(
             current.backend,
             new_backend,
@@ -174,12 +202,16 @@ def save(
             current.present,
             current.dlid_format,
             new_format,
+            current.symlinks,
+            new_symlinks,
         )
     values: dict[str, str] = {}
     if KEY_BACKEND in current.keys or new_backend != current.backend:
         values[KEY_BACKEND] = new_backend
     if KEY_DLID_FORMAT in current.keys or new_format != current.dlid_format:
         values[KEY_DLID_FORMAT] = new_format
+    if KEY_SYMLINKS in current.keys or new_symlinks != current.symlinks:
+        values[KEY_SYMLINKS] = new_symlinks
     data = (json.dumps(values, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     try:
         state_store.write_if_changed(
@@ -195,4 +227,6 @@ def save(
         current.present,
         current.dlid_format,
         new_format,
+        current.symlinks,
+        new_symlinks,
     )

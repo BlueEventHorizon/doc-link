@@ -1,0 +1,36 @@
+{
+  "applied_hash": "12f42c159afb86f3557f2c8d9e90b85747f63614945a25f3bcf7a05822eda402",
+  "content_hash": "12f42c159afb86f3557f2c8d9e90b85747f63614945a25f3bcf7a05822eda402",
+  "doc_link_id": "DLID-59vzewmxghxc",
+  "keywords": [
+    "終了コード",
+    "エラー出力",
+    "errors",
+    "標準出力",
+    "標準エラー出力",
+    "argparse",
+    "module docstring",
+    "JSON",
+    "script"
+  ],
+  "purpose": "Claude Code プラグインの Python script が、終了コードとエラーをどう返すかの規範。AI が読む機械可読な出力を対象とする。",
+  "summary": [
+    "終了コード `0` / `1` / `2` の全 script 共通の意味と、`3` 以上は script ごとに定めること",
+    "「完了した」の判定に結果の中身を混ぜない規則",
+    "`3` 以上に共通の意味を置かない理由",
+    "`3` 以上を返す script の module docstring での終了コード宣言",
+    "呼び出し側は産出側が宣言した値だけで分岐すること",
+    "標準出力は `0` で結果の JSON、非 0 でエラーの JSON（`2` は例外）",
+    "エラーの JSON の `errors` は常に配列で、要素は自然文",
+    "標準エラー出力の扱いと、ハーネスが契約を定める script の例外",
+    "既存の script への適用者注意"
+  ],
+  "tasks": [
+    "新しい Python script の追加",
+    "script の終了コードの設計",
+    "script のエラー出力の設計",
+    "script を呼ぶ SKILL.md の手順の記述",
+    "script の module docstring の作成"
+  ],
+  "title": "script のエラー出力"
+}

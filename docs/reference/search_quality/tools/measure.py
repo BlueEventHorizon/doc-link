@@ -78,7 +78,7 @@ def contains_term(body, term):
 
 def toc_paths(key):
     toc = json.loads(
-        (ROOT / ".doc-link" / "tocs" / f"{key}.json").read_text(encoding="utf-8")
+        (ROOT / ".doc-link" / "toc" / f"{key}.json").read_text(encoding="utf-8")
     )
     paths = []
     for entry in toc["documents"]:

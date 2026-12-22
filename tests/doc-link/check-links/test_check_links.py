@@ -635,9 +635,13 @@ class KeyOnlyTest(CheckLinksTestBase):
         _, result = self.run_main("--key", "k")
         self.assertEqual(result["scope"]["target"]["paths"], ["src/main.md"])
 
-    def test_an_explicit_target_wins_over_the_record(self):
-        _, result = self.run_main("--key", "k", "--paths", "ref/a.md")
-        self.assertEqual(result["scope"]["target"]["paths"], ["ref/a.md"])
+    def test_a_target_different_from_the_record_is_rejected(self):
+        before = self.snapshot()
+        code, result = self.run_stdout("--key", "k", "--paths", "ref/a.md")
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("findings", result)
+        self.assertEqual(self.snapshot(), before)
 
     def test_a_key_without_a_record_fails_with_the_guidance_and_writes_nothing(self):
         before = self.snapshot()

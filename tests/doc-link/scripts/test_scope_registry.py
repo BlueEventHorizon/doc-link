@@ -281,11 +281,46 @@ class ParseNamespaceTest(RegistryBase):
         self.assertEqual(spec.dirs, ("docs",))
         self.assertEqual(spec.exclude, ("x",))
 
-    def test_an_explicit_target_is_used_as_given(self):
+    def test_the_same_target_as_the_record_is_accepted(self):
+        self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])
+        spec = self.parse(
+            "--key", "specs", "--dirs", "docs", "--paths", "docs/a.md", "--exclude", "x"
+        )
+        self.assertEqual(spec.key, "specs")
+        self.assertEqual(spec.paths, ("docs/a.md",))
+        self.assertEqual(spec.dirs, ("docs",))
+
+    def test_the_same_target_is_accepted_whatever_the_order(self):
+        self.record("specs", dirs=["docs", "design"])
+        spec = self.parse("--key", "specs", "--dirs", "design", "--dirs", "docs")
+        self.assertEqual(set(spec.dirs), {"docs", "design"})
+
+    def test_a_target_different_from_the_record_is_rejected_with_both_specs(self):
         self.record("specs", dirs=["docs"])
-        spec = self.parse("--key", "specs", "--paths", "docs/b.md")
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
+            self.parse("--key", "specs", "--paths", "docs/b.md")
+        message = "".join(caught.exception.errors)
+        self.assertIn("記録された文書スコープ", message)
+        self.assertIn("dirs=['docs']", message)
+        self.assertIn("paths=['docs/b.md']", message)
+        self.assertIn("index-docs", message)
+
+    def test_a_narrower_target_than_the_record_is_rejected(self):
+        self.record("specs", dirs=["docs", "design"])
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse("--key", "specs", "--dirs", "docs")
+
+    def test_an_explicit_target_without_a_record_is_used_and_not_recorded(self):
+        spec = self.parse("--key", "fresh", "--paths", "docs/b.md")
+        self.assertEqual(spec.key, "fresh")
         self.assertEqual(spec.paths, ("docs/b.md",))
-        self.assertEqual(spec.dirs, ())
+        self.assertFalse(self.record_path("fresh").exists())
+
+    def test_an_explicit_target_with_a_corrupt_record_fails(self):
+        self.record("specs", dirs=["docs"])
+        self.record_path("specs").write_bytes(b"{broken")
+        with self.assertRaises(target_spec.TargetSpecError):
+            self.parse("--key", "specs", "--dirs", "docs")
 
     def test_a_key_without_a_record_fails_with_guidance(self):
         with self.assertRaises(target_spec.TargetSpecError) as caught:

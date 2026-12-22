@@ -64,11 +64,16 @@ class MoveScenarioTest(ScenarioBase):
             self.resolve_one(ID_C)["status"],
             "not_at_recorded_path",
         )
-        code, stale = self.check_toc(KEY, paths)
+        # 記録された文書スコープは旧パスのまま。検査は記録を使うので、移動前のパスの文書が離脱として現れる
+        code, stale = self.check_toc_recorded(KEY)
         self.assertEqual(code, 0, stale)
         self.assertEqual(stale["status"], "rebuild_needed")
-        self.assertEqual(stale["scale"]["path_changed"], 1)
+        self.assertEqual(stale["scale"]["departed"], 1)
         self.assertEqual(stale["scale"]["ai_generation"], 0)
+        # 新しいパスの指定は、記録と違うので検査では使えない。範囲を変えるのは、書き込む操作（下の再構築）である
+        code, rejected = self.check_toc(KEY, paths)
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(rejected["errors"]))
 
         documents_before = self.snapshot("docs")
         info_other_before = {doc_id: self.summary(doc_id) for doc_id in (ID_A, ID_B)}

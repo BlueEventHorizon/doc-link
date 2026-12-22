@@ -21,7 +21,9 @@
 ## `--key` だけの実行
 
 読み取りだけの検査は、`--key` だけを渡したとき、そのキーの記録を[Index 対象指定]として使う（`parse_namespace`。
-要件 REQ-002 §6.1.9）。呼び出し元が対象指定を書き写さなくてよい。書き込む操作は、この入口を使わない。
+要件 REQ-002 §6.1.9）。呼び出し元が対象指定を書き写さなくてよい。記録があるキーに、記録と違う対象指定を併せて渡す
+と拒否する（[文書スコープ]が唯一の定義であるため）。記録が無いキーでは、渡した指定を使う（記録しない）。書き込む
+操作は、この入口を使わない。
 
 ## 失敗
 
@@ -228,28 +230,67 @@ def is_key_only(namespace) -> bool:
 def parse_namespace(namespace, root: str | Path) -> target_spec.TargetSpec:
     """読み取りだけの検査の[Index 対象指定]を作る。
 
-    `--key` だけを渡したときは、そのキーの記録された[文書スコープ]を使う。それ以外（対象の指定を併せて渡した、
-    `--target-file`、`--all`、`--key` なし、`--key all`）は、`target_spec.parse_namespace` に任せる。反する指定は
-    そちらが拒否する。記録が無い・受理できないときは、何も読まずに `TargetSpecError` で失敗する。
+    - `--key` だけを渡したときは、そのキーの記録された[文書スコープ]を使う
+    - 記録があるキーに対象の指定を併せて渡したときは、記録と同じなら通し、違うなら拒否する。[文書スコープ]が
+      キーごとの対象範囲の唯一の定義なので、検査が別の範囲を使えないようにする（要件 REQ-002 §6.1.9）
+    - 記録が無いキーに対象の指定を併せて渡したとき（記録を作る前の最初の検査など）は、渡した指定を使う。記録しない
+    - `--target-file`、`--all`、`--key` なし、`--key all` は、`target_spec.parse_namespace` に任せる。反する指定は
+      そちらが拒否する
+
+    記録が無く対象の指定も無いとき、記録を受理できないときは、何も読まずに `TargetSpecError` で失敗する。
     """
     if is_key_only(namespace):
         return recorded_spec(root, namespace.key)
-    return target_spec.parse_namespace(namespace, root)
+    given = target_spec.parse_namespace(namespace, root)
+    if given.key in (None, "", target_spec.RESERVED_KEY):
+        return given
+    recorded = _recorded_spec_or_none(root, given.key)
+    if recorded is None or _same_target(recorded, given):
+        return given
+    raise target_spec.TargetSpecError(
+        [
+            f"[ToC 識別キー] {given.key!r} には記録された文書スコープがあり、渡された対象の指定と違う"
+            f"（記録: {_brief_spec(recorded)}、渡した指定: {_brief_spec(given)}）。"
+            "検査の範囲を決めるのは記録された文書スコープだけである。対象の指定を渡さずに `--key` だけで実行する。"
+            "範囲を変えるときは、`embed-dlid`・`index-dlid`・`index-docs` を新しい指定で実行して記録する"
+        ]
+    )
+
+
+def _same_target(left: target_spec.TargetSpec, right: target_spec.TargetSpec) -> bool:
+    """正規化した `paths`・`dirs`・`exclude` が、順序を問わず一致するか。"""
+    return (
+        set(left.paths) == set(right.paths)
+        and set(left.dirs) == set(right.dirs)
+        and set(left.exclude) == set(right.exclude)
+    )
+
+
+def _brief_spec(spec: target_spec.TargetSpec) -> str:
+    return f"paths={list(spec.paths)}, dirs={list(spec.dirs)}, exclude={list(spec.exclude)}"
 
 
 def recorded_spec(root: str | Path, key: str) -> target_spec.TargetSpec:
     """`key` の記録された[文書スコープ]を、引数で渡した指定と同じ規則で検証し直して返す。"""
+    spec = _recorded_spec_or_none(root, key)
+    if spec is None:
+        raise target_spec.TargetSpecError(
+            [
+                f"[ToC 識別キー] {key!r} の文書スコープが記録されていない。{RECORD_GUIDANCE}"
+            ]
+        )
+    return spec
+
+
+def _recorded_spec_or_none(root: str | Path, key: str) -> target_spec.TargetSpec | None:
+    """`key` の記録を指定にして返す。記録が無いときは `None`。読めない・壊れているときは失敗にする。"""
     root = os.path.abspath(root)
     follow = target_spec.load_follow_symlinks(root)
     try:
         scope = state_store.load_document_scope(Path(root), key)
     except state_store.StateStoreError as exc:
         if exc.kind == state_store.KIND_MISSING:
-            raise target_spec.TargetSpecError(
-                [
-                    f"[ToC 識別キー] {key!r} の文書スコープが記録されていない。{RECORD_GUIDANCE}"
-                ]
-            ) from exc
+            return None
         raise target_spec.TargetSpecError([str(exc)]) from exc
     try:
         return _to_spec(root, scope, follow)

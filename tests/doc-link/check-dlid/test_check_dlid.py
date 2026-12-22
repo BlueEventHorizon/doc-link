@@ -338,10 +338,16 @@ class KeyOnlyTest(CheckTestBase):
         _, stdout = self.run_stdout("--key", self.KEY)
         self.assertEqual(stdout["counts"]["missing_document_id"], 0)
 
-    def test_an_explicit_target_wins_and_is_shown(self):
-        _, stdout = self.run_stdout("--key", self.KEY, "--paths", "other/b.md")
-        self.assertEqual(stdout["target_spec"]["paths"], ["other/b.md"])
-        self.assertEqual(stdout["counts"]["missing_document_id"], 1)
+    def test_a_target_different_from_the_record_is_rejected(self):
+        code, stdout = self.run_stdout("--key", self.KEY, "--paths", "other/b.md")
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(stdout["errors"]))
+        self.assertNotIn("counts", stdout)
+
+    def test_the_same_target_as_the_record_is_accepted(self):
+        code, stdout = self.run_stdout("--key", self.KEY, "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["target_spec"]["paths"], ["a.md"])
 
     def test_a_key_without_a_record_fails_with_guidance(self):
         code, stdout = self.run_stdout("--key", "no-such-key")

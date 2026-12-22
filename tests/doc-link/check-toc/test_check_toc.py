@@ -203,13 +203,28 @@ class StatusTest(CheckTestBase):
         detail = json.loads(Path(second["detail_path"]).read_bytes().decode("utf-8"))
         self.assertEqual(detail["documents"], [])
 
-    def test_given_spec_takes_priority_over_the_recorded_scope(self):
+    def test_a_spec_different_from_the_recorded_scope_is_rejected(self):
+        # [文書スコープ]が対象範囲の唯一の定義である。検査が別の範囲を使うことはできない
         self.build()
         self.write("c.md", f"---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
         code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md", "c.md")
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("status", result)
+
+    def test_a_widened_scope_shows_the_new_document(self):
+        # 範囲を変えるのは、書き込む操作が記録する指定である。変えたあとの検査が、新しい範囲を使う
+        self.build()
+        self.write("c.md", f"---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
+        scope_registry.record(
+            self.root,
+            "index-docs",
+            TargetSpec(key=KEY, paths=("a.md", "b.md", "c.md")),
+        )
+        code, result = self.run_main("--key", KEY)
         self.assertEqual(code, 0)
         self.assertEqual(result["status"], "rebuild_needed")
-        self.assertEqual(result["target_spec_source"], "given")
+        self.assertEqual(result["target_spec_source"], "recorded")
         self.assertEqual(result["scale"]["new"], 1)
 
     def test_no_target_is_rejected(self):
@@ -219,11 +234,16 @@ class StatusTest(CheckTestBase):
                 self.assertEqual(code, 1)
                 self.assertIn("--dirs .", "".join(result["errors"]))
 
-    def test_a_different_spec_with_the_same_members_needs_no_rebuild(self):
-        # [ToC]は対象指定を持たない。所属する文書が変わらなければ、対象指定が違っても再構築は要らない
+    def test_a_different_scope_with_the_same_members_needs_no_rebuild(self):
+        # [ToC]は対象指定を持たない。所属する文書が変わらなければ、記録された範囲が違っても再構築は要らない
         self.build()
         self.write("c.md", "# No id\n")
-        code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md", "c.md")
+        scope_registry.record(
+            self.root,
+            "index-docs",
+            TargetSpec(key=KEY, paths=("a.md", "b.md", "c.md")),
+        )
+        code, result = self.run_main("--key", KEY)
         self.assertEqual(code, 0)
         self.assertEqual(result["status"], "up_to_date")
         self.assertEqual(result["counts"]["missing_id"], 1)

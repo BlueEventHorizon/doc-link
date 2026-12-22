@@ -33,7 +33,7 @@
   変更のあるセクションの件数（`sections`）、ID 未付与・ID 重複で[確定 Index 対象リスト]に入れなかった文書の件数
   （`missing_id`・`duplicate_id`）、そのうち[確定 ToC]に入っている文書の件数（`excluded_in_toc`。再構築すると
   [確定 ToC]から除かれる）。未構築のときは `null`
-- `target_spec_source`・`target_spec`: 検査に使った対象指定と、その由来（`given`: 渡した指定、`recorded`: 記録された[文書スコープ]）
+- `target_spec_source`・`target_spec`: 検査に使った対象指定と、その由来（`given`: 渡した指定（記録と同じ、または記録が無いキーの指定）、`recorded`: 記録された[文書スコープ]）
 - `scale`: `rebuild_needed` のときの再構築の規模（`new`・`departed`・`path_changed`・`content_changed`・`missing_id`・
   `duplicate_id`・`ai_generation`）。それ以外は `null`
 - `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定など

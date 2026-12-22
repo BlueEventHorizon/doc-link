@@ -246,11 +246,13 @@ class KeyOnlyTest(FindTestBase):
         self.assertEqual(result["scope"]["target"]["dirs"], ["docs/specs"])
         self.assertEqual(self.snapshot(), before)
 
-    def test_an_explicit_target_wins_over_the_record(self):
-        _code, _result, detail = self.run_main(
+    def test_a_target_different_from_the_record_is_rejected(self):
+        code, result, _detail = self.run_main(
             "--dlids", TARGET, "--key", "specs", "--dirs", "docs/other"
         )
-        self.assertEqual(detail["scanned_documents"], ["docs/other/out.md"])
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("detail_path", result)
 
     def test_a_key_without_a_record_fails_with_the_guidance(self):
         code, result, _detail = self.run_main("--dlids", TARGET, "--key", "no-such-key")

@@ -363,16 +363,16 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 
 基盤によらず、変更しない（要件 [D-070][req-006]）。
 
-| SKILL                      | `doc-db` を使っている間の扱い                                                                                                                                                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check-dlid`・`embed-dlid` | 変更しない                                                                                                                                                                                                                                                                |
-| `check-links`              | 変更しない（[確定 ToC]を読まない）                                                                                                                                                                                                                                        |
-| `check-toc`                | [確定 ToC]の機械取得の情報の鮮度を返す。あわせて「[AI 生成フィールド]が要る文書」の件数（`ai_fields_needed`）と、そのうち未生成の文書の件数（`ai_fields_unfilled`）を返す。基盤は問わず、[doc-db]へ接続せず、設定も読まない。件数の扱いは、呼び出し側が基盤に応じて決める |
-| `check-impact`             | 変更しない。[DLID 記録]の参照と[索引済みハッシュ]だけを使う                                                                                                                                                                                                               |
-| `resolve-dlid`             | 変更しない。管理状態の記録と現物だけで解決する                                                                                                                                                                                                                            |
-| `find-referrers`           | 変更しない（[確定 ToC]と管理状態を読まず、現物だけを読む）                                                                                                                                                                                                                |
+| SKILL                      | `doc-db` を使っている間の扱い                                                                                                                                                                                                                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-dlid`・`embed-dlid` | 変更しない                                                                                                                                                                                                                                                                                                                              |
+| `check-links`              | 変更しない（[確定 ToC]を読まない）                                                                                                                                                                                                                                                                                                      |
+| `check-toc`                | [確定 ToC]の機械取得の情報の鮮度を返す。あわせて「[AI 生成フィールド]が要る文書」の件数（`ai_fields_needed`）と、そのうち未生成の文書の件数（`ai_fields_unfilled`）を返す。基盤は問わず、[doc-db]へ接続せず、設定の `backend` も読まない（`symlinks` は、対象を確定するために読む。§2.1）。件数の扱いは、呼び出し側が基盤に応じて決める |
+| `check-impact`             | 変更しない。[DLID 記録]の参照と[索引済みハッシュ]だけを使う                                                                                                                                                                                                                                                                             |
+| `resolve-dlid`             | 変更しない。管理状態の記録と現物だけで解決する                                                                                                                                                                                                                                                                                          |
+| `find-referrers`           | 変更しない（[確定 ToC]と管理状態を読まず、現物だけを読む）                                                                                                                                                                                                                                                                              |
 
-[doc-db]を使っている間も、`index-docs` が機械取得の情報を構築するので、これらの SKILL の前提（最新の[確定 ToC]）が保たれる。
+`index-dlid` と `check-dlid-index` も、[検索基盤]によらず同じ結果を返す（要件 [FR-026][req-006]）。[doc-db]を使っている間も、`index-docs`（または `index-dlid`）が機械取得の情報を構築する。変更影響の検査と[DLID]の解決の前提は、最新の[DLID 索引]であり、[確定 ToC]ではない。
 
 ## 10. 導入・起動・OpenAI の認証情報 <!-- DLID-qw5hyw9agt2s -->
 
@@ -430,13 +430,13 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 - 契約を実装した[doc-db]の、リリース版での動作（確かめたのは、未 merge のブランチのビルド）
 - [doc-db]が返す文に認証情報を含めないこと（要件 [FR-028][req-006] の契約）の、実機の失敗の応答での確認。[doc-db]の実装を読んで確かめたのは、次の点である。推論 API のエラーの文言は状態コードだけを示す。再順位付けの失敗の警告には、OpenAI の応答の本文から取り出した要点（`error.type`・`error.code`・`error.message`）が添えられ、API キーと、`sk-` で始まるキーらしい文字列は伏せられる。本文の生の文字列は載らない
 
-[req-004]: ../requirement/REQ-004_search.md "12d38ee68647 DLID-h96208rqr773"
-[req-006]: ../requirement/REQ-006_backend-switch.md "31f5d4d6f4e3 DLID-emxm9mx5a4d2"
-[des-001]: DES-001_system-overview.md "444e93485464 DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "a2e691f17b95 DLID-anz9vack2xzt"
-[des-003]: DES-003_data-model.md "294673cdfdcf DLID-yqqrwtycr379"
-[des-004]: DES-004_state-machines.md "8ac8b36ff79d DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "18211dc550a5 DLID-dgphqw70rkpz"
-[des-006]: DES-006_search.md "fbbbd7f0a9c5 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "31775c853f60 DLID-7e90gq3sdncc"
-[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "f92e5bbe6c74 DLID-qxveh3z6rq85"
+[req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
+[req-006]: ../requirement/REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
+[des-001]: DES-001_system-overview.md "fe84d3d2a8c4 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "9037231994da DLID-anz9vack2xzt"
+[des-003]: DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
+[des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
+[des-005]: DES-005_indexing.md "edbd0eae9294 DLID-dgphqw70rkpz"
+[des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
+[des-010]: DES-010_skill-composition.md "139a668e80c5 DLID-7e90gq3sdncc"
+[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "7ec60192b88f DLID-qxveh3z6rq85"

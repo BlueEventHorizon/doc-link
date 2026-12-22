@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dgphqw70rkpz",
-  "indexed_hash": "170429621da8ad6d10c39df86b3fe82d05befcad8cd1ca3c47fce07a075c1271",
+  "indexed_hash": "edbd0eae92940f47864c24020f631fa50d21ffb08f249282b8749ff891b90cac",
   "last_check": {
     "result": "success"
   },
@@ -347,10 +347,10 @@
   ],
   "sections": [
     {
-      "content_hash": "115c0e125618a38234ef47a20da664589f207cbc6a822b5e727871ca730cac0c",
-      "heading": "5. 書き込みの単位",
-      "position": 9,
-      "section_id": "DLID-hs82xgzwkpyz"
+      "content_hash": "07b92736e8c6c1404bdf849a1939b032e028496a44e3aca30a0515944fd02ce6",
+      "heading": "2.2 書き込まない発行",
+      "position": 4,
+      "section_id": "dl-zn44qp"
     },
     {
       "content_hash": "29887e604ba8bd6d3e2dc9561eedbe422930d97410783dc419fed35839bb5fe2",
@@ -359,22 +359,16 @@
       "section_id": "DLID-ext9ze054hbx"
     },
     {
-      "content_hash": "438ba708c580f5867c330df3c5b44c96fca5c81ab6a89d481185f924999348ab",
-      "heading": "2.3 [文書スコープ]の記録と[読む範囲]",
-      "position": 5,
-      "section_id": "dl-aaqmhe"
-    },
-    {
-      "content_hash": "59c1dc8d3f684b172f4a78ee0956705e3f01daed67d8d8df7df96babfae6ac99",
+      "content_hash": "3757f1dac0b58d651db11a2afd3f332164788d97ae1f06b48fc99a98183374f2",
       "heading": "2. 対象確定・ID 確認と DLID 付与",
       "position": 2,
       "section_id": "DLID-6b3d2nqzpw75"
     },
     {
-      "content_hash": "67507b8bafa851cc800250a5112eeb360f5cfed2bd4b44645ed6edf514f45828",
-      "heading": "2.2 書き込まない発行",
-      "position": 4,
-      "section_id": "dl-zn44qp"
+      "content_hash": "438ba708c580f5867c330df3c5b44c96fca5c81ab6a89d481185f924999348ab",
+      "heading": "2.3 [文書スコープ]の記録と[読む範囲]",
+      "position": 5,
+      "section_id": "dl-aaqmhe"
     },
     {
       "content_hash": "6f547777251529b118b4b7f1a94ab20bf68e73e6e681908165628b5fbd5648bb",
@@ -389,7 +383,13 @@
       "section_id": "DLID-kxx8fczbwref"
     },
     {
-      "content_hash": "854278a7a41d0d823bca209eb436bc451fb23c17adc6c0c88a0bb6c652cd20db",
+      "content_hash": "ad83cd218c7b2afa72a15efed78395784fcdfaa436262bf13bed6bd0bcacf2db",
+      "heading": "5. 書き込みの単位",
+      "position": 9,
+      "section_id": "DLID-hs82xgzwkpyz"
+    },
+    {
+      "content_hash": "c8459789ba9a0071d6bba2e4ef12fe6aa26dd688133c290ffbc239a774a41de0",
       "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
       "position": 0,
       "section_id": "DLID-yhb7552z92k6"

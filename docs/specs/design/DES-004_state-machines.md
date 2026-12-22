@@ -110,7 +110,7 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 | E-02 | 対象確定                               | 全対象の[DLID]と見出しを読み、既存の[DLID]と照合した。重複が無い                                                | 計画確定     | 発行する[DLID]と書き込む位置を確定する                                                                                                                                                                |
 | E-03 | 対象確定                               | 照合した結果、重複がある                                                                                        | 原本確認待ち | 原本の候補を利用者へ示す（要件 [D-029][req-002-fr-002]）                                                                                                                                              |
 | E-04 | 原本確認待ち                           | 利用者が原本を確定した                                                                                          | 計画確定     | 原本以外へ発行する[DLID]を計画に加える                                                                                                                                                                |
-| E-05 | 計画確定                               | 全対象に[DLID]を書き込み、再解析で差分が許された書き込みの範囲内と確かめた                                      | 完了         | 書き込んだ件数を返す（要件 [D-040][req-002-sec-9-2]）                                                                                                                                                 |
+| E-05 | 計画確定                               | 全対象に[DLID]を書き込み、再解析で差分が許された書き込みの範囲内と確かめた                                      | 完了         | 書き込んだ件数を返し、[文書スコープ]を記録する（要件 [D-040][req-002-sec-9-2]）                                                                                                                       |
 | E-06 | 開始／対象確定／原本確認待ち／計画確定 | 当該段階の処理が失敗した（書き込めなかった文書が 1 件でもある場合を含む）、または利用者が原本を確定せずに終えた | 失敗         | 検証を通って書き込んだ[DLID]は戻さない。書き込んだ件数と、書き込めなかった文書ごとのパス・問題箇所・原因を返す（要件 [FR-002][req-002-fr-002]、[D-040][req-002-sec-9-2]、[NFR-005][req-001-nfr-005]） |
 | E-07 | 失敗                                   | 再実行を明示的に開始                                                                                            | 開始         | 書き込み済みの[DLID]を既存の[DLID]として照合し直す                                                                                                                                                    |
 
@@ -176,19 +176,19 @@ stateDiagram-v2
 
 `開始` で対象指定を拒否した場合も D-07 の失敗結果を返す。
 
-[des-009]: DES-009_verification.md "fe20d44e45c3 DLID-xmg0jcmep2h2"
-[des-008]: DES-008_content-rules.md "09dd19facd14 DLID-ywa6htx8vq09"
-[req-004]: ../requirement/REQ-004_search.md "12d38ee68647 DLID-h96208rqr773"
+[des-009]: DES-009_verification.md "14f5561be39d DLID-xmg0jcmep2h2"
+[des-008]: DES-008_content-rules.md "33783bf23911 DLID-ywa6htx8vq09"
+[req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期- "6edc9f731e97 DLID-d7rhtwt0669r"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "319438d6c2fe DLID-edwjjf150svm"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "c1501993bc15 DLID-z0g4zx0wr0cn"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "96a41836e396 DLID-mkcvqte59nvc"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "97b759381961 DLID-7hjmngynv8sb"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "f1de61f29d37 DLID-7hjmngynv8sb"
 [req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "0c6fcfa58b88 DLID-3mhrvbx44c87"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "264b9ee0c3f3 DLID-zacf5tmy6x4x"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "651a0ec633c4 DLID-8btcs80840gr"
 [des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知- "f7ed236730ee DLID-dgcb7xq6remn"
 [des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類- "34dbee54b604 DLID-2fn0zmfkgx72"

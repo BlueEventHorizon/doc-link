@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dwtbdwda6d0e",
-  "indexed_hash": "80c20c1e89ec56140681550f811ba17ff46e1930866c7aae528b70c4542d8352",
+  "indexed_hash": "80ccb1718ed71890541c6338362f4c0705d817ef005b96e80e7a2fa1aa1b4723",
   "last_check": {
     "result": "success"
   },
@@ -199,6 +199,12 @@
       "section_id": "DLID-xr38wnx30z05"
     },
     {
+      "content_hash": "4129fef379574b892292e7ee39496ecaf586449a5c66c765420c3d9f8188ddcb",
+      "heading": "9. 検査・解決の SKILL",
+      "position": 25,
+      "section_id": "DLID-fa8b68px7c38"
+    },
+    {
       "content_hash": "445ce701f1e69dc195b8e135b18868abe5a51aa31c1eca5bb15bd43718542516",
       "heading": "8.3 [doc-db]が返した文の取り出し",
       "position": 23,
@@ -235,6 +241,12 @@
       "section_id": "DLID-fc6kgceyfk8e"
     },
     {
+      "content_hash": "a23626a56aaaf4f77f5653a49bc0b79fc1536b4e07f97958be34f3ce7633fcde",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
+    },
+    {
       "content_hash": "af39ea4aa36ba56ad937b0342ce8ee50949ec4d7f32be2fd2e4726f5a429474d",
       "heading": "6. 構築（`index-docs`）",
       "position": 14,
@@ -263,18 +275,6 @@
       "heading": "7.4 検索結果の契約",
       "position": 19,
       "section_id": "DLID-tg62wwpqbmsy"
-    },
-    {
-      "content_hash": "ba491d50dde37076a762103fa8b7ab5c293fd13470620b95816394f77bc9738b",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
-      "content_hash": "c3bb1213130ebf09dedac0fe459417178ec11bd6ab658db0d6d7f1e93051cb51",
-      "heading": "9. 検査・解決の SKILL",
-      "position": 25,
-      "section_id": "DLID-fa8b68px7c38"
     },
     {
       "content_hash": "cdda3a35cdd3505da4acd3531897dde68a01ff9675d37c6e1c1b65af4994b961",

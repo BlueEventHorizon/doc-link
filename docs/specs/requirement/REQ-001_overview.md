@@ -54,7 +54,7 @@ doc_link_id: DLID-veg2nsjk8zw1
 
 ### 3.1 システム全体フロー <!-- DLID-5e8mpztyp4me -->
 
-次の図は、プラグインの初期導入から文書管理、文書変更後の通知までを含む全体フローを示す。doc-link と[プロジェクト管理 AI]を別の実行主体としてブロック分けし、両者の受け渡しを明示する。初期導入では、明示的に起動する DLID 付与操作で[Index 対象文書]に[文書 ID]を付与してから、最初の主処理として[ToC]を構築する（[D-035][req-002-fr-001]）。導入と変更後は、同じ流れで、リンクの書き直しでは利用者の確認を挟みながら、DLID の検査、DLID の付与、参照の検査、[ToC]の構築、変更影響の検査の順に行う。[ToC]の構築は[Index 対象文書]を書き換えず、[文書 ID]が無い文書と[文書 ID]が重複する文書を[ToC]に入れずに報告する（[D-036][req-002-sec-9-1]）。参照の正しさは参照先として指定されたディレクトリを実際に検索して判定し、その結果を[ToC]に記録する。文書検索と[変更影響候補の通知]は、最後に正常確定した[ToC]を基盤に行う。
+次の図は、プラグインの初期導入から文書管理、文書変更後の通知までを含む全体フローを示す。doc-link と[プロジェクト管理 AI]を別の実行主体としてブロック分けし、両者の受け渡しを明示する。初期導入では、明示的に起動する DLID 付与操作で[Index 対象文書]に[文書 ID]を付与してから、最初の主処理として[ToC]を構築する（[D-035][req-002-fr-001]）。導入と変更後は、同じ流れで、リンクの書き直しでは利用者の確認を挟みながら、DLID の検査、DLID の付与、参照の検査、[ToC]の構築、変更影響の検査の順に行う。[ToC]の構築は[Index 対象文書]を書き換えず、[文書 ID]が無い文書と[文書 ID]が重複する文書を[ToC]に入れずに報告する（[D-036][req-002-sec-9-1]）。参照の正しさは参照先として指定されたディレクトリを実際に検索して判定し、その結果を[DLID 記録]に持つ（[ToC]を構築するときも同じ[DLID 記録]を確定する）。文書検索は最後に正常確定した[検索基盤]を基盤に行い、[変更影響候補の通知]は[DLID 索引]を基盤に行う（[ToC]を前提としない）。
 
 ```mermaid
 flowchart TB
@@ -86,8 +86,8 @@ flowchart TB
         DL05{修正が必要な参照があるか}
         DL1[Index 対象リストを確定]
         DL2[文書 ID を確認し、ID 未付与・重複の文書を除外]
-        DL3[既存 ToC があれば比較して変更を検出]
-        DL4[必要情報と参照検査結果を取得して ToC を構築・更新]
+        DL3[既存の DLID 索引と ToC があれば比較して変更を検出]
+        DL4[必要情報と参照検査結果を取得して DLID 索引を構築・更新（ToC を使うときは ToC も構築・更新）]
         DL5[変更文書と参照元を機械的に列挙]
         DL6{変更または不整合があるか}
         DL7[変更・参照元・検査結果を通知]
@@ -343,17 +343,17 @@ doc-link が[Index 対象文書]へ書き込むのは、[文書 ID]管理シス�
 
 通知に重要度の分類は設けない。指定ディレクトリ内での参照先不在および参照パス不一致は[ToC]の確定を妨げず、検査結果として保持すること。参照先ディレクトリを検索できない場合も、「指定ディレクトリ内に不在」と記録して[ToC]を確定する（[D-025][req-005-fr-009]）。[文書 ID]が無い文書と[文書 ID]が重複する文書は[ToC]に入れずに報告し、[ToC]の確定を妨げない（[D-036][req-002-sec-9-1]）。
 
-[req-006]: REQ-006_backend-switch.md "31f5d4d6f4e3 DLID-emxm9mx5a4d2"
+[req-006]: REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
 [req-003-sec-7-4]: REQ-003_toc.md#74-ai-生成フィールドの上限- "dca816a48467 DLID-afs68x15mq0n"
 [req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-002-fr-030]: REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "9e89168c39ae dl-87eg0z"
+[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"
 [req-002-sec-6-2]: REQ-002_document-id.md#62-markdown-への文書-id記載- "d911e21c42d7 DLID-5h2et5v540gs"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "96a41836e396 DLID-mkcvqte59nvc"
+[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
 [req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
-[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "264b9ee0c3f3 DLID-zacf5tmy6x4x"
+[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
 [req-005-fr-031]: REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"
 [req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"

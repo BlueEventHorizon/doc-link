@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pr3jp4hzb8js",
-  "indexed_hash": "edb2a70a4a96591ac206947f4f7d152ead82b3f29aadf2ca87d0382a76d855a4",
+  "indexed_hash": "bec7dbd59e45aedb26cd48ff88ee7a6e37354f36093391402969a773e91aa508",
   "last_check": {
     "result": "success"
   },
@@ -308,6 +308,12 @@
   ],
   "sections": [
     {
+      "content_hash": "2e681c1492ee75342173771522bb0f7fac2fa16d5801740d8ced2b07887cb335",
+      "heading": "4. 不整合検査",
+      "position": 4,
+      "section_id": "DLID-wpjybjaee1df"
+    },
+    {
       "content_hash": "4d7171d022f1ce5b21141bfdf4b4b71a6ec0dee562da5593cdf9dba8ede4ab95",
       "heading": "5. 参照している箇所の照会",
       "position": 5,
@@ -332,16 +338,10 @@
       "section_id": "DLID-pnrn5dyy7z05"
     },
     {
-      "content_hash": "e38a59f34be1c93581dedf3ab318b5bfcfd2d2bf37fa4b5f3f4a5bafc8ffcbf0",
+      "content_hash": "aabe5a259e802b33e526aa6a7c600973eef5162bcde02c69091f33ebdb9d3aeb",
       "heading": "DES-007 参照検査と[変更影響候補の通知]",
       "position": 0,
       "section_id": "DLID-37c14e215jqb"
-    },
-    {
-      "content_hash": "e79c66056916e8b0eaa68e239afacc94b43cd672df9066d4fca2da2eedd68f7a",
-      "heading": "4. 不整合検査",
-      "position": 4,
-      "section_id": "DLID-wpjybjaee1df"
     }
   ]
 }

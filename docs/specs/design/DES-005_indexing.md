@@ -18,7 +18,7 @@ doc_link_id: DLID-dgphqw70rkpz
    - `--paths` と `--paths-json`、`--dirs` と `--dirs-json`、`--exclude` と `--exclude-json` は、それぞれ併用でき、連結する。
    - 対象指定（`--paths` 系、`--paths-file`、`--dirs` 系、`--exclude` 系）には `--key` が必要である。`--key all` は予約語なので指定できない。
    - 対象の指定が無い（引数なしを含む）実行は、文書を読み書きせずに拒否する（書き込まない発行（§2.2）を除く）。廃止した `--all` も、別の指定へ読み替えずに拒否する。拒否の理由に、`--key` と `--paths`・`--dirs`（必要なら `--exclude`）で指定し直す案内を含める。プロジェクト全体を対象にするときは、呼び出し側が `--dirs .` と明示する（要件 [REQ-002 §6.1.6][req-002-sec-6-1]）。
-   - 書き込む操作（DLID 付与・[DLID 索引]の構築・[ToC]の構築）で、`--key` を指定して対象指定を渡さない場合は拒否する。対象の無い[ToC]は、処理を正常完了として扱えない状態だからである（要件[REQ-001 §17.1][req-001-sec-17-1]）。
+   - 書き込む操作（DLID 付与・[DLID 索引]の構築・[ToC]の構築）で、`--key` を指定して対象指定を渡さない場合は拒否する。対象の無い構築・付与は、処理を正常完了として扱えない状態だからである（要件[REQ-001 §17.1][req-001-sec-17-1]）。
    - 読み取りだけの検査（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`・`find-referrers`）は、`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を[Index 対象指定]として使う（要件 [REQ-002 §6.1.9][req-002-sec-6-1]）。解釈は共通の部品 `scope_registry` が 1 か所で行い、記録を[文書スコープ]の読み取りと同じ規則で検証し直す。使った指定は結果の `scope.target` に示す。記録が無い・受理できないときは、何も読まずに失敗し、記録の方法を案内する。`--key` と対象指定を併せて渡したときは、渡した指定を使う。書き込む操作はこの経路を使わない。
    - `--paths-file` はほかの対象指定と併用できない。
    - `--exclude` 系は `--paths-file` と併用できない。
@@ -67,7 +67,7 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 書き込まない発行（要件 [FR-030][req-002-fr-030]）は、求められた個数の[DLID]を発行して返す。個数と、必要なら[ToC 識別キー]と対象指定を、§2 の 1・2 と同じ引数と規則で受け取る。[Index 対象指定]を受け取らなくてもよい（要件 REQ-002 §6.1.9）。状態を持たず、[Index 対象文書]・管理状態・設定ファイルに書き込まない。
 
 1. 設定ファイルの `dlid_format` を読む。読めない・値が不正なときは、何も返さずに失敗とする。
-2. [読む範囲]を、§2.3 で確定する。対象指定を受け取ったときは §2 の 2 で対象を確定し、その対象と、記録されたすべての[文書スコープ]を使う。[ToC 識別キー]だけを受け取ったときは、そのキーの[文書スコープ]だけを使う。どちらも受け取らないときは、記録されたすべての[文書スコープ]を使う。[読む範囲]を作れないとき（記録された[文書スコープ]が無く、対象指定も無いとき。指定したキーの記録が無いときを含む）は、何も返さずに失敗とし、`embed-dlid` か `index-docs` で範囲を記録するよう案内する。[読む範囲]の文書の[DLID]を、使用済みの集合の元にする。
+2. [読む範囲]を、§2.3 で確定する。対象指定を受け取ったときは §2 の 2 で対象を確定し、その対象と、記録されたすべての[文書スコープ]を使う。[ToC 識別キー]だけを受け取ったときは、そのキーの[文書スコープ]だけを使う。どちらも受け取らないときは、記録されたすべての[文書スコープ]を使う。[読む範囲]を作れないとき（記録された[文書スコープ]が無く、対象指定も無いとき。指定したキーの記録が無いときを含む）は、何も返さずに失敗とし、`embed-dlid`・`index-dlid`・`index-docs` のいずれかで範囲を記録するよう案内する。[読む範囲]の文書の[DLID]を、使用済みの集合の元にする。
 3. §2.1 の照合の部品で、個数分の候補を順に採用する。同じ発行で採用した値とも照合する。
 4. 引き直しが上限を超えたときは、採用済みの値も返さず、`issuance_failed` の失敗とする。
 5. 採用した[DLID]を、採用した順の配列で返す。[読む範囲]の文書を読めなかったときは、その文書と原因を `warnings` に載せる。
@@ -165,7 +165,7 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 
 ## 5. 書き込みの単位 <!-- DLID-hs82xgzwkpyz -->
 
-[DLID 記録]・[ToC 文書情報]の書き込みと、[確定 ToC]のファイルの置き換えは、それぞれ一時ファイルに書いてから置き換える（`os.replace`）ことで、書き込み途中の内容を公開しない。[DLID 記録]・[ToC 文書情報]は文書ごとに 1 ファイル、[ToC]はキーごとに 1 ファイルを置き換える（[DES-002 §4][des-002-sec-4]）。同じ作業ツリーで複数の構築や DLID 付与操作を同時に実行することは想定せず、ロックを設けない。同時に実行した場合に起きるのは、要約の二重生成や、後から確定した版による上書きであり、再実行で収束する。検索は確定済みのファイルを読む。
+[DLID 記録]・[ToC 文書情報]の書き込みと、[確定 ToC]・[文書スコープ]のファイルの置き換えは、それぞれ一時ファイルに書いてから置き換える（`os.replace`）ことで、書き込み途中の内容を公開しない。[DLID 記録]・[ToC 文書情報]は文書ごとに 1 ファイル、[確定 ToC]・[文書スコープ]はキーごとに 1 ファイルを置き換える（[DES-002 §4][des-002-sec-4]）。同じ作業ツリーで複数の構築や DLID 付与操作を同時に実行することは想定せず、ロックを設けない。同時に実行した場合に起きるのは、要約の二重生成や、後から確定した版による上書きであり、再実行で収束する。検索は確定済みのファイルを読む。
 
 構築が途中で失敗しても、それまでに確定した[DLID 記録]・[ToC 文書情報]は戻さない。文書の現在の事実であるためである。公開の途中で失敗したときは、[確定 ToC]のファイルを置き換えない。書き終えた記録は構築が確定した値を持ち、残りの文書は次の検査が変更として検出するので、構築をやり直すと収束する。
 
@@ -177,29 +177,29 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 
 [ToC]の構築・再構築は、通知の状態を持たない（要件 [D-038][req-005-fr-015]）。失敗時は段階、対象 ID・パス、原因、[確定 ToC]の有無を返す。再実行時は[確定 ToC]と現物から再判定し、旧版に取り込まれた要約を不必要に繰り返さない。
 
-[des-004]: DES-004_state-machines.md "8ac8b36ff79d DLID-3f92k3tz4rew"
+[des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
-[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "177adbb27570 DLID-8ck587eq1qnd"
-[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "f9427d0e72e8 DLID-aggqjh0wkhe9"
-[req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補- "e81167ac4e32 DLID-8crwqpf21hbe"
-[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "d80840884fd1 DLID-7d2f9n4a3vry"
+[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "0330db66a614 DLID-8ck587eq1qnd"
+[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "df3aa3b8afa0 DLID-aggqjh0wkhe9"
+[req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補- "515a6363da4e DLID-8crwqpf21hbe"
+[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "d4f3aa657802 DLID-7d2f9n4a3vry"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
-[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "319438d6c2fe DLID-edwjjf150svm"
+[req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "05b615fa5101 DLID-edwjjf150svm"
 [req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出- "9f23bd5f0f0b DLID-8kfhte6q4ywd"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "9e89168c39ae dl-87eg0z"
+[req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "96a41836e396 DLID-mkcvqte59nvc"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "97b759381961 DLID-7hjmngynv8sb"
+[req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "f1de61f29d37 DLID-7hjmngynv8sb"
 [req-003-sec-10-2]: ../requirement/REQ-003_toc.md#102-変更検出処理- "29c40c11281d DLID-kv0da6ws6th9"
 [req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "0c6fcfa58b88 DLID-3mhrvbx44c87"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "264b9ee0c3f3 DLID-zacf5tmy6x4x"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "651a0ec633c4 DLID-8btcs80840gr"
 [req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
 [req-002-sec-6-1-2]: ../requirement/REQ-002_document-id.md#612-パターンの照合- "c3cfe518d752 DLID-fhfbhsf0svej"
-[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク- "93f4905fc846 DLID-99p6p9nf7npz"
-[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "5d3310b0fc7e DLID-3wc02prwb6x7"
-[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ- "24168a37341c DLID-ef9szvy6w2cj"
-[des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "211f4b951443 dl-1486v8"
+[req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク- "47b91ef93d97 DLID-99p6p9nf7npz"
+[req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "6c668c5909a6 DLID-3wc02prwb6x7"
+[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ- "52717b91051c DLID-ef9szvy6w2cj"
+[des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "8bbb0c7ec778 dl-1486v8"

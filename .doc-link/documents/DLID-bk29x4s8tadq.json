@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-bk29x4s8tadq",
-  "indexed_hash": "34eb94110c64b7156f4fb02dbe0355ae5d1e26438355193206cef1c0f4661901",
+  "indexed_hash": "67ed63f03b62f6e434723785dea51395d09981a03e4e80c629604014853b0d9a",
   "last_check": {
     "result": "success"
   },
@@ -223,12 +223,6 @@
       "section_id": "DLID-edwjjf150svm"
     },
     {
-      "content_hash": "0a1a8f5e5ca2e176810a7d03bff79768a4b9c410f668b8e8726b953c09ef717b",
-      "heading": "9.2 DLID 付与操作",
-      "position": 23,
-      "section_id": "DLID-mkcvqte59nvc"
-    },
-    {
       "content_hash": "0f2662517e258ce24b7e92780d21b35663b2f4bb13171be3b8aafc7e3b61f827",
       "heading": "AC-059 シンボリックリンクの扱い",
       "position": 43,
@@ -251,6 +245,12 @@
       "heading": "FR-030 書き込まない[DLID]の発行",
       "position": 18,
       "section_id": "dl-87eg0z"
+    },
+    {
+      "content_hash": "1b5f2882972d93b1b60972d4028d4cb55b03c23752a0b26f9411f509f90c406b",
+      "heading": "9.2 DLID 付与操作",
+      "position": 23,
+      "section_id": "DLID-mkcvqte59nvc"
     },
     {
       "content_hash": "2197ec596db3356b19b8203bdb9178b027ea8816fd0669be3bd7365348a9f4b4",
@@ -367,6 +367,12 @@
       "section_id": "DLID-jamc383avdg2"
     },
     {
+      "content_hash": "6fc78a388e7c80ee3ef6d14f0279c4bde8d194dba5d056f471cc308ae2bb8c0e",
+      "heading": "9. [文書 ID]の付与・確認・解決",
+      "position": 15,
+      "section_id": "DLID-dbs4rjzstadr"
+    },
+    {
       "content_hash": "74260fae18b44ba78c6011d12acd9e37007fe8fb457868ae2e200b98f3fc4e44",
       "heading": "AC-058 読み書きの範囲",
       "position": 42,
@@ -409,6 +415,12 @@
       "section_id": "DLID-ag3rwsh3paj1"
     },
     {
+      "content_hash": "8c32f9d022fe17613552c9eb1c8830a6fd97512c16b63bf5a1829904ee23c8f6",
+      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
+      "position": 0,
+      "section_id": "DLID-rqcgktp23k3p"
+    },
+    {
       "content_hash": "8c8d66bf75f50508e9b6698deabb3f7b3693a76f817ea15ef2cc9c8a928728ec",
       "heading": "AC-024 外部設定との責務境界",
       "position": 33,
@@ -439,22 +451,10 @@
       "section_id": "DLID-kkb6ga09dz1g"
     },
     {
-      "content_hash": "ae33b48acfdb9f556ed187d25e88a0f0d4b1accc62cd25c59e6b43e42989ff9e",
-      "heading": "9. [文書 ID]の付与・確認・解決",
-      "position": 15,
-      "section_id": "DLID-dbs4rjzstadr"
-    },
-    {
       "content_hash": "af53a259734145c7eb8b88b947111636fa74b0a871c4470013dcd548b15c9210",
       "heading": "AC-031 [DLID]の解決",
       "position": 37,
       "section_id": "DLID-3yrk3sey2krp"
-    },
-    {
-      "content_hash": "b25f7212de43d97fd3691b6ba00ac6811b07e7f12ac28a9cbe7285352d459c4e",
-      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
-      "position": 0,
-      "section_id": "DLID-rqcgktp23k3p"
     },
     {
       "content_hash": "c3cfe518d75270c88e2789137de267fc9b9454ebf6908007550e37f637abdb6c",

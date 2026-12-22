@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-anz9vack2xzt",
-  "indexed_hash": "7415b8b15084d4557fd0b8d5fc1bdb1f919e6d413730783bf55513f40e156acd",
+  "indexed_hash": "9037231994da0b4c879a4458768234e6d8ed2410724917b6e777a8b82d0a99d7",
   "last_check": {
     "result": "success"
   },
@@ -230,28 +230,28 @@
   ],
   "sections": [
     {
-      "content_hash": "69b319fa4dae2c87e12dc9a5299beaeb5bf145a5864d78ad067c45035272c9d4",
-      "heading": "2. script が提供する論理的な操作",
-      "position": 2,
-      "section_id": "DLID-4wf0pqpj2rzc"
-    },
-    {
-      "content_hash": "7cc3cdfe07c9a0eb031143679ccf4cbe89a2c3edf0744277269ebfac8d83de75",
+      "content_hash": "0330db66a614fde65bff11eb30ffa0efb572969bb049a29602a976a4e901b2c6",
       "heading": "4. 保留と後続設計",
       "position": 4,
       "section_id": "DLID-8ck587eq1qnd"
+    },
+    {
+      "content_hash": "0a1dc4c847448b39902ad3897f47e52baed9322c7da33c45804f99b023f2341d",
+      "heading": "DES-002 実行主体と処理責務",
+      "position": 0,
+      "section_id": "DLID-fwe832jzywcp"
+    },
+    {
+      "content_hash": "313370f669ecc2ab884bea7c2e7ec6b48d7d73d5db8ae6a219affbe1c7e1dd82",
+      "heading": "2. script が提供する論理的な操作",
+      "position": 2,
+      "section_id": "DLID-4wf0pqpj2rzc"
     },
     {
       "content_hash": "bc821a996e567b74a50ce40d0ae1d48badc16129d210c99739713fdf8aaa1c0e",
       "heading": "1. 責務と権限",
       "position": 1,
       "section_id": "DLID-zex778vtfhtg"
-    },
-    {
-      "content_hash": "d7a6f726b1ecd2ec508b8d53c4c1aed300127c97847e96efcf34b672afea869b",
-      "heading": "DES-002 実行主体と処理責務",
-      "position": 0,
-      "section_id": "DLID-fwe832jzywcp"
     },
     {
       "content_hash": "dc11592990e46f5e1f2ff2c6d97919543ed09febf06375ca9544a7dc9e242351",

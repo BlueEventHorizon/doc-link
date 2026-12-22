@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-kxe3nxfgk491",
-  "indexed_hash": "b234b9b42ec02345e4825861d0e999446b45e9f7f2c007aad56d170da249c497",
+  "indexed_hash": "a69b4872c981cb31e7ddfe4a2c304a3eccaf3e3e45f30238162d1824d9999ea1",
   "last_check": {
     "result": "success"
   },
@@ -319,6 +319,12 @@
       "section_id": "DLID-grzqdx81bakh"
     },
     {
+      "content_hash": "217b9d28b2a2b49769769eda7c6df821a7f3f851165b76c4b9cf17206e7978a7",
+      "heading": "11. 必要情報の取得と[ToC]の更新",
+      "position": 16,
+      "section_id": "DLID-772hg7hs84em"
+    },
+    {
       "content_hash": "23ac239919477fca9bc021ade3d216eaa8272bbe725c3ee08fac59f0aa10f446",
       "heading": "AC-018 再構築失敗時の現在状態確定防止",
       "position": 32,
@@ -415,16 +421,16 @@
       "section_id": "DLID-a7nqc4aq8zwb"
     },
     {
-      "content_hash": "723e390fc841d00f38a6bec8772cee818b02e09320687ef03a90fe2ea34f9f40",
-      "heading": "11. 必要情報の取得と[ToC]の更新",
-      "position": 16,
-      "section_id": "DLID-772hg7hs84em"
-    },
-    {
       "content_hash": "75768cc4686e4a2332798c2848d84a4b307ff7f65ed539e8b698c925a6da389f",
       "heading": "7. [ToC]の情報要件",
       "position": 1,
       "section_id": "DLID-3x56epwte9qn"
+    },
+    {
+      "content_hash": "83940ce39193b8769d6608e5e64fb5a7e2ff56fc50f798224e2677b3da171ccd",
+      "heading": "doc-link 要件定義書 — [ToC]管理",
+      "position": 0,
+      "section_id": "DLID-4pgmjg3my8bn"
     },
     {
       "content_hash": "93850a83820210f3e6345e241e77ce2f30517a0f694ed8cf3d152cf6b89fcb04",
@@ -475,28 +481,22 @@
       "section_id": "DLID-afs68x15mq0n"
     },
     {
-      "content_hash": "dd04ff147118d6e03a9dea962ce112382a0bc1fbcb99edb8cd6ef2edce8c186f",
-      "heading": "doc-link 要件定義書 — [ToC]管理",
-      "position": 0,
-      "section_id": "DLID-4pgmjg3my8bn"
-    },
-    {
       "content_hash": "ee1f4ba06a86eea581bcb1e24d335ee1314e6ebf3042f835437ae0683fe51fe8",
       "heading": "11.1 情報ごとの一次情報源",
       "position": 20,
       "section_id": "DLID-51sw4vnthwzg"
     },
     {
+      "content_hash": "f1de61f29d37e13e77e8c13b2526daab7d63a1c7347b63d8391f4c6afb01eebe",
+      "heading": "FR-004 [ToC]の構築と再構築",
+      "position": 17,
+      "section_id": "DLID-7hjmngynv8sb"
+    },
+    {
       "content_hash": "f6d6e614f359c07ded1665d253bc99768eb3df33d34e05a67f44bdc683b218fd",
       "heading": "11.2.3 参照関係と処理状態の再構成",
       "position": 24,
       "section_id": "DLID-p34dr3pjy0dv"
-    },
-    {
-      "content_hash": "fa45447a563ed9f22ae75d4d51e4ee2c61dc0854dffd75f6f83da62ef9dcb794",
-      "heading": "FR-004 [ToC]の構築と再構築",
-      "position": 17,
-      "section_id": "DLID-7hjmngynv8sb"
     },
     {
       "content_hash": "fd29f745f704183983fa3ce00e3778921240d9422a707198b75b3564ab2b3156",

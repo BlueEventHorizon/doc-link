@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-3f92k3tz4rew",
-  "indexed_hash": "1a30ee250cfe8acd53e08485c6825da47b20740398444640722e07feb5285bf5",
+  "indexed_hash": "661889e026242922358119288ae54062d862a96e8436e01736ade86395c220b7",
   "last_check": {
     "result": "success"
   },
@@ -241,28 +241,28 @@
       "section_id": "DLID-kz06g0w7tsvs"
     },
     {
+      "content_hash": "53d8bd196ed49f72ffc28c194382111f84b172d5dd9d6f0dc73843a812da7c81",
+      "heading": "DES-004 状態モデルと許可遷移",
+      "position": 0,
+      "section_id": "DLID-h1mqw7dj0w2a"
+    },
+    {
       "content_hash": "7ec60192b88f6dc8efe579f78f2248b8234e45552900f4da1341e10c850c42b6",
       "heading": "6. [doc-db]の同期の実行",
       "position": 6,
       "section_id": "DLID-qxveh3z6rq85"
     },
     {
-      "content_hash": "8bbb0c7ec778745ce747e5066e6996c77e3184edeb92de9fdc9ef5665db4ac95",
-      "heading": "7. [DLID 索引]の構築の実行",
-      "position": 7,
-      "section_id": "dl-1486v8"
-    },
-    {
-      "content_hash": "918ab893514d90e4ee0c763989255c6b429490352ed928312538ae9453571132",
+      "content_hash": "82a90487c315a433de06d69c217375467e8982a0c6952aa17f4738b243fe85c6",
       "heading": "5. DLID 付与操作の実行",
       "position": 5,
       "section_id": "DLID-evgp45p8prf7"
     },
     {
-      "content_hash": "c6b15aabbc00e7f22897221e621a24de473047403ee2268c785a82f879d71806",
-      "heading": "DES-004 状態モデルと許可遷移",
-      "position": 0,
-      "section_id": "DLID-h1mqw7dj0w2a"
+      "content_hash": "8bbb0c7ec778745ce747e5066e6996c77e3184edeb92de9fdc9ef5665db4ac95",
+      "heading": "7. [DLID 索引]の構築の実行",
+      "position": 7,
+      "section_id": "dl-1486v8"
     }
   ]
 }

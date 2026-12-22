@@ -253,14 +253,14 @@ doc_link_id: DLID-emxm9mx5a4d2
 
 [doc-db]の応答が待ち時間内に得られない失敗と、操作の途中の接続の断では、1 回だけ再試行すること。再試行が成功したときは、何も報告せず、[doc-db]で続けること。再試行も失敗したときは、[ToC]へ切り替えず、止まって失敗を報告し、「今回は[ToC]で続ける」と「原因を直して、もう一度[doc-db]で試す」を選べること。待ち時間を待っても応答が無かったときは、不具合の可能性が高いことを報告に含めること。[doc-db]は文を返していないので、失敗の分類だけを報告し、原因の推測を書き足さないこと。止まっている間、構築・検索をせず、何も書き込まないこと。
 
-[req-003-fr-005]: REQ-003_toc.md#fr-005-文書情報の生成 "b5dc7d434a07 DLID-65nf6n2jax82"
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索 "093a0400bb4e DLID-481cwc8365a3"
+[req-003-fr-005]: REQ-003_toc.md#fr-005-文書情報の生成- "b5dc7d434a07 DLID-65nf6n2jax82"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "093a0400bb4e DLID-481cwc8365a3"
 [req-001]: REQ-001_overview.md "8da98314d061 DLID-veg2nsjk8zw1"
 [req-003]: REQ-003_toc.md "62a25f3b952c DLID-kxe3nxfgk491"
 [req-004]: REQ-004_search.md "12d38ee68647 DLID-h96208rqr773"
-[req-001-sec-4]: REQ-001_overview.md#4-用語 "0d457aed9efb DLID-4g10ekjssxdx"
-[req-003-sec-7]: REQ-003_toc.md#7-tocの情報要件 "7f1e4b106edf DLID-3x56epwte9qn"
-[des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界 "a2551c0e0538 DLID-gzrbkxrazr3s"
-[des-011-sec-2-1]: ../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル "34f06bb2fa5a DLID-mrgdxghyajjc"
-[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
+[req-001-sec-4]: REQ-001_overview.md#4-用語- "0d457aed9efb DLID-4g10ekjssxdx"
+[req-003-sec-7]: REQ-003_toc.md#7-tocの情報要件- "7f1e4b106edf DLID-3x56epwte9qn"
+[des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界- "a2551c0e0538 DLID-gzrbkxrazr3s"
+[des-011-sec-2-1]: ../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "34f06bb2fa5a DLID-mrgdxghyajjc"
+[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "c1501993bc15 DLID-z0g4zx0wr0cn"
 [req-006-fr-026]: #fr-026-dlidと管理状態の独立 "b72e3a74c668 DLID-jy4phq1hnd2m"

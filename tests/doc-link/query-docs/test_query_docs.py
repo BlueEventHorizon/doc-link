@@ -21,6 +21,7 @@ import worker_io  # noqa: E402
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 import backend_select  # noqa: E402
 import change_set  # noqa: E402
+import scope_registry  # noqa: E402
 import toc_change  # noqa: E402
 import search_prepare  # noqa: E402
 
@@ -105,7 +106,8 @@ class QueryTestBase(unittest.TestCase):
             )
             for item in cs.confirmed_documents
         }
-        toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
+        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        scope_registry.record(self.root, "test", spec)
 
     def snapshot(self):
         return {

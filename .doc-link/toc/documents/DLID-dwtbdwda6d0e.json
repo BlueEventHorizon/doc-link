@@ -1,39 +1,39 @@
 {
-  "applied_hash": "f1a062f0c5f0f5fde67f8b260281c9e4276aae35b5f8da1c073927f6f61e6762",
-  "content_hash": "f1a062f0c5f0f5fde67f8b260281c9e4276aae35b5f8da1c073927f6f61e6762",
+  "applied_hash": "80c20c1e89ec56140681550f811ba17ff46e1930866c7aae528b70c4542d8352",
+  "content_hash": "80c20c1e89ec56140681550f811ba17ff46e1930866c7aae528b70c4542d8352",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
-    "検索基盤",
     "doc-db",
     "ToC",
+    "検索基盤",
     "強制スイッチ",
-    "config-backend",
     "基盤判定",
+    ".doc-link/config.json",
+    "config-backend",
     "同期",
-    "失敗の報告",
-    "query-docs",
-    "index-docs"
+    "EMBEDDING_FAILED",
+    "失敗の報告"
   ],
-  "purpose": "要件 REQ-006 を実現するため、検索基盤を doc-db と ToC の間で切り替える設計を定める。基盤判定、強制スイッチの設定、doc-db の同期・検索と結果の対応づけ、失敗の報告と通知を扱う。",
+  "purpose": "検索基盤を doc-db と ToC の間で切り替える設計を定める。基盤判定、doc-db の同期・検索、失敗の報告と通知、既存設計との関係を扱う。",
   "summary": [
-    "基盤によらないものと依存するものの境界、新設する論理操作",
-    "基盤判定：.doc-link/config.json の強制スイッチ（backend・dlid_format・symlinks）と、doc-db への接続・起動の手順",
-    "doc-db の失敗の分類（未導入・応答なし・起動の失敗・OpenAI の失敗・障害）と動作",
-    "config-backend による設定の読み書き",
-    "管理状態と、doc-db での識別（KEY・series・パス・local_path）",
-    "doc-db の同期（一覧の作成・実行・完了の判定）",
-    "構築（index-docs）と検索（query-docs）の流れ、検索前検査、結果の対応づけと検索結果の契約",
-    "失敗の報告（docdb_failed）、ToC で続けるときの通知、doc-db が返した文の取り出しと添え方",
-    "検査・解決の SKILL の扱い、導入・起動・認証情報、既存設計との関係、未決事項と未確認"
+    "基盤によらないものと基盤に依存するものを分け、新設する論理操作を示す",
+    "基盤判定: 設定ファイル .doc-link/config.json の形式と、doc-db への接続・起動・利用者の許可・起動失敗の扱い",
+    "doc-db の失敗を未導入・応答なし・起動の失敗・OpenAI の失敗・障害に分類し、動作を定める",
+    "config-backend による設定の読み書きの仕様と終了コードを定める",
+    "管理状態の扱いと、doc-db での KEY・series・パス・本文の取得元の識別",
+    "doc-db の同期（一覧の作成・実行・完了の判定）を定める",
+    "index-docs の構築と query-docs の検索の流れ、検索前検査、結果の対応づけと検索結果の契約を定める",
+    "失敗の報告（止まる）と ToC で続けるときの通知、doc-db が返した文の取り出しと添え方を定める",
+    "検査・解決の SKILL は基盤によらず変えないこと、導入・起動・認証情報の扱い、既存設計との関係、未決事項と未確認を示す"
   ],
   "tasks": [
-    "検索基盤（doc-db と ToC）の切り替えの実装・変更",
-    ".doc-link/config.json の設定項目や config-backend の実装・変更",
-    "doc-db への接続・起動・同期の実装",
-    "doc-db の失敗の分類・報告・通知の実装",
-    "index-docs・query-docs の基盤依存の動作の実装・レビュー",
-    "doc-db の検索結果の DLID への対応づけの実装",
-    "REQ-006 と設計の整合の確認"
+    "検索基盤の判定・切り替えの実装",
+    "doc-db への接続・起動・同期・検索の実装",
+    "doc-db の失敗の分類と報告・通知の実装",
+    "config-backend と設定ファイルの変更",
+    "index-docs・query-docs の基盤依存の挙動の確認",
+    "doc-db の検索結果を DLID・セクションへ対応づける実装",
+    "検索基盤に関する設計・テストのレビュー"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

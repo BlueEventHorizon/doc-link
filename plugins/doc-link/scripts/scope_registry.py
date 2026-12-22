@@ -14,6 +14,9 @@
 
 `record` は、成功した操作（`embed-dlid` の書き込みの実行・`index-dlid` と `index-docs` の構築）が、`--key` と
 確定した対象指定を記録する。内容が同じなら書き換えない。記録に失敗しても、操作の結果は変えず、警告の文を返す。
+[文書スコープ]はキーごとの対象範囲の唯一の定義で、[ToC]は別に対象指定を持たない。同じキーの既存の記録と違う
+指定で置き換えるときは、変更前後（`ScopeRecord.changed`）と警告を返す。呼び出す 3 つの入口は、それぞれの結果の
+`scope_changed` と `warnings` に載せ、SKILL.md が、利用者へ伝える手順を持つ。
 
 ## `--key` だけの実行
 
@@ -70,24 +73,63 @@ class ReadScope:
     warnings: list[str] = field(default_factory=list)
 
 
-def record(root: str | Path, skill: str, spec: target_spec.TargetSpec) -> list[str]:
-    """`spec`（`--key` を持つ、確定した対象指定）を[文書スコープ]として記録し、警告の文の配列を返す。
+@dataclass
+class ScopeRecord:
+    """`record` の結果。
+
+    - `warnings`: 呼び出し元の結果の `warnings` へ足す自然文。記録の失敗と、記録の変更を含む
+    - `changed`: 同じキーの既存の記録を、違う指定で置き換えたときの `{"before": …, "after": …}`。初回の記録と、
+      同じ内容の記録は `None`。呼び出し元の結果の `scope_changed` へ載せる
+    """
+
+    warnings: list[str] = field(default_factory=list)
+    changed: dict | None = None
+
+
+def record(root: str | Path, skill: str, spec: target_spec.TargetSpec) -> ScopeRecord:
+    """`spec`（`--key` を持つ、確定した対象指定）を[文書スコープ]として記録する。
 
     記録に失敗しても、呼び出し元の操作は失敗にしない。操作の本体はすでに完了しているためである。
+    同じキーの既存の記録と違う指定で置き換えたときは、変更前と後を返して警告する（要件 REQ-002 §6.1.9）。
     """
     if spec.key is None:
-        return []
+        return ScopeRecord()
     scope = {
         "key": spec.key,
         "paths": list(spec.paths),
         "dirs": list(spec.dirs),
         "exclude": list(spec.exclude),
     }
+    outcome = ScopeRecord()
+    before = None
     try:
-        state_store.save_document_scope(Path(root), skill, scope)
+        before = state_store.load_document_scope(Path(root), spec.key)
     except state_store.StateStoreError as exc:
-        return [f"文書スコープを記録できなかった（操作は完了している）: {exc}"]
-    return []
+        if exc.kind != state_store.KIND_MISSING:
+            outcome.warnings.append(
+                f"文書スコープ {spec.key!r} の既存の記録を読めなかったので、変更の有無を確かめられない"
+                f"（新しい指定で置き換える）: {exc}"
+            )
+    try:
+        written = state_store.save_document_scope(Path(root), skill, scope)
+    except state_store.StateStoreError as exc:
+        outcome.warnings.append(
+            f"文書スコープを記録できなかった（操作は完了している）: {exc}"
+        )
+        return outcome
+    if written and before is not None:
+        after = state_store.load_document_scope(Path(root), spec.key)
+        outcome.changed = {"before": before, "after": after}
+        outcome.warnings.append(
+            f"文書スコープ {spec.key!r} を、既存の記録と違う指定で置き換えた（変更前: {_brief(before)}、"
+            f"変更後: {_brief(after)}）。このキーの DLID 索引・ToC が新しい範囲と合わなくなりうる"
+            "（再構築が要りうる）。利用者へ伝える"
+        )
+    return outcome
+
+
+def _brief(scope: dict) -> str:
+    return f"paths={scope['paths']}, dirs={scope['dirs']}, exclude={scope['exclude']}"
 
 
 def resolve(

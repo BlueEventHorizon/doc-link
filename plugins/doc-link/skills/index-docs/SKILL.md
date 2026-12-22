@@ -84,6 +84,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/index_docs.py" advance --project-ro
 - 参照検査結果（`reference_check`）。`summary` の、分類ごとの件数。一致（`match`）以外の件数があれば、参照に検出事項がある
 - 除外した文書の件数（`excluded_counts`。ID 未付与は `missing`、ID 重複は `duplicate`）
 - `problems`・`warnings` があれば、あわせて報告する
+- 文書スコープの変更（`scope_changed`）。`null` でないときは、同じキーの文書スコープを、既存の記録と違う指定で置き換えたことを示す。`before`・`after`（変更前後の対象指定）と `warnings` の文を、人間の利用者へ伝える。このキーの DLID 索引・ToC が新しい範囲と合わなくなりうる（再構築が要りうる）ことを添える。意図した変更かは、利用者が決める。`null` のとき（初回の記録・同じ内容の記録）は、伝えない
 
 標準出力は件数までで、全件の明細は `detail_path` のファイルにある。変更集合（`change_set`。除外した文書の一覧 `excluded` を含む）、生成した文書の一覧（`generated_documents`）、一致以外の参照の検出事項（`reference_findings`）である。報告に文書ごとの明細が要るときだけ、そのファイルを読む。明細が要らないときは読まない。件数が多いときは、一度に全部を読まない。
 

@@ -72,6 +72,12 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("ToC 識別キーと Index 対象指定だけ", self.body)
         self.assertNotIn("$ARGUMENTS", self.body)
 
+    def test_tells_the_human_when_the_scope_is_changed(self):
+        # 同じキーの文書スコープを違う指定で置き換えたとき、親が人間の利用者へ伝える
+        self.assertIn("`scope_changed`", self.body)
+        self.assertIn("人間の利用者へ伝える", self.body)
+        self.assertIn("再構築が要りうる", self.body)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -66,7 +66,6 @@ class Base(unittest.TestCase):
         return {
             "toc_key": key,
             "version": 1,
-            "target_spec": {},
             "documents": [
                 {"doc_link_id": d, "applied_hash": applied_hash} for d in doc_ids
             ],
@@ -299,8 +298,8 @@ class IndependentOfTocTest(Base):
 
     def test_broken_toc_file_does_not_affect_the_result(self):
         self.basic_state()
-        self.write(".doc-link/tocs/broken.json", "{broken")
-        (self.root / ".doc-link" / "tocs" / "dir.json").mkdir()
+        self.write(".doc-link/toc/broken.json", "{broken")
+        (self.root / ".doc-link" / "toc" / "dir.json").mkdir()
         for dlid in (DOC_A, SEC_1):
             with self.subTest(dlid=dlid):
                 item, _ = self.one(dlid)

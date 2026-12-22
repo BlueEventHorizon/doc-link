@@ -56,6 +56,17 @@ def reference(target, **overrides):
     return entry
 
 
+def old_spec(key, dirs=("docs",), exclude=()):
+    """旧[確定 ToC]に保存されていた、完全な[Index 対象指定]。"""
+    return {
+        "mode": "targets",
+        "key": key,
+        "paths": [],
+        "dirs": list(dirs),
+        "exclude": list(exclude),
+    }
+
+
 def reverse(target, source):
     return {
         "target_doc_id": target,
@@ -90,10 +101,13 @@ class Base(unittest.TestCase):
         return {
             "toc_key": key,
             "version": version,
-            "target_spec": {"dirs": ["docs"]},
+            "target_spec": old_spec(key),
             "documents": list(ids),
             "reverse_references": list(reverse_references),
         }
+
+    def scope_path(self, key):
+        return state_store.document_scope_path(self.root, key)
 
     def standard_state(self):
         self.write_old(
@@ -144,6 +158,7 @@ class DryRunTest(Base):
             (result["status"], result["documents"], result["tocs"]),
             ("dry_run", 3, 2),
         )
+        self.assertEqual(result["scopes"], 2)
         self.assertEqual(self.snapshot(), before)
 
     def test_without_a_state_directory_there_is_nothing_to_migrate(self):
@@ -207,9 +222,8 @@ class ApplyTest(Base):
         toc_file = json.loads(
             state_store.confirmed_toc_path(self.root, "one").read_text("utf-8")
         )
-        self.assertEqual(
-            sorted(toc_file), ["documents", "target_spec", "toc_key", "version"]
-        )
+        # [確定 ToC]は対象指定を持たない（対象範囲の唯一の定義は[文書スコープ]）
+        self.assertEqual(sorted(toc_file), ["documents", "toc_key", "version"])
         self.assertFalse((self.root / ".doc-link" / "tocs").exists())
 
     def test_a_document_in_no_toc_has_no_confirmed_facts(self):
@@ -287,6 +301,118 @@ class ApplyTest(Base):
         self.assertEqual(loaded["reverse_references"], [reverse("B", "A")])
 
 
+class ScopeTest(Base):
+    """旧[確定 ToC]の対象指定から、記録の無いキーの[文書スコープ]を作る（AC-065）。"""
+
+    def test_a_scope_is_created_from_the_old_target_spec(self):
+        self.standard_state()
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["scopes"]), (0, 2))
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "one"),
+            {"key": "one", "paths": [], "dirs": ["docs"], "exclude": []},
+        )
+        self.assertEqual(state_store.list_scope_keys(self.root), ["one", "two"])
+
+    def test_the_converted_toc_is_checked_with_the_created_scope(self):
+        self.standard_state()
+        self.run_main("--apply")
+        import scope_registry
+
+        spec = scope_registry.recorded_spec(self.root, "one")
+        self.assertEqual((spec.key, spec.dirs), ("one", ("docs",)))
+
+    def test_an_existing_scope_is_never_overwritten(self):
+        self.standard_state()
+        existing = {"key": "one", "paths": ["docs/a.md"], "dirs": [], "exclude": []}
+        state_store.save_document_scope(self.root, "test", existing)
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["scopes"]), (0, 1))
+        self.assertEqual(state_store.load_document_scope(self.root, "one"), existing)
+        # 既にある記録と、旧 ToC の指定が違うことは、利用者へ知らせる
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn("one", result["warnings"][0])
+
+    def test_an_existing_scope_with_the_same_content_is_silent(self):
+        self.standard_state()
+        state_store.save_document_scope(
+            self.root,
+            "test",
+            {"key": "one", "paths": [], "dirs": ["docs"], "exclude": []},
+        )
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["warnings"]), (0, []))
+
+    def test_an_uninterpretable_old_spec_is_a_warning_and_no_scope(self):
+        self.write_old(
+            [old_document("A", "docs/a.md")],
+            [{**self.old_toc("one", ["A"]), "target_spec": {"dirs": ["docs"]}}],
+        )
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["status"], result["scopes"]), (0, "migrated", 0))
+        self.assertFalse(self.scope_path("one").exists())
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn("one", result["warnings"][0])
+        toc_file = json.loads(
+            state_store.confirmed_toc_path(self.root, "one").read_text("utf-8")
+        )
+        self.assertNotIn("target_spec", toc_file)
+
+    def test_a_spec_of_another_key_is_a_warning_and_no_scope(self):
+        self.write_old(
+            [old_document("A", "docs/a.md")],
+            [{**self.old_toc("one", ["A"]), "target_spec": old_spec("other")}],
+        )
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["scopes"]), (0, 0))
+        self.assertFalse(self.scope_path("one").exists())
+        self.assertEqual(len(result["warnings"]), 1)
+
+    def test_a_toc_file_of_the_interim_layout_loses_its_spec_and_gives_a_scope(self):
+        # `toc/<キー>.json` が、まだ対象指定を持つ配置（`tocs/` は無い）
+        self.standard_state()
+        self.run_main("--apply")
+        for key in ("one", "two"):
+            path = state_store.confirmed_toc_path(self.root, key)
+            toc_file = json.loads(path.read_text("utf-8"))
+            path.write_bytes(
+                state_store.serialize({**toc_file, "target_spec": old_spec(key)})
+            )
+            self.scope_path(key).unlink()
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["status"], result["scopes"]), (0, "migrated", 2))
+        toc_file = json.loads(
+            state_store.confirmed_toc_path(self.root, "one").read_text("utf-8")
+        )
+        self.assertEqual(sorted(toc_file), ["documents", "toc_key", "version"])
+        self.assertEqual(
+            state_store.load_document_scope(self.root, "two")["dirs"], ["docs"]
+        )
+        self.assertEqual(self.run_main("--apply")[1]["status"], "nothing_to_migrate")
+
+    def test_the_scope_is_written_before_the_toc_loses_its_spec(self):
+        self.standard_state()
+        order = []
+        real = state_store.write_if_changed
+
+        def record(root, skill, target, data):
+            order.append(Path(target))
+            return real(root, skill, target, data)
+
+        with patch.object(state_store, "write_if_changed", record):
+            migration.migrate(self.root, True)
+        project_writes = [p for p in order if str(p).startswith(str(self.root))]
+        first_scope = min(
+            i for i, p in enumerate(project_writes) if "scopes" in p.parts
+        )
+        first_toc = min(
+            i
+            for i, p in enumerate(project_writes)
+            if p.parent.name == "toc" and "documents" not in p.parts
+        )
+        self.assertLess(first_scope, first_toc)
+
+
 class InterruptedRunTest(Base):
     def test_running_again_after_a_stop_in_the_middle_converges(self):
         self.standard_state()
@@ -314,6 +440,7 @@ class InterruptedRunTest(Base):
         self.assertEqual(
             state_store.load_dlid_record(self.root, "A")["indexed_hash"], HASH_A
         )
+        self.assertEqual(state_store.list_scope_keys(self.root), ["one", "two"])
 
 
 class BlockedTest(Base):
@@ -348,6 +475,24 @@ class BlockedTest(Base):
             [self.old_toc("one", ["A"])],
         )
         self.assert_blocked_without_writing()
+
+    def test_a_toc_without_a_version_or_a_spec_blocks_with_a_message(self):
+        for missing in ("version", "target_spec"):
+            with self.subTest(missing=missing):
+                toc = self.old_toc("one", ["A"])
+                del toc[missing]
+                self.write_old([old_document("A", "docs/a.md")], [toc])
+                result = self.assert_blocked_without_writing()
+                self.assertIn(missing, result["problems"][0])
+                self.assertNotIn("Traceback", json.dumps(result))
+
+    def test_a_project_that_does_not_exist_blocks(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = migration.main([str(self.root / "no-such-dir"), "--apply"])
+        result = json.loads(out.getvalue())
+        self.assertEqual((code, result["status"]), (1, "blocked"))
+        self.assertTrue(result["problems"])
 
     def test_a_file_name_that_does_not_match_the_id_blocks(self):
         self.write_old([old_document("A", "docs/a.md")], [])

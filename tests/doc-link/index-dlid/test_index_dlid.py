@@ -127,6 +127,32 @@ class BuildTest(IndexDlidTest):
         self.assertEqual(toc.read_bytes(), b"{broken")
 
 
+class ScopeChangeTest(IndexDlidTest):
+    """同じキーの[文書スコープ]を、違う指定で置き換えたとき、変更前後と警告を返す（AC-065）。"""
+
+    def test_a_first_build_does_not_report_a_scope_change(self):
+        code, result = self.run_cli()
+        self.assertEqual(code, 0)
+        self.assertIsNone(result["scope_changed"])
+        self.assertEqual(result["warnings"], [])
+
+    def test_rebuilding_with_the_same_scope_does_not_report_a_change(self):
+        self.run_cli()
+        _, result = self.run_cli()
+        self.assertIsNone(result["scope_changed"])
+
+    def test_rebuilding_with_another_scope_reports_before_and_after(self):
+        self.run_cli()
+        code, result = self.run_cli("--exclude", "docs/b.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["scope_changed"]["before"]["exclude"], [])
+        self.assertEqual(result["scope_changed"]["after"]["exclude"], ["docs/b.md"])
+        self.assertTrue(any("文書スコープ" in w for w in result["warnings"]))
+        self.assertEqual(
+            state_store.load_document_scope(self.root, KEY)["exclude"], ["docs/b.md"]
+        )
+
+
 class FailureTest(IndexDlidTest):
     def test_a_rejected_target_is_exit_1_and_writes_nothing(self):
         out = io.StringIO()

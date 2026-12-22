@@ -17,6 +17,8 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import find_referrers as entry  # noqa: E402
+import scope_registry  # noqa: E402
+import target_spec  # noqa: E402
 
 TARGET = "dl-7q2gkh"
 OTHER = "dl-8r3hmj"
@@ -218,6 +220,45 @@ class ScopeTest(FindTestBase):
         self.assertEqual(self.sites(detail, TARGET), [])
 
 
+class KeyOnlyTest(FindTestBase):
+    """`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を対象指定として使う（要件 AC-064）。"""
+
+    BODY = f'[x][r]\n\n[r]: b.md "{TARGET}"\n'
+
+    def setUp(self):
+        super().setUp()
+        self.write("docs/specs/in.md", self.BODY)
+        self.write("docs/other/out.md", self.BODY)
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(key="specs", dirs=("docs/specs",)),
+        )
+
+    def test_key_only_scans_the_recorded_scope(self):
+        before = self.snapshot()
+        code, result, detail = self.run_main("--dlids", TARGET, "--key", "specs")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [site["path"] for site in self.sites(detail, TARGET)], ["docs/specs/in.md"]
+        )
+        self.assertEqual(detail["scanned_documents"], ["docs/specs/in.md"])
+        self.assertEqual(result["scope"]["target"]["dirs"], ["docs/specs"])
+        self.assertEqual(self.snapshot(), before)
+
+    def test_an_explicit_target_wins_over_the_record(self):
+        _code, _result, detail = self.run_main(
+            "--dlids", TARGET, "--key", "specs", "--dirs", "docs/other"
+        )
+        self.assertEqual(detail["scanned_documents"], ["docs/other/out.md"])
+
+    def test_a_key_without_a_record_fails_with_the_guidance(self):
+        code, result, _detail = self.run_main("--dlids", TARGET, "--key", "no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("index-dlid", "".join(result["errors"]))
+        self.assertNotIn("detail_path", result)
+
+
 class RejectTest(FindTestBase):
     def test_no_dlids_is_rejected(self):
         code, result, _detail = self.run_main()
@@ -247,7 +288,7 @@ class RejectTest(FindTestBase):
 class WritesNothingTest(FindTestBase):
     def test_documents_and_state_are_unchanged(self):
         self.write("docs/a.md", REFERRING)
-        self.write(".doc-link/tocs/specs.json", "{}\n")
+        self.write(".doc-link/toc/specs.json", "{}\n")
         before = self.snapshot()
         code, _result, _detail = self.run_main("--dlids", TARGET)
         self.assertEqual(code, 0)

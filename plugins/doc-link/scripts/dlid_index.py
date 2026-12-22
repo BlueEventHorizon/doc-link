@@ -479,6 +479,7 @@ class BuildResult:
     reference_findings: list
     written: bool
     warnings: tuple[str, ...]
+    scope_changed: dict | None = None
 
 
 def _change_problems(exc: ChangeFailure) -> list[IndexProblem]:
@@ -545,10 +546,12 @@ def build(
         )
         raise BuildFailure(stage, exc.problems) from exc
     summary, findings = reference_report(results)
+    scope = scope_registry.record(root, skill, spec)
     return BuildResult(
         changes=changes,
         reference_summary=summary,
         reference_findings=findings,
         written=written,
-        warnings=tuple([*warnings, *scope_registry.record(root, skill, spec)]),
+        warnings=tuple([*warnings, *scope.warnings]),
+        scope_changed=scope.changed,
     )

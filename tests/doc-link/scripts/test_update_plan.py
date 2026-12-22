@@ -71,7 +71,6 @@ class Base(unittest.TestCase):
             {
                 "toc_key": key,
                 "version": 1,
-                "target_spec": {},
                 "documents": [
                     {"doc_link_id": i, "applied_hash": h} for i, h in doc_ids_hashes
                 ],

@@ -32,6 +32,7 @@
   利用者が `--exclude` で自分で除外したもの（`excluded`）は、検査の失敗ではないので、影響しない
 - `counts`: `missing_document_id`（[文書 ID]が無い文書）・`missing_section_id`（[セクション ID]の無い見出し）・
   `duplicates`（重複する[DLID]）・`unclosed_frontmatter`（frontmatter の閉じる行が無い文書）の件数
+- `target_spec`: 検査に使った対象指定。`--key` だけを渡したときは、記録された文書スコープである（要件 AC-064）
 - `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定、読めないディレクトリ、
   除外名のディレクトリの指定（`fixed_excluded`）など。残りの対象は検査する
 - `guidance`: 検出後にすべきことの案内（自然文の配列）
@@ -198,6 +199,7 @@ def execute(args: argparse.Namespace) -> int:
         return script_output.emit_error(
             [f"{problem.path}: {problem.reason}" for problem in exc.problems]
         )
+    result["target_spec"] = spec.to_dict()
     result["problems"] = [problem.to_dict() for problem in expansion.problems]
     result["warnings"] = list(expansion.warnings)
     if any(

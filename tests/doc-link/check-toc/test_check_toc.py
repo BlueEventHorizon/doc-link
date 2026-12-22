@@ -18,6 +18,7 @@ import check_toc  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 import change_set  # noqa: E402
+import scope_registry  # noqa: E402
 import toc_change  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -94,7 +95,8 @@ class CheckTestBase(unittest.TestCase):
             )
             for item in cs.confirmed_documents
         }
-        toc_candidate.build_and_publish(self.root, "test", key, spec, cs, results)
+        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        scope_registry.record(self.root, "test", spec)
 
     def snapshot(self):
         """対象文書と管理状態（`.temp/` の作業ファイルを除く、すべてのファイル）の内容。"""
@@ -201,7 +203,7 @@ class StatusTest(CheckTestBase):
         detail = json.loads(Path(second["detail_path"]).read_bytes().decode("utf-8"))
         self.assertEqual(detail["documents"], [])
 
-    def test_given_spec_takes_priority_over_the_saved_one(self):
+    def test_given_spec_takes_priority_over_the_recorded_scope(self):
         self.build()
         self.write("c.md", f"---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
         code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md", "c.md")
@@ -217,14 +219,55 @@ class StatusTest(CheckTestBase):
                 self.assertEqual(code, 1)
                 self.assertIn("--dirs .", "".join(result["errors"]))
 
-    def test_different_spec_needs_a_rebuild(self):
+    def test_a_different_spec_with_the_same_members_needs_no_rebuild(self):
+        # [ToC]は対象指定を持たない。所属する文書が変わらなければ、対象指定が違っても再構築は要らない
         self.build()
         self.write("c.md", "# No id\n")
         code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md", "c.md")
         self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "up_to_date")
+        self.assertEqual(result["counts"]["missing_id"], 1)
+        self.assertNotIn("target_spec_changed", result)
+        self.assertNotIn("saved_target_spec", result)
+
+    def test_key_only_uses_the_recorded_scope(self):
+        self.build()
+        code, result = self.run_main("--key", KEY)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "up_to_date")
+        self.assertEqual(result["target_spec"]["paths"], ["a.md", "b.md"])
+
+    def test_a_scope_rewritten_by_another_writer_does_not_make_the_toc_stale(self):
+        # DLID 付与操作・DLID 索引の構築が、同じキーの文書スコープを別の指定で書き換えても、
+        # 所属する文書が同じなら、再構築の判定は起きない（唯一の定義を、どの書き手も同じに使う）
+        self.build()
+        self.write("empty/.keep", "")
+        scope_registry.record(
+            self.root,
+            "index-dlid",
+            TargetSpec(key=KEY, paths=("a.md", "b.md"), dirs=("empty",)),
+        )
+        code, result = self.run_main("--key", KEY)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "up_to_date")
+        self.assertEqual(result["target_spec"]["dirs"], ["empty"])
+
+    def test_a_scope_narrowed_by_another_writer_shows_the_departed_documents(self):
+        self.build()
+        scope_registry.record(
+            self.root, "embed-dlid", TargetSpec(key=KEY, paths=("a.md",))
+        )
+        code, result = self.run_main("--key", KEY)
+        self.assertEqual(code, 0)
         self.assertEqual(result["status"], "rebuild_needed")
-        self.assertTrue(result["target_spec_changed"])
-        self.assertEqual(result["saved_target_spec"]["paths"], ["a.md", "b.md"])
+        self.assertEqual(result["scale"]["departed"], 1)
+
+    def test_key_only_without_a_recorded_scope_fails_with_the_guidance(self):
+        self.build()
+        (self.root / ".doc-link" / "scopes" / f"{KEY}.json").unlink()
+        code, result = self.run_main("--key", KEY)
+        self.assertEqual(code, 1)
+        self.assertIn("index-dlid", "".join(result["errors"]))
 
 
 class ReadOnlyTest(CheckTestBase):

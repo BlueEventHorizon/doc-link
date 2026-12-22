@@ -237,7 +237,8 @@ class FirstBuildTest(Base):
                     "keywords": 10,
                 },
             )
-        self.assertFalse((self.root / ".doc-link" / "tocs").exists())
+        # 確定する前なので、[確定 ToC]のファイルは無い
+        self.assertFalse((self.root / ".doc-link" / "toc" / "k.json").exists())
 
     def test_target_file_builds_the_same_target_as_the_arguments(self):
         # D-063: 対象指定ファイルだけを渡して、その[ToC 識別キー]と[Index 対象指定]で構築する
@@ -266,13 +267,10 @@ class FirstBuildTest(Base):
                     self.assertEqual(scode, 0, sresult)
         self.assertEqual(result["action"], "done")
         self.assertEqual(result["toc_key"], "k")
-        from_file = self.toc_bytes("k")
+        from_file = state_store.load_document_scope(self.root, "k")
         shutil.rmtree(self.root / ".doc-link")
         self.assertEqual(self.build("k", ALL)[0], 0)
-        self.assertEqual(
-            json.loads(from_file)["target_spec"],
-            json.loads(self.toc_bytes("k"))["target_spec"],
-        )
+        self.assertEqual(from_file, state_store.load_document_scope(self.root, "k"))
 
     def test_target_file_with_other_target_arguments_is_rejected(self):
         target = self.root / "target.json"
@@ -483,6 +481,7 @@ DONE_KEYS = {
     "excluded_counts",
     "problems",
     "warnings",
+    "scope_changed",
     "backend",
     "forced",
     "startup",
@@ -998,6 +997,22 @@ class ScopeRecordTest(Base):
                 "exclude": [],
             },
         )
+
+    def test_a_first_build_and_the_same_spec_do_not_report_a_scope_change(self):
+        _, first = self.build("one", ["docs/a.md", "docs/b.md"])
+        _, again = self.build("one", ["docs/a.md", "docs/b.md"])
+        self.assertIsNone(first["scope_changed"])
+        self.assertIsNone(again["scope_changed"])
+
+    def test_a_build_with_another_spec_reports_the_scope_change_to_the_user(self):
+        self.build("one", ["docs/a.md", "docs/b.md"])
+        code, result = self.build("one", ["docs/a.md"])
+        self.assertEqual(code, 0, result)
+        self.assertEqual(
+            result["scope_changed"]["before"]["paths"], ["docs/a.md", "docs/b.md"]
+        )
+        self.assertEqual(result["scope_changed"]["after"]["paths"], ["docs/a.md"])
+        self.assertTrue(any("文書スコープ" in w for w in result["warnings"]))
 
     def test_a_build_that_is_not_finished_does_not_record(self):
         code, result = self.advance("one", ALL)

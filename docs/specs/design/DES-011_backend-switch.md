@@ -118,7 +118,7 @@ doc_link_id: DLID-dwtbdwda6d0e
 | 書く内容                 | キー `backend`・`dlid_format`・`symlinks` の JSON のオブジェクト。指定しなかった項目は、現在の設定ファイルの値を保つ（キーが無ければ書かない）。値が現在の値と同じとき（設定ファイルが無い、またはキーが無くて既定と同じ値のときを含む）は、書き換えず、変わらないことを返す                                               |
 | 書き込みの機構           | 管理状態の書き込みと同じ、原子的な置き換え（`state_store.write_if_changed`）。一時ファイルは `.temp/doc-link/config-backend/` に置く。新しい書き込みの機構を作らない                                                                                                                                                       |
 | 受理できない設定         | 現行設定の表示でも、設定の書き込みでも、§2.1 の検査の失敗をそのまま返す（終了コード 1。原因はファイルと箇所）。書き込みは、受理できない設定ファイルを上書きしない。利用者が内容を確かめて直すか、削除する                                                                                                                  |
-| 書く範囲                 | 設定ファイル（`.doc-link/config.json`）だけ。`.doc-link/documents/`・`.doc-link/tocs/`・`.doc-link/scopes/`・[Index 対象文書]は書かない                                                                                                                                                                                    |
+| 書く範囲                 | 設定ファイル（`.doc-link/config.json`）だけ。`.doc-link/documents/`・`.doc-link/toc/`・`.doc-link/scopes/`・[Index 対象文書]は書かない                                                                                                                                                                                     |
 | 結果                     | 現在の値・設定ファイルの有無・変更の有無・設定ファイルの置き場。書いたときは、変更の前の値と、設定がそのプロジェクトを使うすべての利用者に作用しうること、設定ファイルが git で追跡されうること（§2.1 の理由）を、通知として含める                                                                                         |
 | 設定を変えてよいかの確認 | 呼ぶ側が行う。script と SKILL は利用者に確認せず、渡された値を書き込みの指示として扱う。構築・検索は、この入口を呼ばず、設定を書かない                                                                                                                                                                                     |
 
@@ -439,4 +439,4 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 [des-005]: DES-005_indexing.md "18211dc550a5 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "fbbbd7f0a9c5 DLID-nnbgpzkkm5vq"
 [des-010]: DES-010_skill-composition.md "31775c853f60 DLID-7e90gq3sdncc"
-[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行 "f92e5bbe6c74 DLID-qxveh3z6rq85"
+[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "f92e5bbe6c74 DLID-qxveh3z6rq85"

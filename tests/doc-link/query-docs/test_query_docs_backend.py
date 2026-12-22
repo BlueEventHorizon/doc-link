@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backend_select  # noqa: E402
 import change_set  # noqa: E402
+import scope_registry  # noqa: E402
 import toc_change  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
@@ -217,7 +218,8 @@ class DocdbSearchTest(Base):
         (self.root / "empty").mkdir()
         spec = TargetSpec(key=KEY, dirs=("empty",))
         cs = toc_change.build_change_set(self.root, KEY, [])
-        toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, {})
+        toc_candidate.build_and_publish(self.root, "test", KEY, cs, {})
+        scope_registry.record(self.root, "test", spec)
 
     def prepare_empty(self):
         return self.run_main("prepare", "--task", TASK, "--key", KEY, "--dirs", "empty")

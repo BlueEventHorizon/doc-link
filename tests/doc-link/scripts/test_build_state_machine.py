@@ -339,7 +339,6 @@ class ConfirmedTocUnchangedByRejectionTest(unittest.TestCase):
         return {
             "toc_key": "main",
             "version": 1,
-            "target_spec": {},
             "documents": [],
             "sections": [],
             "references": [],

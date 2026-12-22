@@ -50,7 +50,6 @@ def make_toc(key="main", **overrides):
     toc = {
         "toc_key": key,
         "version": 1,
-        "target_spec": {"dirs": ["docs"]},
         "documents": [
             {"doc_link_id": "B", "applied_hash": "b" * 64},
             {"doc_link_id": "A", "applied_hash": "a" * 64},
@@ -585,10 +584,21 @@ class SplitStorageTest(StoreTestCase):
         stored = json.loads(
             state_store.confirmed_toc_path(self.root, "main").read_text("utf-8")
         )
-        self.assertEqual(
-            sorted(stored), ["documents", "target_spec", "toc_key", "version"]
-        )
+        # 対象指定は持たない（対象範囲の唯一の定義は[文書スコープ]）
+        self.assertEqual(sorted(stored), ["documents", "toc_key", "version"])
         self.assertEqual(stored["documents"], ["A", "B"])
+
+    def test_a_toc_file_that_still_holds_a_target_spec_is_corrupt(self):
+        # 対象指定を[確定 ToC]が持つ旧配置は、読まずに失敗する（移行ツールが、[文書スコープ]へ移して除く）
+        self.save_toc()
+        path = state_store.confirmed_toc_path(self.root, "main")
+        stored = json.loads(path.read_text("utf-8"))
+        path.write_bytes(
+            state_store.serialize({**stored, "target_spec": {"dirs": ["docs"]}})
+        )
+        with self.assertRaises(state_store.StateStoreError) as caught:
+            state_store.load_confirmed_toc(self.root, "main")
+        self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
 
     def test_the_record_holds_the_facts(self):
         self.save_toc()
@@ -650,7 +660,6 @@ class SplitStorageTest(StoreTestCase):
         for name in ("documents", "sections", "references", "last_checks"):
             self.assertCountEqual(loaded[name], toc[name])
         self.assertEqual(loaded["version"], 1)
-        self.assertEqual(loaded["target_spec"], toc["target_spec"])
 
     def test_reverse_references_are_derived_from_the_references(self):
         bogus = make_toc(

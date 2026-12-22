@@ -833,9 +833,7 @@ def _finish(
     )
 
     try:
-        candidate = toc_candidate.assemble_candidate(
-            root, toc_key, spec, changes, results
-        )
+        candidate = toc_candidate.assemble_candidate(root, toc_key, changes, results)
         toc_candidate.validate_candidate(
             root, candidate, changes.confirmed_documents, require_ai_fields
         )
@@ -864,6 +862,7 @@ def _finish(
     _clear_moves(root, toc_key)
     if build is not None:
         _remove_build(root, build["build_id"])
+    scope = scope_registry.record(root, SKILL, spec)
     return {
         "action": ACTION_DONE,
         "state": session.build.state,
@@ -883,8 +882,9 @@ def _finish(
         "warnings": [
             *expansion.warnings,
             *scope_warnings,
-            *scope_registry.record(root, SKILL, spec),
+            *scope.warnings,
         ],
+        "scope_changed": scope.changed,
     }
 
 

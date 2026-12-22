@@ -6,7 +6,7 @@ REQ-003 §11.2.3・§11.2.4・FR-004・AC-017・AC-018・AC-020、REQ-001 D-024�
 ときにこのモジュールの 3 つの操作を呼ぶ。状態遷移のガードは `build_state_machine` が持つ。
 
 使う部品（再実装しない）: 変更集合は `change_set`、[確定 ToC]の保存・読取り・検査・一括置き換えは `state_store`、
-参照の検査結果は `reference_check`、対象指定は `target_spec`。[文書情報]の要約の保存は `update_plan` が先に行う。
+参照の検査結果は `reference_check`。[文書情報]の要約の保存は `update_plan` が先に行う。
 この処理が組み立てる候補は `state_store.CONFIRMED_TOC_FIELDS` の形であり、文書ごとに決まる値（[反映済みハッシュ]・
 セクションエントリ・参照・最終検査状態）を[文書情報]のファイルへ、キーごとに決まる値を[確定 ToC]のファイルへ
 分けて書くのは `state_store.save_confirmed_toc` である。
@@ -66,7 +66,7 @@ B-08 にあたる。公開は B-07（候補検査済み → 完了）の処理�
 - `version`: 前の版（`state_store.load_confirmed_toc`）から決める。前の版が無ければ `1`。前の版があり、`version`
   を除く内容が同じなら前の版のまま（再実行で不要な差分を作らない。NFR-003）。違えば前の版に 1 を足す。前の版が
   整数でないときは次の版を決められないので、組み立ての失敗にする
-- `target_spec`: 渡された[Index 対象指定]の `to_dict()`
+- [ToC]は対象指定を持たない（対象範囲の唯一の定義は[文書スコープ]。`scope_registry` が記録する）
 - [文書情報]の要約（タイトル・目的・概要・適用作業・キーワード）は候補に含めない（D-024）。指定されていない
   キーの[確定 ToC]のファイルは、読まず・書かず・根拠にしない
 - 離脱した文書（`UpdatePlan.departed`）と、ID 未付与・重複で除外した文書は、[確定 Index 対象リスト]に無いので
@@ -99,7 +99,6 @@ import state_store
 from change_set import ChangeSet, ConfirmedDocument
 from markdown_reader import read_document
 from reference_check import ReferenceCheckResult
-from target_spec import TargetSpec
 
 STAGE_ASSEMBLY = "candidate_assembly"
 STAGE_VALIDATION = "candidate_validation"
@@ -276,7 +275,6 @@ def _next_version(root: Path, toc_key: str, previous: dict | None, candidate: di
 def assemble_candidate(
     project_root: str | Path,
     toc_key: str,
-    target_spec: TargetSpec,
     change_set: ChangeSet,
     reference_results: Mapping[str, Sequence[ReferenceCheckResult]],
 ) -> dict:
@@ -322,7 +320,6 @@ def assemble_candidate(
     candidate = {
         "toc_key": toc_key,
         "version": FIRST_VERSION,
-        "target_spec": target_spec.to_dict(),
         "documents": documents,
         "sections": facts["sections"],
         "references": facts["references"],
@@ -516,14 +513,11 @@ def build_and_publish(
     project_root: str | Path,
     skill: str,
     toc_key: str,
-    target_spec: TargetSpec,
     change_set: ChangeSet,
     reference_results: Mapping[str, Sequence[ReferenceCheckResult]],
 ) -> PublishResult:
     """組み立て → 検査 → 公開を順に行う。どの段階の失敗も `CandidateFailure`。"""
-    candidate = assemble_candidate(
-        project_root, toc_key, target_spec, change_set, reference_results
-    )
+    candidate = assemble_candidate(project_root, toc_key, change_set, reference_results)
     validate_candidate(project_root, candidate, change_set.confirmed_documents)
     written = publish_candidate(
         project_root, skill, candidate, change_set.confirmed_documents

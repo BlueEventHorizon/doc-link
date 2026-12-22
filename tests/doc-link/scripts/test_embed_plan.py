@@ -74,7 +74,6 @@ class PlanTestBase(unittest.TestCase):
         toc = {
             "toc_key": key,
             "version": 1,
-            "target_spec": {},
             "documents": [{"doc_link_id": doc_id, "applied_hash": "h"}],
             "sections": [
                 {
@@ -513,7 +512,7 @@ class FailureTest(PlanTestBase):
         plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
         self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
         self.assertEqual([c.path for c in plan.duplicates[0].candidates], ["a.md"])
-        tocs = self.root / ".doc-link" / "tocs"
+        tocs = self.root / ".doc-link" / "toc"
         tocs.mkdir()
         (tocs / "broken.json").write_text("{not json", encoding="utf-8")
         plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])

@@ -104,6 +104,46 @@ class StatusTest(CheckDlidIndexTest):
         self.assertEqual(result["status"], "up_to_date")
 
 
+class KeyOnlyTest(CheckDlidIndexTest):
+    """`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を使う（要件 AC-064）。"""
+
+    def check_key_only(self, key=KEY):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = check_dlid_index.main(
+                ["--project-root", str(self.root), "--key", key]
+            )
+        return code, json.loads(out.getvalue())
+
+    def test_key_only_gives_the_same_result_as_the_explicit_target(self):
+        self.index()
+        self.write("docs/b.md", B_TEXT + "\n追記\n")
+        _, explicit = self.check()
+        code, result = self.check_key_only()
+        self.assertEqual(code, 0)
+        self.assertEqual(result["status"], "update_needed")
+        self.assertEqual(result["counts"], explicit["counts"])
+
+    def test_key_only_sees_a_document_added_inside_the_recorded_scope(self):
+        self.index()
+        self.write("docs/c.md", "---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
+        _, result = self.check_key_only()
+        self.assertEqual(result["counts"]["new"], 1)
+
+    def test_key_only_ignores_a_document_outside_the_recorded_scope(self):
+        self.index()
+        self.write("other/c.md", "---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
+        _, result = self.check_key_only()
+        self.assertEqual(result["status"], "up_to_date")
+
+    def test_key_only_without_a_record_fails_with_the_guidance_and_writes_nothing(self):
+        before = self.snapshot()
+        code, result = self.check_key_only("no-such-key")
+        self.assertEqual(code, 1)
+        self.assertIn("index-dlid", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
+
 class OutputTest(CheckDlidIndexTest):
     def test_stdout_has_counts_and_the_detail_has_the_documents(self):
         self.index()

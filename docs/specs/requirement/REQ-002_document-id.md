@@ -124,9 +124,16 @@ doc-link は、書く文書と読む文書の範囲を分ける。
 - `--key` と[Index 対象指定]を明示した次の操作が成功したときに、記録する。
   - DLID 付与操作が完了したとき（書き込む[DLID]が無かったときを含む）
   - [DLID 索引]の構築が、完了したとき
-  - [ToC]の構築が、新しい版を確定したとき
+  - [ToC]の構築が、完了したとき（版が変わらなかったときを含む）
 - 検査の操作と、書き込まない[DLID]の発行は、記録しない。呼び出し元が明示した範囲だけを使うためである。
 - 同じ[ToC 識別キー]への記録は、完全な desired state（§6.1.5）として置き換える。内容が同じなら書き換えない。
+- [文書スコープ]は、[ToC 識別キー]ごとの対象範囲の唯一の定義である。[ToC]を含め、どの機能も、キーごとの[Index 対象指定]を別に保存しない。[ToC]は[文書スコープ]に従う。
+
+同じ[ToC 識別キー]の既存の記録と違う指定で記録するとき（後から書いた指定が、先の指定を置き換えるとき）は、置き換えたうえで、警告する。
+
+- 結果に、変更前と変更後の指定を示す（`scope_changed`）。
+- 呼び出し元（プロジェクト管理 AI）は、その警告を、人間の利用者へ伝える。そのキーの[DLID 索引]・[ToC]が、新しい範囲と合わなくなりうること（再構築が要りうること）を添える。
+- 同じキーに、初めて記録するときと、同じ内容で記録するときは、警告しない。
 
 読み取りだけの検査（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`、参照している箇所の照会）は、`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を[Index 対象指定]として使う。
 
@@ -147,7 +154,7 @@ doc-link は、書く文書と読む文書の範囲を分ける。
 - [Index 対象指定]を受け取らないときの[読む範囲]は、記録されたすべての[文書スコープ]を展開した文書である。
 - [ToC 識別キー]だけを受け取ったときは、そのキーの[文書スコープ]だけを展開した文書である。
 - 何も書き込まないので、広い範囲を読んでも、書き込みの事故にならない。
-- 記録された[文書スコープ]が無い（指定したキーの記録が無い場合を含む）ときは、何も返さずに失敗とする。`embed-dlid` か `index-docs` で範囲を記録するよう案内する。空の範囲と照合して、衝突を見逃さないためである。
+- 記録された[文書スコープ]が無い（指定したキーの記録が無い場合を含む）ときは、何も返さずに失敗とする。`embed-dlid`・`index-dlid`・`index-docs` のいずれかで範囲を記録するよう案内する。空の範囲と照合して、衝突を見逃さないためである。
 
 <a id="sec-6-2"></a>
 
@@ -495,7 +502,7 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 
 ### AC-060 [文書スコープ]の記録と[読む範囲] <!-- dl-75zdfp -->
 
-- `--key` と[Index 対象指定]を明示した DLID 付与操作と[ToC]の構築が成功したとき、その[ToC 識別キー]の[文書スコープ]が記録されること。同じ内容の再実行で、記録が書き換わらないこと。検査の操作と、書き込まない[DLID]の発行で、記録が増えないこと。
+- `--key` と[Index 対象指定]を明示した DLID 付与操作・[DLID 索引]の構築・[ToC]の構築が成功したとき、その[ToC 識別キー]の[文書スコープ]が記録されること。[ToC]の構築は、版が変わらなかったときも記録すること。同じ内容の再実行で、記録が書き換わらないこと。検査の操作と、書き込まない[DLID]の発行で、記録が増えないこと。
 - [文書スコープ]を、[ToC]が無くても、記録でき、使えること。
 - 別の[ToC 識別キー]の[文書スコープ]にある文書の[DLID]が、新規の発行の照合の対象になり、同じ値が発行されないこと。[読む範囲]の文書は、書き込まれないこと。
 - 別の[ToC 識別キー]の[文書スコープ]にある文書への参照が、リンクの検査で参照先として見つかること（`absent` にならないこと）。記録していない範囲への参照は、`absent` のままであること。
@@ -530,19 +537,27 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - そのキーの記録が無い、または壊れているときは、文書を読み書きせずに失敗し、記録の方法が案内されること。
 - 書き込む操作（DLID 付与・[DLID 索引]の構築・[ToC]の構築）は、`--key` だけでは拒否されること。`--all`・引数なし・`--key all`・`--key` なしの対象指定の拒否が変わらないこと。
 
+### AC-065 [文書スコープ]が唯一の定義であることと、変更の警告 <!-- dl-80m5ne -->
+
+- [ToC]が、対象指定を別に保存しないこと。[確定 ToC]のファイルが、対象指定を持たないこと。
+- [ToC]の検査（`check-toc`・`query-docs` の検索前検査）が、`--key` だけで、記録された[文書スコープ]を使うこと。
+- 同じキーの[文書スコープ]を、DLID 付与操作・[DLID 索引]の構築・[ToC]の構築のどれが書き換えても、[ToC]の検査が同じ[文書スコープ]を使い、食い違いによる再構築の判定が起きないこと。[文書スコープ]を狭めたときは、対象から外れた文書が、離脱として再構築の規模に現れること。
+- 既存の記録と違う指定で記録したとき、結果が変更前と変更後の指定（`scope_changed`）と警告を返し、呼び出し元がそれを人間の利用者へ伝えること。初回の記録と、同じ内容の記録では返さないこと。
+- 旧配置からの移行が、旧[確定 ToC]の対象指定から、記録の無いキーの[文書スコープ]を作ること。既にある記録は書き換えないこと。
+
 [req-005]: REQ-005_references.md "c84dcfe9dc56 DLID-pc44gkb54821"
-[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決 "5172ade4d117 DLID-dbs4rjzstadr"
-[req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理 "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定 "7a3d588bb4d4 DLID-ephpayqvh78w"
-[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査 "264b9ee0c3f3 DLID-zacf5tmy6x4x"
-[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
-[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証 "319438d6c2fe DLID-edwjjf150svm"
-[req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決 "aadbd1e40c24 DLID-8vajyevfatkv"
-[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作 "96a41836e396 DLID-mkcvqte59nvc"
-[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照 "6f746812747b DLID-p7t2pht6h17a"
-[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照 "3c4e197ca2ce DLID-5p5ms6a74w73"
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索 "093a0400bb4e DLID-481cwc8365a3"
-[req-006-fr-020]: REQ-006_backend-switch.md#fr-020-強制スイッチ "50b2e05a01c6 DLID-5xay6r1be1c5"
+[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決- "5172ade4d117 DLID-dbs4rjzstadr"
+[req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
+[req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定- "7a3d588bb4d4 DLID-ephpayqvh78w"
+[req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "264b9ee0c3f3 DLID-zacf5tmy6x4x"
+[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
+[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "c1501993bc15 DLID-z0g4zx0wr0cn"
+[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証- "319438d6c2fe DLID-edwjjf150svm"
+[req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決- "aadbd1e40c24 DLID-8vajyevfatkv"
+[req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "96a41836e396 DLID-mkcvqte59nvc"
+[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
+[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "093a0400bb4e DLID-481cwc8365a3"
+[req-006-fr-020]: REQ-006_backend-switch.md#fr-020-強制スイッチ- "50b2e05a01c6 DLID-5xay6r1be1c5"
 [req-002-fr-030]: #fr-030-書き込まないdlidの発行 "9e89168c39ae dl-87eg0z"

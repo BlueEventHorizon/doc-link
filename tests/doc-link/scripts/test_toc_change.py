@@ -112,7 +112,6 @@ class ChangeSetTestBase(unittest.TestCase):
             {
                 "toc_key": key,
                 "version": 1,
-                "target_spec": {},
                 "documents": documents,
                 "sections": sections,
                 "references": references,

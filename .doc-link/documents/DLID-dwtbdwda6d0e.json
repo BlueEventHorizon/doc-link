@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dwtbdwda6d0e",
-  "indexed_hash": "f1a062f0c5f0f5fde67f8b260281c9e4276aae35b5f8da1c073927f6f61e6762",
+  "indexed_hash": "80c20c1e89ec56140681550f811ba17ff46e1930866c7aae528b70c4542d8352",
   "last_check": {
     "result": "success"
   },
@@ -48,19 +48,6 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-004_state-machines.md",
-        "result": "fragment_mismatch",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 9,
-      "recorded_path": "DES-004_state-machines.md#6-doc-dbの同期の実行",
-      "source_section_id": null,
-      "target_doc_id": "DLID-3f92k3tz4rew",
-      "target_section_id": "DLID-qxveh3z6rq85"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-004_state-machines.md",
         "result": "match",
         "scope": "docs/specs/design"
       },
@@ -70,6 +57,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-004_state-machines.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 9,
+      "recorded_path": "DES-004_state-machines.md#6-doc-dbの同期の実行-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-3f92k3tz4rew",
+      "target_section_id": "DLID-qxveh3z6rq85"
     },
     {
       "check": {
@@ -138,6 +138,12 @@
     }
   ],
   "sections": [
+    {
+      "content_hash": "06268c83bf83a69ca383e41acdeaf6225043458b2021789ce1f948a7f0fbc413",
+      "heading": "2.4 設定の読み書き（`config-backend`）",
+      "position": 6,
+      "section_id": "DLID-ftcbyr80cezt"
+    },
     {
       "content_hash": "0789581557db8129c056fadff3abd681b2d14f0a0f09793972114381eaceec6b",
       "heading": "2.1 強制スイッチの設定ファイル",
@@ -223,22 +229,10 @@
       "section_id": "DLID-4ejebw3d2t3m"
     },
     {
-      "content_hash": "98f406c66b4c078d9acf1112b71d1a8c2d88340c8349b7e517d04b9dc2060335",
-      "heading": "2.4 設定の読み書き（`config-backend`）",
-      "position": 6,
-      "section_id": "DLID-ftcbyr80cezt"
-    },
-    {
       "content_hash": "9a7417e212169b9357425b596b7f12f65ab069527c1e59262faf6ec02f8a9a5b",
       "heading": "8.1 失敗の報告（止まる）",
       "position": 21,
       "section_id": "DLID-fc6kgceyfk8e"
-    },
-    {
-      "content_hash": "a21d316554eb108a2379a076cb2dd9e6af12b6c12d7a9371c95a0bafcab2b6a6",
-      "heading": "2. 基盤判定",
-      "position": 2,
-      "section_id": "DLID-1m0mz21ac6eg"
     },
     {
       "content_hash": "af39ea4aa36ba56ad937b0342ce8ee50949ec4d7f32be2fd2e4726f5a429474d",
@@ -271,6 +265,12 @@
       "section_id": "DLID-tg62wwpqbmsy"
     },
     {
+      "content_hash": "ba491d50dde37076a762103fa8b7ab5c293fd13470620b95816394f77bc9738b",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
+    },
+    {
       "content_hash": "c3bb1213130ebf09dedac0fe459417178ec11bd6ab658db0d6d7f1e93051cb51",
       "heading": "9. 検査・解決の SKILL",
       "position": 25,
@@ -289,16 +289,16 @@
       "section_id": "DLID-c065g6m6p3zk"
     },
     {
-      "content_hash": "d18ef7978b48a1eed8c4145f8f300d45a749825bd38b0ec0110ce187322420ac",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "d5a87f02f51361ab6d13b1cdd527239e9ae4684cdb96b2a222bea35e5e3f64f7",
       "heading": "7. 検索（`query-docs`）",
       "position": 15,
       "section_id": "DLID-2g8yj5b314bg"
+    },
+    {
+      "content_hash": "d7dcaf0952afbd0d7678baccc8e9406fefc10dc24302bc33ac94756dae70d69c",
+      "heading": "2. 基盤判定",
+      "position": 2,
+      "section_id": "DLID-1m0mz21ac6eg"
     },
     {
       "content_hash": "dd653fbeafbe43c8ab927efa2e4f96ccad15d1ea433b51f202f1e701c82f1a9d",

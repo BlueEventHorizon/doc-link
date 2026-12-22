@@ -680,6 +680,24 @@ class ScopeRecordTest(EntryTestBase):
             {"key": "k", "paths": [], "dirs": ["docs"], "exclude": ["docs/old"]},
         )
 
+    def test_a_first_record_and_the_same_content_do_not_report_a_scope_change(self):
+        self.write("docs/a.md", "# T\n")
+        _, first = self.run_main("apply", "--key", "k", "--dirs", "docs")
+        _, again = self.run_main("apply", "--key", "k", "--dirs", "docs")
+        self.assertIsNone(first["scope_changed"])
+        self.assertIsNone(again["scope_changed"])
+
+    def test_apply_with_another_spec_reports_the_scope_change_to_the_user(self):
+        self.write("docs/a.md", "# T\n")
+        self.run_main("apply", "--key", "k", "--dirs", "docs")
+        code, result = self.run_main(
+            "apply", "--key", "k", "--dirs", "docs", "--exclude", "docs/old"
+        )
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["scope_changed"]["before"]["exclude"], [])
+        self.assertEqual(result["scope_changed"]["after"]["exclude"], ["docs/old"])
+        self.assertTrue(any("文書スコープ" in w for w in result["warnings"]))
+
     def test_plan_does_not_record(self):
         self.write("a.md", "# T\n")
         self.run_main("plan", "--key", "k", "--paths", "a.md")

@@ -35,6 +35,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/check_dlid.py" --project-root "${CL
 
 - `clean` が真のときは、検出事項が無いことを報告する
 - `counts`: 文書 ID が無い文書（`missing_document_id`）、セクション ID の無い見出し（`missing_section_id`）、重複する DLID（`duplicates`）、frontmatter の閉じる行が無い文書（`unclosed_frontmatter`）の件数。`unclosed_frontmatter` が 1 以上のときは、その文書に `embed-dlid` が書き込めないことも伝える
+- `target_spec`: 検査に使った対象指定。`--key` だけを渡したときは、どの範囲を検査したかをここで示す
 - `problems`・`warnings`: 存在しない・Markdown でない指定など。あれば、あわせて報告する
 - `guidance`: あれば、そのまま案内する
 

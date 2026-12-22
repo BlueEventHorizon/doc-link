@@ -237,13 +237,13 @@ doc-link は、通知の状態を保存しない。
 
 [DLID]の並びを渡したとき、[Index 対象リスト]の文書の本文で、定義の title の最後の語がその[DLID]であるリンクの位置を、[DLID]ごとに返すこと（FR-031）。ラベルが[DLID]でも任意の名前でも、`[表示][ラベル]`・`[ラベル][]`・`[ラベル]` のどの書き方でも返すこと。各箇所に、パス・行・その行を含む最も内側のセクションの[セクション ID]（最初の見出しより前なら[文書 ID]）を添えること。定義の行、見出しの行の末尾の自身の[DLID]、frontmatter、インラインリンク、定義の無いラベル、コードの中、リンクでない[DLID]の記載を返さないこと。参照の無い[DLID]は、箇所が 0 件であることを返すこと。[Index 対象文書]と管理状態が変わらないこと。
 
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照 "3c4e197ca2ce DLID-5p5ms6a74w73"
-[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界 "26e57c04c7f8 DLID-kp2w32mbpdb8"
-[req-001-sec-3-1]: REQ-001_overview.md#31-システム全体フロー "840617fd4303 DLID-5e8mpztyp4me"
-[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り "c1501993bc15 DLID-z0g4zx0wr0cn"
-[req-002-fr-030]: REQ-002_document-id.md#fr-030-書き込まないdlidの発行 "9e89168c39ae dl-87eg0z"
-[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証 "319438d6c2fe DLID-edwjjf150svm"
-[req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ "49e21052d959 DLID-c3prh9y4nbzw"
-[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照 "6f746812747b DLID-p7t2pht6h17a"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
+[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
+[req-001-sec-3-1]: REQ-001_overview.md#31-システム全体フロー- "840617fd4303 DLID-5e8mpztyp4me"
+[req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "c1501993bc15 DLID-z0g4zx0wr0cn"
+[req-002-fr-030]: REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "9e89168c39ae dl-87eg0z"
+[req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証- "319438d6c2fe DLID-edwjjf150svm"
+[req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
+[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
 [req-005-fr-016]: #fr-016-不整合検査 "0140c3dd35b2 DLID-jhkngqtfdnhn"
 [req-002-fr-033]: REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"

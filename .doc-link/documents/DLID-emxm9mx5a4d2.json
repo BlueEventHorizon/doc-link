@@ -9,12 +9,12 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-001_system-overview.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 7,
-      "recorded_path": "../design/DES-001_system-overview.md#1-システム境界",
+      "recorded_path": "../design/DES-001_system-overview.md#1-システム境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-3da82gspdp44",
       "target_section_id": "DLID-gzrbkxrazr3s"
@@ -22,28 +22,15 @@
     {
       "check": {
         "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 8,
-      "recorded_path": "../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル",
+      "recorded_path": "../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": "DLID-mrgdxghyajjc"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "fragment_mismatch",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 5,
-      "recorded_path": "REQ-001_overview.md#4-用語",
-      "source_section_id": null,
-      "target_doc_id": "DLID-veg2nsjk8zw1",
-      "target_section_id": "DLID-4g10ekjssxdx"
     },
     {
       "check": {
@@ -60,42 +47,29 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "REQ-001_overview.md#4-用語-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 9,
-      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り",
+      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-z0g4zx0wr0cn"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 0,
-      "recorded_path": "REQ-003_toc.md#fr-005-文書情報の生成",
-      "source_section_id": null,
-      "target_doc_id": "DLID-kxe3nxfgk491",
-      "target_section_id": "DLID-65nf6n2jax82"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 6,
-      "recorded_path": "REQ-003_toc.md#7-tocの情報要件",
-      "source_section_id": null,
-      "target_doc_id": "DLID-kxe3nxfgk491",
-      "target_section_id": "DLID-3x56epwte9qn"
     },
     {
       "check": {
@@ -112,16 +86,29 @@
     },
     {
       "check": {
-        "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "fragment_mismatch",
+        "found_path": "docs/specs/requirement/REQ-003_toc.md",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 1,
-      "recorded_path": "REQ-004_search.md#fr-006-文書検索",
+      "position": 0,
+      "recorded_path": "REQ-003_toc.md#fr-005-文書情報の生成-",
       "source_section_id": null,
-      "target_doc_id": "DLID-h96208rqr773",
-      "target_section_id": "DLID-481cwc8365a3"
+      "target_doc_id": "DLID-kxe3nxfgk491",
+      "target_section_id": "DLID-65nf6n2jax82"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-003_toc.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 6,
+      "recorded_path": "REQ-003_toc.md#7-tocの情報要件-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-kxe3nxfgk491",
+      "target_section_id": "DLID-3x56epwte9qn"
     },
     {
       "check": {
@@ -135,6 +122,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-004_search.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 1,
+      "recorded_path": "REQ-004_search.md#fr-006-文書検索-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-h96208rqr773",
+      "target_section_id": "DLID-481cwc8365a3"
     },
     {
       "check": {

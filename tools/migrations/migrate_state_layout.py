@@ -13,8 +13,12 @@
 新配置:
 
 - `documents/<文書 ID>.json`: [DLID 索引]の記録（`doc_link_id`・`path`・`indexed_hash`・`sections`・`references`・`last_check`）
-- `toc/<キー>.json`: [確定 ToC]のキーごとの値（`toc_key`・`version`・`target_spec`・`documents`）
+- `toc/<キー>.json`: [確定 ToC]のキーごとの値（`toc_key`・`version`・`documents`）。対象指定は持たない
 - `toc/documents/<文書 ID>.json`: [ToC]の文書ごとの情報（要約・`content_hash`・`applied_hash`）
+- `scopes/<キー>.json`: [文書スコープ]（対象範囲の唯一の定義）。旧[確定 ToC]（`tocs/<キー>.json`、および対象指定を
+  まだ持つ `toc/<キー>.json`）の `target_spec` から、記録の無いキーの分を作る。既にある記録は書き換えない
+  （旧[確定 ToC]の指定と違うときは、警告する）。旧 `target_spec` を解釈できない・キーが違うときは、警告して記録を作らない
+  （その後の `check-toc` は、記録の方法を案内して失敗する）
 
 `applied_hash` は[索引済みハッシュ]（`indexed_hash`）にもなる。逆参照は保存せず、参照から導く。旧形式の記録にある
 検査の時点（`checked_at`）と title の記録（`recorded_content_hash`）は、今は持たないので移すときに除く。
@@ -27,8 +31,9 @@
   問題があれば何も書かない。冪等で、途中で止まっても、もう一度実行すれば収束する（新配置へ書き終えた記録は
   そのまま使い、旧配置のまま残る記録だけを移す。`toc/` と `toc/documents/` は、記録より先に書く）
 
-標準出力は JSON（`status`・`documents`・`tocs`・`warnings`・`problems`）。終了コード: 0 成功（移す物が無い・確認だけ
-を含む）、1 問題があり何も書いていない、2 引数を受理できない。
+標準出力は JSON（`status`・`documents`・`tocs`・`scopes`・`warnings`・`problems`）。`scopes` は作る（作った）
+[文書スコープ]の件数。終了コード: 0 成功（移す物が無い・確認だけを含む）、1 問題があり何も書いていない（プロジェクトの
+ディレクトリが無い、旧形式として読めない、など）、2 引数を受理できない。
 """
 
 import argparse
@@ -148,6 +153,12 @@ def _plan(project: Path) -> dict:
     """旧配置を読み、新配置の内容（記録・文書ごとの情報・[確定 ToC]のファイル）を組み立てる。"""
     documents = _read_json_files(project / STATE / state_store.DOCUMENTS_DIR_NAME)
     old_tocs = _read_json_files(project / STATE / "tocs")
+    # 対象指定をまだ持つ（中間の配置の）`toc/<キー>.json`。`tocs/` に同じキーがあれば、`tocs/` を移す
+    for key, (path, toc) in _read_json_files(
+        project / STATE / state_store.TOC_DIR_NAME
+    ).items():
+        if isinstance(toc, dict) and "target_spec" in toc and key not in old_tocs:
+            old_tocs[key] = (path, toc)
     existing_infos = _read_json_files(
         project / STATE / state_store.TOC_DIR_NAME / state_store.TOC_DOCUMENTS_DIR_NAME
     )
@@ -164,6 +175,7 @@ def _plan(project: Path) -> dict:
             # 中断した移行の再実行: すでに新配置へ移した文書の、[ToC]の文書ごとの情報
             toc_infos[doc_id] = existing_infos[doc_id][1]
     toc_files: dict[str, dict] = {}
+    scopes: dict[str, dict] = {}
     warnings: list[str] = []
     for key, (path, toc) in old_tocs.items():
         if (
@@ -175,6 +187,11 @@ def _plan(project: Path) -> dict:
             raise MigrationProblem(
                 f"旧形式の確定 ToC として読めない（所属が文書 ID の配列でない形式は、移行の対象外）: {path}"
             )
+        for field in ("version", "target_spec"):
+            if field not in toc:
+                raise MigrationProblem(
+                    f"旧形式の確定 ToC として読めない（{field} が無い）: {path}"
+                )
         for doc_id in toc["documents"]:
             if doc_id not in records:
                 raise MigrationProblem(
@@ -187,10 +204,15 @@ def _plan(project: Path) -> dict:
         toc_files[key] = {
             "toc_key": key,
             "version": toc["version"],
-            "target_spec": toc["target_spec"],
             "documents": sorted(toc["documents"]),
         }
+        scope = _scope_from_the_old_spec(
+            project, key, path, toc["target_spec"], warnings
+        )
+        if scope is not None:
+            scopes[key] = scope
     return {
+        "scopes": scopes,
         "records": records,
         "toc_infos": toc_infos,
         "converted_ids": converted_ids,
@@ -201,13 +223,54 @@ def _plan(project: Path) -> dict:
     }
 
 
+def _scope_from_the_old_spec(
+    project: Path, key: str, path: Path, spec, warnings: list[str]
+) -> dict | None:
+    """旧[確定 ToC]の対象指定から、[文書スコープ]の記録を作る。作らないときは `None`（理由は警告に積む）。
+
+    既にある記録は書き換えない。旧指定と違うときは、既にある記録を使うことを警告する。
+    """
+    scope = None
+    if isinstance(spec, dict) and spec.get("key") == key:
+        candidate = {
+            "key": key,
+            "paths": spec.get("paths"),
+            "dirs": spec.get("dirs"),
+            "exclude": spec.get("exclude"),
+        }
+        try:
+            state_store.validate_document_scope(candidate)
+            scope = candidate
+        except state_store.StateStoreError:
+            scope = None
+    try:
+        recorded = state_store.load_document_scope(project, key)
+    except state_store.StateStoreError as exc:
+        if exc.kind != state_store.KIND_MISSING:
+            warnings.append(
+                f"{key}: 既にある文書スコープを読めない（書き換えない）: {exc}"
+            )
+            return None
+    else:
+        if scope is not None and recorded != state_store._normalize_scope(scope):
+            warnings.append(
+                f"{key}: 既にある文書スコープが、旧確定 ToC の対象指定と違う（既にある記録を使い、書き換えない）: {path}"
+            )
+        return None
+    if scope is None:
+        warnings.append(
+            f"{key}: 旧確定 ToC の対象指定から文書スコープを作れない（解釈できない、またはキーが違う）。"
+            f"`index-dlid`・`index-docs`・`embed-dlid` のいずれかで記録する: {path}"
+        )
+    return scope
+
+
 def _logical_toc_before(plan: dict, key: str) -> dict:
     """移行前の保存から、論理的な[確定 ToC]を組み立てる（`reverse_references` を除く）。"""
     old_toc = plan["old_tocs"][key]
     toc = {
         "toc_key": key,
         "version": old_toc["version"],
-        "target_spec": old_toc["target_spec"],
         "documents": [],
         "sections": [],
         "references": [],
@@ -260,7 +323,12 @@ def _canonical(toc: dict) -> dict:
 
 
 def _write_new_layout(root: Path, plan: dict, only_converted: bool) -> None:
-    """新配置を `root` の下へ書く。順序: ToC の文書ごとの情報、[確定 ToC]のファイル、記録。"""
+    """新配置を `root` の下へ書く。順序: [文書スコープ]、ToC の文書ごとの情報、[確定 ToC]のファイル、記録。
+
+    [文書スコープ]を先に書くのは、[確定 ToC]のファイルから対象指定を除く前に、その値を残すためである。
+    """
+    for scope in plan["scopes"].values():
+        state_store.save_document_scope(root, SKILL, scope)
     for doc_id, info in plan["toc_infos"].items():
         state_store.write_if_changed(
             root,
@@ -293,6 +361,8 @@ def _validate(plan: dict) -> None:
             state_store.validate_toc_document(info)
         for toc_file in plan["toc_files"].values():
             state_store._validate_toc_file(toc_file)
+        for scope in plan["scopes"].values():
+            state_store.validate_document_scope(scope)
     except state_store.StateStoreError as exc:
         raise MigrationProblem(f"移行後の値が検証に通らない: {exc}") from exc
     for key, toc_file in plan["toc_files"].items():
@@ -333,16 +403,20 @@ def _verify_with_the_real_reader(plan: dict) -> list[str]:
 
 
 def migrate(project: Path, apply: bool) -> dict:
+    if not project.is_dir():
+        raise MigrationProblem(f"プロジェクトのディレクトリが無い: {project}")
     state = project / STATE
     if not state.is_dir():
         return _result("nothing_to_migrate", {}, [])
     plan = _plan(project)
     old_tocs_dir = state / "tocs"
-    work_needed = bool(plan["converted_ids"]) or old_tocs_dir.is_dir()
+    work_needed = (
+        bool(plan["converted_ids"]) or old_tocs_dir.is_dir() or bool(plan["toc_files"])
+    )
     if not work_needed:
         return _result("nothing_to_migrate", plan, [])
     _validate(plan)
-    warnings = _verify_with_the_real_reader(plan)
+    warnings = [*plan["warnings"], *_verify_with_the_real_reader(plan)]
     if not apply:
         return _result("dry_run", plan, warnings)
     _write_new_layout(project, plan, only_converted=True)
@@ -366,6 +440,7 @@ def _result(status: str, plan, warnings: list[str]) -> dict:
         "status": status,
         "documents": len(plan.get("converted_ids", [])) if plan else 0,
         "tocs": len(plan.get("toc_files", {})) if plan else 0,
+        "scopes": len(plan.get("scopes", {})) if plan else 0,
         "warnings": warnings,
         "problems": [],
     }
@@ -383,6 +458,7 @@ def main(argv=None) -> int:
             "status": "blocked",
             "documents": 0,
             "tocs": 0,
+            "scopes": 0,
             "warnings": [],
             "problems": [str(exc)],
         }

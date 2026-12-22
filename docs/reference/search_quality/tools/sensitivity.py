@@ -50,7 +50,7 @@ def load_variant(overrides):
 
 def load_documents(key):
     toc = json.loads(
-        (ROOT / ".doc-link" / "tocs" / f"{key}.json").read_text(encoding="utf-8")
+        (ROOT / ".doc-link" / "toc" / f"{key}.json").read_text(encoding="utf-8")
     )
     documents = {}
     for entry in toc["documents"]:

@@ -8,15 +8,6 @@
     "DLID-r079k4d191ym",
     "DLID-tq1tc0r4nnpn"
   ],
-  "target_spec": {
-    "dirs": [
-      "docs/rules"
-    ],
-    "exclude": [],
-    "key": "rules",
-    "mode": "targets",
-    "paths": []
-  },
   "toc_key": "rules",
   "version": 2
 }

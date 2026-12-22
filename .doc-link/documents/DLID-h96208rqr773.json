@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-h96208rqr773",
-  "indexed_hash": "9e5d0fa7d17bbb0719935c7d8ff15bc9f19d9cf05a3017d6280900e4268b2610",
+  "indexed_hash": "d107b450cb81f59bc737c66bb1fe00682f072cb5645875c06c2d32f9df047f91",
   "last_check": {
     "result": "success"
   },
@@ -9,12 +9,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領",
+      "recorded_path": "REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-3wc02prwb6x7"
@@ -22,12 +22,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "REQ-003_toc.md#fr-004-tocの構築と再構築",
+      "recorded_path": "REQ-003_toc.md#fr-004-tocの構築と再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-7hjmngynv8sb"
@@ -35,12 +35,12 @@
     {
       "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "fragment_mismatch",
+        "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 3,
-      "recorded_path": "REQ-005_references.md#fr-016-不整合検査",
+      "recorded_path": "REQ-005_references.md#fr-016-不整合検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-jhkngqtfdnhn"
@@ -61,40 +61,40 @@
   ],
   "sections": [
     {
+      "content_hash": "138f2eccc9011a4eb946f88f099da93ff71a1b44e6f4dc0e14afcce924595f2d",
+      "heading": "FR-006 文書検索",
+      "position": 2,
+      "section_id": "DLID-481cwc8365a3"
+    },
+    {
       "content_hash": "30a746bcb1c74bcfa543719487b8eea0688b37f1f905b8eeec25b0bf2803b8d7",
       "heading": "AC-052 タスクの語と本文の照合",
       "position": 5,
       "section_id": "DLID-cmd4kkw7c34y"
     },
     {
-      "content_hash": "42856c10f4485a9a2eeb3f0b76c8c03a2efe84186736d8d3a6db080d2200224f",
-      "heading": "doc-link 要件定義書 — 文書検索",
-      "position": 0,
-      "section_id": "DLID-tc02dcf51xb4"
-    },
-    {
-      "content_hash": "6ea1f2d78ee1a9e9e1a9d9d8cf04c65109c34027c5c39d60ca9ad2cad3154941",
+      "content_hash": "83cc1f2199bb15e88ad09441f2eaca0230fd3fcdd4d8c1a28ffed0e6cd28a475",
       "heading": "12. 文書検索",
       "position": 1,
       "section_id": "DLID-r6j09pswcpzg"
     },
     {
-      "content_hash": "cb2c132c98d9519d758bc1719cae114e42eb4e0e471c2337259aa48c62bfd7b6",
+      "content_hash": "bf71e4f4e517a2c7570098c051f723c6a1ac4220d95fe045a120b18164e32c79",
+      "heading": "doc-link 要件定義書 — 文書検索",
+      "position": 0,
+      "section_id": "DLID-tc02dcf51xb4"
+    },
+    {
+      "content_hash": "c9ad990e242d46d6ed8fd5f073364aba171ed79a397bd68801ee5ff591693b73",
       "heading": "受け入れ条件",
       "position": 3,
       "section_id": "DLID-4g7wbsyxbr16"
     },
     {
-      "content_hash": "e38a10246136185bd5b945921045acd43cfff54e0760c3615a7a2cd45cf7a88a",
+      "content_hash": "f27d574b428f8a15d263c202606eb5ef9aa4331d16f8fe4e50385419445f2c69",
       "heading": "AC-019 検索前の[ToC]再構築確認",
       "position": 4,
       "section_id": "DLID-36g5pqvaxrh9"
-    },
-    {
-      "content_hash": "e4dc799406865b4e36ed6029d4a2530409aef75a3a6adf1972e95c2d584b91b7",
-      "heading": "FR-006 文書検索",
-      "position": 2,
-      "section_id": "DLID-481cwc8365a3"
     }
   ]
 }

@@ -84,7 +84,8 @@ class FirstTimeScenarioTest(ScenarioBase):
             d["doc_link_id"] for b in invoked["batches"] for d in b["documents"]
         ]
         self.assertEqual(sorted(requested), sorted([id_a, id_b]))
-        self.assertFalse((self.root / ".doc-link" / "tocs").exists())
+        # 確定する前なので、[確定 ToC]のファイルは無い
+        self.assertFalse((self.root / ".doc-link" / "toc" / f"{KEY}.json").exists())
         for doc_id in requested:
             code, stored = self.submit(KEY, PATHS, invoked["build_id"], doc_id)
             self.assertEqual(code, 0, stored)

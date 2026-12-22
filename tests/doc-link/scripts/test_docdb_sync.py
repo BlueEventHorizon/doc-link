@@ -98,7 +98,7 @@ class Base(unittest.TestCase):
             )
             for item in cs.confirmed_documents
         }
-        toc_candidate.build_and_publish(self.root, "test", KEY, spec, cs, results)
+        toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
 
     def run_sync(self, client, **kwargs):
         return sync.run_sync(

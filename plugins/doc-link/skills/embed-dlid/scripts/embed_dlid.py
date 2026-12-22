@@ -411,15 +411,18 @@ def execute(args: argparse.Namespace) -> int:
     )
     if result.succeeded:
         run.apply(sm.EVENT_WRITE, sm.Facts(written_and_verified=True))
+        scope = scope_registry.record(root, SKILL, spec)
         common = {
             **common,
-            "warnings": [
-                *common["warnings"],
-                *scope_registry.record(root, SKILL, spec),
-            ],
+            "warnings": [*common["warnings"], *scope.warnings],
         }
         return _emit(
-            {"state": run.state, "written_counts": written_counts, **common},
+            {
+                "state": run.state,
+                "written_counts": written_counts,
+                "scope_changed": scope.changed,
+                **common,
+            },
             script_output.EXIT_OK,
         )
 

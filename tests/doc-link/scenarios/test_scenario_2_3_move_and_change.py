@@ -23,6 +23,7 @@ from scenario_support import (  # noqa: E402
 )
 
 from content_hash import RECORD_LENGTH  # noqa: E402
+import state_store  # noqa: E402
 
 KEY = "k"
 OLD_RECORD = "c" * RECORD_LENGTH
@@ -87,8 +88,13 @@ class MoveScenarioTest(ScenarioBase):
             self.assertEqual(self.summary(doc_id), before)
         # [確定 ToC]の現在パス（対象指定のパス）だけが更新される。文書の集合・ハッシュは変わらない
         toc_after = self.toc(KEY)
-        self.assertEqual(toc_before["target_spec"]["paths"], PATHS)
-        self.assertEqual(toc_after["target_spec"]["paths"], paths)
+        # [ToC]は対象指定を持たない。対象範囲は[文書スコープ]が唯一の定義で、変えたことは警告として返る
+        self.assertNotIn("target_spec", toc_after)
+        self.assertEqual(result["scope_changed"]["before"]["paths"], PATHS)
+        self.assertEqual(result["scope_changed"]["after"]["paths"], paths)
+        self.assertEqual(
+            state_store.load_document_scope(self.root, KEY)["paths"], paths
+        )
         self.assertEqual(toc_after["documents"], toc_before["documents"])
         self.assertEqual(toc_after["sections"], toc_before["sections"])
         self.assertEqual(self.resolve_one(ID_C)["path"], "docs/sub/c.md")

@@ -22,7 +22,8 @@ script が PEP 723 の宣言とロックを持つ。保存と読取り、置き�
 - [ToC]の文書ごとの情報: 要約の 7 項目（`doc_link_id`・`title`・`purpose`・`summary`・`tasks`・`keywords`・
   `content_hash`）と `applied_hash`（[反映済みハッシュ]。どの[確定 ToC]にもまだ入っていなければ `None`）。
   `content_hash` は要約を生成した時点の[内容ハッシュ]である
-- [確定 ToC]のファイル: `toc_key`・`version`・`target_spec`・`documents`（所属する文書 ID の配列）。
+- [確定 ToC]のファイル: `toc_key`・`version`・`documents`（所属する文書 ID の配列）。対象指定は持たない
+  （対象範囲の唯一の定義は[文書スコープ]）。
   逆参照は保存しない。参照から導ける値であり、保存すると事実が二重になる
 
 `load_confirmed_toc` は、[確定 ToC]のファイルと、所属する文書の[ToC]の文書ごとの情報・[DLID 索引]の記録から、
@@ -281,7 +282,6 @@ _LAST_CHECK_FIELDS = {
 CONFIRMED_TOC_FIELDS = {
     "toc_key": _is_str,
     "version": _is_version,
-    "target_spec": _is_object,
     "documents": _is_list,
     "sections": _is_list,
     "references": _is_list,
@@ -294,7 +294,6 @@ CONFIRMED_TOC_FIELDS = {
 _TOC_FILE_FIELDS = {
     "toc_key": _is_str,
     "version": _is_version,
-    "target_spec": _is_object,
     "documents": _is_str_list,
 }
 _RECORD_SECTION_FIELDS = {
@@ -692,7 +691,6 @@ def save_confirmed_toc(project_root: Path, skill: str, toc: dict) -> bool:
     toc_file = {
         "toc_key": toc["toc_key"],
         "version": toc["version"],
-        "target_spec": toc["target_spec"],
         "documents": sorted(members),
     }
     written = False
@@ -712,7 +710,6 @@ def _assemble_toc(project_root: Path, toc_file: dict) -> dict:
     toc = {
         "toc_key": toc_file["toc_key"],
         "version": toc_file["version"],
-        "target_spec": toc_file["target_spec"],
         "documents": [],
         "sections": [],
         "references": [],

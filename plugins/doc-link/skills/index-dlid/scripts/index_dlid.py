@@ -32,7 +32,8 @@
 - `change_summary`: 構築前の[DLID 索引]との差の件数（`index-docs` の `change_summary` と同じ形。`departed` は常に 0）
 - `reference_check`: `summary`（参照検査の分類ごとの件数。一致（`match`）以外があれば、参照に検出事項がある）
 - `excluded_counts`: ID 未付与（`missing`）・ID 重複（`duplicate`）で記録に入れなかった文書の件数
-- `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定など
+- `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定など。同じキーの[文書スコープ]を違う指定で置き換えたときの警告を含む
+- `scope_changed`: 同じキーの[文書スコープ]を違う指定で置き換えたときの `{"before": …, "after": …}`。初回の記録と、同じ内容の記録は `null`（要件 AC-065）
 - `detail_path`: 明細ファイルの絶対パス
 
 ## 明細ファイル
@@ -140,6 +141,7 @@ def execute(args: argparse.Namespace) -> int:
         },
         "problems": [problem.to_dict() for problem in expansion.problems],
         "warnings": [*expansion.warnings, *result.warnings],
+        "scope_changed": result.scope_changed,
     }
     detail = {
         "key": spec.key,

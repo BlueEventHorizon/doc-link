@@ -418,6 +418,47 @@ specs:
         self.assertTrue(all(file.read_text() == self.ORIGINAL for file in excluded))
         self.assertIn("0 文書に変更予定", self.invoke()[1])
 
+    def checked_documents(self, exclude, paths):
+        self.config.write_text(
+            f"specs:\n  root_dirs: [docs/]\n  patterns:\n    exclude: [{exclude}]\n",
+            encoding="utf-8",
+        )
+        for number, path in enumerate(paths, 1):
+            self.document(path, f"# Sample dl-{number:06d}\n")
+        status, out, err = self.invoke()
+        self.assertEqual((status, err), (0, ""))
+        return out
+
+    def test_exclude_path_matches_whole_directory_names_with_or_without_slash(self):
+        paths = [
+            "docs/draft/note.md",
+            "docs/draft/sub/note.md",
+            "docs/drafts/note.md",
+            "docs/old-draft/note.md",
+            "docs/guide/note.md",
+        ]
+        for exclude in ("docs/draft", "docs/draft/"):
+            with self.subTest(exclude=exclude):
+                out = self.checked_documents(exclude, paths)
+                self.assertIn("3 文書を検査、3 文書に変更予定", out)
+
+    def test_exclude_name_with_trailing_slash_matches_directory_name(self):
+        out = self.checked_documents(
+            "plan/", ["docs/plan/a.md", "docs/planning/a.md", "docs/guide/a.md"]
+        )
+        self.assertIn("2 文書を検査、2 文書に変更予定", out)
+
+    def test_exclude_that_names_no_directory_is_rejected(self):
+        self.config.write_text(
+            "specs:\n  root_dirs: [docs/]\n  patterns:\n    exclude: [./]\n",
+            encoding="utf-8",
+        )
+        doc = self.document("docs/guide/a.md")
+        status, _, error = self.invoke()
+        self.assertEqual(status, 1)
+        self.assertIn("patterns.exclude", error)
+        self.assertEqual(doc.read_text(), self.ORIGINAL)
+
     def test_missing_or_invalid_config_does_not_fall_back_to_all(self):
         doc = self.document("README.md")
         self.config.unlink()

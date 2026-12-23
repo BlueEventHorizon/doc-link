@@ -737,6 +737,16 @@ def plan_migration(texts, root=ROOT, *, disk_scanner=None):
     return Plan(outputs, statistics, issues)
 
 
+def _rule_parts(rule):
+    """除外の指定を、ディレクトリ名の並びにする。末尾の `/` の有無は問わない。"""
+    return PurePosixPath(rule).parts
+
+
+def _has_run(parts, run):
+    """`run` が、`parts` の中に、ディレクトリ名の単位でそのまま連なっているか。"""
+    return any(parts[i : i + len(run)] == run for i in range(len(parts) - len(run) + 1))
+
+
 @dataclass(frozen=True)
 class ConfiguredCategory:
     target: TargetSpec
@@ -746,10 +756,7 @@ class ConfiguredCategory:
     def includes(self, path: str) -> bool:
         file = PurePosixPath(path)
         directory = file.parent
-        if any(
-            rule in directory.as_posix() if "/" in rule else rule in directory.parts
-            for rule in self.exclude
-        ):
+        if any(_has_run(directory.parts, _rule_parts(rule)) for rule in self.exclude):
             return False
         if self.target_glob == "**/*.md":
             return True  # 展開済みの Markdown。拡張子の大文字・小文字は問わない。
@@ -799,6 +806,10 @@ def _configured_specs(root):
                 f"{path.name}: {category}.patterns.target_glob は文字列で指定する"
             )
         exclude = strings(patterns.get("exclude", []), f"{category}.patterns.exclude")
+        if not all(_rule_parts(rule) for rule in exclude):
+            raise ValueError(
+                f"{path.name}: {category}.patterns.exclude はディレクトリ名かパスで指定する"
+            )
         if dirs:
             specs.append(
                 ConfiguredCategory(

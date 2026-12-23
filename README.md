@@ -151,6 +151,25 @@ The default ID format is `dl-` followed by six lowercase letters or digits. Use 
 
 New IDs are checked against the documents you name as the target, the documents in every recorded document scope, and the IDs issued in the same run, and retried on collision. Documents outside these are never read. `issue-dlid` needs no target: it checks against every recorded scope (or only one key's scope with `--key`), and fails with guidance if no scope has been recorded yet; run `embed-dlid` or `index-docs` first. `issue-dlid` does not reserve the ID after returning it, so run `check-dlid` to detect duplicates that might arise from concurrent edits across branches. Update all users of the project before issuing short DLIDs: older versions do not recognize the short format or accept the `dlid_format` setting.
 
+### Writing references that track changes
+
+`check-impact` and `find-referrers` follow only reference links: a link label in the body, and a definition whose title holds the content hash of the target and its DLID (`find-referrers` reads only the DLID). You or your project agent write them. doc-link never writes links or titles.
+
+```markdown
+See [the design policy][design-policy] for details.
+
+[design-policy]: ../design/DES-001_overview.md#design-policy "0123456789ab dl-7k3m2x"
+```
+
+- Write the body link as `[text][label]`, `[label][]` or `[label]`, and the definition `[label]: path#fragment "title"` anywhere in the same document. The label can be anything.
+- The title is the content hash, one space, then the DLID: `"<content hash> <DLID>"`.
+- To reference a section, use the section's DLID and the section's content hash, and point the fragment at its heading anchor. To reference a whole document, use the document's DLID (`doc_link_id`) and the document's content hash.
+- To get the values, run `check-links`. For a link without a title it returns `suggested_title`, the exact value to write. `resolve-dlid` returns the current content hash of a document or section.
+- An ordinary inline link, `[text](path "title")`, is not a reference and `check-impact` does not follow it. `check-links` reports inline links that point to a document with an ID; rewrite them as definitions.
+- After the target changes, `check-impact` lists the references whose recorded hash differs from the current one. Read each, decide whether the referring document needs a fix, then replace the hash in that title with `current_hash`. Do not refresh hashes you did not check.
+
+New section IDs are written with no space before the comment, so adding them does not change a heading's anchor and existing `#fragment` links keep working. The anchor can change when a legacy ID (plain text at the end of a heading, or a comment with a space before it) is reissued in the comment form, and when you rename a heading. `embed-dlid` warns about links that stop resolving, and `check-links` reports them with `current_anchor`. Write `current_anchor` and `suggested_title` in the same edit.
+
 ### Typical workflow
 
 1. Run `check-dlid` and use `embed-dlid` to assign missing IDs. Run `check-links` to inspect references and review suggested fixes before applying them. Then build or update the index: `index-docs` for the search index (it also builds the DLID index), or `index-dlid` if you only need the DLID index and do not search.

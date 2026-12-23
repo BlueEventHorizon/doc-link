@@ -558,7 +558,7 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - 既存の記録と違う指定で記録したとき、結果が変更前と変更後の指定（`scope_changed`）と警告を返し、呼び出し元がそれを人間の利用者へ伝えること。初回の記録と、同じ内容の記録では返さないこと。
 - 旧配置からの移行が、旧[確定 ToC]の対象指定から、記録の無いキーの[文書スコープ]を作ること。既にある記録は書き換えないこと。
 
-[req-005]: REQ-005_references.md "2eb0d6e5e9fa DLID-pc44gkb54821"
+[req-005]: REQ-005_references.md "0e90ad2276c7 DLID-pc44gkb54821"
 [req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決- "d9e57cae7e96 DLID-dbs4rjzstadr"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定- "b016d8a5e55d DLID-ephpayqvh78w"
@@ -570,7 +570,7 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 [req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "50b800bac793 DLID-5p5ms6a74w73"
 [req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
 [req-006-fr-020]: REQ-006_backend-switch.md#fr-020-強制スイッチ- "d743de52db18 DLID-5xay6r1be1c5"
 [req-002-fr-030]: #fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"

@@ -356,6 +356,6 @@ doc-link が[Index 対象文書]へ書き込むのは、[文書 ID]管理シス�
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
 [req-005-fr-031]: REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"
-[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "3c4e197ca2ce DLID-5p5ms6a74w73"
+[req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "50b800bac793 DLID-5p5ms6a74w73"
 [req-002-fr-032]: REQ-002_document-id.md#fr-032-dlid-索引の構築- "5ad4da08cd80 dl-t1xqkc"
 [req-005-fr-013]: REQ-005_references.md#fr-013-変更影響候補の特定- "ef89c2dbe39b DLID-cnw6h5pzv3wz"

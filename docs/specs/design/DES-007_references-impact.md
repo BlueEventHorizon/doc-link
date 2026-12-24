@@ -158,4 +158,4 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "50b800bac793 DLID-5p5ms6a74w73"
 [req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外- "8b656f810772 DLID-ag3rwsh3paj1"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "6f5477772515 DLID-dfsegbf7p2q9"
-[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"
+[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "9ff2a1815f0f dl-ahkgtb"

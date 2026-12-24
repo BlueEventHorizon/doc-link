@@ -180,7 +180,7 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "bc49263045f0 DLID-8ck587eq1qnd"
-[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "e456954773bc DLID-aggqjh0wkhe9"
+[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "2f6affa38710 DLID-aggqjh0wkhe9"
 [req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補- "401a4990142a DLID-8crwqpf21hbe"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "d4f3aa657802 DLID-7d2f9n4a3vry"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"

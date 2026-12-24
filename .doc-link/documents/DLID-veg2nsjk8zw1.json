@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-veg2nsjk8zw1",
-  "indexed_hash": "4f90aad047379eb5865863e17eccd82f88adf5c63af56e9e995382fbe5a1e2cc",
+  "indexed_hash": "0cc3df3729591f4723a143f7eda8b5942b036a02d00ffa11ada5f6409d7a98df",
   "last_check": {
     "result": "success"
   },
@@ -195,6 +195,19 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
+      "position": 16,
+      "recorded_path": "REQ-005_references.md#fr-034-節と直書きの照会",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-467bn4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
       "position": 9,
       "recorded_path": "REQ-005_references.md#fr-007-文書-idを使用した参照-",
       "source_section_id": null,
@@ -217,10 +230,10 @@
   ],
   "sections": [
     {
-      "content_hash": "0c2aa0fd35102c36b1cbb35c53457ed7c3f7d091ec3ed66994856a7ac24c9afa",
-      "heading": "4. 用語",
-      "position": 7,
-      "section_id": "DLID-4g10ekjssxdx"
+      "content_hash": "09e2f1e29f782e94404982449dd0659b856d13cfb59437bdf510dbecccd022b7",
+      "heading": "5. 対象範囲",
+      "position": 8,
+      "section_id": "DLID-wsdmwtxdbjv8"
     },
     {
       "content_hash": "0e5d28ce7496db979eabfea0112ad8c09918dc402e1998a9f1d7568c45220e1b",
@@ -241,7 +254,7 @@
       "section_id": "DLID-5e8mpztyp4me"
     },
     {
-      "content_hash": "39525f2932b02b6ffcd3de7dfb4efe873eacf36693cde547b445c7df506978b9",
+      "content_hash": "3469b9768051cada44ce2b86a1370aec97369dfdb3291f6eee9acabf785a33c1",
       "heading": "5.1 対象に含むもの",
       "position": 9,
       "section_id": "DLID-mhwc8t5mn230"
@@ -283,22 +296,16 @@
       "section_id": "DLID-1eq5zz8q9cnd"
     },
     {
-      "content_hash": "91eba8cb4564a80355e601e8960344778c13d4c1a3a28f2b3c60dcc0df729170",
-      "heading": "doc-link 要件定義書 — 総論",
-      "position": 0,
-      "section_id": "DLID-75ja6a0cja5m"
-    },
-    {
-      "content_hash": "99b8318ee9e774eb70040000dcfa807392608f530a11896d5f2749bae3e3955f",
-      "heading": "5. 対象範囲",
-      "position": 8,
-      "section_id": "DLID-wsdmwtxdbjv8"
-    },
-    {
       "content_hash": "99e2534955d9622a7f4946d39b901102183f0ab776ba5e5cd0e3ea59666420ba",
       "heading": "3. 目的",
       "position": 4,
       "section_id": "DLID-60kcbxa4yzy6"
+    },
+    {
+      "content_hash": "a3964f58ccbeb221743149d1a933e2c0e55db16939a7dd73b25e09a0ecbecb50",
+      "heading": "4. 用語",
+      "position": 7,
+      "section_id": "DLID-4g10ekjssxdx"
     },
     {
       "content_hash": "a68d83544fec2b837c66d61965aec709038ad28f7b18fa50a7506b6c6c4965a3",
@@ -311,6 +318,12 @@
       "heading": "2. 背景",
       "position": 3,
       "section_id": "DLID-y8grft64a0qp"
+    },
+    {
+      "content_hash": "ab5c91afb6a10162644ea39704c0549a2008fb4d6d74a7b52596c11f0d8897b2",
+      "heading": "doc-link 要件定義書 — 総論",
+      "position": 0,
+      "section_id": "DLID-75ja6a0cja5m"
     },
     {
       "content_hash": "adf9fe6a9a5c892d1321cd7ca1327203c32853b5e240f11f2e4aa8b55bc23745",

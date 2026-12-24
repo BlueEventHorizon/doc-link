@@ -312,6 +312,20 @@
 - 照会の前後で、[Index 対象文書]と管理状態が変わらず、書くのは明細ファイルだけである → `find-referrers/test_find_referrers.py::WritesNothingTest::test_documents_and_state_are_unchanged`
 - SKILL は、何も書き込まず[ToC]と管理状態を読まないこと、漏れの判定は呼び出し元が行うこと、数えるもの・数えないもの・範囲の意味を示す → `find-referrers/test_skill_md.py::SkillMdTest::test_states_it_writes_and_reads_only_what_it_should`、`find-referrers/test_skill_md.py::SkillMdTest::test_explains_what_is_and_is_not_counted`
 
+## FR-034 節と直書きの照会
+
+### AC-067
+
+- [文書 ID]とパスのどちらで指定しても同じ結果を返す。複数の文書を、重複を除いて指定された順に返す → `list-sections/test_list_sections.py::RequestTest::test_an_id_and_a_path_give_the_same_result`、`list-sections/test_list_sections.py::RequestTest::test_documents_are_returned_once_in_the_given_order`、`list-sections/test_list_sections.py::RequestTest::test_a_file_adds_to_the_arguments`
+- すべての見出しを、[セクション ID]（無ければ null）・見出しの文字列・階層・範囲・子の有無とともに返す → `list-sections/test_list_sections.py::ContentTest::test_every_heading_is_returned_with_its_range`
+- [直書き]を、行と最も内側の節の[DLID]とともに返す。最初の見出しより前は[文書 ID]を添える → `list-sections/test_list_sections.py::ContentTest::test_mentions_have_the_line_and_the_innermost_section`、`list-sections/test_list_sections.py::ContentTest::test_a_document_without_id_has_null`、`scripts/test_markdown_reader.py::ReadDirectMentionsTest::test_lines_in_paragraph_list_quote_table_and_heading`、`scripts/test_markdown_reader.py::ReadDirectMentionsTest::test_text_next_to_excluded_ranges_keeps_its_line`、`scripts/test_markdown_reader.py::ReadDirectMentionsTest::test_html_is_counted`、`scripts/test_markdown_reader.py::ReadDirectMentionsTest::test_an_undefined_label_is_plain_text`、`scripts/test_markdown_reader.py::ReadDirectMentionsTest::test_the_same_dlid_on_a_line_is_returned_once`
+- 自身の[セクション ID]・frontmatter・定義・リンク・画像・コードの中を、[直書き]として返さない → `scripts/test_markdown_reader.py::ReadDirectMentionsTest::test_not_mentions`
+- 調べられなかった文書を、理由とともに返し、ほかの文書の結果も返す。[読む範囲]の外の文書は読まない → `list-sections/test_list_sections.py::RequestTest::test_reasons_are_distinguished_and_the_rest_is_returned`、`list-sections/test_list_sections.py::RequestTest::test_documents_outside_the_read_range_are_not_read`
+- 指定が無い・上限を超えた・[文書スコープ]を使えないときは、文書を読まずに失敗する。受理できない指定・読めない記録・書けない明細ファイルも失敗にする → `list-sections/test_list_sections.py::RejectTest::test_no_documents`、`list-sections/test_list_sections.py::RejectTest::test_over_the_limit_examines_nothing`、`list-sections/test_list_sections.py::RejectTest::test_no_recorded_scope`、`list-sections/test_list_sections.py::RejectTest::test_a_broken_scope_record`、`list-sections/test_list_sections.py::RejectTest::test_a_broken_dlid_record`、`list-sections/test_list_sections.py::RejectTest::test_an_unusable_documents_file`、`list-sections/test_list_sections.py::RejectTest::test_a_joined_option_is_explained`、`list-sections/test_list_sections.py::RejectTest::test_the_detail_file_that_cannot_be_written_is_a_failure`
+- 全件は明細ファイルだけに書き、続けて呼んでも前の明細ファイルが残る → `list-sections/test_list_sections.py::OutputTest::test_stdout_has_only_counts`、`list-sections/test_list_sections.py::OutputTest::test_each_call_keeps_the_previous_detail_file`、`scripts/test_detail_file.py::EmitNewTest::test_each_call_writes_another_file`
+- 照会の前後で、[Index 対象文書]と管理状態が変わらない → `list-sections/test_list_sections.py::OutputTest::test_documents_and_state_are_unchanged`
+- SKILL は、書き込まないこと、[ToC]を読まないこと、明細ファイルの全体を読み込まないこと、判定は呼び出し元が行うことを示す → `list-sections/test_skill_md.py::SkillMdTest::test_states_what_it_does_not_do`
+
 ## FR-032 [DLID 索引]の構築
 
 ### AC-061

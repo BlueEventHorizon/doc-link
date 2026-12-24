@@ -65,8 +65,14 @@ class SkillMdTest(unittest.TestCase):
                     script = line[len(COMMAND_PREFIX) :].split('"', 1)[0]
                     self.assertTrue((SKILL_DIR / "scripts" / script).is_file(), script)
 
-    def test_applying_asks_the_user_once_and_needs_the_trial_token(self):
-        self.assertEqual(self.body.count("AskUserQuestion"), 1)
+    def test_asks_before_starting_and_again_before_applying(self):
+        self.assertEqual(self.body.count("AskUserQuestion"), 2)
+        start = self.body.index("## 起動の前に確認する")
+        trial = self.body.index("### 1. 試行する")
+        self.assertLess(start, self.body.index("AskUserQuestion"))
+        self.assertLess(self.body.index("AskUserQuestion"), trial)
+
+    def test_applying_needs_the_trial_token(self):
         self.assertIn("--trial-token", self.body)
         self.assertIn("--apply", self.body)
 

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-anz9vack2xzt",
-  "indexed_hash": "48f93a156dfbec6e8dbcf3c5b2ec142c79c31d2afaacd7064033f8e6b594c301",
+  "indexed_hash": "7b85879227ad4f9e07ca4eec6788b8919d215ff898755350f4281188ad89b372",
   "last_check": {
     "result": "success"
   },
@@ -83,6 +83,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
       "target_section_id": "DLID-m0xegzfyhc3k"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-007_references-impact.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 18,
+      "recorded_path": "DES-007_references-impact.md#6-節と直書きの照会",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pr3jp4hzb8js",
+      "target_section_id": "dl-gbgdcr"
     },
     {
       "check": {
@@ -243,10 +256,16 @@
   ],
   "sections": [
     {
-      "content_hash": "313370f669ecc2ab884bea7c2e7ec6b48d7d73d5db8ae6a219affbe1c7e1dd82",
+      "content_hash": "3997d05e29297b51d1b59addcec92190c2e59b6ca3d4b57333f34bfcbd671595",
       "heading": "2. script が提供する論理的な操作",
       "position": 2,
       "section_id": "DLID-4wf0pqpj2rzc"
+    },
+    {
+      "content_hash": "4d34a43ab6ffb9bb4b62d0246c4fac8df5011fa2a982c7c3911ba60d54b55191",
+      "heading": "DES-002 実行主体と処理責務",
+      "position": 0,
+      "section_id": "DLID-fwe832jzywcp"
     },
     {
       "content_hash": "bc49263045f0a05d558974d4d1097d44643a6d4c9405a09d240943ae7af69236",
@@ -259,12 +278,6 @@
       "heading": "1. 責務と権限",
       "position": 1,
       "section_id": "DLID-zex778vtfhtg"
-    },
-    {
-      "content_hash": "c28daf51b5347c374d107a3e6485f2617f223bade53e687bc2b6832e8baea806",
-      "heading": "DES-002 実行主体と処理責務",
-      "position": 0,
-      "section_id": "DLID-fwe832jzywcp"
     },
     {
       "content_hash": "dc11592990e46f5e1f2ff2c6d97919543ed09febf06375ca9544a7dc9e242351",

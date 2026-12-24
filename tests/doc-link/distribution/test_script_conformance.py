@@ -64,6 +64,8 @@ def tracked_and_new_files():
 def expected_test_path(script):
     if script.parent == COMMON_SCRIPTS_DIR:
         return TESTS_ROOT / "scripts" / f"test_{script.stem}.py"
+    if script.parent == COMMON_SCRIPTS_DIR / "migrations":
+        return TESTS_ROOT / "scripts" / "migrations" / f"test_{script.stem}.py"
     skill = script.relative_to(SKILLS_DIR).parts[0]
     return TESTS_ROOT / skill / f"test_{script.stem}.py"
 

@@ -55,14 +55,10 @@ For Codex CLI or a copy-based installation that does not use a marketplace, use 
 
 ### Upgrading
 
-In 0.2.13, doc-link stores its state (`.doc-link/`) in a new layout: the DLID index (`documents/`) and the ToC (`toc/`) are separate. A project that still has the old layout (a ToC in `tocs/`) fails with a message that a migration is needed. Run the migration once per project, from the root of this repository. The first command only reports counts and writes nothing:
+A project created with an older version may need a migration. The migrations ship with the plugin, in the `migrate` skill. You do not run it from the `/` menu: Claude starts it when you ask for the section ID migration, or, after a skill fails on the old layout, once you confirm. The state-layout migration, which writes only the state files, goes through once you answer the confirmation. The section ID migration first runs a trial that writes nothing and shows what would change, and it applies the migration only after you approve. You are asked once.
 
-```sh
-uv run --locked tools/migrations/migrate_state_layout.py ~/projects/my-project          # report only
-uv run --locked tools/migrations/migrate_state_layout.py ~/projects/my-project --apply  # migrate
-```
-
-Details are in [tools/migrations/README.md](tools/migrations/README.md) (Japanese).
+- **State layout (required).** In 0.2.13, doc-link stores its state (`.doc-link/`) in a new layout: the DLID index (`documents/`) and the ToC (`toc/`) are separate. A project that still has the old layout (a ToC in `tocs/`) fails with a message that a migration is needed. `/doc-link:migrate` moves it once and writes only managed state; the recorded values do not change.
+- **Section IDs as comments (optional).** In 0.2.12, section IDs moved from plain text at the end of a heading to an HTML comment. To migrate documents written before that, ask Claude to migrate the section IDs of a set of documents (for example `docs/specs`). Claude never starts this one on its own, because old IDs are still readable. This rewrites the section IDs in the target documents, and also the link fragments and reference-title content hashes that the change affects.
 
 ## Usage
 
@@ -86,12 +82,12 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 #### DLIDs
 
-| Skill          | What it does                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| `check-dlid`   | Finds missing or duplicate document and section IDs without editing documents.             |
-| `embed-dlid`   | Adds DLIDs to Markdown frontmatter and headings. The only skill that edits your documents. |
-| `issue-dlid`   | Issues new DLIDs without writing to documents or managed state.                            |
-| `resolve-dlid` | Resolves a DLID to the current path and content hash without writing anything.             |
+| Skill          | What it does                                                                   |
+| -------------- | ------------------------------------------------------------------------------ |
+| `check-dlid`   | Finds missing or duplicate document and section IDs without editing documents. |
+| `embed-dlid`   | Adds DLIDs to Markdown frontmatter and headings, and writes nothing else.      |
+| `issue-dlid`   | Issues new DLIDs without writing to documents or managed state.                |
+| `resolve-dlid` | Resolves a DLID to the current path and content hash without writing anything. |
 
 #### DLID index
 
@@ -117,6 +113,12 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 | `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a JSON work file.                           |
 
 `find-referrers` counts full, collapsed, and shortcut reference links whose definition title contains the exact target DLID. The label does not matter. It does not count definition lines, headings, frontmatter, inline links, undefined labels, code, or a bare DLID. It reads the documents themselves, not the index or managed state. You can use it to check whether a spec section is referenced; the caller decides whether a missing reference is a problem.
+
+#### Migration
+
+| Skill     | What it does                                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `migrate` | Moves a project from an older version's layout or format. Runs a trial first and applies only what you approve. Claude starts it; see Upgrading. |
 
 #### Settings
 
@@ -151,6 +153,25 @@ The default ID format is `dl-` followed by six lowercase letters or digits. Use 
 
 New IDs are checked against the documents you name as the target, the documents in every recorded document scope, and the IDs issued in the same run, and retried on collision. Documents outside these are never read. `issue-dlid` needs no target: it checks against every recorded scope (or only one key's scope with `--key`), and fails with guidance if no scope has been recorded yet; run `embed-dlid` or `index-docs` first. `issue-dlid` does not reserve the ID after returning it, so run `check-dlid` to detect duplicates that might arise from concurrent edits across branches. Update all users of the project before issuing short DLIDs: older versions do not recognize the short format or accept the `dlid_format` setting.
 
+### Writing references that track changes
+
+`check-impact` and `find-referrers` follow only reference links: a link label in the body, and a definition whose title holds the content hash of the target and its DLID (`find-referrers` reads only the DLID). You or your project agent write them. doc-link never writes links or titles.
+
+```markdown
+See [the design policy][design-policy] for details.
+
+[design-policy]: ../design/DES-001_overview.md#design-policy "0123456789ab dl-7k3m2x"
+```
+
+- Write the body link as `[text][label]`, `[label][]` or `[label]`, and the definition `[label]: path#fragment "title"` anywhere in the same document. The label can be anything.
+- The title is the content hash, one space, then the DLID: `"<content hash> <DLID>"`.
+- To reference a section, use the section's DLID and the section's content hash, and point the fragment at its heading anchor. To reference a whole document, use the document's DLID (`doc_link_id`) and the document's content hash.
+- To get the values, run `check-links`. For a link without a title it returns `suggested_title`, the exact value to write. `resolve-dlid` returns the current content hash of a document or section.
+- An ordinary inline link, `[text](path "title")`, is not a reference and `check-impact` does not follow it. `check-links` reports inline links that point to a document with an ID; rewrite them as definitions.
+- After the target changes, `check-impact` lists the references whose recorded hash differs from the current one. Read each, decide whether the referring document needs a fix, then replace the hash in that title with `current_hash`. Do not refresh hashes you did not check.
+
+New section IDs are written with no space before the comment, so adding them does not change a heading's anchor and existing `#fragment` links keep working. The anchor can change when a legacy ID (plain text at the end of a heading, or a comment with a space before it) is reissued in the comment form, and when you rename a heading. `embed-dlid` warns about links that stop resolving, and `check-links` reports them with `current_anchor`. Write `current_anchor` and `suggested_title` in the same edit.
+
 ### Typical workflow
 
 1. Run `check-dlid` and use `embed-dlid` to assign missing IDs. Run `check-links` to inspect references and review suggested fixes before applying them. Then build or update the index: `index-docs` for the search index (it also builds the DLID index), or `index-dlid` if you only need the DLID index and do not search.
@@ -179,7 +200,7 @@ Other skills fit into this flow when you need them:
 
 ### What doc-link writes
 
-`embed-dlid` is the only skill that edits your Markdown, and it writes only DLIDs. It does not rewrite links or link titles. `index-docs` writes the index and managed state, `config-backend` writes only the configuration file, and inspection skills and `find-referrers` write detail files under `.temp/doc-link/`. `issue-dlid` writes nothing. You or your project agent decide how to edit links and titles.
+In normal use, `embed-dlid` is the only skill that edits your Markdown, and it writes only DLIDs. It does not rewrite links or link titles. The exception is `migrate`, which applies only after you approve a trial: its section ID step also rewrites section IDs, link fragments, and reference-title content hashes in the documents you target. `index-docs` writes the index and managed state, `config-backend` writes only the configuration file, and inspection skills and `find-referrers` write detail files under `.temp/doc-link/`. `issue-dlid` writes nothing. You or your project agent decide how to edit links and titles.
 
 ## License
 

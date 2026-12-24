@@ -1,20 +1,23 @@
-"""配布物外の一度限りの Markdown 移行。試験でも既存文書には適用しない。"""
+"""移行ステップ `dlid-comments`（セクション ID の新形式への移行）の試験。試験でも既存文書には適用しない。"""
 
-import io
-import json
 import sys
+import tempfile
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-MIGRATIONS = Path(__file__).resolve().parent
-ROOT = MIGRATIONS.parents[1]
-sys.path.insert(0, str(MIGRATIONS))
+SCRIPTS_DIR = Path(__file__).resolve().parents[4] / "plugins" / "doc-link" / "scripts"
+ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(SCRIPTS_DIR))
 
-import migrate_dlid_comments as migration
-from content_hash import document_content_hash, section_content_hashes, title_value
+from migrations import Options  # noqa: E402
+from migrations import dlid_comments as migration  # noqa: E402
+
+from content_hash import document_content_hash, section_content_hashes, title_value  # noqa: E402
+
+
+def plan_migration(texts, **kwargs):
+    return migration.plan_migration(texts, ROOT, **kwargs)
 
 
 class MigrationTest(unittest.TestCase):
@@ -26,7 +29,7 @@ class MigrationTest(unittest.TestCase):
             "# Existing <!-- dl-000004 -->\r\n\r\n"
             "```\r\n# Example dl-000005\r\n```\r\n"
         )
-        result = migration.plan_migration({"a.md": text})
+        result = plan_migration({"a.md": text})
         self.assertEqual(
             result.outputs["a.md"],
             text.replace("ATX dl-000002", "ATX<!-- dl-000002 -->")
@@ -43,7 +46,7 @@ class MigrationTest(unittest.TestCase):
             "Setext <!-- dl-000003 -->\n---\n\n## 済み<!-- dl-000004 -->\n\n"
             "## 同名 <!-- dl-000005 -->\n\n## 同名 <!-- dl-000006 -->\n"
         )
-        result = migration.plan_migration({"a.md": text})
+        result = plan_migration({"a.md": text})
         self.assertEqual(
             result.outputs["a.md"],
             text.replace("概要 <!--", "概要<!--")
@@ -59,7 +62,7 @@ class MigrationTest(unittest.TestCase):
             "# 概要 <!-- dl-000001 -->\n\n## 手順 <!-- dl-000002 -->\n\n[c](#概要)\n"
         )
         source = "[a](a.md#概要) [b](a.md#手順-)\n"
-        result = migration.plan_migration({"a.md": target, "b.md": source})
+        result = plan_migration({"a.md": target, "b.md": source})
         # 元の形のリンクは書き換えず、解決できないリンクとして報告もしない。空白付きのアンカーで
         # 書かれたリンクは、同じ見出しを指すように直す
         self.assertEqual(result.outputs["b.md"], "[a](a.md#概要) [b](a.md#手順)\n")
@@ -70,7 +73,7 @@ class MigrationTest(unittest.TestCase):
         source = (
             "[other](a.md?x=%23&v=1#a-dl-000001)\n\n[file]: a%3Fb.md?v=1#b-dl-000002\n"
         )
-        result = migration.plan_migration(
+        result = plan_migration(
             {"a.md": target, "a?b.md": "# B dl-000002\n", "c.md": source}
         )
         self.assertFalse(result.issues)
@@ -84,7 +87,7 @@ class MigrationTest(unittest.TestCase):
         target = "---\ndoc_link_id: dl-000001\n---\n# A dl-000002\n"
         old = title_value(section_content_hashes(target)[0])
         source = f'[r]: a.md?v=1#a-dl-000002 "{old} dl-000002"\n'
-        result = migration.plan_migration({"a.md": target, "b.md": source})
+        result = plan_migration({"a.md": target, "b.md": source})
         self.assertFalse(result.issues)
         new = title_value(section_content_hashes(result.outputs["a.md"])[0])
         self.assertEqual(result.outputs["b.md"], f'[r]: a.md?v=1#a "{new} dl-000002"\n')
@@ -92,7 +95,7 @@ class MigrationTest(unittest.TestCase):
     def test_isolate_setext_when_last_line_contains_only_the_id(self):
         bad = "A\ndl-000001\n===\n"
         text = "# Good dl-000002\n\n" + bad + "\n[x](#good-dl-000002)\n"
-        result = migration.plan_migration({"a.md": text})
+        result = plan_migration({"a.md": text})
         self.assertEqual(
             result.outputs["a.md"],
             "# Good<!-- dl-000002 -->\n\n" + bad + "\n[x](#good)\n",
@@ -113,7 +116,7 @@ class MigrationTest(unittest.TestCase):
             "    '別行 title'\n\n"
             "```\n[code]: ../target.md#章-dl-000001\n```\n"
         )
-        result = migration.plan_migration({"target.md": target, "sub/a.md": text})
+        result = plan_migration({"target.md": target, "sub/a.md": text})
         expected = (
             text.replace(
                 "<../target.md#%E7%AB%A0-dl-000001>", "<../target.md#%E7%AB%A0>"
@@ -129,7 +132,7 @@ class MigrationTest(unittest.TestCase):
 
     def test_same_document_link_and_link_in_heading(self):
         text = "## [同じ章](#同じ章-dl-000001) dl-000001\n\n> [a](#同じ章-dl-000001)\n"
-        actual = migration.plan_migration({"a.md": text}).outputs["a.md"]
+        actual = plan_migration({"a.md": text}).outputs["a.md"]
         self.assertEqual(
             actual,
             "## [同じ章](#同じ章)<!-- dl-000001 -->\n\n> [a](#同じ章)\n",
@@ -138,13 +141,13 @@ class MigrationTest(unittest.TestCase):
     def test_fragment_preserves_mixed_literal_and_encoded_spelling(self):
         source = "# 第一章 dl-000001\n# 第一章 dl-000002\n\n"
         link = "[a](#第%e4%b8%80章-dl-000002)\n"
-        result = migration.plan_migration({"a.md": source + link})
+        result = plan_migration({"a.md": source + link})
         self.assertIn("[a](#第%e4%b8%80章-1)\n", result.outputs["a.md"])
         self.assertFalse(result.issues)
 
     def test_same_href_links_on_one_line_are_updated_independently(self):
         text = "# A dl-000001\n\n[a](#a-dl-000001) and [a](#a-dl-000001)\n"
-        result = migration.plan_migration({"a.md": text})
+        result = plan_migration({"a.md": text})
         self.assertEqual(result.statistics["inline_fragments"], 2)
         self.assertIn("[a](#a) and [a](#a)\n", result.outputs["a.md"])
 
@@ -155,7 +158,7 @@ class MigrationTest(unittest.TestCase):
             "[before](#a-dl-000001) [explicit](#unchanged) [old](#missing) "
             "[after](#b-dl-000002) [becomes_ambiguous](#b)\n"
         )
-        result = migration.plan_migration({"a.md": text})
+        result = plan_migration({"a.md": text})
         self.assertEqual(
             result.outputs["a.md"],
             text.replace("# A dl-000001", "# A<!-- dl-000001 -->").replace(
@@ -177,7 +180,7 @@ class MigrationTest(unittest.TestCase):
             '<a id="dup"></a><a name="dup"></a><a id="both" name="both"></a>\n\n'
             "[a](#dup) [b](#both)\n"
         )
-        result = migration.plan_migration({"a.md": text})
+        result = plan_migration({"a.md": text})
         self.assertEqual(result.outputs["a.md"], text)
         self.assertEqual(
             [x.reason for x in result.issues], ["fragment_collision_before"]
@@ -186,7 +189,7 @@ class MigrationTest(unittest.TestCase):
     def test_ambiguous_fragment_positions_are_reported_without_changes(self):
         target = "# A dl-000001\n"
         source = "[a](a.md&#35;a-dl-000001)\n\n[def]: <a.md&#35;a-dl-000001>\n"
-        result = migration.plan_migration({"a.md": target, "b.md": source})
+        result = plan_migration({"a.md": target, "b.md": source})
         self.assertEqual(result.outputs["b.md"], source)
         self.assertEqual(
             [(issue.line, issue.reason) for issue in result.issues],
@@ -197,7 +200,7 @@ class MigrationTest(unittest.TestCase):
         text = (
             "# A dl-000001\n\n[link][ref]\n\n[ref]: #a-dl-000001\n[REF]: #a-dl-000001\n"
         )
-        result = migration.plan_migration({"a.md": text})
+        result = plan_migration({"a.md": text})
         self.assertIn("[ref]: #a\n[REF]: #a-dl-000001", result.outputs["a.md"])
         self.assertEqual(
             [issue.reason for issue in result.issues], ["shadowed_definition"]
@@ -217,7 +220,7 @@ class MigrationTest(unittest.TestCase):
             '[stale]: a.md#a-dl-000002 "000000000000 dl-000002"\r\n'
             '[missing]: a.md#a-dl-000002 "dl-000002"\r\n'
         )
-        result = migration.plan_migration({"a.md": target, "b.md": text})
+        result = plan_migration({"a.md": target, "b.md": text})
         final_target = result.outputs["a.md"]
         self.assertIn("[同じ](#a)", final_target)
         self.assertEqual(
@@ -238,7 +241,7 @@ class MigrationTest(unittest.TestCase):
         old_a, old_b = map(title_value, map(document_content_hash, (a, b)))
         a += f"[to-b]: b.md '{old_b} dl-000002'\n"
         b += f"[to-a]: a.md '{old_a} dl-000001'\n"
-        result = migration.plan_migration({"b.md": b, "a.md": a})
+        result = plan_migration({"b.md": b, "a.md": a})
         actual_a, actual_b = result.outputs["a.md"], result.outputs["b.md"]
         self.assertIn(
             f"'{title_value(document_content_hash(actual_b))} dl-000002'", actual_a
@@ -247,7 +250,7 @@ class MigrationTest(unittest.TestCase):
             f"'{title_value(document_content_hash(actual_a))} dl-000001'", actual_b
         )
         self.assertEqual(result.statistics["title_hashes"], 2)
-        self.assertFalse(migration.plan_migration(result.outputs).issues)
+        self.assertFalse(plan_migration(result.outputs).issues)
 
     def test_wrong_section_duplicate_dlid_and_colliding_anchor_do_not_refresh_formal_record(
         self,
@@ -261,7 +264,7 @@ class MigrationTest(unittest.TestCase):
             f"[collision]: a.md#b-dl-000002 '{record_b} dl-000002'\n"
             f"[duplicate]: c.md#c-dl-000003 '{record_c} dl-000003'\n"
         )
-        result = migration.plan_migration({"a.md": a, "b.md": b, "c.md": c, "d.md": c})
+        result = plan_migration({"a.md": a, "b.md": b, "c.md": c, "d.md": c})
         self.assertEqual(result.outputs["b.md"], b)
         self.assertCountEqual(
             [(issue.line, issue.reason) for issue in result.issues],
@@ -279,7 +282,7 @@ class MigrationTest(unittest.TestCase):
         a = "# A dl-000001\n\n# B dl-000002\n"
         record = title_value(section_content_hashes(a)[0])
         b = f"[link]: a.md#b-dl-000002 '{record} dl-000001'\n"
-        result = migration.plan_migration({"a.md": a, "b.md": b})
+        result = plan_migration({"a.md": a, "b.md": b})
         self.assertEqual(result.outputs["b.md"], b)
         self.assertEqual(
             [issue.reason for issue in result.issues], ["formal_target_unresolved"]
@@ -290,7 +293,7 @@ class MigrationTest(unittest.TestCase):
         record = title_value(section_content_hashes(a)[0])
         encoded_record = f"&#{ord(record[0])};{record[1:]}"
         b = f"[link]: a.md#a-dl-000001 '{encoded_record} dl-000001'\n"
-        result = migration.plan_migration({"a.md": a, "b.md": b})
+        result = plan_migration({"a.md": a, "b.md": b})
         self.assertEqual(result.outputs["b.md"], b.replace("#a-dl-000001", "#a"))
         self.assertEqual([issue.reason for issue in result.issues], ["record_position"])
 
@@ -299,36 +302,31 @@ class MigrationTest(unittest.TestCase):
         spec = migration.TargetSpec(key="k", dirs=(".",))
 
         def token(texts):
-            return migration._fingerprint(
-                ROOT, spec, texts, migration.plan_migration(texts), []
-            )
+            return migration._fingerprint(ROOT, spec, texts, plan_migration(texts), [])
 
         self.assertNotEqual(token(original), token(original | {"b.md": "# B\n"}))
         self.assertNotEqual(token(original), token(original | {"c.md": ""}))
         self.assertNotEqual(token(original), token({"a.md": original["a.md"]}))
 
-    def test_cli_dry_run_shows_diff_without_calling_writer_and_rejects_stale_token(
+    def test_trial_shows_diff_without_calling_writer_and_apply_rejects_stale_token(
         self,
     ):
-        def invoke(*args):
-            output = io.StringIO()
-            with redirect_stdout(output):
-                result = migration.main(["--dirs", ".", *args])
-            return result, json.loads(output.getvalue())
-
         original = {"a.md": "# A dl-000001"}
+        spec = migration.TargetSpec(key="k", dirs=(".",))
         with (
             patch.object(migration, "_snapshot", return_value=(original, [], [])),
             patch.object(migration, "_apply") as writer,
         ):
-            status, result = invoke("--dry-run")
-            self.assertEqual(status, 0)
-            self.assertEqual(result["statistics"]["changed_documents"], 1)
-            self.assertIn("-# A dl-000001\n\\ No newline", result["diff"]["a.md"])
-            self.assertIn("+# A<!-- dl-000001 -->\n", result["diff"]["a.md"])
-            status, _ = invoke("--apply", result["trial_token"] + "0")
-            self.assertEqual(status, 1)
+            current = migration.trial(ROOT, spec)
+            self.assertEqual(current.summary()["statistics"]["changed_documents"], 1)
+            diff = current.detail()["diff"]["a.md"]
+            self.assertIn("-# A dl-000001\n\\ No newline", diff)
+            self.assertIn("+# A<!-- dl-000001 -->\n", diff)
+            with self.assertRaisesRegex(ValueError, "何も書き込まない"):
+                migration.apply(ROOT, spec, current.token + "0")
             writer.assert_not_called()
+            migration.apply(ROOT, spec, current.token)
+            writer.assert_called_once()
 
     def test_apply_preflight_rejects_a_changed_input_before_writing(self):
         texts = {"a.md": "# A dl-000001\n"}
@@ -343,108 +341,91 @@ class MigrationTest(unittest.TestCase):
                 ROOT,
                 spec,
                 texts,
-                migration.plan_migration(texts).outputs,
+                plan_migration(texts).outputs,
                 write=lambda *_: self.fail("writer was called"),
             )
 
 
-class ProjectMigrationTest(unittest.TestCase):
-    CONFIG = """\
-rules:
-  root_dirs: [docs/shared]
-  patterns:
-    target_glob: "**/keep*.md"
-specs:
-  root_dirs: ["docs/**/design/", docs/plan]
-  patterns:
-    exclude: [plan, archived/design]
-"""
-    ORIGINAL = "# A dl-000001\n"
-    MIGRATED = "# A<!-- dl-000001 -->\n"
+class StepTest(unittest.TestCase):
+    """入口が呼ぶ `run()`。"""
 
-    def setUp(self):
-        project = TemporaryDirectory()
-        self.addCleanup(project.cleanup)
-        self.root = Path(project.name)
-        self.config = self.root / ".doc_structure.yaml"
-        self.config.write_text(self.CONFIG, encoding="utf-8")
+    SPEC = migration.TargetSpec(key="k", dirs=(".",))
 
-    def document(self, path, text=None):
-        file = self.root / path
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(self.ORIGINAL if text is None else text, encoding="utf-8")
-        return file
-
-    def invoke(self, answer=None):
-        stdout, stderr = io.StringIO(), io.StringIO()
+    def run_step(self, write, spec=SPEC, token=None, texts=None):
+        texts = {"a.md": "# A dl-000001"} if texts is None else texts
         with (
-            redirect_stdout(stdout),
-            redirect_stderr(stderr),
-            patch.object(
-                migration.sys.stdin, "isatty", return_value=answer is not None
-            ),
-            patch("builtins.input", side_effect=answer) as prompt,
+            patch.object(migration, "_snapshot", return_value=(texts, [], [])),
+            patch.object(migration, "_apply") as writer,
         ):
-            status = migration.main([str(self.root)])
-            if answer is None:
-                prompt.assert_not_called()
-        return status, stdout.getvalue(), stderr.getvalue()
+            result = migration.run(ROOT, write, Options(spec=spec, token=token))
+        return result, writer
 
-    def test_project_alone_previews_and_applies_only_configured_documents(self):
-        included = [
-            self.document("docs/design/a.md"),
-            self.document("docs/feature/design/b.md", "# B dl-000002\n"),
-            self.document("docs/shared/keep.md", "# C dl-000003\n"),
-            self.document("docs/shared/plan/keep.md", "# D dl-000004\n"),
-        ]
-        excluded = [
-            self.document("docs/plan/a.md"),
-            self.document("docs/feature/archived/design/a.md"),
-            self.document("docs/shared/skip.md"),
-            self.document("README.md"),
-        ]
-        for answer in (None, lambda _: ""):
-            status, out, err = self.invoke(answer)
-            self.assertEqual((status, err), (0, ""))
-            self.assertIn("4 文書を検査、4 文書に変更予定", out)
-            self.assertNotIn("<!-- dl-", out)
-            self.assertNotIn("<!-- dl-", included[0].read_text())
+    def test_the_step_is_chosen_not_required_and_needs_a_target(self):
+        self.assertEqual(
+            (migration.NAME, migration.REQUIRED, migration.NEEDS_TARGET),
+            ("dlid-comments", False, True),
+        )
 
-        status, out, err = self.invoke(["d", "y"])
-        self.assertEqual((status, err), (0, ""))
-        self.assertIn(f"+{self.MIGRATED}", out)
-        self.assertIn("適用完了: 4 文書", out)
-        self.assertTrue(all("<!-- dl-" in file.read_text() for file in included))
-        self.assertTrue(all(file.read_text() == self.ORIGINAL for file in excluded))
-        self.assertIn("0 文書に変更予定", self.invoke()[1])
+    def test_a_trial_reports_the_need_and_a_token_without_writing(self):
+        (summary, detail), writer = self.run_step(False)
+        self.assertEqual(summary["status"], "needed")
+        self.assertTrue(summary["trial_token"])
+        self.assertEqual(summary["statistics"]["changed_documents"], 1)
+        self.assertIn("a.md", detail["diff"])
+        writer.assert_not_called()
 
-    def test_missing_or_invalid_config_does_not_fall_back_to_all(self):
-        doc = self.document("README.md")
-        self.config.unlink()
-        self.assertEqual(self.invoke()[0], 1)
-        self.config.write_text("specs: [", encoding="utf-8")
-        status, _, error = self.invoke()
-        self.assertEqual(status, 1)
-        self.assertIn("YAML", error)
-        self.assertEqual(doc.read_text(), self.ORIGINAL)
+    def test_an_apply_with_the_trial_token_writes(self):
+        (trial_summary, _), _ = self.run_step(False)
+        (summary, _), writer = self.run_step(True, token=trial_summary["trial_token"])
+        self.assertEqual(summary["status"], "applied")
+        writer.assert_called_once()
 
-    def test_rejects_configuration_or_files_changed_during_confirmation(self):
-        doc = self.document("docs/design/a.md")
+    def test_an_apply_without_a_token_or_with_a_stale_one_writes_nothing(self):
+        for token, message in ((None, "--trial-token"), ("stale", "何も書き込まない")):
+            with self.subTest(token=token):
+                with (
+                    patch.object(
+                        migration, "_snapshot", return_value=({"a.md": "# A"}, [], [])
+                    ),
+                    patch.object(migration, "_apply") as writer,
+                ):
+                    with self.assertRaisesRegex(ValueError, message):
+                        migration.run(ROOT, True, Options(spec=self.SPEC, token=token))
+                    writer.assert_not_called()
 
-        def change_config(_):
-            self.config.write_text(self.CONFIG.replace("docs/plan", "docs/new"))
-            return "y"
+    def test_a_run_without_a_target_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "対象指定"):
+            migration.run(ROOT, False, Options())
 
-        def add_document(_):
-            self.document("docs/design/new.md", "# New\n")
-            return "y"
+    def test_a_document_that_needs_no_change_is_not_needed(self):
+        (summary, _), _ = self.run_step(
+            False, texts={"a.md": "# A<!-- dl-000001 -->\n"}
+        )
+        self.assertEqual(summary["status"], "not_needed")
 
-        for change in (change_config, add_document):
-            self.config.write_text(self.CONFIG)
-            status, _, error = self.invoke(change)
-            self.assertEqual(status, 1)
-            self.assertIn("変わった", error)
-            self.assertEqual(doc.read_text(), self.ORIGINAL)
+
+class SymlinkedProjectRootTest(unittest.TestCase):
+    """プロジェクトのパスがシンボリックリンクを含んでいても、文書を読んで移す。"""
+
+    def test_a_project_reached_through_a_symlink_is_read_and_applied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp).resolve() / "real"
+            (real / "docs").mkdir(parents=True)
+            (real / "docs" / "a.md").write_text("# A dl-000001\n", encoding="utf-8")
+            link = Path(tmp).resolve() / "link"
+            link.symlink_to(real, target_is_directory=True)
+            spec = migration.TargetSpec(key="k", dirs=("docs",))
+
+            trial = migration.trial(link, spec)
+            self.assertEqual(trial.problems, [])
+            self.assertEqual(len(trial.originals), 1)
+            self.assertTrue(trial.changed)
+
+            migration.apply(link, spec, trial.token)
+            self.assertEqual(
+                (real / "docs" / "a.md").read_text(encoding="utf-8"),
+                "# A<!-- dl-000001 -->\n",
+            )
 
 
 if __name__ == "__main__":

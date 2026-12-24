@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-tq1tc0r4nnpn",
-  "indexed_hash": "ab3176470818b8119526504b5de192371dfbecf8b223d150b39305dedf787760",
+  "indexed_hash": "ac99e585ebc365a9b15d192418778225c9f7af29d97df3a48a12dc506c85a4ef",
   "last_check": {
     "result": "success"
   },
@@ -14,10 +14,10 @@
       "section_id": "dl-vh3tcc"
     },
     {
-      "content_hash": "1825b9ed992ff6f8904b762c48cc898ef4196b5d71a101a1a84c4453df8e23b2",
-      "heading": "doc-link 実装ルール",
-      "position": 0,
-      "section_id": "DLID-9qpga2gvjnmx"
+      "content_hash": "118a8838afcb64a07f03452b8d684347b2337bfca41aa65179746ad2a4e19c46",
+      "heading": "移行 [MANDATORY]",
+      "position": 7,
+      "section_id": "dl-cqvaq8"
     },
     {
       "content_hash": "29c8de874a3ef9b3471088265b0e77c4c7b51f34d4d7c0063aebd30a04a6e8c5",
@@ -26,16 +26,22 @@
       "section_id": "DLID-nrwvj497nqt8"
     },
     {
-      "content_hash": "369929aba738988147c7683776b5de0ccace7ca022b78be4dd0f397fbebbd6ea",
-      "heading": "テスト [MANDATORY]",
-      "position": 6,
-      "section_id": "DLID-avzfrasm4v19"
+      "content_hash": "4c23ef867eb83c407b7bf2a425a49e42935413306850ef36aee921e5e3155c13",
+      "heading": "doc-link 実装ルール",
+      "position": 0,
+      "section_id": "DLID-9qpga2gvjnmx"
     },
     {
       "content_hash": "56ec78c36b655bf7a78cb2686696ff8505a7cb59ba153c2b2cc2cdca2eaca660",
       "heading": "優先する範囲 [MANDATORY]",
       "position": 1,
       "section_id": "DLID-62m358p4cwbs"
+    },
+    {
+      "content_hash": "5f104a7210581baea8f0bcacd58949bcdd69c7b64f11edd143abc26708d26a3a",
+      "heading": "テスト [MANDATORY]",
+      "position": 6,
+      "section_id": "DLID-avzfrasm4v19"
     },
     {
       "content_hash": "6c85ac9b804ef02bd83cf60fff60094e4b66cbc0a5c89378a113f8150b8d6570",

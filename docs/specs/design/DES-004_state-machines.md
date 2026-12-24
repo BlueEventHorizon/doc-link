@@ -189,6 +189,6 @@ stateDiagram-v2
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "f1de61f29d37 DLID-7hjmngynv8sb"
 [req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "0c6fcfa58b88 DLID-3mhrvbx44c87"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "651a0ec633c4 DLID-8btcs80840gr"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "dc3424e670e2 DLID-8btcs80840gr"
 [des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知- "f7ed236730ee DLID-dgcb7xq6remn"
 [des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類- "34dbee54b604 DLID-2fn0zmfkgx72"

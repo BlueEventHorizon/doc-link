@@ -62,11 +62,10 @@ class SkillMdTest(unittest.TestCase):
                     script = line[len(COMMAND_PREFIX) :].split('"', 1)[0]
                     self.assertTrue((SKILL_DIR / "scripts" / script).is_file(), script)
 
-    def test_states_that_it_writes_nothing_and_points_to_next_steps(self):
+    def test_states_that_it_writes_nothing_and_reports_the_value_to_write(self):
         self.assertIn("何も書き込まない", self.body)
         self.assertIn("suggested_title", self.body)
         self.assertIn("suggested_title_unavailable_reason", self.body)
-        self.assertIn("index-docs", self.body)
 
     def test_does_not_ask_the_user(self):
         self.assertNotIn("AskUserQuestion", self.body)

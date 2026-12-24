@@ -9,7 +9,7 @@
 # ///
 """対象文書へ[DLID]を付与する（embed-dlid の入口 script）。
 
-利用者の文書へ書き込む唯一の入口である。書き込むのは[DLID]だけで（frontmatter の `doc_link_id` と、見出しの
+書き込むのは[DLID]だけで（frontmatter の `doc_link_id` と、見出しの
 行の末尾）、管理状態（`.doc-link/`）は、`apply` が成功したときの[文書スコープ]の記録（`scope_registry.record`）
 のほかは書き換えない。対象は `index-docs` と同じ `--key` と[Index 対象指定]
 （`--paths`・`--dirs`・`--exclude` など）で決め、引数の検証と展開は共通モジュール `target_spec` を使う。

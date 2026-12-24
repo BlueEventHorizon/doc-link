@@ -82,7 +82,7 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 [ToC]、管理状態、[Index 対象文書]には書き込まない。
 
-[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子- "5837c4d43464 DLID-m8vs7s3gahbx"
+[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子- "f263c37c4806 DLID-m8vs7s3gahbx"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "d7dcaf0952af DLID-1m0mz21ac6eg"
 [des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査- "3809d930b1a6 DLID-h87td10ebpf7"
 [des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約- "b4bd31cdfb95 DLID-tg62wwpqbmsy"

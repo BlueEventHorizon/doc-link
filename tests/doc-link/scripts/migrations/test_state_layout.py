@@ -1,19 +1,16 @@
-"""配布物外の一度限りの移行（管理状態の配置の分離）の試験。"""
+"""移行ステップ `state-layout`（管理状態の配置の分離）の試験。"""
 
-import io
 import json
 import sys
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-MIGRATIONS = Path(__file__).resolve().parent
-ROOT = MIGRATIONS.parents[1]
-sys.path.insert(0, str(MIGRATIONS))
+SCRIPTS_DIR = Path(__file__).resolve().parents[4] / "plugins" / "doc-link" / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
 
-import migrate_state_layout as migration  # noqa: E402
+from migrations import state_layout as migration  # noqa: E402
 
 import state_store  # noqa: E402
 
@@ -141,11 +138,19 @@ class Base(unittest.TestCase):
             if p.is_file()
         }
 
-    def run_main(self, *args):
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = migration.main([str(self.root), *args])
-        return code, json.loads(out.getvalue())
+    def run_main(self, *args, project=None):
+        """`--apply` を渡したときだけ書く。移行できないときは、（1, blocked の結果）を返す。"""
+        try:
+            return 0, migration.migrate(project or self.root, "--apply" in args)
+        except migration.MigrationProblem as exc:
+            return 1, {
+                "status": "blocked",
+                "documents": 0,
+                "tocs": 0,
+                "scopes": 0,
+                "warnings": [],
+                "problems": [str(exc)],
+            }
 
 
 class DryRunTest(Base):
@@ -487,10 +492,7 @@ class BlockedTest(Base):
                 self.assertNotIn("Traceback", json.dumps(result))
 
     def test_a_project_that_does_not_exist_blocks(self):
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = migration.main([str(self.root / "no-such-dir"), "--apply"])
-        result = json.loads(out.getvalue())
+        code, result = self.run_main("--apply", project=self.root / "no-such-dir")
         self.assertEqual((code, result["status"]), (1, "blocked"))
         self.assertTrue(result["problems"])
 

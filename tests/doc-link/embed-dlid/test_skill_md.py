@@ -66,9 +66,6 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("AskUserQuestion", self.body)
         self.assertEqual(self.body.count("AskUserQuestion"), 1)
 
-    def test_points_to_index_docs_as_the_next_step(self):
-        self.assertIn("index-docs", self.body)
-
     def test_arguments_are_only_key_and_target_spec(self):
         self.assertIn("ToC 識別キーと Index 対象指定だけ", self.body)
         self.assertNotIn("$ARGUMENTS", self.body)

@@ -1,26 +1,18 @@
-# /// script
-# requires-python = ">=3.15"
-# dependencies = ["markdown-it-py", "PyYAML"]
-#
-# [tool.uv]
-# exclude-newer = "3 days"
-# ///
-"""REQ-007 / DES-012 の一度限りの移行。プラグインには配布しない。
+"""セクション ID を新形式へ移す移行ステップ `dlid-comments`（0.2.12 で導入）。要件 REQ-007、設計 DES-012。
 
-対話実行: uv run --locked tools/migrations/migrate_dlid_comments.py PROJECT
-PROJECT の .doc_structure.yaml を読み、試行の確認後に適用する。
-適用後は通常の DLID・リンク検査と索引更新を行う。
+入口の script（SKILL `migrate`）が、`trial()` と `apply()` を呼ぶ。このモジュールに入口は無い。
+対象は、呼び出し元が示した対象指定（`TargetSpec`）の文書だけである。外部の設定ファイルは読まない。
+`trial()` は何も書かず、移行の内容と試行トークンを返す。`apply()` は、同じ対象で求め直したトークンが
+渡されたトークンと一致するときだけ書く。適用後は、通常の DLID・リンク検査と索引更新を行う。
 """
 
-import argparse
 import json
 import re
-import sys
 from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from difflib import unified_diff
 from functools import cached_property
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import quote, unquote
 
@@ -28,25 +20,13 @@ from markdown_it.common.utils import unescapeAll
 from markdown_it.rules_block import reference as reference_rule
 from markdown_it.rules_inline import link as link_rule
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "plugins" / "doc-link" / "scripts"))
-
 import content_hash
 import dlid_writer
 import markdown_reader as md
 import reference_check
 from link_anchor import resolve_link
 from references import extract_from_document
-from target_spec import (
-    PROBLEM_MISSING,
-    PROBLEM_NO_MATCH,
-    TargetSpec,
-    TargetSpecError,
-    expand,
-    is_markdown,
-    normalize_path,
-    normalize_pattern,
-)
+from target_spec import TargetSpec, expand, is_markdown
 
 
 @dataclass(frozen=True)
@@ -686,7 +666,7 @@ class Plan:
     issues: list[Issue]
 
 
-def plan_migration(texts, root=ROOT, *, disk_scanner=None):
+def plan_migration(texts, root, *, disk_scanner=None):
     originals = {path: Source(text) for path, text in sorted(texts.items())}
     issues = []
     headings, links, outputs = {}, {}, {}
@@ -737,127 +717,17 @@ def plan_migration(texts, root=ROOT, *, disk_scanner=None):
     return Plan(outputs, statistics, issues)
 
 
-def _rule_parts(rule):
-    """除外の指定を、ディレクトリ名の並びにする。末尾の `/` の有無は問わない。"""
-    return PurePosixPath(rule).parts
-
-
-def _has_run(parts, run):
-    """`run` が、`parts` の中に、ディレクトリ名の単位でそのまま連なっているか。"""
-    return any(parts[i : i + len(run)] == run for i in range(len(parts) - len(run) + 1))
-
-
-@dataclass(frozen=True)
-class ConfiguredCategory:
-    target: TargetSpec
-    target_glob: str
-    exclude: tuple[str, ...]
-
-    def includes(self, path: str) -> bool:
-        file = PurePosixPath(path)
-        directory = file.parent
-        if any(_has_run(directory.parts, _rule_parts(rule)) for rule in self.exclude):
-            return False
-        if self.target_glob == "**/*.md":
-            return True  # 展開済みの Markdown。拡張子の大文字・小文字は問わない。
-        return any(
-            file.relative_to(parent).full_match(self.target_glob)
-            for parent in file.parents
-            if any(
-                (pattern == "." and parent == PurePosixPath("."))
-                or parent.full_match(pattern)
-                for pattern in self.target.dirs
-            )
-        )
-
-
-def _configured_specs(root):
-    import yaml
-
-    path = root / ".doc_structure.yaml"
-    try:
-        config = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except yaml.YAMLError as error:
-        raise ValueError(f"{path.name}: YAML を解析できない") from error
-    if not isinstance(config, dict):
-        raise ValueError(f"{path.name}: ルートはマッピングで指定する")
-
-    def strings(values, field):
-        if not isinstance(values, list) or not all(
-            isinstance(value, str) and value.strip() for value in values
-        ):
-            raise ValueError(f"{path.name}: {field} は文字列のリストで指定する")
-        return values
-
-    specs = []
-    for category in ("rules", "specs"):
-        if category not in config:
-            continue
-        section = config[category]
-        if not isinstance(section, dict):
-            raise ValueError(f"{path.name}: {category} はマッピングで指定する")
-        dirs = strings(section.get("root_dirs"), f"{category}.root_dirs")
-        patterns = section.get("patterns", {})
-        if not isinstance(patterns, dict):
-            raise ValueError(f"{path.name}: {category}.patterns はマッピングで指定する")
-        target_glob = patterns.get("target_glob", "**/*.md")
-        if not isinstance(target_glob, str) or not target_glob.strip():
-            raise ValueError(
-                f"{path.name}: {category}.patterns.target_glob は文字列で指定する"
-            )
-        exclude = strings(patterns.get("exclude", []), f"{category}.patterns.exclude")
-        if not all(_rule_parts(rule) for rule in exclude):
-            raise ValueError(
-                f"{path.name}: {category}.patterns.exclude はディレクトリ名かパスで指定する"
-            )
-        if dirs:
-            specs.append(
-                ConfiguredCategory(
-                    TargetSpec(
-                        key=category,
-                        dirs=tuple(
-                            sorted({normalize_pattern(str(root), p) for p in dirs})
-                        ),
-                    ),
-                    target_glob,
-                    tuple(sorted(set(exclude))),
-                )
-            )
-    if not specs:
-        raise ValueError(f"{path.name}: rules または specs に root_dirs を指定する")
-    return tuple(specs)
-
-
 def _snapshot(root, spec):
-    if isinstance(spec, tuple):
-        if _configured_specs(root) != spec:
-            raise ValueError("試行の後に .doc_structure.yaml の対象指定が変わった")
-        files = set()
-        configured_problems, configured_warnings = [], []
-        for category in spec:
-            selected = expand(category.target, root)
-            files.update(path for path in selected.files if category.includes(path))
-            for item in selected.problems:
-                if item.reason in (PROBLEM_MISSING, PROBLEM_NO_MATCH):
-                    configured_warnings.append(
-                        f"{category.target.key}: 文書の置き場が見つからない: {item.path}"
-                    )
-                else:
-                    configured_problems.append(item)
-            configured_warnings.extend(selected.warnings)
-        expansion = expand(TargetSpec(paths=tuple(sorted(files))), root)
-        expansion.problems[:0] = configured_problems
-        expansion.warnings[:0] = configured_warnings
-    else:
-        expansion = expand(spec, root)
+    expansion = expand(spec, root)
     files, problems = (
         {},
         [Issue(x.path, None, x.reason, "対象指定") for x in expansion.problems],
     )
+    real_root = root.resolve()
     for path in expansion.files:
         location = root / path
         try:
-            if not location.resolve(strict=True).is_relative_to(root):
+            if not location.resolve(strict=True).is_relative_to(real_root):
                 problems.append(
                     Issue(path, None, "outside_root", "リンクの実体がルート外")
                 )
@@ -890,12 +760,13 @@ def _apply(root, spec, originals, outputs, *, write=dlid_writer._atomic_write):
     if problems or current != originals:
         raise ValueError("適用の直前に対象または文書の内容が変わった。何も書き込まない")
     changed = []
+    real_root = root.resolve()
     try:
         for path, output in outputs.items():
             if output == originals[path]:
                 continue
             target = (root / path).resolve(strict=True)
-            if not target.is_relative_to(root) or target.read_bytes() != originals[
+            if not target.is_relative_to(real_root) or target.read_bytes() != originals[
                 path
             ].encode("utf-8"):
                 raise ValueError(f"{path}: 試行後に文書が変更された")
@@ -934,167 +805,97 @@ def _diff(path, original, output):
     )
 
 
-def _interactive(root, spec, originals, plan, problems, warnings):
-    changes = [p for p, text in originals.items() if plan.outputs[p] != text]
-    issues = [*problems, *plan.issues]
-    status = "試行失敗" if problems else "試行完了"
-    print(
-        f"対象プロジェクト: {root}\n"
-        f"{status}（書き込みなし）: {len(originals)} 文書を検査、"
-        f"{len(changes)} 文書に変更予定、未解決 {len(issues)} 件\n"
-        f"  見出し {plan.statistics['headings']} 件、"
-        f"リンク {plan.statistics['definition_fragments'] + plan.statistics['inline_fragments']} 件、"
-        f"参照ハッシュ {plan.statistics['title_hashes']} 件"
-    )
-    for warning in warnings:
-        print(f"注意: {warning}")
-    for reason, count in sorted(Counter(issue.reason for issue in issues).items()):
-        print(f"  {reason}: {count} 件")
-    if problems:
-        for issue in problems:
-            print(f"  {issue.path}: {issue.reason}")
-        print("対象を読み取れなかったため、書き込みません。", file=sys.stderr)
-        return 1
-    if not changes and not issues:
-        return 0
-    if not sys.stdin.isatty():
-        print("書き込まず終了しました。詳細の確認と適用は端末で実行してください。")
-        return 0
-    prompt = "詳細を表示 [d] / 終了 [Enter]: "
-    if changes:
-        prompt = "詳細を表示 [d] / 適用 [y] / 終了 [Enter]: "
-    while True:
-        try:
-            answer = input(prompt).strip().lower()
-        except EOFError:
-            answer = ""
-        if answer == "d":
-            for issue in issues:
-                print(
-                    f"{issue.path}:{issue.line or '-'}: {issue.reason}: {issue.detail}"
-                )
-            for path in changes:
-                print(_diff(path, originals[path], plan.outputs[path]), end="")
-        elif answer == "y" and changes:
-            current, current_problems, _ = _snapshot(root, spec)
-            if (
-                current_problems
-                or current != originals
-                or plan
-                != plan_migration(
-                    current,
-                    root,
-                    disk_scanner=reference_check.DirectoryScanner(root, current),
-                )
-            ):
-                raise ValueError(
-                    "試行の後に対象または移行内容が変わった。何も書き込まない"
-                )
-            _apply(root, spec, originals, plan.outputs)
-            print(f"適用完了: {len(changes)} 文書を書き換えました。")
-            return 0
-        elif answer in ("", "n"):
-            print("書き込まず終了しました。")
-            return 0
+@dataclass(frozen=True)
+class Trial:
+    """試行の結果。何も書いていない。"""
 
+    root: Path
+    spec: TargetSpec
+    originals: dict[str, str]
+    problems: list[Issue]
+    warnings: list[str]
+    plan: Plan
+    token: str
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "project", nargs="?", type=Path, help="対話実行するプロジェクトのルート"
-    )
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--dry-run", action="store_true", help="書き込まず差分と未解決箇所を示す"
-    )
-    mode.add_argument("--apply", metavar="TRIAL_TOKEN", help="一致する試行を適用する")
-    parser.add_argument("--root", type=Path)
-    parser.add_argument("--dirs", nargs="+", default=[])
-    parser.add_argument("--paths", nargs="+", default=[])
-    parser.add_argument(
-        "--summary-only", action="store_true", help="差分を省き、集計・明細のみ出す"
-    )
-    args = parser.parse_args(argv)
-    if args.project is not None and (
-        args.root is not None
-        or args.dirs
-        or args.paths
-        or args.dry_run
-        or args.apply is not None
-        or args.summary_only
-    ):
-        parser.error("対話実行にはプロジェクトのパスだけを指定する")
-    if args.project is None and not (args.dry_run or args.apply is not None):
-        parser.error("プロジェクトのパス、または --dry-run / --apply を指定する")
-    if args.project is None and not (args.dirs or args.paths):
-        parser.error(
-            "--dirs / --paths で対象範囲を指定する（プロジェクト全体は --dirs .）"
-        )
-    try:
-        root = (args.project or args.root or ROOT).expanduser().resolve(strict=True)
-        if not root.is_dir():
-            raise ValueError(f"ディレクトリではない: {root}")
-        spec = (
-            _configured_specs(root)
-            if args.project is not None
-            else TargetSpec(
-                dirs=tuple(
-                    sorted({normalize_path(str(root), path) for path in args.dirs})
-                ),
-                paths=tuple(
-                    sorted({normalize_path(str(root), path) for path in args.paths})
-                ),
-            )
-        )
-        originals, problems, warnings = _snapshot(root, spec)
-        plan = plan_migration(
-            originals,
-            root,
-            disk_scanner=reference_check.DirectoryScanner(root, originals),
-        )
-        if args.project is not None:
-            return _interactive(root, spec, originals, plan, problems, warnings)
-        token = _fingerprint(root, spec, originals, plan, problems)
-        changed = [
-            path for path, text in originals.items() if text != plan.outputs[path]
-        ]
-        if args.apply is not None:
-            if token != args.apply or problems:
-                raise ValueError(
-                    "試行のトークン不一致、または対象の読み取りに失敗した。何も書き込まない"
-                )
-            _apply(root, spec, originals, plan.outputs)
-        issues = sorted(
-            [*problems, *plan.issues],
+    @property
+    def changed(self):
+        return [p for p, text in self.originals.items() if text != self.plan.outputs[p]]
+
+    @property
+    def issues(self):
+        return sorted(
+            [*self.problems, *self.plan.issues],
             key=lambda issue: (issue.path, issue.line or 0, issue.reason, issue.detail),
         )
-        result = {
-            "mode": "dry-run" if args.dry_run else "apply",
-            "trial_token": token,
+
+    def summary(self):
+        issues = self.issues
+        return {
+            "trial_token": self.token,
             "statistics": {
-                **plan.statistics,
-                "documents": len(originals),
-                "changed_documents": len(changed),
+                **self.plan.statistics,
+                "documents": len(self.originals),
+                "changed_documents": len(self.changed),
                 "unresolved": len(issues),
                 "unresolved_by_reason": dict(Counter(x.reason for x in issues)),
             },
-            "unresolved": [asdict(issue) for issue in issues],
-            "warnings": warnings,
+            "warnings": self.warnings,
         }
-        if args.dry_run and not args.summary_only:
-            result["diff"] = {
-                path: _diff(path, originals[path], plan.outputs[path])
-                for path in changed
-            }
-        print(json.dumps(result, ensure_ascii=False))
-        return 0
-    except (OSError, ValueError, TargetSpecError) as error:
-        if args.project is not None:
-            print(f"移行を中断: {error}", file=sys.stderr)
-        else:
-            print(json.dumps({"errors": [str(error)]}, ensure_ascii=False))
-        return 1
+
+    def detail(self):
+        return {
+            "unresolved": [asdict(issue) for issue in self.issues],
+            "diff": {
+                path: _diff(path, self.originals[path], self.plan.outputs[path])
+                for path in self.changed
+            },
+        }
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+def trial(root: Path, spec: TargetSpec) -> Trial:
+    """対象の文書を読み、移行の内容と試行トークンを求める。何も書かない。"""
+    originals, problems, warnings = _snapshot(root, spec)
+    plan = plan_migration(
+        originals, root, disk_scanner=reference_check.DirectoryScanner(root, originals)
+    )
+    return Trial(
+        root,
+        spec,
+        originals,
+        problems,
+        warnings,
+        plan,
+        _fingerprint(root, spec, originals, plan, problems),
+    )
+
+
+def apply(root: Path, spec: TargetSpec, token: str) -> Trial:
+    """求め直した試行トークンが `token` と一致するときだけ書く。一致しない・対象を読めないときは何も書かない。"""
+    current = trial(root, spec)
+    if current.token != token or current.problems:
+        raise ValueError(
+            "試行のトークン不一致、または対象の読み取りに失敗した。何も書き込まない"
+        )
+    _apply(root, spec, current.originals, current.plan.outputs)
+    return current
+
+
+NAME = "dlid-comments"
+SINCE = "0.2.12"
+REQUIRED = False
+NEEDS_TARGET = True
+SUMMARY = "旧形式のセクション ID を、見出しの末尾のコメント形式に移す（対象の文書を書き換える）"
+
+
+def run(root: Path, write: bool, options) -> tuple[dict, dict | None]:
+    """入口から呼ぶ。（ステップの結果, 明細）を返す。`options.spec` と、適用では `options.token` が要る。"""
+    if options.spec is None:
+        raise ValueError(f"{NAME}: 対象指定（--key と --paths・--dirs など）が要る")
+    if write:
+        if not options.token:
+            raise ValueError(f"{NAME}: 適用には、試行が返した --trial-token が要る")
+        current = apply(root, options.spec, options.token)
+    else:
+        current = trial(root, options.spec)
+    status = "not_needed" if not current.changed else ("applied" if write else "needed")
+    return {"status": status, **current.summary()}, current.detail()

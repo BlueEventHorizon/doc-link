@@ -48,9 +48,18 @@ doc-link の実装に固有のルール。`plugin_` で始まる汎用の規範�
 - `plugins/` 配下の `.py` には、テストを付ける
 - テストは `tests/{plugin}/{skill}/` に置き、`test_{module}.py` と命名する
 - プラグイン直下の `scripts/` に置く共通 script のテストは、`tests/{plugin}/scripts/` に置く
+- 移行ステップ（`scripts/migrations/`）のテストは、`tests/{plugin}/scripts/migrations/` に置く
 - `scripts` という名前のスキルは作らない
 - テストは次のコマンドで実行する
 
 ```bash
 uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python -m unittest discover -s tests -p 'test_*.py'
 ```
+
+## 移行 [MANDATORY]<!-- dl-cqvaq8 -->
+
+- 保存の配置・書式を変える版（`.doc-link/` の配置、DLID の書式、文書へ書く表記など）は、同じ変更に移行ステップを足す
+- 移行ステップは、`plugins/doc-link/scripts/migrations/` にモジュールとして置き、`registry.py` の `STEPS` に加える。入口は SKILL `migrate` だけである
+- 移行ステップは、導入した版（`SINCE`）を持つ。要るかは、記録した版ではなく、プロジェクトの現物の状態で決める
+- 利用者の文書を書き換えるステップは、試行（何も書かない）と適用を分け、適用は試行のトークンで守る
+- 古い版の移行ステップは消さない。古い版のプロジェクトを、どの版からでも移せるようにする

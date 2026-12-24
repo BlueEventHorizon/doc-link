@@ -22,9 +22,9 @@ doc_link_id: DLID-zvepba87h7zk
 
 各図は理解用の表示であり、許可遷移の規範は DES-004 の遷移表とする。各処理の詳細は当該文書だけに置き、全体設計には重複して記載しない。
 
-[des-001]: DES-001_system-overview.md "fe84d3d2a8c4 DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "9037231994da DLID-anz9vack2xzt"
-[des-003]: DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
+[des-001]: DES-001_system-overview.md "b882852e6220 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "48f93a156dfb DLID-anz9vack2xzt"
+[des-003]: DES-003_data-model.md "f247b65716fb DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "0bba131e1303 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"

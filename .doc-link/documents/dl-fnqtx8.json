@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-fnqtx8",
-  "indexed_hash": "8865902a606561c06941146b4b70e318f84f51f5be94f0bd0018d6eb4d0736c2",
+  "indexed_hash": "44096f156a91c44c46bcbe4dac3176a3ec882bf8c1ad1552e41cb747f2523884",
   "last_check": {
     "result": "success"
   },
@@ -8,22 +8,40 @@
   "references": [],
   "sections": [
     {
-      "content_hash": "520ecb5def9401ae6f27fe540c64cdce0d764f8178b0c068173b23354f9ab11d",
-      "heading": "DES-012 セクション ID の移行",
-      "position": 0,
-      "section_id": "dl-dbefkj"
-    },
-    {
-      "content_hash": "5a9ca294336a431dd8d5b0a775b449f650900064c099b8968abe90290fa5627b",
-      "heading": "移行計画とリンクの同定",
+      "content_hash": "66176dcbf079192e8848364e58199a86b4e26b5c9dfe99621d164d8558f97659",
+      "heading": "移行の構成",
       "position": 1,
-      "section_id": "dl-znb19a"
+      "section_id": "dl-gmwqy4"
     },
     {
       "content_hash": "75ab62d09be7281034a2377f3ec3e58928cc66844b62506551b1cf76df11e9d2",
       "heading": "参照ハッシュの引き継ぎ",
-      "position": 2,
+      "position": 5,
       "section_id": "dl-p215th"
+    },
+    {
+      "content_hash": "ae0b82fc5badf098a0fae3ef5694a6cdb5ca41ed705ffe2d6f10bdf6a26f38e0",
+      "heading": "DES-012 移行",
+      "position": 0,
+      "section_id": "dl-dbefkj"
+    },
+    {
+      "content_hash": "d7052efb7a40f2b7e8fc53d680155c044c537d539011eeb29c082fb9b368c6d9",
+      "heading": "移行計画とリンクの同定",
+      "position": 4,
+      "section_id": "dl-znb19a"
+    },
+    {
+      "content_hash": "f1fd5dc977830c242708f5da4a9897b6d7da9f3568d2d7aac38548a55d7d1885",
+      "heading": "管理状態の配置の移行",
+      "position": 2,
+      "section_id": "dl-4pm0hj"
+    },
+    {
+      "content_hash": "f51ebe10f60eaaf72f21536018bf5d3bd73514820ceeed2b51ca8d05c2331d4f",
+      "heading": "試行トークンによる適用",
+      "position": 3,
+      "section_id": "dl-b9n63x"
     }
   ]
 }

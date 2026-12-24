@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pc44gkb54821",
-  "indexed_hash": "53c43bb0d1a29680eae07a360d1e8105798678e8db7cdf2b6cae64a562b2bed9",
+  "indexed_hash": "f26ac9f960983b06c058c9806021cf710dd8e6ea72f1e68575d1a00889e97a90",
   "last_check": {
     "result": "success"
   },
@@ -196,16 +196,22 @@
       "section_id": "DLID-1g7ec6b0rtyv"
     },
     {
-      "content_hash": "205df22642d89b6b9170cc5b15e78d82e0c9eb1feaeaef39c92e1c750dc10e33",
-      "heading": "FR-034 節と直書きの照会",
-      "position": 7,
-      "section_id": "dl-467bn4"
+      "content_hash": "17b045aac2e5331d85e9a244c8d8687c89574390cf94aeed7dea5244e9f5c6b7",
+      "heading": "doc-link 要件定義書 — 参照と変更通知",
+      "position": 0,
+      "section_id": "DLID-yv3r915903qx"
     },
     {
       "content_hash": "2726373c4a844d17efe51835f25494242c828324e7a0b95e950550096ac05d2c",
       "heading": "AC-004 参照パス修正情報の通知",
       "position": 16,
       "section_id": "DLID-2ykdnkzzfvr2"
+    },
+    {
+      "content_hash": "2b0283afa08385c3bd2ad8673cf037459066c3b20b80f98ff899d71b1020d34f",
+      "heading": "FR-034 節と直書きの照会",
+      "position": 7,
+      "section_id": "dl-467bn4"
     },
     {
       "content_hash": "3e79c118ff72e37cd9b42e93f85c68b17bf30aeb558f12ea5454a71224273bd4",
@@ -224,12 +230,6 @@
       "heading": "13.1 セクション参照",
       "position": 5,
       "section_id": "DLID-5p5ms6a74w73"
-    },
-    {
-      "content_hash": "5461f4b48f0bc398528fef44b6f69a26d7ee23040335604ee65ffa911874c25a",
-      "heading": "doc-link 要件定義書 — 参照と変更通知",
-      "position": 0,
-      "section_id": "DLID-yv3r915903qx"
     },
     {
       "content_hash": "6c8c8c9ab15afba13849803243d3b331e2884d806f578b42f99e1bc450589b26",
@@ -292,6 +292,12 @@
       "section_id": "DLID-p2nyvmexdjg3"
     },
     {
+      "content_hash": "a5822ed1bc15b4b6b7a01766d22bdfa2fd43e2c8e18b93ef054e147ef13aa34d",
+      "heading": "13. 文書参照とリンク検査",
+      "position": 1,
+      "section_id": "DLID-9nc60w1jj966"
+    },
+    {
       "content_hash": "b654313f9e6b55aa0b23439cd0e009fa98d26f48981704bf11d1132e76b0fc0d",
       "heading": "AC-055 付与で変わったアンカーを指すリンクの検出",
       "position": 26,
@@ -344,12 +350,6 @@
       "heading": "FR-007 [文書 ID]を使用した参照",
       "position": 2,
       "section_id": "DLID-p7t2pht6h17a"
-    },
-    {
-      "content_hash": "f9d0899ef74542d09c9a737bf62eb2680588227e6e63c74f7be74642709cb512",
-      "heading": "13. 文書参照とリンク検査",
-      "position": 1,
-      "section_id": "DLID-9nc60w1jj966"
     }
   ]
 }

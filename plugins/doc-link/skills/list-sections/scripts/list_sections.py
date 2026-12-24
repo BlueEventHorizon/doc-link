@@ -86,7 +86,7 @@ from markdown_reader import (  # noqa: E402
 )
 
 SKILL = "list-sections"
-MAX_DOCUMENTS = 200
+MAX_DOCUMENTS = 500
 
 NOT_FOUND = "not_found"
 UNRESOLVED_ID = "unresolved_id"

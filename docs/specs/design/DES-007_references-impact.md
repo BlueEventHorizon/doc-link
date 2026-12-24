@@ -206,6 +206,6 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外- "8b656f810772 DLID-ag3rwsh3paj1"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "6f5477772515 DLID-dfsegbf7p2q9"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "9ff2a1815f0f dl-ahkgtb"
-[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "205df22642d8 dl-467bn4"
+[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2b0283afa083 dl-467bn4"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
 [des-005-sec-2-3]: DES-005_indexing.md#23-文書スコープの記録と読む範囲- "b959924747b7 dl-aaqmhe"

@@ -156,6 +156,133 @@ class ContentTest(Base):
         self.assertIsNone(document["direct_mentions"][0]["section_id"])
 
 
+class BoundaryTest(Base):
+    def setUp(self):
+        super().setUp()
+        self.record_scope()
+
+    def examine(self, text):
+        """（節の[見出し、開始行、終了行、子が無いか]、直書きの[行、節]）を返す。"""
+        self.write("docs/x.md", text)
+        code, _result, detail = self.run_main("--documents", "docs/x.md")
+        self.assertEqual(code, 0)
+        (document,) = detail["documents"]
+        return (
+            [
+                (s["heading"], s["start_line"], s["end_line"], s["is_leaf"])
+                for s in document["sections"]
+            ],
+            [(m["line"], m["section_id"]) for m in document["direct_mentions"]],
+        )
+
+    def test_a_document_without_content(self):
+        for text in ("", "\n", f"---\ndoc_link_id: {DOC_A}\n---\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.examine(text), ([], []))
+
+    def test_section_ends_at_the_edges(self):
+        for text, sections in (
+            ("# a\n# b\n", [("a", 1, 1, True), ("b", 2, 2, True)]),
+            ("# a\n\n## b", [("a", 1, 3, False), ("b", 3, 3, True)]),
+            (
+                "# a\n### b\n## c\n#### d\n",  # 階層を飛ばした見出し
+                [
+                    ("a", 1, 4, False),
+                    ("b", 2, 2, True),
+                    ("c", 3, 4, False),
+                    ("d", 4, 4, True),
+                ],
+            ),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.examine(text)[0], sections)
+
+    def test_newline_kinds_and_a_missing_last_newline(self):
+        lines = ["---", f"doc_link_id: {DOC_A}", "---", "", "# h", "", "a", MENTIONED]
+        for newline in ("\n", "\r\n", "\r"):
+            for end in ("", newline):
+                with self.subTest(newline=newline, end=end):
+                    self.assertEqual(
+                        self.examine(newline.join(lines) + end),
+                        ([("h", 5, 8, True)], [(8, None)]),
+                    )
+
+    def test_other_separators_do_not_split_lines(self):
+        for char in ("\x0b", "\x0c", "\x85", "\u2028"):
+            with self.subTest(char=char):
+                self.assertEqual(
+                    self.examine(f"a{char}b\n\n# h\n\nx{char}y {MENTIONED}\n"),
+                    ([("h", 3, 5, True)], [(5, None)]),
+                )
+
+    def test_the_first_and_the_last_line_belong_to_the_section(self):
+        text = f"# a {MENTIONED} b<!-- {SEC_1} -->\n{MENTIONED}\n# c\n{MENTIONED}\n"
+        self.assertEqual(self.examine(text)[1], [(1, SEC_1), (2, SEC_1), (4, None)])
+
+    def test_a_heading_in_a_quote_or_a_list(self):
+        for mark, rest in (("> ", "> "), ("- ", "  ")):
+            with self.subTest(mark=mark):
+                text = f"# a\n\n{mark}## q<!-- {SEC_1} -->\n{rest}{MENTIONED}\n"
+                self.assertEqual(
+                    self.examine(text),
+                    ([("a", 1, 4, False), ("q", 3, 4, True)], [(4, SEC_1)]),
+                )
+
+    def test_nested_link_and_escaped_code(self):
+        for text, mentions in (
+            (f"[![{OTHER}](x.png) `{OTHER}`](y.md)\n{MENTIONED}\n", [(2, None)]),
+            (f"\\`{MENTIONED}\\`\n", [(1, None)]),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.examine(text)[1], mentions)
+
+    def test_paths_that_are_not_documents(self):
+        (self.root / "docs" / "dir.md").mkdir()
+        os.symlink(self.root / "none", self.root / "docs" / "broken.md")
+        code, _result, detail = self.run_main(
+            "--documents", "", "docs", "docs/dir.md", "docs/broken.md", "a\0b"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            self.reasons(detail),
+            {
+                "": "not_found",
+                "docs": "outside_read_range",
+                "docs/dir.md": "outside_read_range",
+                "docs/broken.md": "not_found",
+                "a\0b": "not_found",
+            },
+        )
+
+    def test_a_link_to_a_document_is_the_same_document(self):
+        os.symlink(self.root / "docs" / "a.md", self.root / "docs" / "link.md")
+        _code, _result, detail = self.run_main(
+            "--documents", "docs/link.md", "docs/a.md"
+        )
+        self.assertEqual(
+            [(d["path"], d["requested"]) for d in detail["documents"]],
+            [("docs/a.md", ["docs/link.md", "docs/a.md"])],
+        )
+
+    def test_a_file_that_cannot_be_opened(self):
+        with mock.patch.object(Path, "read_bytes", side_effect=PermissionError("x")):
+            documents, unexamined = entry.examine(
+                self.root, ["docs/a.md", "./docs/a.md"], ["docs/a.md"]
+            )
+        self.assertEqual(documents, [])
+        self.assertEqual([u["reason"] for u in unexamined], ["unreadable"] * 2)
+
+    def test_warnings_of_the_read_range_are_returned(self):
+        resolve = entry.scope_registry.resolve
+        with mock.patch.object(entry.scope_registry, "resolve") as patched:
+            patched.side_effect = lambda *a, **k: mock.Mock(
+                files=resolve(*a, **k).files, warnings=["読めない: docs/x"]
+            )
+            code, result, _detail = self.run_main("--documents", "docs/a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["warnings"], ["読めない: docs/x"])
+
+
 class RequestTest(Base):
     def setUp(self):
         super().setUp()

@@ -558,17 +558,17 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - 既存の記録と違う指定で記録したとき、結果が変更前と変更後の指定（`scope_changed`）と警告を返し、呼び出し元がそれを人間の利用者へ伝えること。初回の記録と、同じ内容の記録では返さないこと。
 - 旧配置からの移行が、旧[確定 ToC]の対象指定から、記録の無いキーの[文書スコープ]を作ること。既にある記録は書き換えないこと。
 
-[req-005]: REQ-005_references.md "0e90ad2276c7 DLID-pc44gkb54821"
+[req-005]: REQ-005_references.md "8428b38bc202 DLID-pc44gkb54821"
 [req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決- "d9e57cae7e96 DLID-dbs4rjzstadr"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定- "b016d8a5e55d DLID-ephpayqvh78w"
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
-[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
+[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "c329804990f1 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
 [req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
 [req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
-[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
+[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "f28b1f13a76c DLID-p7t2pht6h17a"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
 [req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "50b800bac793 DLID-5p5ms6a74w73"
 [req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"

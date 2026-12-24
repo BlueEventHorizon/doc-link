@@ -47,6 +47,6 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 - `resolve-dlid` が、どの ToC にも入っていない文書の節も解決する
 - 旧配置の管理状態は読まれない。移行ツールで一度だけ新配置へ移す必要がある
 
-[des-003]: ../../design/DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
+[des-003]: ../../design/DES-003_data-model.md "f247b65716fb DLID-yqqrwtycr379"
 [des-004]: ../../design/DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
 [des-010]: ../../design/DES-010_skill-composition.md "ced8a8348e7f DLID-7e90gq3sdncc"

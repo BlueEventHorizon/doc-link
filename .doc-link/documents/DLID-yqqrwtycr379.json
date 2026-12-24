@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-yqqrwtycr379",
-  "indexed_hash": "414279e58eb263c5f74ede7ca319339cee0cec9e9f90dd2e21cf070ef6ea60b9",
+  "indexed_hash": "f247b65716fb76eb836a011390ec44b04616580e5020b5ffa25713672a2a6c6d",
   "last_check": {
     "result": "success"
   },
@@ -170,13 +170,7 @@
       "section_id": "DLID-1dsp2vtrmj3q"
     },
     {
-      "content_hash": "5837c4d4346422c750f79c7278eeef6417d80dc3d9ec849643b4f15cdbf4542a",
-      "heading": "2. 情報と識別子",
-      "position": 2,
-      "section_id": "DLID-m8vs7s3gahbx"
-    },
-    {
-      "content_hash": "84572d610e36f6e9b962942dc6483266756c7d27688fc71d4a1063dc1ac38c5e",
+      "content_hash": "ad9b4d2c71d34495411ebacef49b888b0938ea8e8bb46a5710af77571e93f569",
       "heading": "DES-003 論理データモデル",
       "position": 0,
       "section_id": "DLID-r0cbjnptm8qv"
@@ -186,6 +180,12 @@
       "heading": "5. 未決の関係",
       "position": 5,
       "section_id": "DLID-yakr636h28ce"
+    },
+    {
+      "content_hash": "f263c37c480625b0b3502775a39cd92fdcd0ac5def1cade5fab880b9c5f7201e",
+      "heading": "2. 情報と識別子",
+      "position": 2,
+      "section_id": "DLID-m8vs7s3gahbx"
     }
   ]
 }

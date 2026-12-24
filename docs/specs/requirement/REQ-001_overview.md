@@ -264,7 +264,7 @@ flowchart TB
 
 doc-link は対象プロジェクトの目的、仕様および変更意図を、文書の修正要否を判断できるだけの前提知識として保持しない。このため、doc-link は変更の事実、把握した参照元、および機械的な検査結果だけを報告する。参照元の修正要否の判断と文書修正は[プロジェクト管理 AI]の責務とする。
 
-doc-link が[Index 対象文書]へ書き込めるのは、[文書 ID]管理システムが発行した[DLID]を書き込む場合に限る（[D-031][req-001-nfr-004]）。[ToC]は doc-link 自身の管理データであり、この制約の対象となる[Index 対象文書]には含まれない。
+doc-link が[Index 対象文書]へ書き込めるのは、[文書 ID]管理システムが発行した[DLID]を書き込む場合に限る（[D-031][req-001-nfr-004]）。[ToC]は doc-link 自身の管理データであり、この制約の対象となる[Index 対象文書]には含まれない。ただし、適用前に利用者の承認を得て行う移行は特別な処置であり、この制約の例外とする（REQ-007）。
 
 <a id="sec-16"></a>
 
@@ -284,7 +284,7 @@ doc-link が[Index 対象文書]へ書き込めるのは、[文書 ID]管理シ�
 
 ### NFR-004 [Index 対象文書]への書き込み境界 <!-- DLID-kp2w32mbpdb8 -->
 
-doc-link が[Index 対象文書]へ書き込むのは、[文書 ID]管理システムが発行した[DLID]だけとする。書き込める位置は frontmatter の `doc_link_id` と、[D-033][req-005-sec-13-1] で定める見出しの行の末尾の 2 つである。HTML の変更は[セクション ID]を囲むコメント記号に限る。HTML アンカー、リンク、リンクの title、見出しのテキスト、本文は書き込まず、書き換えないこと。書き込み後に再解析し、差分が[DLID]とその表記に必要なコメント記号・区切りだけであると検証し、それ以外の差分があれば書き込みを取り消して報告すること（frontmatter を新設するときの空行は [D-051][req-002-sec-6-2]）。[DLID]以外の本文、見出しのテキストおよび参照リンクの表示文字列・リンク先・title については検出した変更・不整合と参照元を[プロジェクト管理 AI]へ通知し、doc-link 自身は修正要否を判断せず、修正もしないこと。
+doc-link が[Index 対象文書]へ書き込むのは、[文書 ID]管理システムが発行した[DLID]だけとする。書き込める位置は frontmatter の `doc_link_id` と、[D-033][req-005-sec-13-1] で定める見出しの行の末尾の 2 つである。HTML の変更は[セクション ID]を囲むコメント記号に限る。HTML アンカー、リンク、リンクの title、見出しのテキスト、本文は書き込まず、書き換えないこと。書き込み後に再解析し、差分が[DLID]とその表記に必要なコメント記号・区切りだけであると検証し、それ以外の差分があれば書き込みを取り消して報告すること（frontmatter を新設するときの空行は [D-051][req-002-sec-6-2]）。[DLID]以外の本文、見出しのテキストおよび参照リンクの表示文字列・リンク先・title については検出した変更・不整合と参照元を[プロジェクト管理 AI]へ通知し、doc-link 自身は修正要否を判断せず、修正もしないこと。この制約の例外は、適用前に利用者の承認を得て行う移行だけである。移行は特別な処置であり、書き換えてよい範囲を移行ごとに REQ-007 で定める。移行の外では、この制約を守ること。
 
 ### NFR-005 診断可能性 <!-- DLID-89jss0ty2c7m -->
 
@@ -345,14 +345,14 @@ doc-link が[Index 対象文書]へ書き込むのは、[文書 ID]管理シス�
 
 [req-006]: REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
 [req-003-sec-7-4]: REQ-003_toc.md#74-ai-生成フィールドの上限- "dca816a48467 DLID-afs68x15mq0n"
-[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
+[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "c329804990f1 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-fr-030]: REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"
 [req-002-sec-6-2]: REQ-002_document-id.md#62-markdown-への文書-id記載- "d911e21c42d7 DLID-5h2et5v540gs"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
 [req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
-[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
+[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "f28b1f13a76c DLID-p7t2pht6h17a"
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
 [req-005-fr-031]: REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"

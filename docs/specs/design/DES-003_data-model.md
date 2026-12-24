@@ -43,7 +43,7 @@ doc_link_id: DLID-yqqrwtycr379
 - 最終検査状態と参照検査結果の、検査の時点（`checked_at`）
 - 参照記述の、title の記録（`recorded_content_hash`）
 
-ただし、旧配置は読まない。旧配置は、[DLID 索引]と[ToC]が 1 つのファイルに同居する配置（`.doc-link/documents/` に[ToC]の項目を持つ記録と、`.doc-link/tocs/`）と、対象指定を持つ[確定 ToC]のファイルである。読むと、移行が必要であることを報告して失敗する。旧配置から新配置への移行は、移行ツールが一度だけ行う。旧[確定 ToC]の対象指定からは、記録の無いキーの[文書スコープ]を作り、既にある記録は書き換えない（[DES-002 §4][des-002-sec-4]）。
+ただし、旧配置は読まない。旧配置は、[DLID 索引]と[ToC]が 1 つのファイルに同居する配置（`.doc-link/documents/` に[ToC]の項目を持つ記録と、`.doc-link/tocs/`）と、対象指定を持つ[確定 ToC]のファイルである。読むと、移行が必要であることを報告して失敗する。旧配置から新配置への移行は、同梱の移行（SKILL `migrate`）が一度だけ行う。旧[確定 ToC]の対象指定からは、記録の無いキーの[文書スコープ]を作り、既にある記録は書き換えない（[DES-002 §4][des-002-sec-4]）。
 
 [AI 生成フィールド]は、[ToC 文書情報]に持つ。[検索基盤]が[doc-db]のとき作らないので、「未生成」の状態を持つ。[ToC]で生成した値は、そのまま残り、[内容ハッシュ]は生成した時点の値である。[AI 生成フィールド]が要る文書は、未生成の文書と、生成した時点の[内容ハッシュ]が[現在ハッシュ]と違う文書である（[DES-011 §3][des-011-sec-3]）。
 
@@ -76,7 +76,7 @@ Index 対象から離脱した文書は、指定キーの[確定 ToC]から除�
 
 現時点で未決の関係はない。[文書 ID]の発行方式と一意性は要件 [D-075][req-002-fr-001]／[D-076][req-002-fr-002]／[D-030][req-002-fr-002] で決定した。
 
-[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "0330db66a614 DLID-8ck587eq1qnd"
+[des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "bc49263045f0 DLID-8ck587eq1qnd"
 [des-011-sec-3]: DES-011_backend-switch.md#3-管理状態- "b01e9b662fcf DLID-k163mb7mp4bt"
 [des-010-sec-4]: DES-010_skill-composition.md#4-カスタム-agent-との受け渡し- "65ca50f578d3 DLID-ytajmhsv2p1t"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
@@ -84,6 +84,6 @@ Index 対象から離脱した文書は、指定キーの[確定 ToC]から除�
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "f1de61f29d37 DLID-7hjmngynv8sb"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
 [req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ- "4c5dc4434b18 DLID-r2n99ygsnvcd"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "651a0ec633c4 DLID-8btcs80840gr"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "dc3424e670e2 DLID-8btcs80840gr"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "50b800bac793 DLID-5p5ms6a74w73"
 [req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "5ad4da08cd80 dl-t1xqkc"

@@ -12,7 +12,7 @@ doc_link_id: DLID-kxe3nxfgk491
 
 同じ[文書 ID]を持つ文書の要約、参照関係および所属する[ToC 識別キー]は、論理的に一つの[文書情報]として扱う。一つの文書が複数キーに所属しても、キーごとに別の[文書 ID]や別文書としての要約を生成しない。キーごとの[ToC]は、その[文書情報]を各キーの Index 対象に応じて検索・検査するための索引とし、物理的な保存形式や共有方法は後続設計で定義する。
 
-プラグインが[Index 対象文書]へ記載できるメタデータは[DLID]だけであり、記載できる位置は[§6.2][req-002-sec-6-2]で定める frontmatter の `doc_link_id` と、見出しの行の末尾の[セクション ID]に限る（[D-031][req-001-nfr-004]）。これが doc-link が[Index 対象文書]へ行える唯一の書き込みである。利用者や[情報生成 AI]が[文書 ID]を手動採番することは要求しない。文書間の[正式な参照]は、利用者または[プロジェクト管理 AI]が [FR-007][req-005-fr-007] で定める記法で書く。doc-link は参照を書かない（[D-042][req-005-fr-016]）。タイトル、目的、要約、キーワード、パス、ハッシュ、参照元および検査状態をユーザーが文書内で重複管理することは要求しない。
+プラグインが[Index 対象文書]へ記載できるメタデータは[DLID]だけであり、記載できる位置は[§6.2][req-002-sec-6-2]で定める frontmatter の `doc_link_id` と、見出しの行の末尾の[セクション ID]に限る（[D-031][req-001-nfr-004]）。これが doc-link が[Index 対象文書]へ行える唯一の書き込みである（適用前に利用者の承認を得て行う移行を除く。REQ-007）。利用者や[情報生成 AI]が[文書 ID]を手動採番することは要求しない。文書間の[正式な参照]は、利用者または[プロジェクト管理 AI]が [FR-007][req-005-fr-007] で定める記法で書く。doc-link は参照を書かない（[D-042][req-005-fr-016]）。タイトル、目的、要約、キーワード、パス、ハッシュ、参照元および検査状態をユーザーが文書内で重複管理することは要求しない。
 
 [ToC]の情報は、次のいずれかの方法で取得または生成する。
 
@@ -481,7 +481,7 @@ Index 対象の Markdown 文書を追加、移動、改名、対象範囲から�
 参照情報だけが変更された文書（[内容ハッシュ]が同じもの）では参照関係を更新し、[AI 生成フィールド]を再利用すること。
 
 [req-006]: REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
-[des-003]: ../design/DES-003_data-model.md "414279e58eb2 DLID-yqqrwtycr379"
+[des-003]: ../design/DES-003_data-model.md "f247b65716fb DLID-yqqrwtycr379"
 [req-002-sec-6-2]: REQ-002_document-id.md#62-markdown-への文書-id記載- "d911e21c42d7 DLID-5h2et5v540gs"
 [req-003-sec-10-1]: REQ-003_toc.md#101-変更検出に使用するハッシュ- "41eecca5529f DLID-dmkbxbz5ph81"
 [req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "50b800bac793 DLID-5p5ms6a74w73"
@@ -494,11 +494,11 @@ Index 対象の Markdown 文書を追加、移動、改名、対象範囲から�
 [req-001-sec-3-1]: REQ-001_overview.md#31-システム全体フロー- "21691ed3738d DLID-5e8mpztyp4me"
 [req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ- "49e21052d959 DLID-c3prh9y4nbzw"
 [req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
-[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "6f746812747b DLID-p7t2pht6h17a"
-[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "26e57c04c7f8 DLID-kp2w32mbpdb8"
+[req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "f28b1f13a76c DLID-p7t2pht6h17a"
+[req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "c329804990f1 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
 [req-003-sec-11-2-4]: REQ-003_toc.md#1124-toc-候補の検査と確定- "0c6fcfa58b88 DLID-3mhrvbx44c87"
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
-[req-005-fr-015]: REQ-005_references.md#fr-015-変更報告の管理- "651a0ec633c4 DLID-8btcs80840gr"
+[req-005-fr-015]: REQ-005_references.md#fr-015-変更報告の管理- "dc3424e670e2 DLID-8btcs80840gr"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"

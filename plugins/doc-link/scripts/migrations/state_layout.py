@@ -1,11 +1,6 @@
-# /// script
-# requires-python = ">=3.15"
-# dependencies = []
-#
-# [tool.uv]
-# exclude-newer = "3 days"
-# ///
-"""管理状態（`.doc-link/`）の配置を、[DLID 索引]と[ToC]に分けた配置へ移す、一度限りの移行。プラグインには配布しない。
+"""管理状態（`.doc-link/`）の配置を、[DLID 索引]と[ToC]に分けた配置へ移す移行ステップ `state-layout`（0.2.13 で導入）。
+
+入口の script（SKILL `migrate`）が、`migrate()` を呼ぶ。このモジュールに入口は無い（DES-012 §1・§2）。
 
 旧配置: 文書ごとの 1 ファイルに、パス・要約・事実が同居し（`documents/<文書 ID>.json`）、[確定 ToC]は
 `tocs/<キー>.json` に、所属と逆参照だけを持つ。
@@ -23,29 +18,23 @@
 `applied_hash` は[索引済みハッシュ]（`indexed_hash`）にもなる。逆参照は保存せず、参照から導く。旧形式の記録にある
 検査の時点（`checked_at`）と title の記録（`recorded_content_hash`）は、今は持たないので移すときに除く。
 
-実行: `uv run --locked tools/migrations/migrate_state_layout.py PROJECT [--apply]`
+`migrate(project, apply)` の動作:
 
-- `--apply` なし: 何も書かず、移す内容の件数だけを返す
-- `--apply` あり: 新配置を一時ディレクトリに組み立て、実際の読み取り（`state_store.load_confirmed_toc`）で、移行前の
+- `apply` が偽: 何も書かず、移す内容の件数だけを返す
+- `apply` が真: 新配置を一時ディレクトリに組み立て、実際の読み取り（`state_store.load_confirmed_toc`）で、移行前の
   論理的な[確定 ToC]と一致することを確かめてから、プロジェクトへ書き、旧ファイル（`tocs/`）を除く。
   問題があれば何も書かない。冪等で、途中で止まっても、もう一度実行すれば収束する（新配置へ書き終えた記録は
   そのまま使い、旧配置のまま残る記録だけを移す。`toc/` と `toc/documents/` は、記録より先に書く）
 
-標準出力は JSON（`status`・`documents`・`tocs`・`scopes`・`warnings`・`problems`）。`scopes` は作る（作った）
-[文書スコープ]の件数。終了コード: 0 成功（移す物が無い・確認だけを含む）、1 問題があり何も書いていない（プロジェクトの
-ディレクトリが無い、旧形式として読めない、など）、2 引数を受理できない。
+返す辞書は `status`（`nothing_to_migrate`・`dry_run`・`migrated`）・`documents`・`tocs`・`scopes`・`warnings`・`problems`。
+`scopes` は作る（作った）[文書スコープ]の件数。移行できない状態では `MigrationProblem` を送出し、何も書かない。
 """
 
-import argparse
 import json
-import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "plugins" / "doc-link" / "scripts"))
-
-import state_store  # noqa: E402
+import state_store
 
 SKILL = "migrate-state-layout"
 STATE = state_store.STATE_DIR_NAME
@@ -373,10 +362,12 @@ def _validate(plan: dict) -> None:
                 )
 
 
-def _verify_with_the_real_reader(plan: dict) -> list[str]:
-    """一時ディレクトリへ新配置を組み立て、実際の読み取りが、移行前の論理的な[確定 ToC]と一致することを確かめる。"""
+def _verify_with_the_real_reader(plan: dict, project: Path) -> list[str]:
+    """`.temp/doc-link/migrate/` の下へ新配置を組み立て、実際の読み取りが、移行前の論理的な[確定 ToC]と一致することを確かめる。"""
     warnings: list[str] = []
-    with tempfile.TemporaryDirectory() as staging:
+    staging_parent = project.joinpath(*state_store.TEMP_ROOT, "migrate")
+    staging_parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=staging_parent) as staging:
         root = Path(staging)
         _write_new_layout(root, plan, only_converted=False)
         for key in plan["toc_files"]:
@@ -416,7 +407,7 @@ def migrate(project: Path, apply: bool) -> dict:
     if not work_needed:
         return _result("nothing_to_migrate", plan, [])
     _validate(plan)
-    warnings = [*plan["warnings"], *_verify_with_the_real_reader(plan)]
+    warnings = [*plan["warnings"], *_verify_with_the_real_reader(plan, project)]
     if not apply:
         return _result("dry_run", plan, warnings)
     _write_new_layout(project, plan, only_converted=True)
@@ -446,27 +437,24 @@ def _result(status: str, plan, warnings: list[str]) -> dict:
     }
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("project", type=Path, help="移行するプロジェクトのルート")
-    parser.add_argument("--apply", action="store_true", help="書き込んで移行する")
-    args = parser.parse_args(argv)
-    try:
-        result = migrate(args.project.resolve(), args.apply)
-    except MigrationProblem as exc:
-        result = {
-            "status": "blocked",
-            "documents": 0,
-            "tocs": 0,
-            "scopes": 0,
-            "warnings": [],
-            "problems": [str(exc)],
-        }
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return 1
-    print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0
+NAME = "state-layout"
+SINCE = "0.2.13"
+REQUIRED = True
+NEEDS_TARGET = False
+SUMMARY = "管理状態（`.doc-link/`）の配置を、DLID 索引と ToC に分けた配置へ移す"
+
+_STATUS = {
+    "nothing_to_migrate": "not_needed",
+    "dry_run": "needed",
+    "migrated": "migrated",
+}
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+def run(root: Path, write: bool, options) -> tuple[dict, dict | None]:
+    """入口から呼ぶ。（ステップの結果, 明細）を返す。このステップに明細は無い。"""
+    result = migrate(root, write)
+    return {
+        "status": _STATUS[result["status"]],
+        "counts": {key: result[key] for key in ("documents", "tocs", "scopes")},
+        "warnings": result["warnings"],
+    }, None

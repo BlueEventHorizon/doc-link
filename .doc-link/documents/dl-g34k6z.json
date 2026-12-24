@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-g34k6z",
-  "indexed_hash": "cf30d94dc8987bf73349ed4e5b97b0f439016d4384a0205e6c3987c2adfb7a63",
+  "indexed_hash": "a125f28e518025fbf8ab9f56bc3d5766aaab21d773b8ddd883c69d373c35e26c",
   "last_check": {
     "result": "success"
   },
@@ -8,27 +8,39 @@
   "references": [],
   "sections": [
     {
-      "content_hash": "24ede6d6c5477e4d0593b6e25c7a1e92936ccf8fe96784b1b4cbe3fab0a41d8b",
-      "heading": "移行に伴うアンカーの修正",
+      "content_hash": "188a813f34abfb325463ce218ad64d759393146cb9fbc7e8b1cc388394a6903c",
+      "heading": "管理状態の配置の移行",
       "position": 2,
-      "section_id": "dl-d27wxk"
+      "section_id": "dl-002k4y"
     },
     {
-      "content_hash": "87feda71559137cb940af9b0ab169b2326f80cc92d7f2a8519ef933035d24018",
-      "heading": "移行対象の試行と適用",
-      "position": 1,
-      "section_id": "dl-kve7bz"
-    },
-    {
-      "content_hash": "e6efa2b9e12905d0d38f118b0e359dd69da5f713edc8561c268c87226284531d",
-      "heading": "REQ-007 セクション ID の移行",
+      "content_hash": "1b99e77d3553b700f85bceceea3077ba05a20c9ef01efbcb8246991004c0f21a",
+      "heading": "REQ-007 移行",
       "position": 0,
       "section_id": "dl-1xqc52"
     },
     {
+      "content_hash": "24ede6d6c5477e4d0593b6e25c7a1e92936ccf8fe96784b1b4cbe3fab0a41d8b",
+      "heading": "移行に伴うアンカーの修正",
+      "position": 4,
+      "section_id": "dl-d27wxk"
+    },
+    {
+      "content_hash": "81d59b147e962a75f56c9a7f499680db83d3f6a761c191a9693afe75cc46d28e",
+      "heading": "移行対象の試行と適用",
+      "position": 3,
+      "section_id": "dl-kve7bz"
+    },
+    {
+      "content_hash": "bf326ffe681153f3f9a31b5bc2f1df032594e7378c14e46b4cdb8d200c19179d",
+      "heading": "同梱する移行手段",
+      "position": 1,
+      "section_id": "dl-p8rvth"
+    },
+    {
       "content_hash": "ecdda2a1e2b91dcf5d16ef01fcf2dfe99e4c7dc5de77b66381e5bff9cad03d3c",
       "heading": "移行に伴う内容ハッシュの更新",
-      "position": 3,
+      "position": 5,
       "section_id": "dl-mcfk0k"
     }
   ]

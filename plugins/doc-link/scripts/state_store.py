@@ -335,7 +335,7 @@ def validate_dlid_record(record) -> None:
     if isinstance(record, dict) and "applied_hash" in record:
         raise StateStoreError(
             KIND_CORRUPT,
-            "旧配置の文書情報（要約と事実が 1 つのファイルにある）である。新配置へ移す移行が必要である。SKILL `doc-link:migrate` を起動する（最初の試行は何も書かない。適用は、試行の内容を示して利用者の承認を得てから行う）",
+            "旧配置の文書情報（要約と事実が 1 つのファイルにある）である。新配置へ移す移行が必要である。SKILL `doc-link:migrate` を使う。起動の前に、利用者に移行してよいかを確認する。確認が無ければ起動しない",
         )
     _check_fields(record, _DLID_RECORD_FIELDS, "DLID 索引の記録")
     for index, entry in enumerate(record["sections"]):

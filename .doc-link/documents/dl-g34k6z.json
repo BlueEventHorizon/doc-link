@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-g34k6z",
-  "indexed_hash": "a125f28e518025fbf8ab9f56bc3d5766aaab21d773b8ddd883c69d373c35e26c",
+  "indexed_hash": "0679c80540f51fc4b757b3e00e8c85d512e5bc48f1cf20a2f34fc9c9f96fa8cc",
   "last_check": {
     "result": "success"
   },
@@ -14,7 +14,7 @@
       "section_id": "dl-002k4y"
     },
     {
-      "content_hash": "1b99e77d3553b700f85bceceea3077ba05a20c9ef01efbcb8246991004c0f21a",
+      "content_hash": "1e0ec3f5eee42d2af5777abe2a92bcd38736123c08a319b4f16b0c4f6f3bc418",
       "heading": "REQ-007 移行",
       "position": 0,
       "section_id": "dl-1xqc52"
@@ -26,16 +26,16 @@
       "section_id": "dl-d27wxk"
     },
     {
+      "content_hash": "338a17737da48b97c1caf0c3e1db22c1d5eb8806355016cb335b592e7a22e328",
+      "heading": "同梱する移行手段",
+      "position": 1,
+      "section_id": "dl-p8rvth"
+    },
+    {
       "content_hash": "81d59b147e962a75f56c9a7f499680db83d3f6a761c191a9693afe75cc46d28e",
       "heading": "移行対象の試行と適用",
       "position": 3,
       "section_id": "dl-kve7bz"
-    },
-    {
-      "content_hash": "bf326ffe681153f3f9a31b5bc2f1df032594e7378c14e46b4cdb8d200c19179d",
-      "heading": "同梱する移行手段",
-      "position": 1,
-      "section_id": "dl-p8rvth"
     },
     {
       "content_hash": "ecdda2a1e2b91dcf5d16ef01fcf2dfe99e4c7dc5de77b66381e5bff9cad03d3c",

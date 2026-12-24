@@ -22,6 +22,10 @@ user-invocable: false
 - `state-layout`: 他のスキルが旧配置を読み、「移行が必要」と失敗したとき
 - `dlid-comments`: 利用者が、セクション ID の新形式への移行を依頼したとき。失敗の案内は出ないので、自分で見つけて始めない
 
+## 起動の前に確認する
+
+失敗の案内で起動するとき（`state-layout`）は、何も実行する前に、AskUserQuestion で、旧配置の管理状態を新配置へ移してよいかを利用者に確認する。確認が得られなければ、手順 1 以降を実行せず、何もせずに終える。利用者の依頼で起動するとき（`dlid-comments`）は、依頼が確認である。
+
 ## 引数
 
 - 行う選ぶステップの名前（`--step <名前>`。繰り返せる）と、`dlid-comments` が要る対象指定（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。プロジェクト全体は `--dirs .`）だけを受け取る

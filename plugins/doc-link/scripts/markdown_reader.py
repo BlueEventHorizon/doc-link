@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
-from markdown_it.rules_inline import autolink, link
+from markdown_it.rules_inline import autolink, backtick, image, link
 from markdown_it.token import Token
 
 # [DLID]の書式の定義は、ここだけが持つ（要件 REQ-002 FR-001）。認識・末尾の語の取り出し・本文からの除去は、
@@ -225,6 +225,25 @@ class MarkdownDocument:
     references: tuple[ReferenceDefinition, ...]
     links: tuple[Link, ...]
 
+    def heading_at(self, line: int) -> Heading | None:
+        """行を範囲に含む、最も内側の節の見出し。最初の見出しより前なら `None`。
+
+        見出しは出現の順に並び、内側の見出しは外側の見出しより後に現れるので、範囲に行を含む最後の見出しが最も内側である。
+        """
+        found = None
+        for heading in self.headings:
+            if heading.start_line <= line < heading.section_end_line:
+                found = heading
+        return found
+
+
+@dataclass(frozen=True)
+class DirectMention:
+    """[直書き]（リンクにせず、本文にそのまま書いた[DLID]）の位置。実在するかは確かめていない。"""
+
+    dlid: str
+    line: int
+
 
 def split_lines(text: str) -> list[str]:
     """改行を保ったまま行に分ける。"""
@@ -344,13 +363,18 @@ def _read_scalar(raw: str | None) -> str | None:
 
 def _markdown_parser() -> MarkdownIt:
     parser = MarkdownIt("commonmark")
-    for name, rule in (("link", link), ("autolink", autolink)):
-        parser.inline.ruler.at(name, _recording_position(rule))
+    for name, rule, token_type in (
+        ("link", link, "link_open"),
+        ("autolink", autolink, "link_open"),
+        ("image", image, "image"),
+        ("backticks", backtick, "code_inline"),
+    ):
+        parser.inline.ruler.at(name, _recording_position(rule, token_type))
     return parser
 
 
-def _recording_position(rule):
-    """インラインのルールを包み、リンクの開始位置を、`link_open` トークンの `meta["pos"]` に残す。
+def _recording_position(rule, token_type: str):
+    """インラインのルールを包み、一致した範囲を、`token_type` のトークンの `meta` の `pos`（開始）と `end`（終了）に残す。
 
     markdown-it-py のインラインのトークンは、ソースの位置を持たない。リンクの行を、前のトークンの
     `softbreak` を数えて求めると、コードスパン・インラインの HTML・画像の説明・リンク先と title の間など、
@@ -363,8 +387,9 @@ def _recording_position(rule):
         matched = rule(state, silent)
         if matched and not silent:
             for token in state.tokens[index:]:
-                if token.type == "link_open":
+                if token.type == token_type:
                     token.meta["pos"] = start
+                    token.meta["end"] = state.pos
                     break
         return matched
 
@@ -391,6 +416,37 @@ def read_document(text: str) -> MarkdownDocument:
         references=_read_references(env, offset),
         links=_read_links(tokens, offset),
     )
+
+
+def read_direct_mentions(document: MarkdownDocument) -> tuple[DirectMention, ...]:
+    """文書の[直書き]を、出現の順に返す。同じ行の同じ[DLID]は 1 件にまとめる。
+
+    インライン要素の原文から、リンク・画像・インラインコードが占める範囲と、見出しの末尾の[セクション ID]を除き、
+    残りから探す。HTML ブロックは、原文の全体から探す。frontmatter・定義・コードブロックは、どちらにも当たらない。
+    """
+    offset = document.frontmatter.body_start_line if document.frontmatter.present else 0
+    tokens, _env = parse_markdown("".join(document.lines[offset:]))
+    mentions: dict[DirectMention, None] = {}
+    for index, token in enumerate(tokens):
+        if token.type not in ("inline", "html_block"):
+            continue
+        text = token.content
+        if index > 0 and tokens[index - 1].type == "heading_open":
+            _section_id, markup = _heading_id(token)
+            text = text.rstrip()
+            text = text[: len(text) - len(markup)]
+        for child in token.children or []:
+            if "end" in child.meta:
+                start, end = child.meta["pos"], child.meta["end"]
+                # 行を数えられるように、改行を残して空白に置き換える
+                text = (
+                    text[:start] + re.sub(r"[^\n]", " ", text[start:end]) + text[end:]
+                )
+        first_line = (token.map[0] if token.map else 0) + offset
+        for match in _DLID_STRIP_PATTERN.finditer(text):
+            line = first_line + text.count("\n", 0, match.start())
+            mentions[DirectMention(dlid=match[0], line=line)] = None
+    return tuple(mentions)
 
 
 def read_without_definitions(document: MarkdownDocument) -> MarkdownDocument:

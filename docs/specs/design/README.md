@@ -14,7 +14,7 @@ doc_link_id: DLID-zvepba87h7zk
 | [DES-004 状態モデル][des-004]            | 独立した状態機械（ToC の構築、DLID 付与、doc-db の同期、DLID 索引の構築）、許可遷移、禁止遷移、失敗・再実行 |
 | [DES-005 ToC 構築][des-005]              | 対象確定、ID 確認、DLID 付与操作、差分、DLID 索引の構築・検査、情報取得、候補検査・確定                     |
 | [DES-006 文書検索][des-006]              | 検索前検査、利用者の選択、タスクの語と本文の照合、検索結果の鮮度、[DLID]の解決                              |
-| [DES-007 参照と変更通知][des-007]        | 参照検査、逆引き、[変更影響候補の通知]、参照している箇所の照会                                              |
+| [DES-007 参照と変更通知][des-007]        | 参照検査、逆引き、[変更影響候補の通知]、参照している箇所の照会、節と[直書き]の照会                          |
 | [DES-008 内容規則][des-008]              | Markdown 解析、ID、ハッシュ、AI 生成結果の検証契約                                                          |
 | [DES-009 検証設計][des-009]              | 状態遷移と変換規則のテスト、要件との対応                                                                    |
 | [DES-010 SKILL と Agent の構成][des-010] | SKILL・カスタム Agent の責務、検査の SKILL ごとの検出事項の扱い、ユースケース、SKILL ごとのシーケンス       |
@@ -22,14 +22,14 @@ doc_link_id: DLID-zvepba87h7zk
 
 各図は理解用の表示であり、許可遷移の規範は DES-004 の遷移表とする。各処理の詳細は当該文書だけに置き、全体設計には重複して記載しない。
 
-[des-001]: DES-001_system-overview.md "b882852e6220 DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "48f93a156dfb DLID-anz9vack2xzt"
+[des-001]: DES-001_system-overview.md "c6f3d83a8064 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "7b85879227ad DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "f247b65716fb DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "0bba131e1303 DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "cc2211223c99 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-007]: DES-007_references-impact.md "bec7dbd59e45 DLID-pr3jp4hzb8js"
+[des-007]: DES-007_references-impact.md "0c34f53c2b9c DLID-pr3jp4hzb8js"
 [des-008]: DES-008_content-rules.md "33783bf23911 DLID-ywa6htx8vq09"
-[des-009]: DES-009_verification.md "05e0c97abfc3 DLID-xmg0jcmep2h2"
-[des-010]: DES-010_skill-composition.md "ced8a8348e7f DLID-7e90gq3sdncc"
-[des-011]: DES-011_backend-switch.md "80ccb1718ed7 DLID-dwtbdwda6d0e"
+[des-009]: DES-009_verification.md "a6902e0e06ab DLID-xmg0jcmep2h2"
+[des-010]: DES-010_skill-composition.md "324de7796f3b DLID-7e90gq3sdncc"
+[des-011]: DES-011_backend-switch.md "09e09ca1b543 DLID-dwtbdwda6d0e"

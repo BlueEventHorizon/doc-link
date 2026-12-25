@@ -36,6 +36,7 @@ DLID_ENTRIES = (
     "find-referrers/scripts/find_referrers.py",
     "index-dlid/scripts/index_dlid.py",
     "issue-dlid/scripts/issue_dlid.py",
+    "list-sections/scripts/list_sections.py",
     "resolve-dlid/scripts/resolve_dlid.py",
 )
 # [ToC]・検索の側のモジュール。`backend_config`（設定ファイル `.doc-link/config.json` の読み書き）は、DLID の形式・

@@ -8,7 +8,7 @@ doc_link_id: DLID-7e90gq3sdncc
 
 ## 1. 構成 <!-- DLID-154xfxg7rkzy -->
 
-doc-link は次の 13 の SKILL と 2 つのカスタム Agent で構成する。SKILL はいずれも呼び出し元（[プロジェクト管理 AI]）のコンテキストで実行する継承型とする（[DES-002 §3][des-002-sec-3]）。各 SKILL は処理を script に委ね、SKILL.md にロジックを書かない。
+doc-link は次の 14 の SKILL と 2 つのカスタム Agent で構成する。SKILL はいずれも呼び出し元（[プロジェクト管理 AI]）のコンテキストで実行する継承型とする（[DES-002 §3][des-002-sec-3]）。各 SKILL は処理を script に委ね、SKILL.md にロジックを書かない。
 
 | SKILL              | 種類 | [Index 対象文書]への書き込み                      | 管理状態の書き換え                                                             | 対応する要件                                                                                                                                                                                                          |
 | ------------------ | ---- | ------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19,6 +19,7 @@ doc-link は次の 13 の SKILL と 2 つのカスタム Agent で構成する�
 | `resolve-dlid`     | 照会 | なし                                              | なし                                                                           | [FR-018][req-002-fr-018]                                                                                                                                                                                              |
 | `issue-dlid`       | 照会 | なし（呼び出し元が書く）                          | なし（発行した値を記録しない）                                                 | [FR-030][req-002-fr-030]                                                                                                                                                                                              |
 | `find-referrers`   | 照会 | なし                                              | なし                                                                           | [FR-031][req-005-fr-031]                                                                                                                                                                                              |
+| `list-sections`    | 照会 | なし                                              | なし                                                                           | [FR-034][req-005-fr-034]                                                                                                                                                                                              |
 | `config-backend`   | 操作 | なし                                              | なし（[強制スイッチ]の設定ファイルだけを書く。設定ファイルは管理状態ではない） | [REQ-006 の FR-029][req-006]                                                                                                                                                                                          |
 | `check-dlid`       | 検査 | なし                                              | なし                                                                           | [FR-016][req-005-fr-016]、[FR-002][req-002-fr-002]                                                                                                                                                                    |
 | `check-links`      | 検査 | なし                                              | なし                                                                           | [FR-016][req-005-fr-016]、[FR-009][req-005-fr-009]                                                                                                                                                                    |
@@ -82,6 +83,11 @@ doc-link は次の 13 の SKILL と 2 つのカスタム Agent で構成する�
 - 渡された[DLID]ごとに、[Index 対象リスト]の文書の本文で、その[DLID]を参照している箇所（定義の title の最後の語がその[DLID]であるリンクの位置）を探し、パス・行・その行を含む節の[DLID]を返す。現物の文書だけを読み、[ToC]と管理状態は読まない（要件: [FR-031][req-005-fr-031]／設計: [DES-007 §5][des-007-sec-5]）
 - 件数を標準出力に返し、全件は明細ファイル（`.temp/doc-link/find-referrers/`）に書く。漏れの判定は呼び出し元が行う。SKILL は判定しない
 
+`list-sections`
+
+- 指定された文書（[文書 ID]かパス）ごとに、すべての節と[直書き]を返す。[ToC 識別キー]も[Index 対象指定]も受け取らない。読むのは、指定された文書のうち、記録された[文書スコープ]にあるものだけである（要件: [FR-034][req-005-fr-034]／設計: [DES-007 §6][des-007-sec-6]）
+- 件数を標準出力に返し、全件は、呼び出しごとに別の明細ファイル（`.temp/doc-link/list-sections/`）に書く。明細ファイルは呼び出し元の script が読む。SKILL は、全体を読み込まず、漏れも判定しない
+
 `config-backend`
 
 - `--backend`・`--dlid-format`・`--symlinks` のどれも渡されないときは、現在の設定（[強制スイッチ]と発行形式とシンボリックリンクの扱いの値と、設定ファイルの有無）を返す。`--backend` に `auto` か `toc`、`--dlid-format` に `short` か `long`、`--symlinks` に `skip` か `follow` を渡されたときは、渡された項目だけ設定を書く。書くのは、設定ファイルだけである。設定ファイルの書式は、script だけが知る（要件: [REQ-006 の FR-029][req-006]／設計: [DES-011 §2][des-011-sec-2]）
@@ -139,6 +145,7 @@ flowchart LR
         UC9["検索基盤の設定を読み書きする<br>config-backend"]
         UC10["書き込まずに DLID を発行する<br>issue-dlid"]
         UC11["DLID を参照している箇所を得る<br>find-referrers"]
+  UC14["文書の節と直書きを得る<br>list-sections"]
         subgraph CHK["検査"]
             UC5["文書 ID を検査する<br>check-dlid"]
             UC6["参照を検査する<br>check-links"]
@@ -171,6 +178,8 @@ flowchart LR
     PM --> UC10
     Caller --> UC11
     PM --> UC11
+  Caller --> UC14
+  PM --> UC14
     Caller --> CHK
     UC3 -. "利用者が再構築を選んだとき" .-> UC2
     UC2 -. "同じ DLID 索引を確定する" .-> UC12
@@ -673,6 +682,44 @@ sequenceDiagram
 
 何も書き込まない（明細の作業ファイルを除く）。[ToC]を読まない。
 
+<a id="sec-3-15"></a>
+
+### 3.15 list-sections<!-- dl-jar8fx -->
+
+```mermaid
+sequenceDiagram
+    participant Caller as 呼び出し元スキル・プロジェクト管理 AI
+    participant Skill as list-sections
+    participant Script as script
+    participant State as 管理状態
+    participant Docs as 指定された文書
+    participant Detail as 明細ファイル
+
+    Caller->>Skill: 文書 ID・パスの並び
+    Skill->>Script: 照会を依頼する
+    Script->>State: 文書スコープと、文書 ID の DLID 記録を読む
+    alt 指定が無い・上限を超えた・文書スコープを使えない・DLID 記録を読めない
+        Script-->>Skill: 失敗と原因
+        Skill-->>Caller: 失敗と原因を返す
+    else 受理した
+        loop 読む範囲にある文書ごと
+            Script->>Docs: 読む
+            Script->>Script: 節と直書きを取り出す
+        end
+        Script->>Detail: 文書ごとの節・直書きと、調べられなかった文書を書く
+        alt 明細ファイルを書けない
+            Script-->>Skill: 失敗と原因
+            Skill-->>Caller: 失敗と原因を返す
+        else 書けた
+            Script-->>Skill: 件数・警告・明細ファイルのパス
+            Skill-->>Caller: 件数・警告・明細ファイルのパス
+        end
+    end
+    Note over Caller: script で明細ファイルを読み、使い終えたら削除する
+```
+
+[DLID 索引]が古くても、パスで指定した文書は照会できる。[文書 ID]で指定した文書は、記録されたパスに無ければ、調べられなかった文書として返る。
+
 <a id="sec-4"></a>
 
 ## 4. カスタム Agent との受け渡し <!-- DLID-ytajmhsv2p1t -->
@@ -692,7 +739,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "1b5f2882972d DLID-mkcvqte59nvc"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-004-sec-12]: ../requirement/REQ-004_search.md#12-文書検索- "83cc1f2199bb DLID-r6j09pswcpzg"
-[req-005-sec-13]: ../requirement/REQ-005_references.md#13-文書参照とリンク検査- "7659d0e69ea2 DLID-9nc60w1jj966"
+[req-005-sec-13]: ../requirement/REQ-005_references.md#13-文書参照とリンク検査- "a5822ed1bc15 DLID-9nc60w1jj966"
 [req-003-sec-10]: ../requirement/REQ-003_toc.md#10-既存tocとの比較による変更検出- "4fd800c12194 DLID-djxbs1zd8bwk"
 [req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限- "dca816a48467 DLID-afs68x15mq0n"
 [req-003-sec-11-2-2]: ../requirement/REQ-003_toc.md#1122-文書情報の取得と生成- "d4f2adc9bd26 DLID-6vjpqdstr90y"
@@ -705,7 +752,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"
 [des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作- "75e57dd7dda7 DLID-kxx8fczbwref"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み- "9c4ab9225cef DLID-cf1n0ndmf0fe"
-[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "013803586a41 DLID-6b3d2nqzpw75"
+[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "e98c64310aca DLID-6b3d2nqzpw75"
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "29887e604ba8 DLID-ext9ze054hbx"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "6f5477772515 DLID-dfsegbf7p2q9"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位- "ad83cd218c7b DLID-hs82xgzwkpyz"
@@ -719,15 +766,15 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "d7dcaf0952af DLID-1m0mz21ac6eg"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
 [des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs- "d5a87f02f513 DLID-2g8yj5b314bg"
-[des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill- "4129fef37957 DLID-fa8b68px7c38"
+[des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill- "1c1ee21026fb DLID-fa8b68px7c38"
 [exchange-rules]: ../../rules/agent_data_exchange_rules.md "a0265234eeb5 DLID-2g3cgnnry3bm"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "bc49263045f0 DLID-8ck587eq1qnd"
 [req-001-nfr-008]: ../requirement/REQ-001_overview.md#nfr-008-生成指示と検証基準の分離- "6e9a7dfc967a DLID-fc5e4s6nctp9"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"
 [des-005-sec-2-2]: DES-005_indexing.md#22-書き込まない発行- "07b92736e8c6 dl-zn44qp"
-[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "e9f9c702dcf8 dl-ahkgtb"
-[des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "4d7171d022f1 dl-q3cvmy"
+[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "9ff2a1815f0f dl-ahkgtb"
+[des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "b7406ba0bfee dl-q3cvmy"
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
 [req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "71adc9d7f6dd DLID-3wc02prwb6x7"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
@@ -750,3 +797,5 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
 [des-005-sec-3-1]: DES-005_indexing.md#31-dlid-索引の構築と鮮度の検査- "f63b66eac0f0 dl-2rwdbw"
 [des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "8bbb0c7ec778 dl-1486v8"
+[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2b0283afa083 dl-467bn4"
+[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "4b02ef186a38 dl-gbgdcr"

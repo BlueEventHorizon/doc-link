@@ -1,7 +1,7 @@
 """結果の全件（明細）を作業ファイルへ書く共通モジュール。
 
 要件 D-059・D-061 を実装する。検査（`check-dlid`・`check-links`・`check-toc`・`check-impact`）、検索前検査
-（`query-docs`）、構築（`index-docs`）、参照している箇所の照会（`find-referrers`）の入口 script が使う。入口 script ではないので、PEP 723 とロックは持たない。
+（`query-docs`）、構築（`index-docs`）、参照している箇所の照会（`find-referrers`）、節と直書きの照会（`list-sections`）の入口 script が使う。入口 script ではないので、PEP 723 とロックは持たない。
 
 標準出力には、呼び出し元（[プロジェクト管理 AI]）の判断に要る項目と件数だけを返し、件数に比例して大きくなる明細
 （検出事項、変更のある文書とセクション、変更影響候補など）は、ここで作業ファイルへ書く。文書を大量に移動・変更
@@ -10,7 +10,8 @@
 ## 置き場と名前
 
 `.temp/doc-link/<SKILL の名前>/detail-<符号化した[ToC 識別キー]>.json`。SKILL と[ToC 識別キー]の組ごとに 1 つで、
-同じ組の次の実行が置き換える。符号化は `state_store.encode_name`、直列化は `state_store.serialize`
+同じ組の次の実行が置き換える。`list-sections` だけは、呼び出しごとに別のファイル
+（`detail-<時刻>-<乱数>.json`。`emit_with_new_detail`）とし、置き換えない（要件 FR-034）。符号化は `state_store.encode_name`、直列化は `state_store.serialize`
 （同じ内容から同じバイト列）、置き換えは `state_store.write_if_changed`（一時ファイルへ書き終えてから 1 回）を使う。
 
 ## 仕様の解釈
@@ -24,6 +25,8 @@
 """
 
 import os
+import secrets
+from datetime import UTC, datetime
 from pathlib import Path
 
 import script_output
@@ -46,14 +49,28 @@ def write_detail(
     project_root: str | Path, skill: str, toc_key: str, detail: dict
 ) -> str:
     """明細を作業ファイルへ書き、その絶対パスを返す。書けないときは `StateStoreError`。"""
-    root = Path(project_root)
+    return _write(
+        Path(project_root), skill, detail_path(project_root, skill, toc_key), detail
+    )
+
+
+def new_detail_path(project_root: str | Path, skill: str) -> Path:
+    """呼び出しごとに別の明細ファイルのパス。時刻と乱数で名前を作り、前の結果を置き換えない。"""
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    return Path(project_root).joinpath(
+        *state_store.TEMP_ROOT,
+        skill,
+        f"{DETAIL_PREFIX}{stamp}-{secrets.token_hex(4)}{state_store.FILE_SUFFIX}",
+    )
+
+
+def _write(root: Path, skill: str, path: Path, detail: dict) -> str:
     if not root.is_dir():
         raise state_store.StateStoreError(
             state_store.KIND_MISSING,
             f"プロジェクトルートが既存のディレクトリでない: {root}",
             root,
         )
-    path = detail_path(root, skill, toc_key)
     state_store.write_if_changed(root, skill, path, state_store.serialize(detail))
     return os.path.abspath(path)
 
@@ -65,8 +82,25 @@ def emit_with_detail(
 
     明細を書けないときは、要約を返さず、エラーの JSON と終了コード 1 を返す。
     """
+    return _emit(
+        project_root, skill, detail_path(project_root, skill, toc_key), summary, detail
+    )
+
+
+def emit_with_new_detail(
+    project_root: str | Path, skill: str, summary: dict, detail: dict
+) -> int:
+    """`emit_with_detail` と同じだが、呼び出しごとに別の明細ファイルへ書く。"""
+    return _emit(
+        project_root, skill, new_detail_path(project_root, skill), summary, detail
+    )
+
+
+def _emit(
+    project_root: str | Path, skill: str, target: Path, summary: dict, detail: dict
+) -> int:
     try:
-        path = write_detail(project_root, skill, toc_key, detail)
+        path = _write(Path(project_root), skill, target, detail)
     except state_store.StateStoreError as exc:
         return script_output.emit_error([f"明細ファイルを書けない: {exc}"])
     return script_output.emit_result({**summary, DETAIL_PATH_FIELD: path})

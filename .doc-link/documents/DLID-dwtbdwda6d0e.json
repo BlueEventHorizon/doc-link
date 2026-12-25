@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dwtbdwda6d0e",
-  "indexed_hash": "80ccb1718ed71890541c6338362f4c0705d817ef005b96e80e7a2fa1aa1b4723",
+  "indexed_hash": "09e09ca1b5437f4b368067dcbcaf754013ed8f68dee580610e57c9f8e602b81e",
   "last_check": {
     "result": "success"
   },
@@ -157,6 +157,12 @@
       "section_id": "dl-14fxms"
     },
     {
+      "content_hash": "1c1ee21026fb89c1f5f28bbeaa07ffcebaea7432df1dba43cb9e3c4c0b882f00",
+      "heading": "9. 検査・解決の SKILL",
+      "position": 25,
+      "section_id": "DLID-fa8b68px7c38"
+    },
+    {
       "content_hash": "1dae536c27fde68cfddf56320b84b2f4abb07bb40220fc87b4d533e47ddff07b",
       "heading": "12. 未決事項と未確認",
       "position": 28,
@@ -187,6 +193,12 @@
       "section_id": "DLID-2fn0zmfkgx72"
     },
     {
+      "content_hash": "34f5a225b12c08a787504696818ccdecdfb373a29a681c81538973d883d1965b",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
+    },
+    {
       "content_hash": "3809d930b1a6e5d496794f85f8fde42f8f581118d3e7c0636cecf77287483711",
       "heading": "7.1 検索前検査",
       "position": 16,
@@ -197,12 +209,6 @@
       "heading": "5.1 一覧の作成",
       "position": 10,
       "section_id": "DLID-xr38wnx30z05"
-    },
-    {
-      "content_hash": "4129fef379574b892292e7ee39496ecaf586449a5c66c765420c3d9f8188ddcb",
-      "heading": "9. 検査・解決の SKILL",
-      "position": 25,
-      "section_id": "DLID-fa8b68px7c38"
     },
     {
       "content_hash": "445ce701f1e69dc195b8e135b18868abe5a51aa31c1eca5bb15bd43718542516",
@@ -239,12 +245,6 @@
       "heading": "8.1 失敗の報告（止まる）",
       "position": 21,
       "section_id": "DLID-fc6kgceyfk8e"
-    },
-    {
-      "content_hash": "a23626a56aaaf4f77f5653a49bc0b79fc1536b4e07f97958be34f3ce7633fcde",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "af39ea4aa36ba56ad937b0342ce8ee50949ec4d7f32be2fd2e4726f5a429474d",

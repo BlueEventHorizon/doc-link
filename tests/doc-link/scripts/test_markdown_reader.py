@@ -783,5 +783,63 @@ class ReadWithoutDefinitionsTest(unittest.TestCase):
         self.assertEqual(rest.lines[-1], "最後の行\n")
 
 
+class ReadDirectMentionsTest(unittest.TestCase):
+    def mentions(self, text):
+        return [
+            (mention.dlid, mention.line)
+            for mention in markdown_reader.read_direct_mentions(read_document(text))
+        ]
+
+    def test_lines_in_paragraph_list_quote_table_and_heading(self):
+        text = (
+            f"---\ndoc_link_id: {ID_B}\n---\n"
+            f"a\nb {SHORT_A}\n\n"
+            f"- x\n  y {ID_A}\n\n"
+            f"> q\n> r {SHORT_A}\n\n"
+            f"| h |\n| - |\n| {SHORT_B} |\n\n"
+            f"## 見出し {SHORT_B} の途中<!-- {ID_C} -->\n"
+        )
+        self.assertEqual(
+            self.mentions(text),
+            [(SHORT_A, 4), (ID_A, 7), (SHORT_A, 10), (SHORT_B, 14), (SHORT_B, 16)],
+        )
+
+    def test_not_mentions(self):
+        for text in (
+            f"---\ndoc_link_id: {SHORT_A}\n---\n",
+            f"# h<!-- {SHORT_A} -->\n",
+            f"# h {SHORT_A}\n",
+            f"h {SHORT_A}\n===\n",
+            f'[{SHORT_A}][r]\n\n[r]: b.md "{SHORT_B}"\n',
+            f"[x][{SHORT_A}]\n\n[{SHORT_A}]: b.md\n",
+            f'[x]({SHORT_A}.md "{SHORT_B}")\n',
+            f'![{SHORT_A}](x.png "{SHORT_B}")\n',
+            f"<https://example.com/{SHORT_A}>\n",
+            f"`{SHORT_A}`\n",
+            f"```\n{SHORT_A}\n```\n",
+            f"    {SHORT_A}\n",
+            f"x{SHORT_A} {SHORT_A}0\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.mentions(text), [])
+
+    def test_text_next_to_excluded_ranges_keeps_its_line(self):
+        text = f"`a\nb` [x\ny](b.md\n'{SHORT_B}') {SHORT_A}\n"
+        self.assertEqual(self.mentions(text), [(SHORT_A, 3)])
+
+    def test_html_is_counted(self):
+        self.assertEqual(self.mentions(f"a <!-- {SHORT_A} -->\n"), [(SHORT_A, 0)])
+        self.assertEqual(self.mentions(f"<div>\n{SHORT_A}\n</div>\n"), [(SHORT_A, 1)])
+
+    def test_an_undefined_label_is_plain_text(self):
+        self.assertEqual(self.mentions(f"[x][{SHORT_A}]\n"), [(SHORT_A, 0)])
+
+    def test_the_same_dlid_on_a_line_is_returned_once(self):
+        self.assertEqual(
+            self.mentions(f"{SHORT_A} {SHORT_A}\n{SHORT_A}\n"),
+            [(SHORT_A, 0), (SHORT_A, 1)],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

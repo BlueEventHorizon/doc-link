@@ -319,7 +319,7 @@ def parse_target_arguments(
     follow_symlinks = load_follow_symlinks(root)
     path_items = list(paths or []) + _load_json_list(paths_json, "--paths-json")
     if paths_file is not None:
-        path_items += _load_paths_file(paths_file)
+        path_items += load_string_list_file(paths_file, "--paths-file")
     dir_items = list(dirs or []) + _load_json_list(dirs_json, "--dirs-json")
     exclude_items = list(exclude or []) + _load_json_list(
         exclude_json, "--exclude-json"
@@ -428,13 +428,14 @@ def _load_json_list(text: str | None, option: str) -> list[str]:
     return _require_string_list(_parse_json(text, option), option)
 
 
-def _load_paths_file(path: str) -> list[str]:
+def load_string_list_file(path: str, option: str) -> list[str]:
+    """`option` が示すファイルから、JSON の文字列の配列を読む。読めない・形が違うときは `TargetSpecError`。"""
     try:
         text = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
-        raise TargetSpecError([f"--paths-file を読めない: {path}: {error}"]) from error
-    value = _parse_json(text, "--paths-file", path)
-    return _require_string_list(value, f"--paths-file の内容 ({path})")
+        raise TargetSpecError([f"{option} を読めない: {path}: {error}"]) from error
+    value = _parse_json(text, option, path)
+    return _require_string_list(value, f"{option} の内容 ({path})")
 
 
 def _parse_json(text: str, subject: str, path: str | None = None) -> object:

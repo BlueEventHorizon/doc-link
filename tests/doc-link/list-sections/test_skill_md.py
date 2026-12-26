@@ -19,7 +19,12 @@ class SkillMdTest(unittest.TestCase):
 
     def test_frontmatter_runs_in_the_parent_context(self):
         self.assertEqual(self.keys["name"], "list-sections")
-        self.assertEqual(set(self.keys), {"name", "description"})
+        self.assertEqual(set(self.keys), {"name", "description", "argument-hint"})
+
+    def test_the_hint_shows_every_way_to_name_documents(self):
+        for option in ("--documents ", "--documents-file "):
+            with self.subTest(option=option):
+                self.assertIn(option, self.keys["argument-hint"])
 
     def test_declares_scope_and_does_not_call_itself(self):
         self.assertIn("このスキルは節と直書きの照会のみを行う", self.body)

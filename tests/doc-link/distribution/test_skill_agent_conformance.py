@@ -4,7 +4,8 @@
 `plugins/doc-link/skills/*/SKILL.md` と `plugins/doc-link/agents/*.md` を走査する。新しい SKILL や Agent を
 足したときに、固有のテストを書き忘れても、この検査が適合を確かめる。
 
-- SKILL.md: frontmatter の `name`（ディレクトリ名と一致）・`description`（日本語）、`context: fork` と
+- SKILL.md: frontmatter の `name`（ディレクトリ名と一致）・`description`（日本語）・`argument-hint`（script が
+  受け取る引数だけ）、`context: fork` と
   `agent:` が無いこと、冒頭の担当範囲と自己呼び出しの禁止、コードブロックが入口 script の呼び出しだけで
   あること（ロジックを書かない）、インデントによるコードが無いこと
 - Agent: frontmatter の `name`（ファイル名と一致）・`description`・`tools`・`model`、`tools` の allowlist、
@@ -35,6 +36,9 @@ SKILL_SCOPE_SENTENCE = re.compile(
 )
 SKILL_COMMAND_PREFIX = 'uv run --locked "${CLAUDE_SKILL_DIR}/scripts/'
 AGENT_COMMAND_PREFIX = 'uv run --locked "${CLAUDE_PLUGIN_ROOT}/skills/'
+PLUGIN_SCRIPTS = (
+    Path(__file__).resolve().parents[3] / "plugins" / "doc-link" / "scripts"
+)
 # SKILL.md のコードブロックに許す言語。実行コマンドの呼び出しだけを書くので、シェルだけである
 SKILL_CODE_LANGUAGES = {"bash"}
 
@@ -75,6 +79,23 @@ class SkillMdConformanceTest(unittest.TestCase):
                 fields = frontmatter_fields(lines)
                 self.assertEqual(fields.get("name"), path.parent.name)
                 self.assertRegex(fields.get("description", ""), JAPANESE)
+
+    def test_argument_hint_is_a_quoted_text_with_accepted_options(self):
+        # 角括弧で始まる値は、引用符が無いと YAML の配列と読まれる
+        shared = (PLUGIN_SCRIPTS / "target_spec.py").read_text(encoding="utf-8")
+        for path in skill_md_files():
+            with self.subTest(skill=relative(path)):
+                lines, _ = split_frontmatter(path.read_text(encoding="utf-8"))
+                (line,) = [x for x in lines if x.startswith("argument-hint:")]
+                self.assertRegex(line.rstrip("\n"), r'^argument-hint: "[^"]+"$')
+                sources = "".join(
+                    script.read_text(encoding="utf-8")
+                    for script in (path.parent / "scripts").glob("*.py")
+                )
+                if "add_target_arguments(" in sources:
+                    sources += shared
+                for option in re.findall(r"--[a-z][a-z-]*", line):
+                    self.assertRegex(sources, rf'add_argument\(\s*"{option}"', option)
 
     def test_runs_in_the_parent_context(self):
         for path in skill_md_files():

@@ -1,6 +1,7 @@
 ---
 name: find-referrers
 description: 渡した DLID（文書 ID・セクション ID）を参照している箇所を、対象の Markdown 文書の本文から探し、DLID ごとに、パス・行・その行を含む節の DLID を返す。参照している箇所は、リファレンスリンクの定義の title の DLID がその DLID であるリンクの位置で、ラベルは問わない。件数を返し、全件は作業ファイル（JSON）に書く。ToC と管理状態は読まず、文書にも管理状態にも書き込まない。要件の節と設計の節、設計の節と計画のタスクの対応を組み立て、参照されていない節（漏れ）を調べたいときに使う。
+argument-hint: "--dlids <DLID>... [--key <キー> [--dirs <ディレクトリ>...] [--paths <ファイル>...] [--exclude <除外>...]]"
 ---
 
 # find-referrers

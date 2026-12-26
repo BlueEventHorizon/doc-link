@@ -115,7 +115,7 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 `find-referrers` counts full, collapsed, and shortcut reference links whose definition title contains the exact target DLID. The label does not matter. It does not count definition lines, headings, frontmatter, inline links, undefined labels, code, or a bare DLID. It reads the documents themselves, not the index or managed state. You can use it to check whether a spec section is referenced; the caller decides whether a missing reference is a problem.
 
-`list-sections` takes document IDs or file paths and returns each section (section ID, heading, level, line range, whether it has child headings) and each DLID written directly in the body, with its line and enclosing section. It does not count a heading's own section ID, frontmatter, definition lines, links, or code. It reads only named documents that are in a recorded document scope; documents it could not examine are listed with a reason. The number of documents per run is limited. Work files are not replaced by later runs, so delete them when you are done.
+`list-sections` takes document IDs or file paths and returns each section (section ID, heading, level, line range, whether it has child headings) and each DLID written directly in the body, with its line and enclosing section. It does not count a heading's own section ID, frontmatter, definition lines, links, or code. It reads only named documents that are in a recorded document scope; documents it could not examine are listed with a reason. You can name up to 500 documents per run; a larger request fails without reading any document, so split it. Work files are not replaced by later runs, so delete them when you are done.
 
 #### Migration
 

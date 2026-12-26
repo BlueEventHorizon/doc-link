@@ -1,6 +1,7 @@
 ---
 name: list-sections
 description: 指定した Markdown 文書（文書 ID かファイルのパス）の、すべての節（セクション ID・見出し・階層・行の範囲・子の見出しの有無）と、リンクにせず本文に直接書かれた DLID（直書き）の位置を、文書ごとに返す。件数を返し、全件は呼び出しごとに別の作業ファイル（JSON）に書く。読むのは記録された文書スコープにある文書だけで、文書にも管理状態にも書き込まない。見出しの解釈や DLID の書式を自分で持たずに、節の一覧を得たいとき、直書きによる節どうしの対応を script で組み立てたいときに使う。DLID を参照しているリンクを探すときは find-referrers を使う。
+argument-hint: "--documents <文書 ID かパス> [...] | --documents-file <JSON ファイル>"
 ---
 
 # list-sections

@@ -1,6 +1,7 @@
 ---
 name: check-dlid
 description: 対象の Markdown 文書の DLID（文書 ID とセクション ID）を検査する。文書 ID が無い文書、セクション ID の無い見出し、重複する DLID（同じ文書の中を含む）を、件数で報告し、該当箇所の一覧は作業ファイルに書く。対象の文書と管理状態には何も書き込まない。ToC を構築する前や、DLID の状態を確かめたいときに使う。
+argument-hint: "[--key <キー> [--dirs <ディレクトリ>...] [--paths <ファイル>...] [--exclude <除外>...]]"
 ---
 
 # check-dlid

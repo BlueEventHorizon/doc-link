@@ -1,6 +1,7 @@
 ---
 name: index-dlid
 description: DLID 索引を構築・更新する。対象の文書の DLID（文書 ID・セクション ID）と、パス・内容ハッシュ・セクション・参照・参照検査の結果を、文書ごとの記録として確定する。ToC を読まず、AI も使わず、script だけで完了する。ID 未付与・ID 重複の文書は記録に入れずに報告する。文書スコープも記録する。ToC を使わずに resolve-dlid・check-impact を使いたいとき、文書や参照を変更した後に DLID 索引を最新にしたいときに使う。
+argument-hint: "--key <キー> [--dirs <ディレクトリ>...] [--paths <ファイル>...] [--exclude <除外>...]"
 ---
 
 # index-dlid

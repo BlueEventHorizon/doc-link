@@ -1,6 +1,7 @@
 ---
 name: config-backend
 description: 検索基盤の強制スイッチの設定（`.doc-link/config.json` の `backend`。`auto` か `toc`）と、新規に発行する DLID の形式（`dlid_format`。`short` か `long`）と、シンボリックリンクの扱い（`symlinks`。`skip` か `follow`）を、設定ファイルの書式を知らずに読み・書く。引数なしで現行設定（値と、設定ファイルの有無）を表示し、`--backend auto|toc`・`--dlid-format short|long`・`--symlinks skip|follow` で設定を書く。値が現在と同じなら書き換えず、指定しなかった項目は変えず、受理できない設定ファイルは上書きせずに原因を返す。書くのは設定ファイルだけで、文書と管理状態には何も書き込まない。ToC を使い続ける・doc-db を先に試す設定へ戻す、DLID の発行形式を変えるなど、doc-link の設定を確かめたい・変えたいときに使う。
+argument-hint: "[--backend auto|toc] [--dlid-format short|long] [--symlinks skip|follow]"
 ---
 
 # config-backend

@@ -1,6 +1,7 @@
 ---
 name: embed-dlid
 description: 対象の Markdown 文書へ DLID（文書 ID とセクション ID）を付与する。文書 ID が無い文書の frontmatter と、すべての見出しの行の末尾へ DLID だけを書き込み、同じ DLID が複数の箇所にあるときは利用者に原本を確定してもらってから、原本以外へ新しい DLID を発行する。ToC を初めて構築する前や、check-dlid が ID の未付与・重複を検出したときに使う。
+argument-hint: "--key <キー> [--dirs <ディレクトリ>...] [--paths <ファイル>...] [--exclude <除外>...]"
 ---
 
 # embed-dlid

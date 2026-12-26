@@ -125,5 +125,24 @@ class EmitTest(Base):
         self.assertTrue(any("明細ファイルを書けない" in e for e in result["errors"]))
 
 
+class EmitNewTest(Base):
+    def test_each_call_writes_another_file(self):
+        paths = []
+        for number in (1, 2):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = detail_file.emit_with_new_detail(
+                    self.root, SKILL, {}, {"n": number}
+                )
+            self.assertEqual(code, 0)
+            paths.append(Path(json.loads(out.getvalue())["detail_path"]))
+        self.assertEqual(len(self.files()), 2)
+        self.assertEqual(
+            [json.loads(path.read_text("utf-8"))["n"] for path in paths], [1, 2]
+        )
+        for path in paths:
+            self.assertEqual(path.parent, self.root / ".temp" / "doc-link" / SKILL)
+
+
 if __name__ == "__main__":
     unittest.main()

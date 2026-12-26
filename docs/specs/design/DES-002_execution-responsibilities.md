@@ -39,6 +39,7 @@ doc_link_id: DLID-anz9vack2xzt
 | [DLID]の解決          | [DLID]の並び、[DLID 索引]                                                  | [DLID]ごとの現在パスと記録した[内容ハッシュ]、または記録されたパスに無いこと | 書き込まない。記録されたパスの文書がその[DLID]を持つことを確かめてから返し、ほかの場所を探索しない（[DES-006 §3][des-006-sec-3]）                                                                                                                                                        |
 | 書き込まない発行      | 個数、設定の発行形式、[文書スコープ]、（必要なら）[ToC 識別キー]、対象指定 | 既存の[DLID]と一致しない[DLID]の配列                                         | 書き込まない。発行した値を記録しない。照合は[読む範囲]の文書に限る（[DES-005 §2.2][des-005-sec-2-2]）                                                                                                                                                                                    |
 | 参照箇所の照会        | [DLID]の並び、対象指定、現物                                               | [DLID]ごとの参照している箇所の件数と、全件を収めた明細ファイル               | 書き込まない（明細ファイルだけを書く）。[ToC]と管理状態を読まず、[Index 対象リスト]の外を探索しない。参照関係をたどらない（[DES-007 §5][des-007-sec-5]）                                                                                                                                 |
+| 節と直書きの照会      | [文書 ID]・パスの並び、[文書スコープ]、[DLID 記録]のパス、現物             | 文書ごとの節と[直書き]の件数と、全件を収めた明細ファイル                     | 書き込まない（明細ファイルだけを書く）。[ToC]を読まない。[読む範囲]にある、指定された文書だけを読む（[DES-007 §6][des-007-sec-6]）                                                                                                                                                       |
 | 不整合検査            | 対象指定、現物、[確定 ToC]                                                 | 問題の件数と、全件を収めた明細ファイル                                       | [Index 対象文書]と管理状態へは書き込まない。書くのは明細ファイルだけである。ID の付与・修復は DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）                                                                                                                                        |
 
 検索の意味的な関連度は、読み取り専用の[検索 AI]（カスタム Agent）が、[ToC]の文書を 1 件ずつ読んで判定する（[DES-006 §2][des-006-sec-2]）。script は、タスクの語を所属する文書の本文と照合し、その結果を[検索 AI]に見せる。照合の結果で、文書を絞り込まない。script は使用版・キー・[文書 ID]・パスを確定したデータから結果に付ける。[検索 AI]はそれらを見ず、索引の状態を変更しない。
@@ -78,7 +79,7 @@ doc-link の管理状態は、プロジェクトルート直下の `.doc-link/` 
 
 script は同じ内容から常に同じバイト列を出力する（UTF-8、オブジェクトのキーの並べ替え、インデントの固定）。内容が変わらないファイルは書き換えない。[DLID 記録]と[ToC]のファイルが衝突した場合は、どちらかの内容を採って構築を再実行すれば、[内容ハッシュ]が変わった文書だけの AI 生成で収束する。書き込みの単位は[DES-005 §5][des-005-sec-5]に定める。
 
-[des-010]: DES-010_skill-composition.md "ced8a8348e7f DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "324de7796f3b DLID-7e90gq3sdncc"
 [des-012-sec-1]: ../dlid-comment/design/DES-012_dlid-comment.md#移行の構成 "790d8debbbd2 dl-gmwqy4"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "0789581557db DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
@@ -86,7 +87,7 @@ script は同じ内容から常に同じバイト列を出力する（UTF-8、�
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位- "ad83cd218c7b DLID-hs82xgzwkpyz"
 [des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知- "7703930e827f DLID-mjeyc85ak4w3"
-[des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "4d7171d022f1 dl-q3cvmy"
+[des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "b7406ba0bfee dl-q3cvmy"
 [implementation-guidelines]: ../../rules/plugin_implementation_guidelines.md "4677e02ea975 DLID-35fhyrzd02he"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "de7823e1d3e1 DLID-edwjjf150svm"
@@ -96,3 +97,4 @@ script は同じ内容から常に同じバイト列を出力する（UTF-8、�
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "dc3424e670e2 DLID-8btcs80840gr"
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "29887e604ba8 DLID-ext9ze054hbx"
+[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "4b02ef186a38 dl-gbgdcr"

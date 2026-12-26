@@ -106,14 +106,8 @@ def _unique(values: list[str]) -> list[str]:
 
 
 def _section_of(document: MarkdownDocument, line: int) -> tuple[str | None, int | None]:
-    """行を含む節の（[DLID]、見出しの 0 始まりの行）。最初の見出しより前なら（[文書 ID]、`None`）。
-
-    見出しは出現の順に並び、内側の見出しは外側の見出しより後に現れるので、範囲に行を含む最後の見出しが最も内側である。
-    """
-    found = None
-    for heading in document.headings:
-        if heading.start_line <= line < heading.section_end_line:
-            found = heading
+    """行を含む節の（[DLID]、見出しの 0 始まりの行）。最初の見出しより前なら（[文書 ID]、`None`）。"""
+    found = document.heading_at(line)
     if found is None:
         return document.frontmatter.doc_link_id, None
     return found.section_id, found.start_line

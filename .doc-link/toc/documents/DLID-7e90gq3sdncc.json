@@ -1,41 +1,34 @@
 {
-  "applied_hash": "ced8a8348e7ffcdd7469141eb295f8acf8a37bebfd1737393b0a6dca9fc81c5c",
-  "content_hash": "ced8a8348e7ffcdd7469141eb295f8acf8a37bebfd1737393b0a6dca9fc81c5c",
+  "applied_hash": "324de7796f3be082cc3d89368de2ff0365c077a43e5006ee762944809c1528f0",
+  "content_hash": "324de7796f3be082cc3d89368de2ff0365c077a43e5006ee762944809c1528f0",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
-    "SKILL 構成",
+    "SKILL の構成",
     "カスタム Agent",
+    "シーケンス図",
     "toc-updater",
     "query-worker",
-    "embed-dlid",
     "index-docs",
-    "check-impact",
     "query-docs",
-    "シーケンス",
-    "運用の流れ"
+    "文書スコープ",
+    "検査の SKILL",
+    "受け渡し"
   ],
-  "purpose": "doc-link を構成する 13 の SKILL と 2 つのカスタム Agent の責務、書き込み境界、ユースケース、SKILL ごとのシーケンス、Agent との受け渡しを定める設計書。",
+  "purpose": "doc-link の SKILL とカスタム Agent の構成、各 SKILL の責務とシーケンス、Agent との受け渡しを定める設計書。",
   "summary": [
-    "13 の SKILL と 2 つのカスタム Agent（toc-updater・query-worker）の一覧と、書き込み・管理状態の書き換えの区分",
-    "操作・照会の SKILL（embed-dlid、index-dlid、index-docs、query-docs、resolve-dlid、issue-dlid、find-referrers、config-backend）の責務",
-    "検査の SKILL（check-dlid、check-links、check-toc、check-dlid-index、check-impact）の検出状態と検出事項の扱い",
-    "検査の SKILL と構築する SKILL が --key だけを渡されたときの文書スコープの扱い",
-    "check-impact が返す変更影響候補と、プロジェクト管理 AI が行う判断・title の書き換えの手順",
-    "ユースケース図と、呼び出し元スキルが各 SKILL を使う流れ",
-    "SKILL ごとのシーケンス図（§3.1〜§3.14）と、index-docs の toc-updater 起動（最大 3 文書、同時に最大 10 本）",
-    "運用の流れ（check-dlid から index-docs、check-impact まで）と、その順序の根拠",
-    "query-docs の検索前検査、再構築の二択、query-worker による検索の流れ",
-    "カスタム Agent との依頼・結果の受け渡し（識別値、終了の値、エラー値、script の検査）"
+    "14 の SKILL と 2 つのカスタム Agent（toc-updater、query-worker）で構成し、SKILL は処理を script に委ねる",
+    "SKILL ごとに、種類、Index 対象文書への書き込み、管理状態の書き換え、対応する要件を一覧で示す",
+    "操作と照会の SKILL（embed-dlid、index-dlid、index-docs、query-docs、resolve-dlid、issue-dlid、find-referrers、list-sections、config-backend）の責務を定める",
+    "検査の SKILL の検出する状態と検出事項の扱い、--key だけを渡されたときの文書スコープの使い方を定める",
+    "ユースケース図と、SKILL ごとのシーケンス図を示す",
+    "運用の流れは check-dlid、embed-dlid、check-links、index-docs（または index-dlid）、check-impact の順で行う",
+    "Agent との依頼と結果の受け渡しは、識別値、依頼、結果、エラー値、script の検査、削除する時点を Agent ごとに定める"
   ],
   "tasks": [
-    "SKILL の追加・変更・削除の設計",
-    "SKILL.md や SKILL が呼ぶ script の実装・レビュー",
-    "toc-updater の依頼・結果・検証の実装",
-    "query-worker と query-docs の検索処理の実装",
-    "検査の SKILL（check-*）の出力と検出事項の扱いの実装",
-    "変更影響の検査と title の内容ハッシュ書き換え手順の確認",
-    "運用の流れ（導入・変更後）の確認",
-    "Agent との一過性データの受け渡しの設計"
+    "SKILL の追加・変更の設計と SKILL.md の実装",
+    "toc-updater・query-worker との受け渡しの実装・修正",
+    "検査の SKILL の責務と検出事項の扱いの確認",
+    "SKILL をまたぐ運用の流れと実行順の確認"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

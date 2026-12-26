@@ -106,13 +106,16 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 #### References
 
-| Skill            | What it does                                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `check-links`    | Checks references and reports suggested paths or missing title values without editing them.                    |
-| `check-impact`   | Compares the content hash recorded in each reference title with the current target hash. Reads the DLID index. |
-| `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a JSON work file.                           |
+| Skill            | What it does                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-links`    | Checks references and reports suggested paths or missing title values without editing them.                                              |
+| `check-impact`   | Compares the content hash recorded in each reference title with the current target hash. Reads the DLID index.                           |
+| `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a JSON work file.                                                     |
+| `list-sections`  | Lists every section and every directly written DLID in the documents you name. Writes the full list to a new JSON work file on each run. |
 
 `find-referrers` counts full, collapsed, and shortcut reference links whose definition title contains the exact target DLID. The label does not matter. It does not count definition lines, headings, frontmatter, inline links, undefined labels, code, or a bare DLID. It reads the documents themselves, not the index or managed state. You can use it to check whether a spec section is referenced; the caller decides whether a missing reference is a problem.
+
+`list-sections` takes document IDs or file paths and returns each section (section ID, heading, level, line range, whether it has child headings) and each DLID written directly in the body, with its line and enclosing section. It does not count a heading's own section ID, frontmatter, definition lines, links, or code. It reads only named documents that are in a recorded document scope; documents it could not examine are listed with a reason. You can name up to 500 documents per run; a larger request fails without reading any document, so split it. Work files are not replaced by later runs, so delete them when you are done.
 
 #### Migration
 
@@ -134,6 +137,7 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 | `check-dlid`, `check-links`, `check-dlid-index`, `check-impact` | Optional                 | Omit both and every recorded document scope is used. With `--key` alone, only that key's scope is used. A target is needed only when no scope is recorded yet (the first check). A target that differs from the recorded scope is rejected. |
 | `check-toc`                                                     | Optional                 | The target rule is the same as above. Without `--key`, every key that has a ToC is checked, with one result per key.                                                                                                                        |
 | `find-referrers`                                                | Optional, plus `--dlids` | Same as the checks above.                                                                                                                                                                                                                   |
+| `list-sections`                                                 | Not accepted             | Not accepted. Takes document IDs or file paths with `--documents` or `--documents-file`.                                                                                                                                                    |
 | `query-docs`                                                    | Required, plus the task  | Optional.                                                                                                                                                                                                                                   |
 | `issue-dlid`                                                    | Optional                 | Optional. Checks against every recorded document scope, or only the key's.                                                                                                                                                                  |
 | `resolve-dlid`                                                  | Not accepted             | Not accepted. Takes DLIDs only.                                                                                                                                                                                                             |
@@ -183,6 +187,7 @@ Other skills fit into this flow when you need them:
 - `issue-dlid`: get DLIDs while writing a new document, then write them into headings and frontmatter yourself.
 - `resolve-dlid`: get the current path and content hash of a document or section from its DLID.
 - `find-referrers`: check whether a section is referenced.
+- `list-sections`: get section lists and directly written DLIDs for your own scripts, without parsing headings or DLIDs yourself.
 
 ![After an edit, doc-link identifies affected references so your project agent can decide what to update.](docs/images/change-impact.en.svg)
 
@@ -200,7 +205,7 @@ Other skills fit into this flow when you need them:
 
 ### What doc-link writes
 
-In normal use, `embed-dlid` is the only skill that edits your Markdown, and it writes only DLIDs. It does not rewrite links or link titles. The exception is `migrate`, which applies only after you approve a trial: its section ID step also rewrites section IDs, link fragments, and reference-title content hashes in the documents you target. `index-docs` writes the index and managed state, `config-backend` writes only the configuration file, and inspection skills and `find-referrers` write detail files under `.temp/doc-link/`. `issue-dlid` writes nothing. You or your project agent decide how to edit links and titles.
+In normal use, `embed-dlid` is the only skill that edits your Markdown, and it writes only DLIDs. It does not rewrite links or link titles. The exception is `migrate`, which applies only after you approve a trial: its section ID step also rewrites section IDs, link fragments, and reference-title content hashes in the documents you target. `index-docs` writes the index and managed state, `config-backend` writes only the configuration file, and inspection skills, `find-referrers` and `list-sections` write detail files under `.temp/doc-link/`. `issue-dlid` writes nothing. You or your project agent decide how to edit links and titles.
 
 ## License
 

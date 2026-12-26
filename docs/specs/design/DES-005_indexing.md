@@ -78,7 +78,7 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 
 ### 2.3 [文書スコープ]の記録と[読む範囲] <!-- dl-aaqmhe -->
 
-[文書スコープ]の記録と[読む範囲]の確定（要件 REQ-002 §6.1.9）は、DLID 付与操作・[DLID 索引]の構築・書き込まない発行・参照の検査・[ToC]の検査と構築が使う共通の部品（`scope_registry`）が行う。保存の形式は DES-003 に従い、保存と読取りは `state_store` を使う。
+[文書スコープ]の記録と[読む範囲]の確定（要件 REQ-002 §6.1.9）は、DLID 付与操作・[DLID 索引]の構築・書き込まない発行・参照の検査・節と[直書き]の照会・[ToC]の検査と構築が使う共通の部品（`scope_registry`）が行う。保存の形式は DES-003 に従い、保存と読取りは `state_store` を使う。
 
 記録する主体と時点は、次のとおりである。
 
@@ -101,7 +101,7 @@ DLID 付与操作は構築とは別に、ユーザーまたは[プロジェク�
 
 - 展開した一覧は保存しない。読む操作のたびに、記録された指定から展開する。文書の追加・削除に追随するためである。
 - 書き込む範囲は、手順 1 の[Index 対象リスト]だけである。[読む範囲]の文書へは書き込まない。
-- 使う操作は、ID の衝突の照合（§2.1・§2.2）、参照の検査の参照先の探索（DES-007）、付与で壊れるリンクの警告（§2.1）である。参照元の探索と変更影響の検査は、[読む範囲]を使わない。
+- 使う操作は、ID の衝突の照合（§2.1・§2.2）、参照の検査の参照先の探索（DES-007）、付与で壊れるリンクの警告（§2.1）、節と[直書き]の照会（DES-007 §6。手順 1 の[Index 対象リスト]は空である）である。参照元の探索と変更影響の検査は、[読む範囲]を使わない。
 - [読む範囲]の文書を、検査済みとして数えない。検査の件数・対象の報告は、[Index 対象リスト]だけである。
 
 <a id="sec-3"></a>
@@ -180,7 +180,7 @@ AI による生成は、[検索基盤]が[ToC]のときだけ行う。[検索基
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "bc49263045f0 DLID-8ck587eq1qnd"
-[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "e456954773bc DLID-aggqjh0wkhe9"
+[req-002-sec-6-1]: ../requirement/REQ-002_document-id.md#61-index-対象範囲- "2f6affa38710 DLID-aggqjh0wkhe9"
 [req-001-sec-17-1]: ../requirement/REQ-001_overview.md#171-エラー候補- "401a4990142a DLID-8crwqpf21hbe"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "d4f3aa657802 DLID-7d2f9n4a3vry"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"

@@ -371,6 +371,7 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 | `check-impact`             | 変更しない。[DLID 記録]の参照と[索引済みハッシュ]だけを使う                                                                                                                                                                                                                                                                             |
 | `resolve-dlid`             | 変更しない。管理状態の記録と現物だけで解決する                                                                                                                                                                                                                                                                                          |
 | `find-referrers`           | 変更しない（[確定 ToC]と管理状態を読まず、現物だけを読む）                                                                                                                                                                                                                                                                              |
+| `list-sections`            | 変更しない（[ToC]を読まず、[文書スコープ]・[DLID 記録]と現物だけを読む）                                                                                                                                                                                                                                                                |
 
 `index-dlid` と `check-dlid-index` も、[検索基盤]によらず同じ結果を返す（要件 [FR-026][req-006]）。[doc-db]を使っている間も、`index-docs`（または `index-dlid`）が機械取得の情報を構築する。変更影響の検査と[DLID]の解決の前提は、最新の[DLID 索引]であり、[確定 ToC]ではない。
 
@@ -432,11 +433,11 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 
 [req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
 [req-006]: ../requirement/REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
-[des-001]: DES-001_system-overview.md "b882852e6220 DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "48f93a156dfb DLID-anz9vack2xzt"
+[des-001]: DES-001_system-overview.md "c6f3d83a8064 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "7b85879227ad DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "f247b65716fb DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "0bba131e1303 DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "cc2211223c99 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "ced8a8348e7f DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "324de7796f3b DLID-7e90gq3sdncc"
 [des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "7ec60192b88f DLID-qxveh3z6rq85"

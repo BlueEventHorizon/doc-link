@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-3da82gspdp44",
-  "indexed_hash": "b882852e6220b8448e35c9d55a4a11b4a1ee9c56fdbdaac48dff323ba28f4e26",
+  "indexed_hash": "c6f3d83a80640a50f1548e39a845d03692e59fbe4bce85b32d775a4f6d413d5e",
   "last_check": {
     "result": "success"
   },
@@ -273,6 +273,19 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
+      "position": 21,
+      "recorded_path": "../requirement/REQ-005_references.md#fr-034-節と直書きの照会",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-467bn4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
       "position": 4,
       "recorded_path": "../requirement/REQ-005_references.md#fr-031-参照している箇所の照会-",
       "source_section_id": null,
@@ -294,28 +307,28 @@
       "section_id": "DLID-gzrbkxrazr3s"
     },
     {
-      "content_hash": "3234a744c241d654034e9f487ac751a42febc1a935da45f822568906e1c101db",
-      "heading": "2. 全体の操作と接続",
-      "position": 2,
-      "section_id": "DLID-xw8rpzytg31z"
-    },
-    {
       "content_hash": "41c4c1bdf151c37d432f75d4355b36bfda6425909c5bf1322ca6d62d1105e439",
       "heading": "4. 共通不変条件",
       "position": 4,
       "section_id": "DLID-9wx7mkwga40b"
     },
     {
-      "content_hash": "6bdd0f6e78cec3ac991d28f3cdf72907039e6b2d0b2e2b661722239c9d407140",
+      "content_hash": "be43726dbd887de6d66df021d312fddc1e1fb13bf9df37cf62e0821d84adc241",
+      "heading": "3. 全体シーケンスの概要",
+      "position": 3,
+      "section_id": "DLID-wa3zfxxced6j"
+    },
+    {
+      "content_hash": "e676b33580465ff8400137d51f08c5b0f6403e6c5b16996281eda9f5cdc3cc0e",
       "heading": "DES-001 システム全体設計",
       "position": 0,
       "section_id": "DLID-he599f4215xq"
     },
     {
-      "content_hash": "be43726dbd887de6d66df021d312fddc1e1fb13bf9df37cf62e0821d84adc241",
-      "heading": "3. 全体シーケンスの概要",
-      "position": 3,
-      "section_id": "DLID-wa3zfxxced6j"
+      "content_hash": "ee6bd00285ca3dfe22ad59ca33b4e02494d9619c5fb451f644d112405ec778c9",
+      "heading": "2. 全体の操作と接続",
+      "position": 2,
+      "section_id": "DLID-xw8rpzytg31z"
     }
   ]
 }

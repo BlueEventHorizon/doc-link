@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pr3jp4hzb8js",
-  "indexed_hash": "bec7dbd59e45aedb26cd48ff88ee7a6e37354f36093391402969a773e91aa508",
+  "indexed_hash": "0c34f53c2b9c4b13da8076a7145f17ca4f3875e63efe8f2ff24ee2f737b57970",
   "last_check": {
     "result": "success"
   },
@@ -31,6 +31,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
       "target_section_id": "DLID-dfsegbf7p2q9"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 25,
+      "recorded_path": "DES-005_indexing.md#23-文書スコープの記録と読む範囲-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": "dl-aaqmhe"
     },
     {
       "check": {
@@ -151,6 +164,19 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 24,
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-018-dlidの解決-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "DLID-8vajyevfatkv"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
         "result": "match",
         "scope": "docs/specs/requirement"
@@ -247,6 +273,19 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
+      "position": 23,
+      "recorded_path": "../requirement/REQ-005_references.md#fr-034-節と直書きの照会",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-467bn4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
       "position": 5,
       "recorded_path": "../requirement/REQ-005_references.md#ac-032-title-に書く値の提示-",
       "source_section_id": null,
@@ -314,16 +353,22 @@
       "section_id": "DLID-wpjybjaee1df"
     },
     {
-      "content_hash": "4d7171d022f1ce5b21141bfdf4b4b71a6ec0dee562da5593cdf9dba8ede4ab95",
-      "heading": "5. 参照している箇所の照会",
-      "position": 5,
-      "section_id": "dl-q3cvmy"
+      "content_hash": "4b02ef186a38a1bd015a9b5e5b6283680e0763845181d6b96a9d2d4261238d14",
+      "heading": "6. 節と直書きの照会",
+      "position": 6,
+      "section_id": "dl-gbgdcr"
     },
     {
       "content_hash": "7703930e827f88832866493f7bcf02f8659b15e4cd2283decb06b8b53a5b5e18",
       "heading": "3. [変更影響候補の通知]",
       "position": 3,
       "section_id": "DLID-mjeyc85ak4w3"
+    },
+    {
+      "content_hash": "7e76ffb13429cee9b2ae1ddeb0b9c9d0553d6b854d3c9b880630c10383ef0023",
+      "heading": "DES-007 参照検査と[変更影響候補の通知]",
+      "position": 0,
+      "section_id": "DLID-37c14e215jqb"
     },
     {
       "content_hash": "86882632ec8ffa89f84f7bcb7249d3d4941140eda07d066b16b53709393a41b9",
@@ -338,10 +383,10 @@
       "section_id": "DLID-pnrn5dyy7z05"
     },
     {
-      "content_hash": "aabe5a259e802b33e526aa6a7c600973eef5162bcde02c69091f33ebdb9d3aeb",
-      "heading": "DES-007 参照検査と[変更影響候補の通知]",
-      "position": 0,
-      "section_id": "DLID-37c14e215jqb"
+      "content_hash": "b7406ba0bfee006337111134fcf367b0062b5f1102b90cd722c930139b3d1686",
+      "heading": "5. 参照している箇所の照会",
+      "position": 5,
+      "section_id": "dl-q3cvmy"
     }
   ]
 }

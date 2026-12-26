@@ -1,6 +1,7 @@
 ---
 name: index-docs
 description: ToC（確定 ToC）を構築・再構築する。対象の文書の DLID を確かめ、確定済みの ToC と現物の差分を検出し、生成が必要な文書だけ toc-updater に文書情報の生成を依頼して検証し、参照を検査して、ToC の新しい版を一括して確定する。ID 未付与・ID 重複の文書は ToC に入れずに報告する。ToC を初めて作るとき、check-toc が不一致を検出したとき、文書や参照を変更した後に使う。
+argument-hint: "--key <キー> [--dirs <ディレクトリ>...] [--paths <ファイル>...] [--exclude <除外>...]"
 ---
 
 # index-docs

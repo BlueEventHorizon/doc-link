@@ -1,6 +1,7 @@
 ---
 name: check-dlid-index
 description: DLID 索引が現物の文書に対して最新かを検査する。DLID 索引が未構築か、更新が要らないか、更新が必要か（新規・移動・内容変更・参照の違い・セクションの変更の件数）、判定できないかを返す。変更のある文書の一覧は作業ファイルに書く。ToC は読まない。対象の文書と管理状態には何も書き込まない。resolve-dlid や check-impact を使う前や、文書を変更した後に DLID 索引が古くなっていないかを確かめたいときに使う。
+argument-hint: "[--key <キー> [--dirs <ディレクトリ>...] [--paths <ファイル>...] [--exclude <除外>...]]"
 ---
 
 # check-dlid-index

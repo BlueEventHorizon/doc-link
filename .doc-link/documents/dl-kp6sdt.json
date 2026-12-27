@@ -1,0 +1,221 @@
+{
+  "doc_link_id": "dl-kp6sdt",
+  "indexed_hash": "18dbc424bc59c4ba30fcfdaec74cb3c297556c4de528b9b28ab839095c3a0aa8",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 10,
+      "recorded_path": "#書き直さずに返す参照",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-ra4hnc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 9,
+      "recorded_path": "#書き直す参照",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-3wzrxg"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-kp2w32mbpdb8"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 1,
+      "recorded_path": "../../requirement/REQ-001_overview.md#31-システム全体フロー-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-5e8mpztyp4me"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 6,
+      "recorded_path": "../../requirement/REQ-002_document-id.md#92-dlid-付与操作-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "DLID-mkcvqte59nvc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 7,
+      "recorded_path": "../../requirement/REQ-002_document-id.md#619-文書スコープの記録と読む範囲-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-qt4h75"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-003_toc.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 8,
+      "recorded_path": "../../requirement/REQ-003_toc.md#73-参照エントリ-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-kxe3nxfgk491",
+      "target_section_id": "DLID-r2n99ygsnvcd"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "../../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-p7t2pht6h17a"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-ev07yszprm9m"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_path": "../../requirement/REQ-005_references.md#fr-015-変更報告の管理-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-8btcs80840gr"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "../../requirement/REQ-005_references.md#fr-016-不整合検査-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-jhkngqtfdnhn"
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "04bb454b18c6788949d03c1525123749e8091adb8c4b39d26e5b0cc752fac1fe",
+      "heading": "検査から書き直しまでの流れ",
+      "position": 8,
+      "section_id": "dl-7p4qpk"
+    },
+    {
+      "content_hash": "11eef3db1e8ac8fee3d9fdb8b451b01498367c253ca4a201ef6833090c45bcad",
+      "heading": "REQ-008 参照の書き直し",
+      "position": 0,
+      "section_id": "dl-4s61ph"
+    },
+    {
+      "content_hash": "1c82543d6beabbaf1a3fff2c0dfc28426d2136b4480068c114157002ac9c6a93",
+      "heading": "起動と対象",
+      "position": 3,
+      "section_id": "dl-m1va8c"
+    },
+    {
+      "content_hash": "733feba8656bf797fbe80b079e899e3d4870b81e0f0ff025895f908f37fce763",
+      "heading": "書き直さずに返す参照",
+      "position": 5,
+      "section_id": "dl-ra4hnc"
+    },
+    {
+      "content_hash": "7e20100efa8f265b1d1a5645cab0dcf3bc7164b1ac6d8fc4684093a6c78df6fe",
+      "heading": "受け入れ条件",
+      "position": 10,
+      "section_id": "dl-qt4kf9"
+    },
+    {
+      "content_hash": "84c941eaaa37b64a38b342ef3910a65e1e19655d7b84b2278871770f2fd1c937",
+      "heading": "文書へ書き込めるもの",
+      "position": 2,
+      "section_id": "dl-232bzy"
+    },
+    {
+      "content_hash": "94bddd6f24219cf80e9a39c27c1ee46575a62fd64c8e0036e6047ebd7c20e596",
+      "heading": "エラーケース",
+      "position": 9,
+      "section_id": "dl-83jpv9"
+    },
+    {
+      "content_hash": "96818fc4d4f16f2f66e8b404b322fbe258556d5b661ccf86c5c9af85bc388282",
+      "heading": "概要",
+      "position": 1,
+      "section_id": "dl-bte29s"
+    },
+    {
+      "content_hash": "c891b4c92f794df33bdd6414f4d4a56d4475c44a241af8fdc1b8cf611d994b45",
+      "heading": "title の内容ハッシュの意味",
+      "position": 7,
+      "section_id": "dl-xa4rds"
+    },
+    {
+      "content_hash": "d8628ebca7e6d36522f773fec70bf96d9e8390de5b28d3814b94ccf404bd8c39",
+      "heading": "書き込みの検証と結果",
+      "position": 6,
+      "section_id": "dl-95zd74"
+    },
+    {
+      "content_hash": "db8988c8012b5f84182ad1d5aac55653507720674e987ceb9d7dcd1877e368d4",
+      "heading": "書き直す参照",
+      "position": 4,
+      "section_id": "dl-3wzrxg"
+    }
+  ]
+}

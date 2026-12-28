@@ -1,0 +1,91 @@
+{
+  "doc_link_id": "dl-rvbz5p",
+  "indexed_hash": "2b90deeaf168a0c95e6b14a86d9e202574677479b467db06afc75a1a498a61ad",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/reference-update/design/DES-015_reference_update_design.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../../requirement/REQ-001_overview.md#4-用語-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-4g10ekjssxdx"
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "2550dfaf17d06f8ae9db9ad9d5630f8a71d42e01d631e957d05c28c1055320b7",
+      "heading": "5.2 書く値を決める（S2〜S5）",
+      "position": 7,
+      "section_id": "dl-qt1pbk"
+    },
+    {
+      "content_hash": "2d8bff1d1d598233dec7d539d6b07db93744e520e351beb83f16f943b1c4339e",
+      "heading": "1. 概要",
+      "position": 1,
+      "section_id": "dl-pzaj26"
+    },
+    {
+      "content_hash": "3465d8866ac14c5a73349c1f50f94096a7bb67b7dd9c9307b73b99c8ca6dbb90",
+      "heading": "6. 共有データ定義",
+      "position": 9,
+      "section_id": "dl-hxet0p"
+    },
+    {
+      "content_hash": "4801e6080ea9bbaee4028b266a1b5d0ee6b2fd31cdc36dd98e90eba74fd8036a",
+      "heading": "5. シーケンス図",
+      "position": 5,
+      "section_id": "dl-mrtp9e"
+    },
+    {
+      "content_hash": "5582c281f107cb8526d22472639c24bee06714c674a3434cf6a4b90089d58a17",
+      "heading": "7. モジュール表",
+      "position": 10,
+      "section_id": "dl-k5yfcf"
+    },
+    {
+      "content_hash": "a44a10fdf9d2bd5256d94221bf07cc7848bbce3899af983c8e3ff7950f28eddc",
+      "heading": "3. クラス定義",
+      "position": 3,
+      "section_id": "dl-hshfk0"
+    },
+    {
+      "content_hash": "affdb77a934ad0d3ac97fe869a76b686eef9f0dbece74909e010b9a3fc0fba43",
+      "heading": "5.1 参照を書き直す（S1、S6〜S9）",
+      "position": 6,
+      "section_id": "dl-xdhz3z"
+    },
+    {
+      "content_hash": "d2858efccac189cd25c7b3119ac41e1eb9b3bd5d05079280b8388c55f7053c8f",
+      "heading": "2. シナリオ表",
+      "position": 2,
+      "section_id": "dl-j95a7v"
+    },
+    {
+      "content_hash": "d6b2709bb9b97c64b5873f56cad42a0185957d2c8c899bfe322b09b6275246b7",
+      "heading": "5.3 検査から書き直しへ案内する（S10）",
+      "position": 8,
+      "section_id": "dl-jb62mx"
+    },
+    {
+      "content_hash": "d93e35828fd2f78a89a5c40738a90e4187eb3755022926826ef025e510dedcc5",
+      "heading": "4. クラス図",
+      "position": 4,
+      "section_id": "dl-q3k1h2"
+    },
+    {
+      "content_hash": "e49503f5c91a000dc4939856362e19039f369836d9632c3ffc73657011942a2c",
+      "heading": "DES-015 参照の書き直し 基本設計",
+      "position": 0,
+      "section_id": "dl-ednfrp"
+    }
+  ]
+}

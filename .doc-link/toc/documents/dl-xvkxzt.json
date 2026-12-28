@@ -1,0 +1,37 @@
+{
+  "applied_hash": "638cd42af3ddd261f34c4fddab85a29fbe69fc0629b2fc9838302693a600606e",
+  "content_hash": "638cd42af3ddd261f34c4fddab85a29fbe69fc0629b2fc9838302693a600606e",
+  "doc_link_id": "dl-xvkxzt",
+  "keywords": [
+    "update-links",
+    "詳細設計",
+    "link_check.py",
+    "link_rewrite_plan.py",
+    "判定材料",
+    "path_mismatch",
+    "fragment_mismatch",
+    "終了コード",
+    "シンボリックリンク",
+    "明細ファイル"
+  ],
+  "purpose": "参照の書き直しの基本設計（DES-015）のモジュール契約を実現する手段・構造・手順を定める詳細設計。script の配置、照合・判定・書き込み・結果・テストの具体を示す。",
+  "summary": [
+    "SKILL `update-links` を入口とする script の配置と、使う既存の部品、足りない部品の一覧",
+    "引数（`--project-root`・`--key`・対象の指定）による起動と対象の確定、SKILL の責務",
+    "解析器の読み取り位置から定義の原文の位置を得る方法と、同じラベルの重複定義の扱い",
+    "参照先を探す範囲（シンボリックリンク、大文字小文字の違い、重複、複数パス）と判定材料の求め方",
+    "検出事項ごとに書く title・パス・フラグメントの決め方と、書かずに返す理由の優先順",
+    "書く文字列の形式、percent-encode の扱い、検証と取り消しの手順",
+    "標準出力の項目、終了コード 0〜5、`.temp/doc-link/update-links/` に置く明細ファイルの項目",
+    "参照の検査の案内の分け方と、書き直しが 1 回で収束する動作の原理",
+    "定義の原文の位置、判定、書き込み、明細ファイル、参照の検査などのテストで確かめること"
+  ],
+  "tasks": [
+    "`update_links.py`・`link_check.py`・`link_rewrite_plan.py`・`link_writer.py` を実装・修正するとき",
+    "`update-links` の SKILL や `check-links` の案内を作成・修正するとき",
+    "書き直さずに返す理由や書く値の決め方を確認するとき",
+    "参照の書き直しの終了コードや明細ファイルの形式を利用するとき",
+    "参照の書き直しのテストを作成するとき"
+  ],
+  "title": "DES-016 参照の書き直し 詳細設計"
+}

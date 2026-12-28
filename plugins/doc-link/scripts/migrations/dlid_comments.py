@@ -22,8 +22,10 @@ from markdown_it.rules_inline import link as link_rule
 
 import content_hash
 import dlid_writer
+import document_replace
 import markdown_reader as md
 import reference_check
+import state_store
 from link_anchor import resolve_link
 from references import extract_from_document
 from target_spec import TargetSpec, expand, is_markdown
@@ -755,22 +757,28 @@ def _fingerprint(root, spec, originals, plan, problems):
     return content_hash.hash_bytes(json.dumps(payload, sort_keys=True).encode("utf-8"))
 
 
-def _apply(root, spec, originals, outputs, *, write=dlid_writer._atomic_write):
+def _apply(root, spec, originals, outputs, *, write=document_replace.replace_document):
     current, problems, _warnings = _snapshot(root, spec)
     if problems or current != originals:
         raise ValueError("適用の直前に対象または文書の内容が変わった。何も書き込まない")
     changed = []
     real_root = root.resolve()
+    temp_dir = root.joinpath(*state_store.TEMP_ROOT, "migrate")
     try:
         for path, output in outputs.items():
             if output == originals[path]:
                 continue
             target = (root / path).resolve(strict=True)
-            if not target.is_relative_to(real_root) or target.read_bytes() != originals[
-                path
-            ].encode("utf-8"):
-                raise ValueError(f"{path}: 試行後に文書が変更された")
-            write(root, target, output.encode("utf-8"))
+            changed_after_trial = f"{path}: 試行後に文書が変更された"
+            if not target.is_relative_to(real_root):
+                raise ValueError(changed_after_trial)
+            try:
+                document_replace.check_unchanged(
+                    target, originals[path].encode("utf-8")
+                )
+            except document_replace.ReplaceRefused as refusal:
+                raise ValueError(changed_after_trial) from refusal
+            write(temp_dir, target, output.encode("utf-8"))
             changed.append((path, target))
             if target.read_bytes() != output.encode("utf-8"):
                 raise ValueError(f"{path}: 適用結果が試行の内容と一致しない")
@@ -778,11 +786,10 @@ def _apply(root, spec, originals, outputs, *, write=dlid_writer._atomic_write):
         remained = []
         for path, target in reversed(changed):
             try:
-                if target.read_bytes() != outputs[path].encode("utf-8"):
-                    remained.append(path)
-                    continue
-                write(root, target, originals[path].encode("utf-8"))
-            except OSError:
+                # `document_replace.revert` は使わない。戻した後の照合が加わり、報告する文書が変わるためである
+                document_replace.check_unchanged(target, outputs[path].encode("utf-8"))
+                write(temp_dir, target, originals[path].encode("utf-8"))
+            except (OSError, document_replace.ReplaceRefused):
                 remained.append(path)
         suffix = (
             f"。書き戻せなかったため要確認: {', '.join(remained)}" if remained else ""

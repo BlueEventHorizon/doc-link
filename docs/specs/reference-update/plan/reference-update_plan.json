@@ -4,7 +4,7 @@
       "task_id": "TASK-001",
       "title": "文書の置き換えと取り消しを共通の部品へ分ける",
       "priority": 99,
-      "status": "pending",
+      "status": "completed",
       "design_section_ids": [
         "dl-akkwaz",
         "dl-tj55g6"

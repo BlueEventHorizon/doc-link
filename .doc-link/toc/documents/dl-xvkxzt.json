@@ -1,37 +1,37 @@
 {
-  "applied_hash": "1cd98d72272c2a5d0c936230b24ecf63a262fc694df766a6e2d2ae5ed7a62047",
-  "content_hash": "1cd98d72272c2a5d0c936230b24ecf63a262fc694df766a6e2d2ae5ed7a62047",
+  "applied_hash": "7e8cacd18b5a38a5387a16b9a2a013c9939adf1615061f3b0dd5befc6ed3b0e7",
+  "content_hash": "7e8cacd18b5a38a5387a16b9a2a013c9939adf1615061f3b0dd5befc6ed3b0e7",
   "doc_link_id": "dl-xvkxzt",
   "keywords": [
+    "参照の書き直し",
     "update-links",
-    "link_check.py",
-    "link_rewrite_plan.py",
-    "link_writer.py",
+    "リンク定義",
+    "DLID",
+    "内容ハッシュ",
     "path_mismatch",
     "fragment_mismatch",
     "link_without_dlid",
     "target_duplicated",
-    "終了コード",
     "明細ファイル"
   ],
-  "purpose": "参照の書き直しの詳細設計。DES-015 の契約を実現する script の配置、照合・判定・書き込みの手順、出力と検査の案内、テストを定める",
+  "purpose": "参照の書き直し(DES-015 §7 の契約)を実現する手段・構造・手順を定める詳細設計。SKILL update-links と各 script による、title・パス・フラグメントの照合、判定、書き込み、結果報告を規定する。",
   "summary": [
-    "手段はすべて script とし、入口は SKILL `update-links` とする。アクターごとの script の配置と既存部品の利用",
-    "起動の引数と対象の確定手順、SKILL の責務",
-    "解析器の読み取り位置から得るリンク定義の原文の位置と、同じラベルの重複の扱い",
-    "参照先を探す範囲、DLID の重複やパスの不一致の判定、判定材料の求め方",
-    "検出事項の種別ごとに書く値の決め方と、書かずに返す理由の優先順",
-    "title・パス・フラグメントの書き方と、書き込みの検証・取り消しの手順",
-    "標準出力の項目、終了コード 0〜5、明細ファイルの項目",
-    "参照の検査の案内の分け方と、書き直しが 1 回で収束する原理",
-    "モジュールごとのテストで確かめる内容と作り方"
+    "書き直しの手段はすべて script とし、書き直し受付・参照照合・書き直し判定・定義書き込み・結果記録・検査案内の配置と、流用する既存部品・markdown-it-py を定める",
+    "起動引数と対象の確定、SKILL update-links の責務(確認なしで起動し、返された参照は SKILL 内で直さない)を定める",
+    "リンク定義の原文の位置を解析器の読み取り位置から得る方法と、重複ラベルのリンク定義やインラインリンクの扱いを定める",
+    "プロジェクトルート配下の Markdown 一覧を使う照合規則(DLID の重複・パスの不一致・不在、大文字小文字の違い、シンボリックリンク、複数パス)と判定材料を定める",
+    "検出事項の種別ごとに書く title・パス・フラグメントの値と、書かずに返す理由(target_duplicated、anchor_undetermined 等)の優先順を定める",
+    "書く文字列の形式と percent-encode の規則、文書ごとの書き込み権限と原文の照合、一時ファイルからの置き換え、検証と取り消しを定める",
+    "標準出力の項目、終了コード、明細ファイル(.temp/doc-link/update-links/)の内容を定める",
+    "参照の検査が返す案内の分け方と、書き直しが書く順序に依らず 1 回で収束する原理を定める",
+    "モジュールごとのテストで確かめる項目と、テストの作り方を定める"
   ],
   "tasks": [
-    "`update_links.py`・`link_check.py`・`link_rewrite_plan.py`・`link_writer.py` を実装・修正する",
-    "書かずに返す理由や書く値の判定を確認・変更する",
-    "書き込みの検証と取り消しを実装する",
-    "終了コード・標準出力・明細ファイルの形式を確認する",
-    "参照の書き直しと参照の検査のテストを作る"
+    "参照の書き直し機能(update-links SKILL と update_links.py、link_writer.py、link_rewrite_plan.py)の実装",
+    "参照の照合・検査(link_check.py、check-links)の実装や修正",
+    "索引の構築の中の参照の検査と、その報告の実装",
+    "返す理由・終了コード・明細ファイルの項目の確認",
+    "参照の書き直しと参照の検査のテスト作成"
   ],
   "title": "DES-016 参照の書き直し 詳細設計"
 }

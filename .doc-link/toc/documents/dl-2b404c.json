@@ -1,0 +1,35 @@
+{
+  "applied_hash": "c2a49ffa3489a2a71c5fcc4457a9968a42fd59313b5f27280d9939b0207216e6",
+  "content_hash": "c2a49ffa3489a2a71c5fcc4457a9968a42fd59313b5f27280d9939b0207216e6",
+  "doc_link_id": "dl-2b404c",
+  "keywords": [
+    "markdown_files.py",
+    "プロジェクトルートの下の Markdown",
+    "シンボリックリンク",
+    "固定の除外",
+    "DLID 発行",
+    "list-sections",
+    "issue-dlid",
+    "embed-dlid",
+    "not_project_markdown",
+    "symlinks"
+  ],
+  "purpose": "DES-017 §7 のモジュールの契約（プロジェクトルートの下の Markdown を読んで確かめる操作）を実現する手段・構造・手順を定める詳細設計。契約の意味は変えない。",
+  "summary": [
+    "手段はすべて script とし、scripts/markdown_files.py・scripts/dlid.py・list_sections.py に配置する。固定の除外と Markdown の判定は target_spec.py の定義を使う",
+    "Markdown の一覧の作り方: 固定の除外だけを適用してプロジェクト全体をたどり、シンボリックリンク・循環・読めないディレクトリ・名前の Unicode 正規化の扱いを定める",
+    "1 つのパスを確かめるときは全体をたどらず、そのパスに一覧と同じ規則を当てる",
+    "DLID の発行: 使用済み DLID を一覧のすべての文書から集め、書き込まない発行と DLID 付与操作の一覧作成・対象指定・記録・リンクの扱いを定める",
+    "節の照会: 名指しされたパスや文書 ID を確かめて読み、調べられなかった理由（unresolved_id、not_found、not_project_markdown、unreadable）を判定順に 1 つ付ける",
+    "list-sections・issue-dlid・check-links・embed-dlid の SKILL の案内の変更点",
+    "一覧、1 つのパスの確認、発行、節の照会について、テストで確かめること"
+  ],
+  "tasks": [
+    "プロジェクトルートの下の Markdown の一覧を作る script（markdown_files.py）の実装・レビュー",
+    "DLID 発行（embed-dlid・issue-dlid）の使用済み DLID の収集と対象指定の扱いの実装・修正",
+    "節の照会（list-sections）の実装と、調べられなかった理由の判定の実装",
+    "list-sections・issue-dlid・check-links・embed-dlid の SKILL.md の案内の改訂",
+    "一覧・発行・節の照会のテストの作成"
+  ],
+  "title": "DES-018 確かめるために読む文書 詳細設計"
+}

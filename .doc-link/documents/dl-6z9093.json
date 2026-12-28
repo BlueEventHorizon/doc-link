@@ -1,0 +1,99 @@
+{
+  "doc_link_id": "dl-6z9093",
+  "indexed_hash": "c26b3ef4944ca4106fb344bd9f5d14931f3764844187b2303638db4c80ea4868",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/reference-update/design/DES-017_markdown_files_design.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-015_reference_update_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "DES-015_reference_update_design.md#3-クラス定義",
+      "source_section_id": null,
+      "target_doc_id": "dl-rvbz5p",
+      "target_section_id": "dl-hshfk0"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 1,
+      "recorded_path": "DES-016_reference_update_detail_design.md#42-現物の値と参照先を探す範囲",
+      "source_section_id": null,
+      "target_doc_id": "dl-xvkxzt",
+      "target_section_id": "dl-7ent83"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../../requirement/REQ-001_overview.md#4-用語-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-4g10ekjssxdx"
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "227ef2c018e7ecd9ab4fa7800a84f7d49fcd1ff226923d4dc628b9948835bc08",
+      "heading": "DES-017 確かめるために読む文書 設計",
+      "position": 0,
+      "section_id": "dl-1kscth"
+    },
+    {
+      "content_hash": "2292c56275911884d24994e6a624f3646bda8e05d0ecede0c3df4849a62f5628",
+      "heading": "3. クラス定義",
+      "position": 3,
+      "section_id": "dl-rmdbyc"
+    },
+    {
+      "content_hash": "26d594602d5978270cc8ff03d93be8ab4f3b5e09f21fff240fa498e0a11f8b29",
+      "heading": "4. クラス図",
+      "position": 4,
+      "section_id": "dl-mrjcr8"
+    },
+    {
+      "content_hash": "3811a5e52c39f629123eaaffdc5b20b17719c2e9bac62ab72e10cc55353f2797",
+      "heading": "7. モジュール表",
+      "position": 7,
+      "section_id": "dl-adcrj2"
+    },
+    {
+      "content_hash": "673df7863d5ae5a97e13760cb85bac239ecbf5552031124a719e435daaccd79c",
+      "heading": "2. シナリオ表",
+      "position": 2,
+      "section_id": "dl-tbwjk4"
+    },
+    {
+      "content_hash": "6ff5bcb212fada9f32dd03531cd1fcc155856ed57cba94f48cfac4a06e08c484",
+      "heading": "6. 共有データ定義",
+      "position": 6,
+      "section_id": "dl-q369bd"
+    },
+    {
+      "content_hash": "ceb94fb323ae05068911f45c5e879d32cc6b1bae5cd6b8bf8aaa6c09e8f55e71",
+      "heading": "1. 概要",
+      "position": 1,
+      "section_id": "dl-bjchjf"
+    },
+    {
+      "content_hash": "dd3f497e9cb4aa04fe39f0e8707f89bbe9509e3fc5efb5b5f2fdf6ca4250d3f0",
+      "heading": "5. シーケンス図",
+      "position": 5,
+      "section_id": "dl-g77135"
+    }
+  ]
+}

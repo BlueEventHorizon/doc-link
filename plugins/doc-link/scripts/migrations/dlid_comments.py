@@ -13,19 +13,17 @@ from dataclasses import asdict, dataclass, replace
 from difflib import unified_diff
 from functools import cached_property
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import quote, unquote
 
 from markdown_it.common.utils import unescapeAll
+from markdown_it.rules_block import reference as reference_rule
 from markdown_it.rules_inline import link as link_rule
 
 import content_hash
-import definition_position
 import dlid_writer
-import document_replace
 import markdown_reader as md
 import reference_check
-import state_store
-from definition_position import Span
 from link_anchor import resolve_link
 from references import extract_from_document
 from target_spec import TargetSpec, expand, is_markdown
@@ -37,6 +35,13 @@ class Issue:
     line: int | None
     reason: str
     detail: str
+
+
+@dataclass(frozen=True)
+class Span:
+    line: int
+    start: int
+    end: int
 
 
 @dataclass(frozen=True)
@@ -56,6 +61,28 @@ class Site:
         return self.kind, self.line, self.href, self.title, self.label
 
 
+def _literal_fragment(parser, raw: str, href: str) -> int | None:
+    """原文の # が解析後の宛先の区切りと確認できる場合だけ編集する。"""
+    path, sep, _fragment = href.partition("#")
+    if not sep:
+        return None
+    for match in re.finditer("#", raw):
+        index = match.start()
+        if (
+            parser.normalizeLink(unescapeAll(raw[:index])) == path
+            and parser.normalizeLink(unescapeAll(raw[index:])) == href[len(path) :]
+        ):
+            return index + 1
+    return None
+
+
+def _fragment_offsets(parser, source, start, end, href):
+    if source[start : start + 1] == "<" and source[end - 1 : end] == ">":
+        start, end = start + 1, end - 1
+    offset = _literal_fragment(parser, source[start:end], href)
+    return (start + offset, end) if offset is not None else None
+
+
 def _record_offsets(source, start, end, definition):
     record = content_hash.read_recorded_hash(definition)
     if record is None:
@@ -65,6 +92,23 @@ def _record_offsets(source, start, end, definition):
         return None
     match = re.search(rf"(?<!\S){record}(?=\s+{re.escape(definition.dlid)}\s*\Z)", raw)
     return (start + 1 + match.start(), start + 1 + match.end()) if match else None
+
+
+def _line_span(lines, source, first_line, start, end):
+    """インラインの解析元を、該当行の連続した一意な文字列に対応づける。"""
+    if "\n" in source[start:end]:
+        return None
+    line = first_line + source.count("\n", 0, start)
+    if line >= len(lines):
+        return None
+    line_start = source.rfind("\n", 0, start) + 1
+    line_end = source.find("\n", end)
+    row = source[line_start : None if line_end < 0 else line_end]
+    raw_line = lines[line].rstrip("\r\n")
+    column = raw_line.find(row)
+    if not row or column < 0 or raw_line.find(row, column + 1) >= 0:
+        return None
+    return Span(line, column + start - line_start, column + end - line_start)
 
 
 def _inline_locations(state, silent):
@@ -90,11 +134,54 @@ def _inline_locations(state, silent):
     if dest.ok and state.md.normalizeLink(dest.str) == href:
         token.meta["source_link"] = (
             start,
-            definition_position.fragment_offsets(
-                state.md, state.src, begin, dest.pos, href
-            ),
+            _fragment_offsets(state.md, state.src, begin, dest.pos, href),
         )
     return matched
+
+
+def _reference_locations(state, start_line, end_line, silent):
+    """既存の reference 規則が採用した定義から、補助パーサーの入力範囲を得る。"""
+    if silent:
+        return reference_rule(state, start_line, end_line, silent)
+    helpers = state.md.helpers
+    destination, titles = [], []
+
+    def capture_destination(source, pos, maximum):
+        result = helpers.parseLinkDestination(source, pos, maximum)
+        if result.ok:
+            destination.append((source, pos, result.pos, result.str))
+        return result
+
+    def capture_title(source, pos, maximum, previous=None):
+        result = helpers.parseLinkTitle(source, pos, maximum, previous)
+        titles.append((source, pos, result.pos, result.str, result.ok))
+        return result
+
+    state.md.helpers = SimpleNamespace(
+        **(
+            vars(helpers)
+            | {
+                "parseLinkDestination": capture_destination,
+                "parseLinkTitle": capture_title,
+            }
+        )
+    )
+    try:
+        matched = reference_rule(state, start_line, end_line, silent)
+    finally:
+        state.md.helpers = helpers
+    if not matched:
+        return False
+    token = state.tokens[-1]
+    if len(destination) == 1:
+        source, start, end, value = destination[0]
+        if state.md.normalizeLink(value) == token.meta["url"]:
+            offsets = _fragment_offsets(state.md, source, start, end, token.meta["url"])
+            if offsets is not None:
+                token.meta["fragment_source"] = (source, *offsets)
+    if titles and titles[-1][4] and token.meta["title"] == titles[-1][3]:
+        token.meta["title_source"] = (titles[-1][0], titles[0][1], titles[-1][2])
+    return True
 
 
 class _ExplicitAnchors(reference_check._AnchorCollector):
@@ -121,9 +208,9 @@ class Source:
     @cached_property
     def syntax(self):
         parser = md._markdown_parser()
-        parser.options.update(store_labels=True)
+        parser.options.update(store_labels=True, inline_definitions=True)
         parser.inline.ruler.at("link", _inline_locations)
-        definition_position.record_definitions(parser)
+        parser.block.ruler.at("reference", _reference_locations)
         offset = self.doc.frontmatter.body_start_line
         return parser.parse("".join(self.doc.lines[offset:]))
 
@@ -143,33 +230,31 @@ class Source:
     def sites(self):
         offset = self.doc.frontmatter.body_start_line
         definitions = {d.label: d for d in self.doc.references}
-        positions = iter(
-            definition_position.definition_positions(self.doc, self.syntax)
-        )
         sites = []
         for token in self.syntax:
             if token.type == "definition":
-                position = next(positions)
-                label, line = position.normalized_label, position.line
-                title = position.title_source
+                label, href, title = (token.meta[key] for key in ("id", "url", "title"))
+                line = token.map[0] + offset
+                definition = definitions.get(label)
+                active = definition is not None and definition.start_line == line
+                fragment = token.meta.get("fragment_source")
+                title_source = token.meta.get("title_source")
                 record = (
-                    _record_offsets(
-                        title.source, title.start, title.end, definitions[label]
-                    )
-                    if title and position.active
+                    _record_offsets(*title_source, definition)
+                    if title_source and active
                     else None
                 )
                 sites.append(
                     Site(
-                        "definition" if position.active else "shadowed_definition",
+                        "definition" if active else "shadowed_definition",
                         line,
-                        token.meta["url"],
-                        token.meta["title"],
+                        href,
+                        title,
                         label,
-                        position.fragment,
-                        definition_position.line_span(
-                            self.doc.lines, title.source, line, *record
-                        )
+                        _line_span(self.doc.lines, fragment[0], line, *fragment[1:])
+                        if fragment
+                        else None,
+                        _line_span(self.doc.lines, title_source[0], line, *record)
                         if record
                         else None,
                     )
@@ -187,7 +272,7 @@ class Source:
                             line,
                             child.attrGet("href"),
                             child.attrGet("title") or "",
-                            fragment_span=definition_position.line_span(
+                            fragment_span=_line_span(
                                 self.doc.lines, token.content, first, *offsets
                             )
                             if offsets
@@ -670,28 +755,22 @@ def _fingerprint(root, spec, originals, plan, problems):
     return content_hash.hash_bytes(json.dumps(payload, sort_keys=True).encode("utf-8"))
 
 
-def _apply(root, spec, originals, outputs, *, write=document_replace.replace_document):
+def _apply(root, spec, originals, outputs, *, write=dlid_writer._atomic_write):
     current, problems, _warnings = _snapshot(root, spec)
     if problems or current != originals:
         raise ValueError("適用の直前に対象または文書の内容が変わった。何も書き込まない")
     changed = []
     real_root = root.resolve()
-    temp_dir = root.joinpath(*state_store.TEMP_ROOT, "migrate")
     try:
         for path, output in outputs.items():
             if output == originals[path]:
                 continue
             target = (root / path).resolve(strict=True)
-            changed_after_trial = f"{path}: 試行後に文書が変更された"
-            if not target.is_relative_to(real_root):
-                raise ValueError(changed_after_trial)
-            try:
-                document_replace.check_unchanged(
-                    target, originals[path].encode("utf-8")
-                )
-            except document_replace.ReplaceRefused as refusal:
-                raise ValueError(changed_after_trial) from refusal
-            write(temp_dir, target, output.encode("utf-8"))
+            if not target.is_relative_to(real_root) or target.read_bytes() != originals[
+                path
+            ].encode("utf-8"):
+                raise ValueError(f"{path}: 試行後に文書が変更された")
+            write(root, target, output.encode("utf-8"))
             changed.append((path, target))
             if target.read_bytes() != output.encode("utf-8"):
                 raise ValueError(f"{path}: 適用結果が試行の内容と一致しない")
@@ -699,10 +778,11 @@ def _apply(root, spec, originals, outputs, *, write=document_replace.replace_doc
         remained = []
         for path, target in reversed(changed):
             try:
-                # `document_replace.revert` は使わない。戻した後の照合が加わり、報告する文書が変わるためである
-                document_replace.check_unchanged(target, outputs[path].encode("utf-8"))
-                write(temp_dir, target, originals[path].encode("utf-8"))
-            except (OSError, document_replace.ReplaceRefused):
+                if target.read_bytes() != outputs[path].encode("utf-8"):
+                    remained.append(path)
+                    continue
+                write(root, target, originals[path].encode("utf-8"))
+            except OSError:
                 remained.append(path)
         suffix = (
             f"。書き戻せなかったため要確認: {', '.join(remained)}" if remained else ""

@@ -12,13 +12,11 @@ SKILLS = PLUGIN / "skills"
 DLID_MODULES = (
     "change_set",
     "content_hash",
-    "definition_position",
     "dlid",
     "dlid_change",
     "dlid_index",
     "dlid_index_check",
     "dlid_writer",
-    "document_replace",
     "embed_plan",
     "impact_candidates",
     "link_anchor",

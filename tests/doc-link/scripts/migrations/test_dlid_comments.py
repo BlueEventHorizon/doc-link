@@ -13,7 +13,6 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 from migrations import Options  # noqa: E402
 from migrations import dlid_comments as migration  # noqa: E402
 
-import document_replace  # noqa: E402
 from content_hash import document_content_hash, section_content_hashes, title_value  # noqa: E402
 
 
@@ -427,109 +426,6 @@ class SymlinkedProjectRootTest(unittest.TestCase):
                 (real / "docs" / "a.md").read_text(encoding="utf-8"),
                 "# A<!-- dl-000001 -->\n",
             )
-
-
-class ApplyFailureTest(unittest.TestCase):
-    """適用の途中で失敗したとき、書いた文書を原文へ戻し、戻せない文書を報告する。"""
-
-    ORIGINALS = {"docs/a.md": "# A dl-000001\n", "docs/b.md": "# B dl-000002\n"}
-    OUTPUTS = {
-        "docs/a.md": "# A<!-- dl-000001 -->\n",
-        "docs/b.md": "# B<!-- dl-000002 -->\n",
-    }
-
-    def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name).resolve()
-        (self.root / "docs").mkdir()
-        for path, text in self.ORIGINALS.items():
-            (self.root / path).write_text(text, encoding="utf-8")
-        self.temp_dirs = []
-
-    def apply_failing(self, write):
-        """`write` で適用し、失敗の文言を返す。`write` は書く前に呼ばれ、書くときは `self.replace` を使う。"""
-        spec = migration.TargetSpec(key="k", dirs=("docs",))
-        with self.assertRaises(ValueError) as caught:
-            migration._apply(self.root, spec, self.ORIGINALS, self.OUTPUTS, write=write)
-        return str(caught.exception)
-
-    def replace(self, temp_dir, target, data):
-        self.temp_dirs.append(temp_dir)
-        document_replace.replace_document(temp_dir, target, data)
-
-    def text(self, path):
-        return (self.root / path).read_text(encoding="utf-8")
-
-    def test_a_failed_write_restores_the_documents_already_written(self):
-        def write(temp_dir, target, data):
-            if target.name == "b.md":
-                self.assertEqual(self.text("docs/a.md"), self.OUTPUTS["docs/a.md"])
-                raise OSError("no space")
-            self.replace(temp_dir, target, data)
-
-        message = self.apply_failing(write)
-
-        self.assertEqual(message, "適用を中断: no space")
-        for path, text in self.ORIGINALS.items():
-            self.assertEqual(self.text(path), text)
-
-    def test_a_document_changed_during_the_apply_is_not_overwritten(self):
-        edited = "# B dl-000002\n\n利用者の編集\n"
-
-        def write(temp_dir, target, data):
-            self.replace(temp_dir, target, data)
-            (self.root / "docs/b.md").write_text(edited, encoding="utf-8")
-
-        message = self.apply_failing(write)
-
-        self.assertEqual(message, "適用を中断: docs/b.md: 試行後に文書が変更された")
-        self.assertEqual(self.text("docs/b.md"), edited)
-        self.assertEqual(self.text("docs/a.md"), self.ORIGINALS["docs/a.md"])
-
-    def test_a_document_edited_after_the_write_is_kept_and_reported(self):
-        edited = "# A<!-- dl-000001 -->\n\n利用者の編集\n"
-
-        def write(temp_dir, target, data):
-            if target.name == "b.md":
-                (self.root / "docs/a.md").write_text(edited, encoding="utf-8")
-                raise OSError("no space")
-            self.replace(temp_dir, target, data)
-
-        message = self.apply_failing(write)
-
-        self.assertEqual(
-            message,
-            "適用を中断: no space。書き戻せなかったため要確認: docs/a.md",
-        )
-        self.assertEqual(self.text("docs/a.md"), edited)
-        self.assertEqual(self.text("docs/b.md"), self.ORIGINALS["docs/b.md"])
-
-    def test_a_document_that_cannot_be_restored_is_reported(self):
-        def write(temp_dir, target, data):
-            if self.temp_dirs:
-                raise OSError("no space")
-            self.replace(temp_dir, target, data)
-
-        message = self.apply_failing(write)
-
-        self.assertEqual(
-            message,
-            "適用を中断: no space。書き戻せなかったため要確認: docs/a.md",
-        )
-        self.assertEqual(self.text("docs/a.md"), self.OUTPUTS["docs/a.md"])
-
-    def test_temporary_files_go_to_the_migrate_directory_and_are_not_left(self):
-        def write(temp_dir, target, data):
-            if target.name == "b.md":
-                raise OSError("no space")
-            self.replace(temp_dir, target, data)
-
-        self.apply_failing(write)
-
-        directory = self.root / ".temp" / "doc-link" / "migrate"
-        self.assertEqual(set(self.temp_dirs), {directory})
-        self.assertEqual(list(directory.iterdir()), [])
 
 
 if __name__ == "__main__":

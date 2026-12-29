@@ -33,7 +33,7 @@
       "task_id": "TASK-002",
       "title": "リンク定義の原文の位置を求める処理を共通の部品へ分ける",
       "priority": 98,
-      "status": "pending",
+      "status": "completed",
       "design_section_ids": [
         "dl-t0d9z9",
         "dl-agap6b"

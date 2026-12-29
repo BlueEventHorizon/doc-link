@@ -1,34 +1,36 @@
 {
-  "applied_hash": "c2a49ffa3489a2a71c5fcc4457a9968a42fd59313b5f27280d9939b0207216e6",
-  "content_hash": "c2a49ffa3489a2a71c5fcc4457a9968a42fd59313b5f27280d9939b0207216e6",
+  "applied_hash": "c914ab44c67e915df1e50b5aac0e7558f3b017367fc4ec26414fe9c31f972425",
+  "content_hash": "c914ab44c67e915df1e50b5aac0e7558f3b017367fc4ec26414fe9c31f972425",
   "doc_link_id": "dl-2b404c",
   "keywords": [
+    "確かめるために読む文書",
     "markdown_files.py",
-    "プロジェクトルートの下の Markdown",
-    "シンボリックリンク",
-    "固定の除外",
     "DLID 発行",
     "list-sections",
     "issue-dlid",
     "embed-dlid",
+    "シンボリックリンク",
+    "固定の除外",
     "not_project_markdown",
-    "symlinks"
+    "unresolved_id"
   ],
-  "purpose": "DES-017 §7 のモジュールの契約（プロジェクトルートの下の Markdown を読んで確かめる操作）を実現する手段・構造・手順を定める詳細設計。契約の意味は変えない。",
+  "purpose": "確かめるために読む文書（プロジェクトルートの下の Markdown）の契約を実現する手段・構造・手順を定める詳細設計",
   "summary": [
-    "手段はすべて script とし、scripts/markdown_files.py・scripts/dlid.py・list_sections.py に配置する。固定の除外と Markdown の判定は target_spec.py の定義を使う",
-    "Markdown の一覧の作り方: 固定の除外だけを適用してプロジェクト全体をたどり、シンボリックリンク・循環・読めないディレクトリ・名前の Unicode 正規化の扱いを定める",
-    "1 つのパスを確かめるときは全体をたどらず、そのパスに一覧と同じ規則を当てる",
-    "DLID の発行: 使用済み DLID を一覧のすべての文書から集め、書き込まない発行と DLID 付与操作の一覧作成・対象指定・記録・リンクの扱いを定める",
-    "節の照会: 名指しされたパスや文書 ID を確かめて読み、調べられなかった理由（unresolved_id、not_found、not_project_markdown、unreadable）を判定順に 1 つ付ける",
-    "list-sections・issue-dlid・check-links・embed-dlid の SKILL の案内の変更点",
-    "一覧、1 つのパスの確認、発行、節の照会について、テストで確かめること"
+    "文書一覧は scripts/markdown_files.py、DLID 発行は scripts/dlid.py、節の照会は list_sections.py が担い、手段はすべて script とする",
+    "固定の除外と Markdown の判定は、対象の指定の展開と同じ 1 つの定義を使う",
+    "一覧はプロジェクトルート全体を固定の除外だけ適用してたどり、シンボリックリンクの扱い、循環の回避、読めないディレクトリの返し方、名前の比較規則を定める",
+    "1 つのパスの確認は全体をたどらず同じ規則を当て、大文字小文字だけが違うパスは含まないとし、循環するシンボリックリンクを通るパスは含むとする",
+    "DLID の発行では、使用済みの DLID を一覧の全文書の doc_link_id と見出し末尾のセクション ID から集め、書き込まない発行と DLID 付与操作の扱いを定める",
+    "節の照会は文書スコープの記録を読まず、調べられなかった理由を unresolved_id・not_found・not_project_markdown・unreadable の順序で判定する",
+    "list-sections・issue-dlid・check-links・embed-dlid の各 SKILL に書く案内を定める",
+    "テストは REQ-008 の受け入れ条件を入口 script の実行で確かめ、一覧・1 つのパスの確認・発行・節の照会の確認項目を定める"
   ],
   "tasks": [
-    "プロジェクトルートの下の Markdown の一覧を作る script（markdown_files.py）の実装・レビュー",
-    "DLID 発行（embed-dlid・issue-dlid）の使用済み DLID の収集と対象指定の扱いの実装・修正",
-    "節の照会（list-sections）の実装と、調べられなかった理由の判定の実装",
-    "list-sections・issue-dlid・check-links・embed-dlid の SKILL.md の案内の改訂",
+    "scripts/markdown_files.py の文書一覧・パス確認の実装や変更",
+    "DLID 発行（issue-dlid・embed-dlid）の実装や変更",
+    "list-sections の節の照会と失敗理由の判定の実装",
+    "シンボリックリンク・固定の除外・大文字小文字の扱いの確認",
+    "list-sections・issue-dlid・check-links・embed-dlid の SKILL の案内の記述",
     "一覧・発行・節の照会のテストの作成"
   ],
   "title": "DES-018 確かめるために読む文書 詳細設計"

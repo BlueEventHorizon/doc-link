@@ -21,14 +21,14 @@ spec_type: design_detail
 
 手段はすべて script とする。AI の判断が要らないためである。パスは `plugins/doc-link/` からの相対である。
 
-| アクター  | 手段                                            | 置き場の理由                        |
-| --------- | ----------------------------------------------- | ----------------------------------- |
-| 文書一覧  | `scripts/markdown_files.py`                     | 5 つの SKILL と、索引の構築が使う   |
-| DLID 発行 | `scripts/dlid.py`                               | `embed-dlid` と `issue-dlid` が使う |
-| 節の照会  | `skills/list-sections/scripts/list_sections.py` | `list-sections` だけが使う          |
+| アクター               | 手段                                                                                                                                  | 置き場の理由                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 文書一覧               | `scripts/markdown_files.py`                                                                                                           | 5 つの SKILL と、索引の構築が使う   |
+| DLID 発行              | `scripts/dlid.py`                                                                                                                     | `embed-dlid` と `issue-dlid` が使う |
+| 節の照会               | `skills/list-sections/scripts/list_sections.py`                                                                                       | `list-sections` だけが使う          |
+| 発行・付与・照会の入口 | `skills/issue-dlid/scripts/issue_dlid.py`、`skills/embed-dlid/scripts/embed_dlid.py`、`skills/list-sections/scripts/list_sections.py` | SKILL の入口 script である          |
 
-- 固定の除外の名前と、Markdown の判定は、`target_spec.py` の定義を使う。2 か所に持たないためである
-- 既存の部品の修正・削除の仕方は、実装戦略書が決める
+- 固定の除外の名前と、Markdown の判定は、対象の指定の展開と同じ 1 つの定義を使う。2 か所に持つと、索引に入る文書と、確かめるために読む文書の規則が食い違うためである
 
 ## 3. 一覧の作り方<!-- dl-a3srrf -->
 
@@ -43,7 +43,7 @@ spec_type: design_detail
 
 名前は、ディレクトリの一覧にある名前と、Unicode の正規化をそろえて比べる。大文字小文字だけが違う名前は、同じとしない。
 
-1 つのパスを確かめるときは、全体をたどらず、そのパスに同じ規則を当てる。名指しされた文書だけを読む操作で、プロジェクト全体を読まないためである。循環するシンボリックリンクを通るパスは、一覧には載らないが、ここでは含むとする（dl-k8ayw5）。1 つのパスは限りがあり、そのパスで文書に届くためである。
+1 つのパスを確かめるときは、全体をたどらず、そのパスに同じ規則を当てる。大文字小文字だけが違うパスは、含まないとし、実際のパスを添えて返す。名指しされた文書だけを読む操作で、プロジェクト全体を読まないためである。循環するシンボリックリンクを通るパスは、一覧には載らないが、ここでは含むとする（dl-k8ayw5）。1 つのパスは限りがあり、そのパスで文書に届くためである。
 
 ## 4. 各操作での使い方<!-- dl-bw4t05 -->
 
@@ -53,10 +53,10 @@ spec_type: design_detail
 
 - 一覧は、最初の候補を作る直前に作る。発行が要らない実行では、作らず、読まない
 - 使用済みの[DLID]は、一覧のすべての文書の、`doc_link_id` と見出しの末尾の[セクション ID]から集める。同じ実体は 1 回だけ読む。結果は変わらず、読む量が減るためである
-- 書き込まない発行は、対象の指定の書式の誤りと、廃止した `--all` を、これまでどおり拒否する。受理した[ToC 識別キー]と対象の指定は使わず、対象を展開しない。このため、展開の結果である `problems` は返さない
-- DLID 付与操作は、対象の指定が渡されたときは、[文書スコープ]の記録を読まずに、付与と照合を行う。終わった後の記録は、これまでどおりとする。既存の記録を読めなければ、警告して新しい指定で置き換える
+- 書き込まない発行は、対象の指定の書式の誤りと、`--all` を拒否する。受理した[ToC 識別キー]と対象の指定は使わず、対象を展開しない。このため、展開の結果である `problems` は返さない
+- DLID 付与操作は、対象の指定が渡されたときは、[文書スコープ]の記録を読まずに、付与と照合を行う。すべて書き終えた後に、渡された指定を[文書スコープ]として記録する。既存の記録を読めなければ、警告して、渡された指定で置き換える
 - DLID 付与操作は、書き込みの前後でアンカーを比べず、リンクを調べない（dl-e6fkwz）
-- DLID 付与操作の、重複の検出の範囲は変えない。直す対象は、書き込む対象の文書だけだからである
+- DLID 付与操作の、重複の検出の範囲は、書き込む対象の文書だけとする。直せるのは、その文書だけだからである
 
 ### 4.2 節の照会<!-- dl-byjhpk -->
 
@@ -75,13 +75,13 @@ spec_type: design_detail
 | 4  | `unreadable`           | 開けない、または UTF-8 として読めない                                                                                                                                   |
 | 5  | `unresolved_id`        | 読んだ文書の[文書 ID]が、名指しされた[文書 ID]と一致しない                                                                                                              |
 
-`not_project_markdown` は、これまでの `outside_read_range` に代わる。意味が変わるので、名前も変える。何に当たったかは、`message` で示す。
+`not_project_markdown` では、何に当たったかを `message` で示す。
 
 ## 5. SKILL の案内<!-- dl-0mwcsy -->
 
-- `list-sections`・`issue-dlid`・`check-links` の SKILL から、[読む範囲]の説明を除き、プロジェクトルートの下の Markdown を読むことを書く（dl-k8ayw5）
-- `list-sections`・`issue-dlid` の SKILL から、範囲を先に記録する案内を除く
-- `embed-dlid` の SKILL から、解決しなくなったリンクの警告の説明を除き、付与の後に参照を検査することを書く（dl-e6fkwz）
+- `list-sections`・`issue-dlid`・`check-links` の SKILL には、プロジェクトルートの下の Markdown を読むことを書く（dl-k8ayw5）
+- `list-sections`・`issue-dlid` の SKILL には、[文書スコープ]の記録が要らないことを書く
+- `embed-dlid` の SKILL には、付与の後に参照を検査することを書く。リンクが合わなくなったかは、この操作では調べないためである（dl-e6fkwz）
 - `issue-dlid` の SKILL には、[ToC 識別キー]と対象の指定が要らず、渡しても結果が変わらないことを書く
 
 ## 6. テスト<!-- dl-w3450r -->
@@ -104,5 +104,5 @@ spec_type: design_detail
 - 旧形式の[セクション ID]の再発行でアンカーが変わっても、リンクの警告を返さないこと
 
 [DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "a3964f58ccbe DLID-4g10ekjssxdx"
-[dl-adcrj2]: DES-017_markdown_files_design.md#7-モジュール表 "3811a5e52c39 dl-adcrj2"
+[dl-adcrj2]: DES-017_markdown_files_design.md#7-モジュール表 "dc8b7a4a5975 dl-adcrj2"
 [dl-qt4kf9]: ../requirement/REQ-008_reference-update.md#受け入れ条件 "118fdda17dbb dl-qt4kf9"

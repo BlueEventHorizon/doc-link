@@ -22,6 +22,7 @@ DLID_MODULES = (
     "embed_plan",
     "impact_candidates",
     "link_anchor",
+    "markdown_files",
     "markdown_reader",
     "reference_check",
     "references",

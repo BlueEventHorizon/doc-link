@@ -10,10 +10,12 @@ import して使う。このモジュールは入口 script ではないので�
 - `--target-file` は、script が書いた対象指定ファイル（`TargetSpec.to_dict` の形）を `load_target_file` で読む。
   検査した対象と同じ対象を、AI が引数へ書き写さずに、次の操作へ渡すためにある（要件 D-063）
 - `expand` で Markdown の一覧へ展開する（存在しない・Markdown でない指定は `problems` に報告して続ける）
+- 1 つの場所を対象にするかと、しない理由は、規則 `PathRules` だけで決める。名指し `locate` と走査 `walk` が使い、
+  確かめるために読む文書を決める `markdown_files` も、この 2 つを使う。同じ判断を 2 か所に持たないためである
 
-読み書きの範囲（要件 REQ-002 §6.1）
+対象の範囲（要件 REQ-002 §6.1。`expand` の規則。確かめるために読む文書の範囲は `markdown_files` が定める）
 
-- doc-link が読み書きする文書は、呼び出し側が明示した対象（`--paths`・`--dirs`）から除外（`--exclude` と固定の除外）を
+- 処理の対象にして書き込んでよい文書は、呼び出し側が明示した対象（`--paths`・`--dirs`）から除外（`--exclude` と固定の除外）を
   引いた集合に限る。対象の指定が無い実行と、廃止した全件指定（`--all`・保存済みの `mode: "all"`）は、別の指定へ
   読み替えず、`TargetSpecError` で拒否する
 - 除外は、直接指定にもディレクトリ指定にも優先する。展開は、除外に当たるディレクトリへ入らない
@@ -30,11 +32,15 @@ import して使う。このモジュールは入口 script ではないので�
 """
 
 import argparse
+import errno
 import fnmatch
+import itertools
 import json
 import os
+import stat
 import unicodedata
-from dataclasses import dataclass, field
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import backend_config
@@ -77,6 +83,8 @@ PROBLEM_EXCLUDED = "excluded"
 PROBLEM_UNREADABLE = "unreadable"
 PROBLEM_FIXED_EXCLUDED = "fixed_excluded"
 PROBLEM_SYMLINK_SKIPPED = "symlink_skipped"
+#: 実体がプロジェクトルートの外にあるリンクを通る（対象の展開では使わない。`markdown_files` の一覧だけの理由）
+PROBLEM_OUTSIDE_LINK = "outside_link"
 
 _WILDCARD_CHARS = "*?["
 
@@ -473,13 +481,34 @@ def normalize_path(root: str, raw: str) -> str:
     if text == "":
         raise TargetSpecError(["空のパスは指定できない"])
     if os.path.isabs(text):
-        text = os.path.relpath(text, root)
+        # 文字列で比べるので、ルートも同じ形にそろえる
+        relative = os.path.relpath(text, unicodedata.normalize("NFC", os.fspath(root)))
+        if relative == ".." or relative.startswith(".." + os.sep):
+            relative = _below_the_same_root(root, text) or relative
+        text = relative
     normalized = os.path.normpath(text).replace(os.sep, "/")
     if normalized == ".." or normalized.startswith("../"):
         raise TargetSpecError(
             [f"プロジェクトルートの外に出るパスは指定できない: {raw}"]
         )
     return normalized
+
+
+def _below_the_same_root(root: str, path_abs: str) -> str | None:
+    """`path_abs` の途中に、`root` と同じディレクトリを別の表記で指す階層があれば、そこからの相対パス。
+
+    大文字小文字だけが違う表記と、上の階層のシンボリックリンクを通る表記（`/tmp` と `/private/tmp` など）は、
+    文字列で比べると、ルートの中のパスでも外と見える。
+    """
+    parts = os.path.normpath(path_abs).split(os.sep)
+    for length in range(1, len(parts) + 1):
+        above = os.sep.join(parts[:length]) or os.sep
+        try:
+            if os.path.samefile(above, root):
+                return os.path.join(".", *parts[length:])
+        except (OSError, ValueError):
+            return None
+    return None
 
 
 def normalize_pattern(root: str, raw: str) -> str:
@@ -527,7 +556,65 @@ def _match_prefix(pattern_parts: list[str], parts: list[str]) -> bool:
     return fnmatch.fnmatchcase(parts[0], head) and _match_prefix(rest, parts[1:])
 
 
-def _has_fixed_excluded_dir(parts: list[str]) -> bool:
+def _covers(head: str, part: str) -> bool:
+    """除外の要素 `head` が、指定の要素 `part` に当たる名前のすべてに一致すると、文字列だけで言えるか。
+
+    `part` のワイルドカードは名前ではないので、`head` のワイルドカードと `fnmatch` で照合しない。
+    """
+    if _is_pattern(part):
+        return head in ("*", part)
+    return fnmatch.fnmatchcase(part, head)
+
+
+def _covers_whole(exclude: str, parts: list[str]) -> bool:
+    """除外が、指定のパターン（`parts`）に一致するもののすべてに当たると、文字列だけで言えるか。
+
+    対象が無かった理由を選ぶためだけに使う。対象にするかは、これで決めない。
+    """
+    if "/" not in exclude:
+        # ワイルドカードの無い除外は、ファイル名と照合しない
+        may_be_file = is_markdown(parts[-1]) and not _is_pattern(exclude)
+        names = parts[:-1] if may_be_file else parts
+        return any(_covers(exclude, name) for name in names if name != "**")
+    if len(parts) == 1:
+        # `/` を含まない指定は、どの階層の名前とも照合する
+        parts = ["**", "*" if parts[0] == "**" else parts[0]]
+    heads = exclude.split("/")
+
+    def reach(positions: Iterable[int]) -> frozenset[int]:
+        """照合し終えた要素の数。`**` は 0 階層にも一致するので、その次も含める。"""
+        reached = set(positions)
+        for position, head in enumerate(heads):
+            if head == "**" and position in reached:
+                reached.add(position + 1)
+        return frozenset(reached)
+
+    def step(positions: frozenset[int], part: str) -> frozenset[int]:
+        return reach(
+            position
+            if position == len(heads) or heads[position] == "**"
+            else position + 1
+            for position in positions
+            if position == len(heads)
+            or heads[position] == "**"
+            or _covers(heads[position], part)
+        )
+
+    # 指定の `**` は何階層にもなるので、階層の数ごとの照合の進み方を、新しいものが出なくなるまで集める
+    cases = {reach([0])}
+    for part in parts:
+        if part != "**":
+            cases = {step(positions, part) for positions in cases}
+            continue
+        added = cases
+        while added:
+            added = {step(positions, "*") for positions in added} - cases
+            cases = cases | added
+    return all(len(heads) in positions for positions in cases)
+
+
+def has_fixed_excluded_dir(parts: Sequence[str]) -> bool:
+    """`parts` に、固定の除外の名前があるか。ファイルのパスは、最後の要素（ファイル名）を除いて渡す。"""
     return any(name in FIXED_EXCLUDED_DIR_NAMES for name in parts)
 
 
@@ -546,83 +633,446 @@ def _dir_excluded(exclude: tuple[str, ...], dir_parts: list[str]) -> bool:
     return False
 
 
-def _real_parts(real_root: str, path_abs: str) -> list[str] | None:
-    """`path_abs` の実体がプロジェクトの中にあるとき、そのルート相対パスの要素。外にあるときは `None`。"""
-    real = os.path.realpath(path_abs)
-    if real == real_root:
-        return []
-    prefix = real_root + os.sep
-    if not real.startswith(prefix):
-        return None
-    return [
-        unicodedata.normalize("NFC", part) for part in real[len(prefix) :].split(os.sep)
-    ]
+class RealPaths:
+    """実体のパスを、ディスク上の実際の名前で求める。
 
-
-def _walk(
-    root: str,
-    start: str,
-    unreadable: list[str] | None = None,
-    exclude: tuple[str, ...] = (),
-    follow_symlinks: bool = False,
-) -> tuple[list[str], list[str]]:
-    """`start`（ルート相対）の配下を走査する。戻り値は（ディレクトリの一覧、Markdown ファイルの一覧）。
-
-    - 固定の除外に挙げた名前のディレクトリと、`exclude` に当たるディレクトリへは入らない
-    - シンボリックリンクは、`follow_symlinks` が偽のとき、ファイルもディレクトリも黙って飛ばす。
-      真のときはたどり、リンクのパスと、実体がプロジェクトの中にあるときはその実体のパスの両方に、
-      固定の除外と `exclude` を適用する。循環するリンクは祖先に戻る分だけ打ち切る
-    - 読めなかったディレクトリ（権限不足など）は、`unreadable` が渡されたときにそのパスを追加する
-      （黙って空として扱わない。配下の文書は一覧に入らないので、呼び出し側が判定できるようにする）
+    `os.path.realpath` は、リンクに書かれた名前や、渡された名前をそのまま返す。大文字小文字を区別しない環境では、
+    実際の名前と表記が違っても同じ実体に届くので、文字列で比べると、除外・循環・同じ実体の判定を誤る。
+    求めた階層を覚えるので、1 回の処理の間だけ使う。
     """
-    dirs: list[str] = []
-    files: list[str] = []
-    start_abs = root if start == "." else os.path.join(root, start)
-    real_root = os.path.realpath(root)
 
-    def real_excluded(entry_abs: str, is_dir: bool) -> bool:
-        parts = _real_parts(real_root, entry_abs)
-        if parts is None:
-            return False
-        if _has_fixed_excluded_dir(parts if is_dir else parts[:-1]):
-            return True
-        if is_dir:
-            return _dir_excluded(exclude, parts)
-        return any(_matches(pattern, parts) for pattern in exclude)
+    def __init__(self, root: str) -> None:
+        self._actual: dict[str, str] = {}
+        self._names: dict[str, list[str]] = {}
+        self._given_root = root
+        self._root: str | None = None
 
-    def visit(directory_abs: str, relative: str, ancestors: frozenset[str]) -> None:
+    def path(self, path_abs: str) -> str:
+        """実体の絶対パス。"""
+        return self._to_actual(os.path.realpath(path_abs))
+
+    def parts(self, path_abs: str) -> list[str] | None:
+        """実体がプロジェクトの中にあるとき、そのルート相対パスの要素（NFC）。外にあるときは `None`。"""
+        real = self.path(path_abs)
+        if self._root is None:
+            self._root = self.path(self._given_root)
+        if real == self._root:
+            return []
+        prefix = self._root.rstrip(os.sep) + os.sep
+        if not real.startswith(prefix):
+            return None
+        return unicodedata.normalize("NFC", real[len(prefix) :]).split(os.sep)
+
+    def spelled(self, relative: str) -> str:
+        """ルート相対のパスの各階層を、実際の名前にそろえる。リンクは、リンクの名前のままにする。
+
+        一覧に当たる名前が無い階層は、渡されたままにする。
+        """
+        above = self._given_root
+        names = []
+        for part in relative.split("/"):
+            name = part if part == "." else self._actual_name(above, part)
+            names.append(unicodedata.normalize("NFC", name))
+            above = os.path.join(above, name)
+        return "/".join(names)
+
+    def _to_actual(self, real: str) -> str:
+        if real in self._actual:
+            return self._actual[real]
+        parent, name = os.path.split(real)
+        actual = real
+        if name:
+            parent = self._to_actual(parent)
+            actual = os.path.join(parent, self._actual_name(parent, name))
+        self._actual[real] = actual
+        return actual
+
+    def _actual_name(self, parent: str, name: str) -> str:
+        """`parent` の一覧にある、`name` の実際の名前。一覧を得られない・当たる名前が無いときは、`name` のまま。"""
+        names = self._names_in(parent)
+        if name in names:
+            return name
+        for candidate in names:
+            if fold_name(candidate) == fold_name(name) and _is_same_entity(
+                os.path.join(parent, candidate), os.path.join(parent, name)
+            ):
+                return candidate
+        return name
+
+    def _names_in(self, directory: str) -> list[str]:
+        if directory not in self._names:
+            try:
+                self._names[directory] = os.listdir(directory)
+            except (OSError, ValueError):
+                self._names[directory] = []
+        return self._names[directory]
+
+
+def fold_name(name: str) -> str:
+    """大文字小文字と、Unicode の正規化の違いを除いて比べるための形。"""
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFC", name).casefold())
+
+
+def _is_same_entity(left: str, right: str) -> bool:
+    try:
+        return os.path.samestat(os.lstat(left), os.lstat(right))
+    except OSError:
+        return False
+
+
+@dataclass(frozen=True)
+class UnreadableDirectory:
+    """読めなかったディレクトリ（ルート相対のパス）と、その原因。
+
+    指す先を調べられないシンボリックリンクは、そのリンクのパスで表す（ディレクトリかファイルかも分からない）。
+    """
+
+    path: str
+    cause: OSError
+
+
+def means_absent(error: OSError) -> bool:
+    """そこに何も無いことを示す失敗か。指す先の無いリンクと、自分自身へ戻るだけのリンクを含む。"""
+    return error.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP)
+
+
+KIND_DIR = "dir"
+KIND_FILE = "file"
+_KIND_OTHER = "other"
+
+
+@dataclass(frozen=True)
+class Place:
+    """たどっている場所。`parts` はたどったパス、`real_parts` は実体のパス（どちらもルート相対・NFC）。
+
+    `real_parts` は、実体がプロジェクトの外にあるとき `None`。
+    """
+
+    path_abs: str
+    parts: tuple[str, ...]
+    real_parts: tuple[str, ...] | None
+
+    @property
+    def relative(self) -> str:
+        return "/".join(self.parts) or "."
+
+
+@dataclass(frozen=True)
+class Examined:
+    """場所の状態。`kinds` は、ありうる種類（空なら何も無い）。`error` は、確かめられなかった原因。
+
+    `entity` は、実体を見分ける番号。確かめられなかったときは `None`。
+    """
+
+    kinds: frozenset[str]
+    is_link: bool = False
+    error: OSError | None = None
+    entity: tuple[int, int] | None = None
+
+
+class Tree:
+    """プロジェクトルートから、名前を 1 つずつたどり、場所の種類と実体を調べる。
+
+    見た結果を覚えるので、1 回の処理の間だけ使う。
+    """
+
+    def __init__(self, root: str) -> None:
+        self._real_paths = RealPaths(root)
+        self.start = Place(root, (), ())
+        self._entries: dict[str, dict[str, tuple[bool, bool]] | None] = {}
+
+    def enter(self, above: Place, name: str) -> Place:
+        path_abs = os.path.join(above.path_abs, name)
+        nfc_name = unicodedata.normalize("NFC", name)
+        parts = (*above.parts, nfc_name)
+        # 実体が外にある場所の下からは、リンクでない階層を通って、中へ戻ることがある
+        if above.real_parts is None or os.path.islink(path_abs):
+            real_parts = self._real_paths.parts(path_abs)
+            return Place(
+                path_abs,
+                parts,
+                None if real_parts is None else tuple(real_parts),
+            )
+        return Place(
+            path_abs,
+            parts,
+            (*above.real_parts, nfc_name),
+        )
+
+    def examine(self, place: Place) -> Examined:
+        """種類を確かめる。確かめられないときは、一覧とともに得られる種類から、ありうるものを返す。"""
         try:
-            entries = sorted(os.listdir(directory_abs))
-        except OSError:
-            if unreadable is not None:
-                unreadable.append(relative)
-            return
-        for name in entries:
-            entry_abs = os.path.join(directory_abs, name)
-            is_link = os.path.islink(entry_abs)
-            if is_link and not follow_symlinks:
-                continue
-            nfc_name = unicodedata.normalize("NFC", name)
-            entry_rel = nfc_name if relative == "." else f"{relative}/{nfc_name}"
-            if os.path.isdir(entry_abs):
-                if name in FIXED_EXCLUDED_DIR_NAMES:
-                    continue
-                if _dir_excluded(exclude, entry_rel.split("/")):
-                    continue
-                if is_link and real_excluded(entry_abs, True):
-                    continue
-                real = os.path.realpath(entry_abs)
-                if real in ancestors:
-                    continue
-                dirs.append(entry_rel)
-                visit(entry_abs, entry_rel, ancestors | {real})
-            elif os.path.isfile(entry_abs) and is_markdown(name):
-                if is_link and real_excluded(entry_abs, False):
-                    continue
-                files.append(entry_rel)
+            status = os.stat(place.path_abs)
+        except OSError as error:
+            if means_absent(error):
+                return Examined(frozenset())
+            return self._guess(place, error)
+        kind = _KIND_OTHER
+        if stat.S_ISDIR(status.st_mode):
+            kind = KIND_DIR
+        elif stat.S_ISREG(status.st_mode):
+            kind = KIND_FILE
+        return Examined(
+            frozenset({kind}),
+            os.path.islink(place.path_abs),
+            entity=(status.st_dev, status.st_ino),
+        )
 
-    visit(start_abs, start, frozenset({os.path.realpath(start_abs)}))
-    return dirs, files
+    def _guess(self, place: Place, error: OSError) -> Examined:
+        unknown = frozenset({KIND_DIR, KIND_FILE})
+        entries = self._entries_in(os.path.dirname(place.path_abs))
+        if entries is None:
+            return Examined(unknown, error=error)
+        if place.parts[-1] not in entries:
+            return Examined(frozenset())
+        is_link, is_dir = entries[place.parts[-1]]
+        if is_link:
+            return Examined(unknown, True, error)
+        return Examined(frozenset({KIND_DIR if is_dir else KIND_FILE}), error=error)
+
+    def _entries_in(self, directory: str) -> dict[str, tuple[bool, bool]] | None:
+        """一覧とともに得られる、名前ごとの種類（リンクか、ディレクトリか）。得られなければ `None`。"""
+        if directory not in self._entries:
+            try:
+                with os.scandir(directory) as entries:
+                    self._entries[directory] = {
+                        unicodedata.normalize("NFC", entry.name): (
+                            entry.is_symlink(),
+                            entry.is_dir(follow_symlinks=False),
+                        )
+                        for entry in entries
+                    }
+            except OSError:
+                self._entries[directory] = None
+        return self._entries[directory]
+
+    @staticmethod
+    def obstacle(place: Place, examined: Examined) -> UnreadableDirectory:
+        """確かめることを妨げているもの。リンクならそのリンク、それ以外は、中へ入れない親のディレクトリ。"""
+        relative = place.relative
+        # 中へ入れないディレクトリの中のリンクは、リンクとしても調べられない。妨げているのは親である
+        if not os.path.islink(place.path_abs):
+            relative = "/".join(place.parts[:-1]) or "."
+        return UnreadableDirectory(relative, examined.error)
+
+
+@dataclass(frozen=True)
+class PathRules:
+    """1 つの場所を対象にしない理由を決める規則。名指しも走査も、この規則だけで決める。
+
+    - `exclude`: 利用者の除外。たどったパスと、実体がプロジェクトの中にあるときはその実体のパスに照合する
+    - `respelled`: 指定に書かれた表記と、実際の名前の組。書かれた表記に当たる除外も、除外とする
+    - `follow_symlinks`: 偽のときは、リンクを対象にしない
+    - `enter_outside`: 偽のときは、実体がプロジェクトルートの外にあるものを対象にしない
+    """
+
+    exclude: tuple[str, ...] = ()
+    follow_symlinks: bool = False
+    enter_outside: bool = True
+    respelled: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = ()
+
+    def reason(self, place: Place, kind: str, is_link: bool) -> str | None:
+        """この階層で、対象から外れる理由。上の階層は、すでに外れていないものとする。"""
+        is_dir = kind == KIND_DIR
+        if is_dir and place.parts[-1] in FIXED_EXCLUDED_DIR_NAMES:
+            return PROBLEM_FIXED_EXCLUDED
+        if is_link and not self.follow_symlinks:
+            return PROBLEM_SYMLINK_SKIPPED
+        real_parts = place.real_parts
+        if real_parts is None:
+            if not self.enter_outside:
+                return PROBLEM_OUTSIDE_LINK
+        elif has_fixed_excluded_dir(real_parts if is_dir else real_parts[:-1]):
+            return PROBLEM_FIXED_EXCLUDED
+        if self._is_excluded_by_user(place, is_dir):
+            return PROBLEM_EXCLUDED
+        return None
+
+    def excludes_whole(self, pattern: str) -> bool:
+        """指定のパターンに一致するもののすべてが利用者の除外に当たると、走査しなくても言えるか。"""
+        return any(
+            _covers_whole(entry, list(path))
+            for path in self._spellings([tuple(pattern.split("/"))])
+            for entry in self.exclude
+        )
+
+    def _is_excluded_by_user(self, place: Place, is_dir: bool) -> bool:
+        if not self.exclude:
+            return False
+        paths = [place.parts]
+        if place.real_parts is not None and place.real_parts != place.parts:
+            paths.append(place.real_parts)
+        return any(
+            _dir_excluded(self.exclude, list(path))
+            if is_dir
+            else any(_matches(pattern, list(path)) for pattern in self.exclude)
+            for path in self._spellings(paths)
+        )
+
+    def _spellings(self, paths: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
+        """`paths` と、それを指定に書かれた表記で表したもの。"""
+        return paths + [
+            (*written, *path[len(actual) :])
+            for written, actual in self.respelled
+            for path in paths
+            if path[: len(actual)] == actual
+        ]
+
+
+def _is_possible_name(name: str) -> bool:
+    """OS が受け付ける名前か。受け付けない文字（NUL など）を含む名前のものは、ありえない。"""
+    try:
+        return b"\0" not in os.fsencode(name)
+    except UnicodeEncodeError:
+        return False
+
+
+@dataclass(frozen=True)
+class Located:
+    """名指しされた場所の判断。`reason` が `None` なら対象にする。
+
+    `reason` が `PROBLEM_UNREADABLE` のときは、`obstacle` に、確かめることを妨げているものを持つ。
+    `above` は、対象にするとき、ルートからその場所までに通った実体。同じ実体を 2 度通っていれば空にする。
+    """
+
+    place: Place
+    reason: str | None = None
+    obstacle: UnreadableDirectory | None = None
+    above: frozenset[tuple[int, int] | None] = frozenset()
+
+
+def locate(tree: Tree, rules: PathRules, names: Sequence[str], kind: str) -> Located:
+    """名指しされた 1 つの場所を、対象にするかを決める。`kind` は、名指しされた種類（ファイルなら Markdown）。
+
+    理由は、次の順で最初に当たるものとする。読めないことは、ほかの理由で決まらないときだけ理由にする。
+
+    1. 何も無い 2. 種類が違う（Markdown でない） 3. パスに固定の除外の名前がある
+    4. 上の階層から見て、最初に規則（`PathRules`）に当たったもの 5. 途中か、その場所を確かめられない
+    """
+    if not all(_is_possible_name(name) for name in names):
+        return Located(tree.start, PROBLEM_MISSING)
+    place = tree.start
+    passed = [tree.examine(place).entity]
+    reason = None
+    obstacle = None
+    wrong_kind = PROBLEM_NOT_DIRECTORY if kind == KIND_DIR else PROBLEM_NOT_MARKDOWN
+    for index, name in enumerate(names):
+        is_last = index == len(names) - 1
+        wanted = kind if is_last else KIND_DIR
+        place = tree.enter(place, name)
+        examined = Examined(frozenset({wanted}))
+        if obstacle is None:
+            examined = tree.examine(place)
+            passed.append(examined.entity)
+            if examined.error is not None:
+                obstacle = tree.obstacle(place, examined)
+        if not examined.kinds or (not is_last and KIND_DIR not in examined.kinds):
+            return Located(place, PROBLEM_MISSING)
+        if wanted not in examined.kinds:
+            return Located(place, wrong_kind)
+        if reason is None:
+            reason = rules.reason(place, wanted, examined.is_link)
+    if kind == KIND_FILE and not is_markdown(place.relative):
+        return Located(place, wrong_kind)
+    if has_fixed_excluded_dir(place.parts if kind == KIND_DIR else place.parts[:-1]):
+        return Located(place, PROBLEM_FIXED_EXCLUDED)
+    if reason is not None:
+        return Located(place, reason)
+    if obstacle is not None:
+        return Located(place, PROBLEM_UNREADABLE, obstacle)
+    above = frozenset(passed)
+    return Located(place, above=above if len(above) == len(passed) else frozenset())
+
+
+@dataclass
+class Walked:
+    """走査の結果。パスは、ルート相対・`/` 区切り・NFC。
+
+    `excluded` は、利用者の除外に当たったディレクトリと Markdown、`fixed_excluded` は、固定の除外の名前の
+    ディレクトリ（どちらも、その配下は載せない）。`unreadable` の配下の文書は、どこにも入っていない。
+    """
+
+    dirs: list[str] = field(default_factory=list)
+    files: list[str] = field(default_factory=list)
+    excluded: list[str] = field(default_factory=list)
+    fixed_excluded: list[str] = field(default_factory=list)
+    unreadable: list[UnreadableDirectory] = field(default_factory=list)
+
+
+def walk(
+    tree: Tree,
+    rules: PathRules,
+    start: Place | None = None,
+    pattern: str | None = None,
+    above: frozenset[tuple[int, int] | None] = frozenset(),
+) -> Walked:
+    """`start`（既定はプロジェクトルート）の配下から、対象にするディレクトリと Markdown を集める。
+
+    - 1 つの場所を対象にするかは、名指しと同じ規則（`PathRules`）で決める。対象にしないディレクトリへは入らない
+    - 祖先と同じ実体へ戻るリンクには入らない。循環を避けるためである。`above` は、祖先として加える実体
+    - 確かめられないものは、対象でありうるときだけ `unreadable` に載せる（黙って空として扱わない。配下の文書は
+      一覧に入らないので、呼び出し側が判定できるようにする）
+    - `pattern` は、呼び出し側が一覧を絞るパターン。当たるものがありえない所を、`unreadable` に載せないために使う。
+      一覧は絞らない
+    """
+    walked = Walked()
+    noted: set[str] = set()
+
+    def may_match(place: Place, kind: str) -> bool:
+        if pattern is None:
+            return True
+        if kind == KIND_DIR:
+            return _may_match_below(pattern, list(place.parts))
+        return _matches(pattern, list(place.parts))
+
+    def note(unreadable: UnreadableDirectory) -> None:
+        if unreadable.path not in noted:
+            noted.add(unreadable.path)
+            walked.unreadable.append(unreadable)
+
+    def visit(directory: Place, ancestors: frozenset[tuple[int, int] | None]) -> None:
+        try:
+            names = sorted(os.listdir(directory.path_abs))
+        except OSError as error:
+            if may_match(directory, KIND_DIR):
+                note(UnreadableDirectory(directory.relative, error))
+            return
+        for name in names:
+            place = tree.enter(directory, name)
+            examined = tree.examine(place)
+            for kind in sorted(examined.kinds & {KIND_DIR, KIND_FILE}):
+                if kind == KIND_FILE and not is_markdown(name):
+                    continue
+                reason = rules.reason(place, kind, examined.is_link)
+                if examined.error is not None:
+                    if reason is None and may_match(place, kind):
+                        note(tree.obstacle(place, examined))
+                elif reason is not None:
+                    if reason == PROBLEM_EXCLUDED:
+                        walked.excluded.append(place.relative)
+                    elif place.parts[-1] in FIXED_EXCLUDED_DIR_NAMES:
+                        walked.fixed_excluded.append(place.relative)
+                elif kind == KIND_FILE:
+                    walked.files.append(place.relative)
+                elif examined.entity not in ancestors:
+                    walked.dirs.append(place.relative)
+                    visit(place, ancestors | {examined.entity})
+
+    start = start or tree.start
+    visit(start, above | {tree.examine(start).entity})
+    return walked
+
+
+def _may_match_below(pattern: str, parts: list[str]) -> bool:
+    """パターンが、`parts` のパスか、その配下のどこかに一致しうるか。"""
+    if "/" not in pattern:
+        return True
+    for head, part in zip(pattern.split("/"), parts):
+        if head == "**":
+            return True
+        if not fnmatch.fnmatchcase(part, head):
+            return False
+    return True
 
 
 def expand(spec: TargetSpec, root: str | Path) -> Expansion:
@@ -633,28 +1083,155 @@ def expand(spec: TargetSpec, root: str | Path) -> Expansion:
     除外に当たるディレクトリの中は走査しない。
 
     存在しないパス・Markdown でないパスなどは `problems` に報告し、残りの処理を続ける。
-    走査中に読めなかったディレクトリ（権限不足など）も、`problems`（`unreadable`）に報告する。配下の文書は
+    指定のパスまでの途中と走査中に、読めなかったディレクトリ（権限不足など）も、`problems`（`unreadable`）に報告する。配下の文書は
     一覧に入らないので、呼び出し側は、一覧が完全でないものとして扱う（対象離脱や空として扱わない）。
     同じ実体（シンボリックリンクの先を含む）は、辞書順で先のパス 1 つだけ数える。
+    指定の名前が、実際の名前と大文字小文字だけ違うときは、警告して、実際の名前のパスで扱う。
     """
     root = os.path.abspath(root)
     if spec.scopes:
         return _expand_scopes(spec.scopes, root)
     result = Expansion()
-    candidates: set[str] = set()
-    unreadable: list[str] = []
+    tree = Tree(root)
+    spec, respelled = _with_actual_names(root, spec, result)
+    rules = PathRules(
+        spec.exclude, follow_symlinks=spec.follow_symlinks, respelled=respelled
+    )
+    found: set[str] = set()
+    unreadable: set[str] = set()
+
+    def located(entry: str, kind: str) -> Place | None:
+        parts = [] if entry == "." else entry.split("/")
+        judged = locate(tree, rules, parts, kind)
+        if judged.obstacle is not None:
+            unreadable.add(judged.obstacle.path)
+        elif judged.reason is not None:
+            result.problems.append(Problem(entry, judged.reason))
+        return judged.place if judged.reason is None else None
 
     for path in spec.paths:
-        _add_direct_path(root, path, spec, candidates, result)
+        if located(path, KIND_FILE) is not None:
+            found.add(path)
     for entry in spec.dirs:
-        _add_dir_entry(root, entry, spec, candidates, result, unreadable)
-    for path in sorted(set(unreadable)):
+        if _is_pattern(entry):
+            walked = _expand_pattern(tree, rules, entry, result)
+        else:
+            place = located(entry, KIND_DIR)
+            walked = Walked() if place is None else walk(tree, rules, place)
+        found.update(walked.files)
+        unreadable.update(blocked.path for blocked in walked.unreadable)
+    for path in sorted(unreadable):
         result.problems.append(Problem(path, PROBLEM_UNREADABLE))
 
-    candidates = _apply_exclude(root, spec, candidates, result)
-    result.files = dedupe_by_entity(root, sorted(candidates))
-    _add_warnings(candidates, result)
+    result.files = dedupe_by_entity(root, sorted(found))
+    _add_warnings(found, result)
     return result
+
+
+def _expand_pattern(
+    tree: Tree, rules: PathRules, pattern: str, result: Expansion
+) -> Walked:
+    """パターンに一致するものへ絞った走査の結果。対象が無いときは、その理由を報告する。
+
+    ワイルドカードより上の階層は、名指しされたディレクトリなので、名指しと同じに判断する。
+    """
+    names = list(
+        itertools.takewhile(lambda part: not _is_pattern(part), pattern.split("/"))
+    )
+    judged = locate(tree, rules, names, KIND_DIR)
+    walked = Walked()
+    if judged.obstacle is not None:
+        walked.unreadable.append(judged.obstacle)
+    elif judged.reason is None:
+        walked = walk(tree, rules, judged.place, pattern, judged.above)
+
+    def matched(paths: Iterable[str]) -> list[str]:
+        return [path for path in paths if _matches(pattern, path.split("/"))]
+
+    files = matched(walked.files)
+    # `docs/**` は `docs` にも一致する。ルートは名前を持たないので、どのパターンにも一致しない
+    named = [judged.place.relative] if names and judged.reason is None else []
+    if files or matched([*named, *walked.dirs]):
+        return Walked(files=files, unreadable=walked.unreadable)
+
+    reason = None
+    unreadable = walked.unreadable
+    if judged.reason in (PROBLEM_FIXED_EXCLUDED, PROBLEM_SYMLINK_SKIPPED):
+        reason = judged.reason
+    elif _names_fixed_excluded(pattern, walked.fixed_excluded):
+        reason = PROBLEM_FIXED_EXCLUDED
+    elif judged.reason == PROBLEM_EXCLUDED or rules.excludes_whole(pattern):
+        # 利用者が除外したものは、指定の失敗（一致なし）にしない。読めない所があっても、理由は変わらない
+        reason = PROBLEM_EXCLUDED
+        unreadable = []
+    elif not unreadable:
+        # 読めない所があれば、一致するものが無いとは言えない
+        reason = PROBLEM_EXCLUDED if matched(walked.excluded) else PROBLEM_NO_MATCH
+    if reason is not None:
+        result.problems.append(Problem(pattern, reason))
+    return Walked(unreadable=unreadable)
+
+
+def _names_fixed_excluded(pattern: str, directories: list[str]) -> bool:
+    """パターンに書かれた固定の除外の名前が、`directories`（走査で見つけた固定の除外）のどれかを指すか。
+
+    ワイルドカードが当たっただけのものは、走査で見つけたものと同じに、報告しない。
+    """
+    parts = pattern.split("/")
+    return any(
+        _matches("/".join(parts[: index + 1]), directory.split("/"))
+        for index, part in enumerate(parts)
+        if index and part in FIXED_EXCLUDED_DIR_NAMES
+        for directory in directories
+        if directory.rsplit("/", 1)[-1] == part
+    )
+
+
+def _with_actual_names(
+    root: str, spec: TargetSpec, result: Expansion
+) -> tuple[TargetSpec, tuple[tuple[tuple[str, ...], tuple[str, ...]], ...]]:
+    """指定に書かれたパスを、実際の名前にそろえる。違っていたものは警告し、書かれた表記との組を返す。
+
+    違う表記のまま対象にすると、大文字小文字を区別する環境では、記録したパスで文書に届かない。ここで 1 度そろえ、
+    後の処理は、実際の名前で書かれた指定と同じに扱う。
+
+    - `paths` は、どの文字を含んでも、ファイルのパスである。`dirs` と `exclude` のうち `/` を含むものは、ルートからの
+      パスなので、ワイルドカードより上の階層をそろえる
+    - `/` を含まない `exclude` は、名前の照合なので、書かれたままにする
+    """
+    real_paths = RealPaths(root)
+    respelled = []
+
+    def actual(entry: str, is_path: bool) -> str:
+        parts = entry.split("/")
+        literal = len(parts)
+        if not is_path:
+            literal = next(
+                (index for index, part in enumerate(parts) if _is_pattern(part)),
+                literal,
+            )
+        if literal == 0:
+            return entry
+        above = real_paths.spelled("/".join(parts[:literal])).split("/")
+        spelled = "/".join([*above, *parts[literal:]])
+        if spelled != entry:
+            result.warnings.append(_case_warning([entry, spelled]))
+            respelled.append((tuple(parts[:literal]), tuple(above)))
+        return spelled
+
+    exclude = [
+        actual(pattern, is_path=False) if "/" in pattern else pattern
+        for pattern in spec.exclude
+    ]
+    respelled.clear()
+    paths = [actual(path, is_path=True) for path in spec.paths]
+    dirs = [actual(entry, is_path=False) for entry in spec.dirs]
+    return replace(
+        spec,
+        paths=tuple(dict.fromkeys(paths)),
+        dirs=tuple(dict.fromkeys(dirs)),
+        exclude=tuple(dict.fromkeys([*spec.exclude, *exclude])),
+    ), tuple(respelled)
 
 
 def _expand_scopes(scopes: tuple[TargetSpec, ...], root: str) -> Expansion:
@@ -679,114 +1256,19 @@ def _expand_scopes(scopes: tuple[TargetSpec, ...], root: str) -> Expansion:
         for key in sorted(problems)
         if not (key[1] == PROBLEM_EXCLUDED and key[0] in files)
     ]
-    merged.warnings = sorted(warnings)
+    # 表記の違いは、別々のスコープの間にもある
+    _add_warnings(files, merged)
+    merged.warnings = sorted(warnings.union(merged.warnings))
     return merged
-
-
-def _symlink_component(root: str, parts: list[str]) -> bool:
-    """ルート相対パスの途中の階層（最後の要素を含む）に、シンボリックリンクがあるか。"""
-    current = root
-    for part in parts:
-        current = os.path.join(current, part)
-        if os.path.islink(current):
-            return True
-    return False
-
-
-def _add_direct_path(
-    root: str, path: str, spec: TargetSpec, candidates: set[str], result: Expansion
-) -> None:
-    absolute = os.path.join(root, path)
-    parts = path.split("/")
-    if not os.path.exists(absolute):
-        result.problems.append(Problem(path, PROBLEM_MISSING))
-    elif not os.path.isfile(absolute) or not is_markdown(path):
-        result.problems.append(Problem(path, PROBLEM_NOT_MARKDOWN))
-    elif _has_fixed_excluded_dir(parts[:-1]):
-        result.problems.append(Problem(path, PROBLEM_FIXED_EXCLUDED))
-    elif not spec.follow_symlinks and _symlink_component(root, parts):
-        result.problems.append(Problem(path, PROBLEM_SYMLINK_SKIPPED))
-    else:
-        candidates.add(path)
-
-
-def _add_dir_entry(
-    root: str,
-    entry: str,
-    spec: TargetSpec,
-    candidates: set[str],
-    result: Expansion,
-    unreadable: list[str],
-) -> None:
-    if _is_pattern(entry):
-        # 利用者が除外したものは、指定の失敗（一致なし）にしない。直接指定のディレクトリと同じ扱いにする
-        if _dir_excluded(spec.exclude, entry.split("/")):
-            result.problems.append(Problem(entry, PROBLEM_EXCLUDED))
-            return
-        dirs, files = _walk(root, ".", unreadable, spec.exclude, spec.follow_symlinks)
-        matched = False
-        for directory in dirs:
-            if _matches(entry, directory.split("/")):
-                matched = True
-        for file in files:
-            if _matches(entry, file.split("/")):
-                matched = True
-                candidates.add(file)
-        if not matched:
-            result.problems.append(Problem(entry, PROBLEM_NO_MATCH))
-        return
-    absolute = root if entry == "." else os.path.join(root, entry)
-    parts = [] if entry == "." else entry.split("/")
-    if not os.path.exists(absolute):
-        result.problems.append(Problem(entry, PROBLEM_MISSING))
-    elif not os.path.isdir(absolute):
-        result.problems.append(Problem(entry, PROBLEM_NOT_DIRECTORY))
-    elif _has_fixed_excluded_dir(parts):
-        # 指定されたディレクトリそのものが、固定除外の名前（またはその配下）である。黙って 0 件にしない
-        result.problems.append(Problem(entry, PROBLEM_FIXED_EXCLUDED))
-    elif not spec.follow_symlinks and _symlink_component(root, parts):
-        result.problems.append(Problem(entry, PROBLEM_SYMLINK_SKIPPED))
-    elif parts and _dir_excluded(spec.exclude, parts):
-        result.problems.append(Problem(entry, PROBLEM_EXCLUDED))
-    else:
-        candidates.update(
-            _walk(root, entry, unreadable, spec.exclude, spec.follow_symlinks)[1]
-        )
-
-
-def _apply_exclude(
-    root: str, spec: TargetSpec, candidates: set[str], result: Expansion
-) -> set[str]:
-    """除外に当たる候補を除く。直接指定したファイルが当たったときは、除外されたことを報告する。
-
-    シンボリックリンクをたどるときは、実体がプロジェクトの中にあれば、その実体のパスにも照合する。
-    """
-    real_root = os.path.realpath(root)
-    kept = set()
-    for file in candidates:
-        parts = file.split("/")
-        excluded = any(_matches(pattern, parts) for pattern in spec.exclude)
-        if not excluded and spec.follow_symlinks:
-            real_parts = _real_parts(real_root, os.path.join(root, file))
-            if real_parts is not None:
-                excluded = _has_fixed_excluded_dir(real_parts[:-1]) or any(
-                    _matches(pattern, real_parts) for pattern in spec.exclude
-                )
-        if excluded:
-            if file in spec.paths:
-                # 直接指定したファイルを理由なく除かない
-                result.problems.append(Problem(file, PROBLEM_EXCLUDED))
-            continue
-        kept.add(file)
-    return kept
 
 
 def dedupe_by_entity(root: str, files: list[str]) -> list[str]:
     """同じ実体（シンボリックリンクの先を含む）は、入力の順で先のパス 1 つだけ残す。"""
+    real_paths = RealPaths(os.path.abspath(root))
     seen: set[str] = set()
     unique = []
     for file in files:
-        real = os.path.realpath(os.path.join(root, file))
+        real = real_paths.path(os.path.join(root, file))
         if real in seen:
             continue
         seen.add(real)
@@ -800,6 +1282,8 @@ def _add_warnings(candidates: set[str], result: Expansion) -> None:
         folded.setdefault(file.casefold(), []).append(file)
     for variants in folded.values():
         if len(variants) > 1:
-            result.warnings.append(
-                "大文字小文字だけが異なるパスがある: " + ", ".join(variants)
-            )
+            result.warnings.append(_case_warning(variants))
+
+
+def _case_warning(variants: list[str]) -> str:
+    return "大文字小文字だけが異なるパスがある: " + ", ".join(variants)

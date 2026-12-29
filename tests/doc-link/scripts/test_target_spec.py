@@ -41,6 +41,64 @@ class TreeTestCase(unittest.TestCase):
         return target_spec.expand(self.parse(**kwargs), self.root)
 
 
+class NormalizePathTest(TreeTestCase):
+    def test_an_absolute_path_below_a_root_with_an_nfd_name(self):
+        root = self.root / unicodedata.normalize("NFD", "がぎ")
+        root.mkdir()
+        for form in ("NFC", "NFD"):
+            path = unicodedata.normalize(form, str(root / "a.md"))
+            with self.subTest(form=form):
+                self.assertEqual(target_spec.normalize_path(str(root), path), "a.md")
+                self.assertEqual(target_spec.normalize_path(root, path), "a.md")
+        with self.assertRaises(TargetSpecError):
+            target_spec.normalize_path(str(root), str(self.root / "a.md"))
+
+    def test_an_absolute_path_through_a_link_above_the_root(self):
+        root = self.root / "project"
+        root.mkdir()
+        (self.root / "alias").symlink_to(root)
+        path = str(self.root / "alias" / "docs" / "a.md")
+        self.assertEqual(target_spec.normalize_path(str(root), path), "docs/a.md")
+        self.assertEqual(
+            target_spec.normalize_path(str(root), str(self.root / "alias")), "."
+        )
+
+
+class UnusableNameTest(TreeTestCase):
+    def test_a_name_the_os_rejects_is_reported_missing_and_the_rest_continues(self):
+        self.make("docs/a.md")
+        for name in ("docs/x\0.md", "docs/\udc80.md", "x\0/b.md", "x\0/y/b.md"):
+            with self.subTest(name=ascii(name)):
+                result = self.files(key="k", paths=[name, "docs/a.md"], dirs=[name])
+                self.assertEqual(result.files, ["docs/a.md"])
+                self.assertEqual(
+                    [p.reason for p in result.problems],
+                    [target_spec.PROBLEM_MISSING] * 2,
+                )
+
+    def test_below_a_link_to_the_outside(self):
+        self.make("docs/a.md")
+        (self.root / "up").symlink_to(self.root.parent)
+        for follow in (False, True):
+            for name in ("up/x\0.md", "up/\ud800/b.md", "up/\udc80.md"):
+                with self.subTest(follow=follow, name=ascii(name)):
+                    result = target_spec.expand(
+                        target_spec.TargetSpec(
+                            key="k",
+                            paths=(name, "docs/a.md"),
+                            dirs=(name, f"{name}/*"),
+                            follow_symlinks=follow,
+                        ),
+                        self.root,
+                    )
+                    self.assertEqual(result.files, ["docs/a.md"])
+                    self.assertEqual(
+                        [p.reason for p in result.problems],
+                        [target_spec.PROBLEM_MISSING] * 2
+                        + [target_spec.PROBLEM_NO_MATCH],
+                    )
+
+
 class HasTargetArgumentsTest(unittest.TestCase):
     """対象指定を受け取らなくてもよい操作が、対象指定なしの実行を見分ける。"""
 
@@ -541,6 +599,83 @@ class UnreadableDirectoryTest(TreeTestCase):
             [("docs/locked", target_spec.PROBLEM_UNREADABLE)],
         )
 
+    def test_a_directory_that_can_be_listed_but_not_entered_is_reported(self):
+        self.locked.chmod(0o444)
+        for target in ({"dirs": ["."]}, {"dirs": ["docs/locked"]}, {"dirs": ["doc*"]}):
+            with self.subTest(target=target):
+                self.assertEqual(
+                    self.reasons(self.files(key="k", **target)),
+                    [("docs/locked", target_spec.PROBLEM_UNREADABLE)],
+                )
+
+    def test_what_is_named_below_the_directory_is_not_reported_as_missing(self):
+        for mode in (0o444, 0o000):
+            self.locked.chmod(mode)
+            for target in (
+                {"paths": ["docs/locked/b.md"]},
+                {"dirs": ["docs/locked/deep"]},
+            ):
+                with self.subTest(mode=mode, target=target):
+                    self.assertEqual(
+                        self.reasons(self.files(key="k", **target)),
+                        [("docs/locked", target_spec.PROBLEM_UNREADABLE)],
+                    )
+
+    def test_what_is_decided_without_reading_keeps_its_reason(self):
+        self.make("vendor/v.md")
+        (self.root / "vendor").chmod(0o000)
+        self.addCleanup((self.root / "vendor").chmod, 0o755)
+        self.locked.chmod(0o444)
+        result = self.files(
+            key="k",
+            dirs=["docs/locked/deep", "docs/locked/none"],
+            paths=["docs/locked/none.md", "docs/locked/b.txt", "vendor/v.md"],
+            exclude=["deep"],
+        )
+        self.assertEqual(
+            sorted(self.reasons(result)),
+            [
+                ("docs/locked/b.txt", target_spec.PROBLEM_MISSING),
+                ("docs/locked/deep", target_spec.PROBLEM_EXCLUDED),
+                ("docs/locked/none", target_spec.PROBLEM_MISSING),
+                ("docs/locked/none.md", target_spec.PROBLEM_MISSING),
+                ("vendor/v.md", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ],
+        )
+
+    def test_a_pattern_does_not_report_where_it_cannot_match(self):
+        for mode in (0o444, 0o000):
+            self.locked.chmod(mode)
+            for pattern, reported in (
+                ("docs/o*/", False),
+                ("other/**/x/", False),
+                ("docs/*", True),
+                ("**/deep/", True),
+                ("d*p", True),
+            ):
+                with self.subTest(mode=mode, pattern=pattern):
+                    reasons = self.reasons(self.files(key="k", dirs=[pattern]))
+                    self.assertEqual(
+                        ("docs/locked", target_spec.PROBLEM_UNREADABLE) in reasons,
+                        reported,
+                    )
+        # 一覧にある名前から、当たるものが無いと分かる
+        self.locked.chmod(0o444)
+        result = self.files(key="k", dirs=["docs/*/none/"])
+        self.assertEqual(
+            self.reasons(result), [("docs/*/none", target_spec.PROBLEM_NO_MATCH)]
+        )
+
+    def test_a_directory_that_hides_no_document_is_not_reported(self):
+        self.locked.chmod(0o755)
+        (self.locked / "b.md").rename(self.locked / "b.txt")
+        (self.locked / "link.md").symlink_to(self.root / "docs" / "ok" / "a.md")
+        (self.locked / "vendor").mkdir()
+        self.locked.chmod(0o444)
+        result = self.files(key="k", dirs=["."], exclude=["deep"])
+        self.assertEqual(result.files, ["docs/ok/a.md"])
+        self.assertEqual(result.problems, [])
+
     def test_readable_tree_has_no_unreadable_problem(self):
         self.locked.chmod(0o755)
         result = self.files(key="k", dirs=["."])
@@ -686,6 +821,35 @@ class SymlinkTest(TreeTestCase):
         result = self.files(key="k", dirs=["."])
         self.assertEqual(result.files, ["real/a.md", "real/sub/b.md"])
 
+    def test_a_directly_named_link_into_a_fixed_excluded_directory(self):
+        self.follow()
+        self.make("vendor/v.md")
+        (self.root / "via.md").symlink_to(self.root / "vendor" / "v.md")
+        self.link_directory("vlink", self.root / "vendor")
+        result = self.files(key="k", paths=["via.md"], dirs=["vlink"])
+        self.assertEqual(result.files, [])
+        self.assertEqual(
+            sorted((p.path, p.reason) for p in result.problems),
+            [
+                ("via.md", target_spec.PROBLEM_FIXED_EXCLUDED),
+                ("vlink", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ],
+        )
+
+    def test_an_excluded_directory_is_not_entered_through_a_link_above_it(self):
+        if os.geteuid() == 0:
+            self.skipTest("root は権限で読めなくならない")
+        self.follow()
+        self.link_directory()
+        locked = self.root / "real" / "sub"
+        self.addCleanup(locked.chmod, 0o755)
+        for mode in (0o444, 0o000):
+            locked.chmod(mode)
+            with self.subTest(mode=mode):
+                result = self.files(key="k", dirs=["."], exclude=["real/sub"])
+                self.assertEqual(result.files, ["link/a.md"])
+                self.assertEqual(result.problems, [])
+
     def test_an_invalid_setting_stops_before_any_target_is_decided(self):
         config = self.root / ".doc-link" / "config.json"
         config.parent.mkdir(parents=True)
@@ -699,6 +863,468 @@ class SymlinkTest(TreeTestCase):
         result = self.files(key="k", paths=["broken.md"])
         self.assertEqual(result.files, [])
         self.assertEqual(result.problems[0].reason, target_spec.PROBLEM_MISSING)
+
+
+class WalkTest(TreeTestCase):
+    """公開の走査 `walk` の、外の実体へ入るかの指定と、読めなかったディレクトリの原因。"""
+
+    def walk(self, **rules):
+        return target_spec.walk(
+            target_spec.Tree(str(self.root)), target_spec.PathRules(**rules)
+        )
+
+    def link_outside(self):
+        outside = Path(tempfile.mkdtemp(dir=TEMP_BASE, prefix="target_spec_outside_"))
+        self.addCleanup(shutil.rmtree, outside, ignore_errors=True)
+        (outside / "ext.md").write_text("# e\n", encoding="utf-8")
+        self.make("docs/a.md")
+        (self.root / "in_link").symlink_to(self.root / "docs")
+        (self.root / "out_link").symlink_to(outside)
+        (self.root / "out_file.md").symlink_to(outside / "ext.md")
+
+    def test_outside_entities_are_entered_by_default(self):
+        self.link_outside()
+        walked = self.walk(follow_symlinks=True)
+        self.assertEqual(walked.dirs, ["docs", "in_link", "out_link"])
+        self.assertEqual(
+            walked.files,
+            ["docs/a.md", "in_link/a.md", "out_file.md", "out_link/ext.md"],
+        )
+
+    def test_outside_entities_are_neither_listed_nor_entered_when_told_so(self):
+        self.link_outside()
+        walked = self.walk(follow_symlinks=True, enter_outside=False)
+        self.assertEqual(walked.dirs, ["docs", "in_link"])
+        self.assertEqual(walked.files, ["docs/a.md", "in_link/a.md"])
+
+    def test_an_unreadable_directory_is_given_with_its_cause(self):
+        if os.geteuid() == 0:
+            self.skipTest("root は権限で読めなくならない")
+        self.make("docs/a.md", "locked/b.md")
+        locked = self.root / "locked"
+        locked.chmod(0o000)
+        self.addCleanup(locked.chmod, 0o755)
+        walked = self.walk()
+        self.assertEqual(walked.files, ["docs/a.md"])
+        self.assertEqual([entry.path for entry in walked.unreadable], ["locked"])
+        self.assertIsInstance(walked.unreadable[0].cause, PermissionError)
+
+    def test_what_cannot_be_examined_is_given(self):
+        if os.geteuid() == 0:
+            self.skipTest("root は権限で読めなくならない")
+        self.link_outside()
+        self.make("locked/b.md")
+        outside = (self.root / "out_link").resolve()
+        for directory in (self.root / "locked", outside):
+            directory.chmod(0o444)
+            self.addCleanup(directory.chmod, 0o755)
+        walked = self.walk(follow_symlinks=True)
+        self.assertEqual(walked.files, ["docs/a.md", "in_link/a.md"])
+        self.assertEqual(
+            [entry.path for entry in walked.unreadable],
+            ["locked", "out_file.md", "out_link"],
+        )
+
+
+class PatternEntryTest(TreeTestCase):
+    """パターンの指定も、名指しと同じ規則で判断する。"""
+
+    def reasons(self, **spec):
+        return [
+            (problem.path, problem.reason)
+            for problem in self.files(key="k", **spec).problems
+        ]
+
+    def test_an_exclusion_is_not_compared_with_the_wildcards_of_the_entry(self):
+        self.make("docs/design/a.md", "docs/x/design/b.md", "docs/x/y/design/c.md")
+        for entry, exclude, expected in (
+            (
+                "docs/**/design",
+                "docs/*/design",
+                ["docs/design/a.md", "docs/x/y/design/c.md"],
+            ),
+            ("docs/**/design", "docs/?", ["docs/design/a.md"]),
+            ("docs/**/design", "??", None),
+            ("docs/*", "docs/?", ["docs/design/a.md"]),
+            ("d*", "d?", None),
+            # `/` を含まない指定は、どの階層の名前とも照合する。`/` を含む除外は、ルートから照合する
+            ("x*", "x*/**", ["docs/x/design/b.md", "docs/x/y/design/c.md"]),
+            # ワイルドカードの無い除外は、ファイル名と照合しない
+            ("**/a.md", "a.md", ["docs/design/a.md"]),
+        ):
+            with self.subTest(entry=entry, exclude=exclude):
+                result = self.files(key="k", dirs=[entry], exclude=[exclude])
+                if expected is None:
+                    expected = self.files(key="k", dirs=[entry]).files
+                    self.assertEqual(len(expected), 3)
+                self.assertEqual(result.files, expected)
+                self.assertEqual(result.problems, [])
+
+    def test_what_the_user_excluded_is_not_reported_as_no_match(self):
+        self.make("docs/a.md", "docs/old/b.md")
+        for entry, exclude in (
+            ("doc*", "docs"),
+            ("docs/o*", "docs/old"),
+            ("docs/o*", "old"),
+            ("docs/a*", "docs/a.md"),
+            ("docs/o*", "docs"),
+            ("docs/*/plan", "docs/*/plan"),
+            # `**` が何階層でも、除外に当たる
+            ("docs/**/plan", "docs/*"),
+            ("docs/**/plan", "**/plan"),
+        ):
+            with self.subTest(entry=entry, exclude=exclude):
+                self.assertEqual(
+                    self.reasons(dirs=[entry], exclude=[exclude]),
+                    [(entry, target_spec.PROBLEM_EXCLUDED)],
+                )
+        self.assertEqual(self.reasons(dirs=["docs/*"], exclude=["old"]), [])
+
+    def test_the_reason_does_not_depend_on_the_spelling(self):
+        self.make("docs/old/b.md")
+        if not (self.root / "Docs").exists():
+            self.skipTest("大文字小文字を区別する環境")
+        self.assertEqual(
+            self.reasons(dirs=["Docs/o*"], exclude=["Docs"]),
+            [("docs/o*", target_spec.PROBLEM_EXCLUDED)],
+        )
+
+    def test_a_directory_without_documents_is_a_match_but_the_root_is_not(self):
+        self.assertEqual(
+            self.reasons(dirs=["*"]), [("*", target_spec.PROBLEM_NO_MATCH)]
+        )
+        (self.root / "docs").mkdir()
+        self.assertEqual(self.reasons(dirs=["docs/**"]), [])
+
+    def test_the_named_part_is_judged_as_a_named_directory(self):
+        self.make("vendor/v.md", "docs/build/b.md", "docs/a.md")
+        (self.root / "link").symlink_to(self.root / "docs")
+        for entry, reason in (
+            ("vendor/*", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ("docs/build/**", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ("link/*", target_spec.PROBLEM_SYMLINK_SKIPPED),
+            ("dist/*", target_spec.PROBLEM_NO_MATCH),
+            ("docs/a.md/*", target_spec.PROBLEM_NO_MATCH),
+        ):
+            with self.subTest(entry=entry):
+                self.assertEqual(self.reasons(dirs=[entry]), [(entry, reason)])
+
+    def test_the_fixed_exclusion_is_told_before_the_exclusion_by_the_user(self):
+        self.make("vendor/v.md", "docs/a.md", "docs/x/build/b.md")
+        (self.root / "link").symlink_to(self.root / "docs")
+        for named, entry, reason in (
+            ("vendor", "vendor/*", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ("link", "link/*", target_spec.PROBLEM_SYMLINK_SKIPPED),
+            ("docs/x/build", "docs/*/build", target_spec.PROBLEM_FIXED_EXCLUDED),
+        ):
+            exclude = [named.rsplit("/", 1)[-1]]
+            for written in (named, entry):
+                with self.subTest(written=written):
+                    self.assertEqual(
+                        self.reasons(dirs=[written], exclude=exclude),
+                        [(written, reason)],
+                    )
+
+    def test_a_fixed_name_written_below_a_wildcard_is_reported_when_it_exists(self):
+        self.make("docs/a.txt", "docs/x/build/b.md")
+        for entry, reason in (
+            ("docs/**/build", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ("docs/*/build/*", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ("docs/**/vendor", target_spec.PROBLEM_NO_MATCH),
+            ("*/build", target_spec.PROBLEM_NO_MATCH),
+            # ワイルドカードが当たっただけのものは、走査で見つけたものと同じに扱う
+            ("docs/x/b*", target_spec.PROBLEM_NO_MATCH),
+        ):
+            with self.subTest(entry=entry):
+                self.assertEqual(self.reasons(dirs=[entry]), [(entry, reason)])
+
+    def test_no_match_is_not_told_when_something_could_not_be_read(self):
+        if os.geteuid() == 0:
+            self.skipTest("root は権限で読めなくならない")
+        self.make("docs/locked/deep/c.md")
+        locked = self.root / "docs" / "locked"
+        locked.chmod(0o000)
+        self.addCleanup(locked.chmod, 0o755)
+        self.assertEqual(
+            self.reasons(dirs=["**/deep/"]),
+            [("docs/locked", target_spec.PROBLEM_UNREADABLE)],
+        )
+
+
+class WayBackFromOutsideTest(TreeTestCase):
+    """外を指すリンクの下から、リンクでない階層を通って、プロジェクトの中へ戻る場所の除外。"""
+
+    def test_the_exclusion_is_applied_to_the_entity(self):
+        self.make("docs/a.md", "other/old/x.md", "other/new/y.md")
+        (self.root / "docs" / "up").symlink_to(self.root.parent)
+        back = f"docs/up/{self.root.name}/other"
+        rules = target_spec.PathRules(("other/old",), follow_symlinks=True)
+        tree = target_spec.Tree(str(self.root))
+        for path, reason in (
+            (f"{back}/old/x.md", target_spec.PROBLEM_EXCLUDED),
+            (f"{back}/new/y.md", None),
+        ):
+            with self.subTest(path=path):
+                judged = target_spec.locate(
+                    tree, rules, path.split("/"), target_spec.KIND_FILE
+                )
+                self.assertEqual(judged.reason, reason)
+        start = target_spec.locate(
+            tree, rules, back.split("/"), target_spec.KIND_DIR
+        ).place
+        self.assertEqual(
+            target_spec.walk(tree, rules, start).files, [f"{back}/new/y.md"]
+        )
+
+
+class LocateAgreesWithWalkTest(TreeTestCase):
+    """名指しと走査が、同じ場所を同じに判断する。規則を 2 か所に持つと、片方だけを直したときに食い違う。"""
+
+    def setUp(self):
+        super().setUp()
+        self.make(
+            "docs/a.md",
+            "docs/b.txt",
+            "docs/old/c.md",
+            "docs/vendor/d.md",
+            "vendor/e.md",
+            "locked/f.md",
+            "closed/g.md",
+        )
+        outside = Path(tempfile.mkdtemp(dir=TEMP_BASE, prefix="target_spec_outside_"))
+        self.addCleanup(shutil.rmtree, outside, ignore_errors=True)
+        (outside / "h.md").write_text("# h\n", encoding="utf-8")
+        for name, target in {
+            "to_docs": self.root / "docs",
+            "to_old": self.root / "docs" / "old",
+            "to_vendor": self.root / "vendor",
+            "to_file.md": self.root / "docs" / "old" / "c.md",
+            "to_vendor_file.md": self.root / "vendor" / "e.md",
+            "to_locked_file.md": self.root / "locked" / "f.md",
+            "to_outside": outside,
+            "to_nothing.md": self.root / "none.md",
+        }.items():
+            (self.root / name).symlink_to(target)
+
+    def every_path(self):
+        found = []
+        for directory, names, files in os.walk(self.root, followlinks=True):
+            relative = os.path.relpath(directory, self.root)
+            found.extend(
+                (os.path.normpath(os.path.join(relative, name)), kind)
+                for group, kind in (
+                    (names, target_spec.KIND_DIR),
+                    (files, target_spec.KIND_FILE),
+                )
+                for name in group
+            )
+        return found
+
+    def test_every_path(self):
+        if os.geteuid() == 0:
+            self.skipTest("root は権限で読めなくならない")
+        every_path = self.every_path()
+        for name, mode in (("locked", 0o444), ("closed", 0o000)):
+            (self.root / name).chmod(mode)
+            self.addCleanup((self.root / name).chmod, 0o755)
+        for exclude in ((), ("old",), ("docs/old",), ("to_docs/old", "*_file.md")):
+            for follow in (False, True):
+                for enter_outside in (False, True):
+                    rules = target_spec.PathRules(exclude, follow, enter_outside)
+                    tree = target_spec.Tree(str(self.root))
+                    walked = target_spec.walk(tree, rules)
+                    accepted = {
+                        target_spec.KIND_DIR: set(walked.dirs),
+                        target_spec.KIND_FILE: set(walked.files),
+                    }
+                    unreadable = {entry.path for entry in walked.unreadable}
+                    for path, kind in every_path:
+                        judged = target_spec.locate(tree, rules, path.split("/"), kind)
+                        with self.subTest(rules=rules, path=path, reason=judged.reason):
+                            self.assertEqual(
+                                judged.reason is None, path in accepted[kind]
+                            )
+                            if judged.obstacle is not None:
+                                self.assertIn(judged.obstacle.path, unreadable)
+
+
+class ActualNameTest(TreeTestCase):
+    """実体は、リンクや指定に書かれた名前でなく、ディスク上の実際の名前で判定する。"""
+
+    def setUp(self):
+        super().setUp()
+        self.make("docs/a.md", "vendor/v.md")
+        if not (self.root / "DOCS").exists():
+            self.skipTest("大文字小文字を区別する環境では、別の名前は別の実体である")
+        config = self.root / ".doc-link" / "config.json"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_text('{"symlinks": "follow"}', encoding="utf-8")
+
+    def link(self, name, target):
+        (self.root / name).symlink_to(target)
+
+    def test_a_link_into_a_fixed_excluded_directory(self):
+        self.link("by_dir", self.root / "Vendor")
+        self.link("by_file.md", self.root / "VENDOR" / "V.md")
+        self.assertEqual(self.files(key="k", dirs=["."]).files, ["docs/a.md"])
+
+    def test_a_link_into_a_directory_the_user_excluded(self):
+        self.make("old/b.md")
+        self.link("by_dir", self.root / "Old")
+        result = self.files(key="k", dirs=["."], exclude=["old"])
+        self.assertEqual(result.files, ["docs/a.md"])
+
+    def test_a_link_whose_target_spells_the_root_differently(self):
+        self.link("by_dir", str(self.root).swapcase() + "/vendor")
+        self.assertEqual(self.files(key="k", dirs=["."]).files, ["docs/a.md"])
+
+    def test_the_same_entity_is_counted_once(self):
+        self.link("by_dir", self.root / "Docs")
+        self.link("by_file.md", self.root / "docs" / "A.md")
+        self.assertEqual(self.files(key="k", dirs=["."]).files, ["by_dir/a.md"])
+
+    def test_a_cycle_is_cut_at_the_first_return(self):
+        self.link("docs/loop", self.root / "Docs")
+        walked = target_spec.walk(
+            target_spec.Tree(str(self.root)),
+            target_spec.PathRules(follow_symlinks=True),
+        )
+        self.assertEqual(walked.files, ["docs/a.md"])
+
+    def test_the_actual_name_is_kept_among_paths_that_differ_only_in_case(self):
+        for target in (
+            {"dirs": ["Docs"]},
+            {"paths": ["DOCS/A.md"]},
+            {"dirs": ["docs"], "paths": ["Docs/a.md", "DOCS/A.md"]},
+        ):
+            with self.subTest(target=target):
+                result = self.files(key="k", **target)
+                self.assertEqual(result.files, ["docs/a.md"])
+                self.assertEqual(result.problems, [])
+                self.assertTrue(result.warnings)
+
+    def test_an_exclusion_spelled_differently_still_excludes(self):
+        self.make("docs/old/b.md", "docs/old/sub/c.md")
+        for target, exclude in (
+            ({"dirs": ["Docs"]}, "Docs/old"),
+            ({"dirs": ["Docs"]}, "Docs/o*"),
+            ({"dirs": ["Docs"]}, "D*s/old"),
+            ({"dirs": ["Docs"]}, "**/Docs/old"),
+            ({"dirs": ["docs"]}, "Docs/OLD"),
+            ({"dirs": ["docs"]}, "Docs/o*"),
+            ({"dirs": ["doc*"]}, "Docs/old"),
+            ({"paths": ["docs/a.md"], "dirs": ["docs/Old/sub"]}, "Old"),
+            ({"paths": ["docs/a.md", "Docs/Old/b.md"]}, "Docs/Old/b.md"),
+            ({"paths": ["docs/a.md", "docs/Old/b.md"]}, "Old"),
+        ):
+            with self.subTest(target=target, exclude=exclude):
+                result = self.files(key="k", **target, exclude=[exclude])
+                self.assertEqual(result.files, ["docs/a.md"])
+
+    def test_an_exclusion_of_the_whole_entry_is_reported(self):
+        result = self.files(key="k", dirs=["Docs"], exclude=["Docs"])
+        self.assertEqual(result.files, [])
+        self.assertEqual(
+            [(p.path, p.reason) for p in result.problems],
+            [("docs", target_spec.PROBLEM_EXCLUDED)],
+        )
+
+    def test_a_path_with_a_wildcard_character_is_still_a_path(self):
+        self.make("docs/[id].md")
+        for target in (
+            {"paths": ["Docs/[ID].md"]},
+            {"paths": ["Docs/[id].md"], "dirs": ["docs/none*", "docs"]},
+        ):
+            with self.subTest(target=target):
+                result = self.files(key="k", **target, exclude=["a.m*"])
+                self.assertEqual(result.files, ["docs/[id].md"])
+                self.assertTrue(result.warnings)
+
+    def test_a_pattern_is_spelled_down_to_the_first_wildcard(self):
+        self.make("docs/old/b.md")
+        result = self.files(key="k", dirs=["Docs/o*"])
+        self.assertEqual(result.files, ["docs/old/b.md"])
+        self.assertEqual(result.problems, [])
+        self.assertTrue(result.warnings)
+
+    def test_the_reason_does_not_depend_on_the_spelling(self):
+        (self.root / "docs" / "a.txt").write_text("t", encoding="utf-8")
+        for name in ("a.txt", "none.md", "a.md"):
+            for excluded in ("docs", "docs/a*"):
+                with self.subTest(name=name, excluded=excluded):
+                    correct = self.files(
+                        key="k", paths=[f"docs/{name}"], exclude=[excluded]
+                    )
+                    other = self.files(
+                        key="k",
+                        paths=[f"Docs/{name}"],
+                        exclude=[excluded.replace("docs", "Docs")],
+                    )
+                    self.assertEqual(other.files, correct.files)
+                    self.assertEqual(other.problems, correct.problems)
+        vendor = self.files(key="k", paths=["Vendor/v.md"], exclude=["Vendor"])
+        self.assertEqual(
+            [(p.path, p.reason) for p in vendor.problems],
+            [("vendor/v.md", target_spec.PROBLEM_FIXED_EXCLUDED)],
+        )
+
+    def test_what_is_reported_excluded_is_not_a_target_by_another_entry(self):
+        self.make("docs/old/b.md", "docs/x/old/c.md")
+        result = self.files(
+            key="k", paths=["docs/Old/b.md"], dirs=["docs"], exclude=["Old"]
+        )
+        self.assertEqual(result.files, ["docs/a.md", "docs/x/old/c.md"])
+        self.assertEqual(
+            [(p.path, p.reason) for p in result.problems],
+            [("docs/old/b.md", target_spec.PROBLEM_EXCLUDED)],
+        )
+
+    def test_a_link_keeps_its_own_name(self):
+        self.link("Alias", self.root / "docs")
+        self.assertEqual(self.files(key="k", dirs=["alias"]).files, ["Alias/a.md"])
+
+    def test_scopes_that_spell_the_same_directory_differently(self):
+        scopes = tuple(self.parse(key=key, dirs=[key]) for key in ("Docs", "docs"))
+        result = target_spec.expand(target_spec.TargetSpec(scopes=scopes), self.root)
+        self.assertEqual(result.files, ["docs/a.md"])
+        self.assertEqual(len(result.warnings), 1)
+
+    def test_an_absolute_path_that_spells_the_root_differently(self):
+        other = str(self.root).swapcase()
+        self.assertEqual(
+            target_spec.normalize_path(str(self.root), other + "/docs/a.md"),
+            "docs/a.md",
+        )
+        with self.assertRaises(TargetSpecError):
+            target_spec.normalize_path(str(self.root), os.path.dirname(other))
+
+    def test_an_excluded_directory_is_not_entered_by_another_spelling(self):
+        self.make("docs/old/b.md")
+        locked = self.root / "docs" / "old"
+        locked.chmod(0o000)
+        self.addCleanup(locked.chmod, 0o755)
+        result = self.files(key="k", dirs=["Docs"], exclude=["docs/old"])
+        self.assertEqual(result.files, ["docs/a.md"])
+        self.assertEqual(result.problems, [])
+
+    def test_a_directly_named_exclusion_is_reported(self):
+        self.make("old/b.md")
+        result = self.files(
+            key="k",
+            dirs=["Vendor", "Old"],
+            paths=["VENDOR/v.md", "Old/b.md"],
+            exclude=["old"],
+        )
+        self.assertEqual(result.files, [])
+        self.assertEqual(
+            sorted((p.path, p.reason) for p in result.problems),
+            [
+                ("old", target_spec.PROBLEM_EXCLUDED),
+                ("old/b.md", target_spec.PROBLEM_EXCLUDED),
+                ("vendor", target_spec.PROBLEM_FIXED_EXCLUDED),
+                ("vendor/v.md", target_spec.PROBLEM_FIXED_EXCLUDED),
+            ],
+        )
 
 
 class ExcludePriorityTest(TreeTestCase):
@@ -767,6 +1393,31 @@ class WarningTest(TreeTestCase):
         )
         result = target_spec.expand(spec, self.root)
         self.assertTrue(any("大文字小文字" in warning for warning in result.warnings))
+
+    def test_paths_in_different_scopes_that_differ_only_in_case_warn(self):
+        self.make("docs/a.md", "docs/b.md")
+        scopes = (
+            self.parse(key="x", paths=["docs/a.md"]),
+            self.parse(key="y", paths=["docs/b.md"]),
+        )
+        from unittest import mock
+
+        with (
+            mock.patch.object(
+                target_spec, "dedupe_by_entity", lambda _root, files: files
+            ),
+            mock.patch.object(
+                target_spec,
+                "expand",
+                side_effect=[
+                    target_spec.Expansion(files=["docs/A.md"]),
+                    target_spec.Expansion(files=["docs/a.md"]),
+                ],
+            ),
+        ):
+            merged = target_spec._expand_scopes(scopes, str(self.root))
+        self.assertEqual(len(merged.warnings), 1)
+        self.assertIn("docs/A.md, docs/a.md", merged.warnings[0])
 
 
 class PersistenceTest(TreeTestCase):

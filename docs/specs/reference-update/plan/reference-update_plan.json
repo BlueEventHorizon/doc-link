@@ -4,7 +4,7 @@
       "task_id": "TASK-001",
       "title": "文書の置き換えと取り消しを共通の部品へ分ける",
       "priority": 99,
-      "status": "pending",
+      "status": "completed",
       "design_section_ids": [
         "dl-t0d9z9",
         "dl-akkwaz"
@@ -12,7 +12,7 @@
       "depends_on": [],
       "group_id": null,
       "build_check": "per_task",
-      "description": "- 着手の前に全テストを実行し、変更前の結果を記録する\n- `dlid_writer.py` から、書き込み権限の確認、直前の原文の照合、一時ファイルからの置き換え、取り消しを、共通の部品 `scripts/document_replace.py` へ移す\n- 一時ファイルの置き場と名前は、呼び出し側が渡す形にする。書き込み先がシンボリックリンクのときは、リンクでなく実体を置き換える\n- BOM と、閉じる行の無い frontmatter の拒否は DLID 付与に固有なので、`dlid_writer.py` に残す\n- `dlid_writer.py` と、その内部の関数を使う `migrations/dlid_comments.py` を、新しい部品を使う形に直す。同じ処理を 2 か所に残さない。移行が使うのは置き換えの処理だけとし、書き込み権限の確認を足さない\n- 新しい部品の単体テストを書き、`test_dependency_direction.py` の一覧に加える",
+      "description": "- 着手の前に全テストを実行し、変更前の結果を記録する\n- `dlid_writer.py` から、書き込み権限の確認、直前の原文の照合、一時ファイルからの置き換え、取り消しを、共通の部品 `scripts/document_replace.py` へ移す\n- 一時ファイルの置き場と名前は、呼び出し側が渡す形にする。書き込み先がシンボリックリンクのときは、リンクでなく実体を置き換える\n- BOM と、閉じる行の無い frontmatter の拒否は DLID 付与に固有なので、`dlid_writer.py` に残す\n- `dlid_writer.py` と、その内部の関数を使う `migrations/dlid_comments.py` を、新しい部品を使う形に直す。同じ処理を 2 か所に残さない。移行は、直前の照合・置き換え・取り消しに新しい部品を使い、書き込み権限の確認は足さない\n- 新しい部品の単体テストを書き、`test_dependency_direction.py` の一覧に加える",
       "acceptance_criteria": "- `tests/doc-link/scripts/migrations/test_dlid_comments.py` が、期待値を変えずに成功する\n- `test_dlid_writer.py` の変更が、差し替える関数の置き場だけである\n- 照合の後に変わった文書、読み取り専用の文書、置き換えた後に利用者が編集した文書、元の権限の維持の単体テストが成功する\n- BOM のある文書と、frontmatter の閉じる行が無い文書を、新しい部品が拒否しない\n- シンボリックリンクのパスへ書いたとき、リンクが残り、実体の内容だけが変わる単体テストが成功する\n- 読み取り専用の文書に対する移行の結果が、変更の前後で同じであることを、実行して報告している\n- CLAUDE.md の単体テストのコマンドで全テストが成功し、`dprint check` が通る",
       "required_documents": [
         "DLID-veg2nsjk8zw1",

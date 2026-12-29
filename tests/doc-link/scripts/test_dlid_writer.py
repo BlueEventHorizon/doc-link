@@ -10,6 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import dlid_writer  # noqa: E402
+import document_replace  # noqa: E402
 import embed_plan  # noqa: E402
 import markdown_reader  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION  # noqa: E402
@@ -27,6 +28,16 @@ ID_D = "DLID-zzzzzzzzzzzy"
 def fixed_issuer():
     values = iter(f"DLID-{n:012d}" for n in range(1, 1000))
     return lambda: next(values)
+
+
+def replace(project_root, target, data):
+    """`apply_plan` の `write` の形で、文書を置き換える。"""
+    document_replace.replace_document(
+        target,
+        data,
+        temp_dir=project_root / ".temp" / "doc-link" / "embed-dlid",
+        temp_prefix="embed_",
+    )
 
 
 class WriterTestBase(unittest.TestCase):
@@ -316,7 +327,7 @@ class RefusalTest(WriterTestBase):
 class RevertTest(WriterTestBase):
     def tampering_writer(self, transform):
         def write(project_root, target, data):
-            dlid_writer._atomic_write(project_root, target, transform(data))
+            replace(project_root, target, transform(data))
 
         return write
 
@@ -379,7 +390,7 @@ class RevertTest(WriterTestBase):
         def write(project_root, target, data):
             if target.name == "a.md":
                 data = data + b"extra\n"
-            dlid_writer._atomic_write(project_root, target, data)
+            replace(project_root, target, data)
 
         result = dlid_writer.apply_plan(
             self.root, self.plan(["a.md", "b.md"]), write=write
@@ -392,19 +403,24 @@ class RevertTest(WriterTestBase):
     def test_failed_revert_is_reported_as_not_reverted(self):
         original = "# T\n"
         self.write("a.md", original)
-        real = dlid_writer._atomic_write
+        real = document_replace.replace_document
 
         def write(project_root, target, data):
-            real(project_root, target, data + b"extra\n")
+            real(
+                target,
+                data + b"extra\n",
+                temp_dir=project_root / ".temp" / "doc-link" / "embed-dlid",
+                temp_prefix="embed_",
+            )
 
-        def broken(project_root, target, data):
+        def broken(target, data, *, temp_dir, temp_prefix):
             raise OSError("disk gone")
 
-        dlid_writer._atomic_write = broken
+        document_replace.replace_document = broken
         try:
             result = dlid_writer.apply_plan(self.root, self.plan(["a.md"]), write=write)
         finally:
-            dlid_writer._atomic_write = real
+            document_replace.replace_document = real
         self.assertFalse(result.failed[0].reverted)
         self.assertIn("取り消しにも失敗", result.failed[0].cause)
 
@@ -480,7 +496,7 @@ class PartialFailureTest(WriterTestBase):
         def write(project_root, target, data):
             if target.name == "a.md":
                 raise OSError("no space")
-            dlid_writer._atomic_write(project_root, target, data)
+            replace(project_root, target, data)
 
         result = dlid_writer.apply_plan(
             self.root, self.plan(["a.md", "b.md"]), write=write

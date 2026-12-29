@@ -17,6 +17,7 @@ DLID_MODULES = (
     "dlid_index",
     "dlid_index_check",
     "dlid_writer",
+    "document_replace",
     "embed_plan",
     "impact_candidates",
     "link_anchor",

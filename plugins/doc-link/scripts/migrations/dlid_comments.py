@@ -22,8 +22,10 @@ from markdown_it.rules_inline import link as link_rule
 
 import content_hash
 import dlid_writer
+import document_replace
 import markdown_reader as md
 import reference_check
+import state_store
 from link_anchor import resolve_link
 from references import extract_from_document
 from target_spec import TargetSpec, expand, is_markdown
@@ -755,34 +757,46 @@ def _fingerprint(root, spec, originals, plan, problems):
     return content_hash.hash_bytes(json.dumps(payload, sort_keys=True).encode("utf-8"))
 
 
-def _apply(root, spec, originals, outputs, *, write=dlid_writer._atomic_write):
+def _apply(root, spec, originals, outputs):
+    """文書を置き換える。途中で失敗したら、書いた文書を元へ戻す。書き込み権限は確かめず、読み取り専用の文書も書き換える。"""
     current, problems, _warnings = _snapshot(root, spec)
     if problems or current != originals:
         raise ValueError("適用の直前に対象または文書の内容が変わった。何も書き込まない")
     changed = []
     real_root = root.resolve()
+    temp = {
+        "temp_dir": root.joinpath(*state_store.TEMP_ROOT, "migrate"),
+        "temp_prefix": "migrate_",
+    }
     try:
         for path, output in outputs.items():
             if output == originals[path]:
                 continue
             target = (root / path).resolve(strict=True)
-            if not target.is_relative_to(real_root) or target.read_bytes() != originals[
-                path
-            ].encode("utf-8"):
+            if not target.is_relative_to(real_root):
                 raise ValueError(f"{path}: 試行後に文書が変更された")
-            write(root, target, output.encode("utf-8"))
+            try:
+                document_replace.replace_if_unchanged(
+                    target,
+                    output.encode("utf-8"),
+                    originals[path].encode("utf-8"),
+                    **temp,
+                )
+            except document_replace.DocumentChanged as error:
+                raise ValueError(f"{path}: 試行後に文書が変更された") from error
             changed.append((path, target))
             if target.read_bytes() != output.encode("utf-8"):
                 raise ValueError(f"{path}: 適用結果が試行の内容と一致しない")
     except (OSError, ValueError) as failure:
         remained = []
         for path, target in reversed(changed):
-            try:
-                if target.read_bytes() != outputs[path].encode("utf-8"):
-                    remained.append(path)
-                    continue
-                write(root, target, originals[path].encode("utf-8"))
-            except OSError:
+            result = document_replace.revert_document(
+                target,
+                originals[path].encode("utf-8"),
+                outputs[path].encode("utf-8"),
+                **temp,
+            )
+            if result.status != document_replace.REVERTED:
                 remained.append(path)
         suffix = (
             f"。書き戻せなかったため要確認: {', '.join(remained)}" if remained else ""

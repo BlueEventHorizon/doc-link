@@ -97,6 +97,6 @@ script は同じ内容から常に同じバイト列を出力する（UTF-8、�
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "af90698a6186 DLID-8btcs80840gr"
 [des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "09434608a130 DLID-ext9ze054hbx"
-[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "38c83d5e7249 dl-gbgdcr"
+[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "52b185f09dd9 dl-gbgdcr"
 [dl-s934ks]: DES-018_markdown_files_detail_design.md#41-dlid-の発行 "869181696d1c dl-s934ks"
 [dl-t0d9z9]: ../reference-update/design/DES-016_reference_update_detail_design.md#21-アクターの手段 "9055f18168d4 dl-t0d9z9"

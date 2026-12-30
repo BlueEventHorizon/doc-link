@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pr3jp4hzb8js",
-  "indexed_hash": "01fb0519f9fde99739c84a77b69ab57fd87934ecabe65779023fa20b924c0af5",
+  "indexed_hash": "bbe859c7b5fb7e84c1149a80e88a9b9d387273007842232915e80154be273616",
   "last_check": {
     "result": "success"
   },
@@ -392,16 +392,10 @@
       "section_id": "DLID-mjeyc85ak4w3"
     },
     {
-      "content_hash": "38c83d5e7249d627048065b16f4a1b094208c4246ea5b0bcf329e3362913550b",
+      "content_hash": "52b185f09dd905fccc7720c77932fd6a5cf580481d6fd31df55c83de8a94167d",
       "heading": "6. 節と直書きの照会",
       "position": 6,
       "section_id": "dl-gbgdcr"
-    },
-    {
-      "content_hash": "58e4dce0c4c3dbdceeed07eb17f55f39d9a7d7963aa72ea7afbe10c1e210c739",
-      "heading": "DES-007 参照検査と[変更影響候補の通知]",
-      "position": 0,
-      "section_id": "DLID-37c14e215jqb"
     },
     {
       "content_hash": "6cfe708aeaec7ebc8069041815b1e86d7d5dda22f51af50e5916f300ed26beb4",
@@ -420,6 +414,12 @@
       "heading": "5. 参照している箇所の照会",
       "position": 5,
       "section_id": "dl-q3cvmy"
+    },
+    {
+      "content_hash": "d82de88ec47cc54c9fef4cb7c621791a357515738299a166fc001dd3d3475b71",
+      "heading": "DES-007 参照検査と[変更影響候補の通知]",
+      "position": 0,
+      "section_id": "DLID-37c14e215jqb"
     },
     {
       "content_hash": "e464a4162e825c55eff6c98afc748adb5ff5d0c1d3dd0e7c31f97c54957146c1",

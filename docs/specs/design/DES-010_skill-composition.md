@@ -805,7 +805,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-005-sec-3-1]: DES-005_indexing.md#31-dlid-索引の構築と鮮度の検査- "a06d7e9bd8e3 dl-2rwdbw"
 [des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "4164458a121e dl-1486v8"
 [req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "1830bc65c402 dl-467bn4"
-[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "38c83d5e7249 dl-gbgdcr"
+[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "52b185f09dd9 dl-gbgdcr"
 [dl-m1va8c]: ../reference-update/requirement/REQ-008_reference-update.md#起動と対象 "6623b3a17666 dl-m1va8c"
 [dl-3wzrxg]: ../reference-update/requirement/REQ-008_reference-update.md#書き直す参照 "c366b169366a dl-3wzrxg"
 [dl-e6fkwz]: ../requirement/REQ-002_document-id.md#93-dlidを発行するときの照合 "bdbd70f2b239 dl-e6fkwz"

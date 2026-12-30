@@ -715,8 +715,17 @@ def save_confirmed_toc(project_root: Path, skill: str, toc: dict) -> bool:
     return written
 
 
-def _assemble_toc(project_root: Path, toc_file: dict) -> dict:
-    """[確定 ToC]のファイルと、所属する文書の情報・記録から、論理的な[確定 ToC]を組み立てる。"""
+def _assemble_toc(project_root: Path, toc_file: dict, records: dict) -> dict:
+    """[確定 ToC]のファイルと、所属する文書の情報・記録から、論理的な[確定 ToC]を組み立てる。
+
+    `records` にある文書は、保存済みの記録の代わりに、その値を使う。
+    """
+
+    def load_record(root, doc_link_id):
+        if doc_link_id in records:
+            return records[doc_link_id]
+        return load_dlid_record(root, doc_link_id)
+
     toc = {
         "toc_key": toc_file["toc_key"],
         "version": toc_file["version"],
@@ -730,7 +739,7 @@ def _assemble_toc(project_root: Path, toc_file: dict) -> dict:
         loaded = {}
         for label, name, load in (
             ("[ToC]の文書ごとの情報", "info", load_toc_document),
-            ("[DLID 索引]の記録", "record", load_dlid_record),
+            ("[DLID 索引]の記録", "record", load_record),
         ):
             try:
                 loaded[name] = load(project_root, doc_link_id)
@@ -766,15 +775,26 @@ def _assemble_toc(project_root: Path, toc_file: dict) -> dict:
     return _normalize_toc(toc)
 
 
-def load_confirmed_toc(project_root: Path, toc_key: str) -> dict:
+def load_toc_members(project_root: Path, toc_key: str) -> list[str]:
+    """[確定 ToC]に所属する文書の文書 ID。[確定 ToC]のファイルだけを読む。"""
+    path = confirmed_toc_path(project_root, toc_key)
+    return list(
+        _load_validated(path, _validate_toc_file, "toc_key", toc_key)["documents"]
+    )
+
+
+def load_confirmed_toc(
+    project_root: Path, toc_key: str, records: dict[str, dict] | None = None
+) -> dict:
     """[確定 ToC]を読む。初回構築前は `missing` で失敗する（空の ToC は返さない）。
 
     返すのは `CONFIRMED_TOC_FIELDS` の形で、文書ごとの値は所属する文書の[ToC]の文書ごとの情報と
-    [DLID 索引]の記録から組み立てる。逆参照は参照から導く。
+    [DLID 索引]の記録から組み立てる。逆参照は参照から導く。`records`（文書 ID から記録への対応）を渡すと、その文書は、
+    保存済みの記録の代わりに、渡した記録を使う（[DLID 索引]を新しくする前の値と比べるため。`toc_previous`）。
     """
     path = confirmed_toc_path(project_root, toc_key)
     toc_file = _load_validated(path, _validate_toc_file, "toc_key", toc_key)
-    return _assemble_toc(project_root, toc_file)
+    return _assemble_toc(project_root, toc_file, records or {})
 
 
 def _list_ids(directory: Path) -> list[str]:

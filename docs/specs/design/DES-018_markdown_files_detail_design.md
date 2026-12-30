@@ -97,7 +97,7 @@ spec_type: design_detail
 - 発行が要らない DLID 付与操作が、対象の外の文書を読まないこと
 - 旧形式の[セクション ID]の再発行でアンカーが変わっても、リンクの警告を返さないこと
 
-[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "9df7dfa292e0 DLID-4g10ekjssxdx"
+[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "e76b530b1a4a DLID-4g10ekjssxdx"
 [dl-adcrj2]: DES-017_markdown_files_design.md#7-モジュール表 "494ce27710de dl-adcrj2"
 [DLID-wbhn4w2y4sw8]: ../requirement/REQ-002_document-id.md#ac-054-発行時の衝突回避- "48396f103c31 DLID-wbhn4w2y4sw8"
 [dl-v0c7cz]: ../requirement/REQ-002_document-id.md#ac-057-書き込まないdlidの発行- "78fe1677f94c dl-v0c7cz"

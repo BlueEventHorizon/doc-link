@@ -13,6 +13,8 @@ sys.path.insert(
 )
 
 import dlid_index  # noqa: E402
+import document_reading  # noqa: E402
+import markdown_reader  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 import toc_change  # noqa: E402
@@ -30,6 +32,24 @@ _TOC_FIELDS = (
 _RECORD_FACTS = ("sections", "references", "last_check")
 
 
+def record_path(root, skill, doc_link_id, path) -> bool:
+    """文書のパスだけを[DLID 索引]の記録へ書く。記録が無ければ、確定した事実を持たない記録を作る。"""
+    try:
+        record = {**state_store.load_dlid_record(root, doc_link_id), "path": path}
+    except state_store.StateStoreError as exc:
+        if exc.kind != state_store.KIND_MISSING:
+            raise
+        record = {
+            "doc_link_id": doc_link_id,
+            "path": path,
+            "indexed_hash": None,
+            "sections": [],
+            "references": [],
+            "last_check": None,
+        }
+    return state_store.save_dlid_record(root, skill, record)
+
+
 def save_document(root, skill, info) -> bool:
     """文書の状態を保存する。書き換えたとき `True`。
 
@@ -40,7 +60,7 @@ def save_document(root, skill, info) -> bool:
     """
     toc_info = {name: info[name] for name in _TOC_FIELDS if name in info}
     written = state_store.save_toc_document(root, skill, toc_info)
-    written |= dlid_index.record_path(root, skill, info["doc_link_id"], info["path"])
+    written |= record_path(root, skill, info["doc_link_id"], info["path"])
     if any(name in info for name in _RECORD_FACTS):
         record = state_store.load_dlid_record(root, info["doc_link_id"])
         for name in _RECORD_FACTS:
@@ -69,7 +89,7 @@ def save_confirmed_toc(root, skill, toc) -> bool:
     """論理的な[確定 ToC]を保存する。
 
     文書ごとの事実（節・参照・最終検査状態）を[DLID 索引]の記録へ書いてから、`state_store.save_confirmed_toc` で
-    [確定 ToC]を保存する（本番では `toc_candidate.publish_candidate` が同じ順で行う）。記録のパスは、
+    [確定 ToC]を保存する（本番では `dlid_index.build` が先に記録を書く）。記録のパスは、
     保存済みの値を保つ（無い記録・情報は、最小の値で作る）。
     """
     for entry in toc["documents"]:
@@ -128,6 +148,29 @@ def save_confirmed_toc(root, skill, toc) -> bool:
     return state_store.save_confirmed_toc(root, skill, toc)
 
 
+def publish_index_and_toc(root, skill, key, changes, check):
+    """[DLID 索引]を先に確定してから、[ToC]を公開する（`index-docs` と同じ順）。[文書スコープ]は記録しない。"""
+    previous = {}
+    for doc_link_id in state_store.list_dlid_ids(root):
+        try:
+            previous[doc_link_id] = state_store.load_dlid_record(root, doc_link_id)
+        except state_store.StateStoreError:
+            continue
+    confirmed = changes.confirmed_documents
+    current = {}
+    for item in confirmed:
+        text = document_reading.read_text(root, item.path)
+        current[item.doc_link_id] = (
+            item.path,
+            markdown_reader.read_document(text),
+            text,
+        )
+    facts = dlid_index.assemble_facts(root, confirmed, current, check)
+    hashes = {c.doc_link_id: c.new_hash for c in changes.documents if c.new_hash}
+    dlid_index.publish_records(root, skill, confirmed, hashes, facts)
+    return toc_candidate.build_and_publish(root, skill, key, changes, check, previous)
+
+
 def publish_toc(root, key, paths):
     """保存済みの文書の状態から、`index-docs` が確定した[ToC]と同じものを作って公開する。
 
@@ -135,4 +178,4 @@ def publish_toc(root, key, paths):
     """
     changes = toc_change.build_change_set(root, key, list(paths))
     check = dlid_index.check_references(root, changes.confirmed_documents)
-    return toc_candidate.build_and_publish(root, "test", key, changes, check)
+    return publish_index_and_toc(root, "test", key, changes, check)

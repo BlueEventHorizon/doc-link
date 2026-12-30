@@ -170,7 +170,7 @@ def load_follow_symlinks(root: str | Path) -> bool:
     既定へ黙って戻さない（要件 REQ-002 §6.1.4）。
     """
     try:
-        config = backend_config.load(Path(root))
+        config = backend_config.load_dlid_settings(Path(root))
     except backend_config.BackendConfigError as error:
         raise TargetSpecError(list(error.errors)) from error
     return config.symlinks == backend_config.SYMLINKS_FOLLOW

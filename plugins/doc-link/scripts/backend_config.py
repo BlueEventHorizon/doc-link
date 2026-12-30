@@ -5,6 +5,9 @@ DES-011 §2.1・§2.4、REQ-006 FR-020・FR-029・AC-048・AC-050（D-065・D-07
 
 - 読む（`load`）のは、基盤判定（`backend_select`）と、設定の入口（`config-backend`）と、DLID を発行する入口
   （`embed-dlid`。発行形式を得る）と、対象を確定する `target_spec`（`symlinks` を得る）だけである
+- [DLID]の側（`embed-dlid`・`issue-dlid`・`target_spec`）は `load_dlid_settings` で読む。`backend` の値が定義外でも
+  失敗しない。[DLID]の処理は[検索基盤]の設定に依存しない（REQ-002 FR-032）。`backend` を確かめるのは、[検索基盤]を
+  判定する入口と、設定の入口だけである
 - 書く（`save`）のは、設定の入口（`config-backend`）だけである。構築・検索・付与は、設定を書かない
 
 ## 設定ファイル
@@ -102,6 +105,22 @@ def config_path(project_root: str | Path) -> Path:
 
 def load(project_root: str | Path) -> BackendConfig:
     """設定を読む。ファイルが無い・キーが無いときは既定値。受理できないときは `BackendConfigError`。"""
+    config = load_dlid_settings(project_root)
+    if config.backend not in BACKENDS:
+        raise BackendConfigError(
+            [
+                f"{state_store.STATE_DIR_NAME}/{CONFIG_NAME} の {KEY_BACKEND} は "
+                f'"{BACKEND_AUTO}" か "{BACKEND_TOC}" でなければならない'
+            ]
+        )
+    return config
+
+
+def load_dlid_settings(project_root: str | Path) -> BackendConfig:
+    """[DLID]の処理に要る設定（`dlid_format`・`symlinks`）を読む。
+
+    `backend` の値は確かめず、書かれたまま返す（[検索基盤]の判定に使わない）。ほかは `load` と同じである。
+    """
     path = config_path(project_root)
     shown = f"{state_store.STATE_DIR_NAME}/{CONFIG_NAME}"
     try:
@@ -131,12 +150,6 @@ def load(project_root: str | Path) -> BackendConfig:
             ]
         )
     backend = data.get(KEY_BACKEND, BACKEND_AUTO)
-    if not isinstance(backend, str) or backend not in BACKENDS:
-        raise BackendConfigError(
-            [
-                f'{shown} の {KEY_BACKEND} は "{BACKEND_AUTO}" か "{BACKEND_TOC}" でなければならない'
-            ]
-        )
     dlid_format = data.get(KEY_DLID_FORMAT, DEFAULT_DLID_FORMAT)
     if not isinstance(dlid_format, str) or dlid_format not in DLID_FORMATS:
         names = " か ".join(f'"{name}"' for name in DLID_FORMATS)
@@ -152,13 +165,22 @@ def load(project_root: str | Path) -> BackendConfig:
     return BackendConfig(backend, True, dlid_format, frozenset(data), symlinks)
 
 
+def _newline_of(path: Path) -> str:
+    """設定ファイルの最初の行の改行。ファイルが無い・改行が無いときは `\\n`。"""
+    try:
+        first = path.read_bytes().partition(b"\n")
+    except FileNotFoundError:
+        return "\n"
+    return "\r\n" if first[1] and first[0].endswith(b"\r") else "\n"
+
+
 def save(
     project_root: str | Path,
     backend: str | None = None,
     dlid_format: str | None = None,
     symlinks: str | None = None,
 ) -> SaveResult:
-    """設定を書く。指定した項目だけを変え、ほかのキーは保つ。受理できない設定ファイルは上書きしない。
+    """設定を書く。指定した項目だけを変え、ほかのキーと改行（LF か CRLF）は保つ。受理できない設定ファイルは上書きしない。
 
     指定した値が現在の値と同じなら、書き換えない。`backend` が `auto` か `toc` でない、`dlid_format` または
     `symlinks` が定義外、またはすべてが `None` のときは `ValueError`（何も書かない）。設定ファイルを受理できない、
@@ -212,12 +234,15 @@ def save(
         values[KEY_DLID_FORMAT] = new_format
     if KEY_SYMLINKS in current.keys or new_symlinks != current.symlinks:
         values[KEY_SYMLINKS] = new_symlinks
-    data = (json.dumps(values, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     try:
+        text = json.dumps(values, ensure_ascii=False, indent=2) + "\n"
+        data = text.replace("\n", _newline_of(config_path(project_root))).encode(
+            "utf-8"
+        )
         state_store.write_if_changed(
             Path(project_root), WRITE_SKILL, config_path(project_root), data
         )
-    except state_store.StateStoreError as exc:
+    except (OSError, state_store.StateStoreError) as exc:
         shown = f"{state_store.STATE_DIR_NAME}/{CONFIG_NAME}"
         raise BackendConfigError([f"{shown} を書き込めない: {exc}"]) from exc
     return SaveResult(

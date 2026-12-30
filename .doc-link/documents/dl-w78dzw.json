@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-w78dzw",
-  "indexed_hash": "55e443e379bf9673b016dc703c3c5cd90fc02da4ba6cefd907f93100d6707a37",
+  "indexed_hash": "235c88d16cbaddb1e55d3b757d8748c727cd2e004a0e2427bbfdd88f96721c77",
   "last_check": {
     "result": "success"
   },
@@ -54,6 +54,24 @@
       "section_id": "dl-mnpmwb"
     },
     {
+      "content_hash": "186b055b12a2edfcad0f24f73dd2b02088130fc71120b92f79d2bf082ab839d1",
+      "heading": "2.3 検討した代替案",
+      "position": 9,
+      "section_id": "dl-3v5n17"
+    },
+    {
+      "content_hash": "2dd06ff57f735bc6c2218be091a5685446e96c13233649d0e833b0bc9b0e63c1",
+      "heading": "2.1 コンテキスト",
+      "position": 7,
+      "section_id": "dl-zhvkad"
+    },
+    {
+      "content_hash": "468f87ad09f73492494c59c996a50efaa68a8db479a19892271929dcf8253542",
+      "heading": "ADR-014 dlid_index の決定記録",
+      "position": 0,
+      "section_id": "dl-t2c30w"
+    },
+    {
       "content_hash": "73948d705b5d552850e114d853ddf6ff56d3f273f4937e7099bc33635109ee36",
       "heading": "1.2 決定",
       "position": 3,
@@ -66,22 +84,34 @@
       "section_id": "dl-3k9k0m"
     },
     {
-      "content_hash": "8373d54792c2342f730ce9deda9e884201f17b3a44eaaeec1bdcb98584a243f8",
-      "heading": "ADR-014 dlid_index の決定記録",
-      "position": 0,
-      "section_id": "dl-t2c30w"
-    },
-    {
       "content_hash": "9c5438f48c40510784f540696de484be8d52288b42677c2ea7886d8135a6ce3d",
       "heading": "1. DLID 索引を ToC から独立した管理状態にする",
       "position": 1,
       "section_id": "dl-x28cvr"
     },
     {
+      "content_hash": "de3e2b9071e84fae4004961883638151ad446eceb480be3e0e70efb4627f5643",
+      "heading": "2.2 決定",
+      "position": 8,
+      "section_id": "dl-qd4ja7"
+    },
+    {
       "content_hash": "f7eacb380f2340c6a0b963c426a85ec4fa1f3b86c077550d65b73f6d7a015b33",
       "heading": "1.4 影響",
       "position": 5,
       "section_id": "dl-4md4qs"
+    },
+    {
+      "content_hash": "f8e89afe8144073b0066dd0ce7d81ccc05c316e42e6bc72a218ba610a14a6147",
+      "heading": "2. `index-docs` は、最初に DLID 索引を完成させる",
+      "position": 6,
+      "section_id": "dl-gd7b4r"
+    },
+    {
+      "content_hash": "fc1077bd84730aba0a9b602374a77d6b8dbb86f60cfab7afb2cdf8316deb5d54",
+      "heading": "2.4 影響",
+      "position": 10,
+      "section_id": "dl-1x5yqb"
     }
   ]
 }

@@ -241,6 +241,7 @@ class DocdbFailureDuringBuildTest(Base):
     def assert_stopped_after_publishing_the_machine_toc(self, code, result):
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_failed")
+        self.assertTrue(result["dlid_index"]["ready"])
         self.assertEqual([o["id"] for o in result["options"]], ["retry", "toc"])
         self.assertIsNone(result["options"][0]["argument"])
         self.assertEqual(result["options"][1]["argument"], "--docdb-startup toc")
@@ -289,6 +290,7 @@ class DocdbFailureDuringBuildTest(Base):
         self.decide_with(docdb_decision(FakeDocDb(start=error)))
         _, result = self.advance()
         self.assertEqual(result["action"], "docdb_failed")
+        self.assertTrue(result["dlid_index"]["ready"])
         self.assertEqual(self.info(ID_A)["purpose"], "")
         self.assertEqual(self.info(ID_B)["purpose"], "")
         # 機械取得の[確定 ToC]は止まる前に確定している。もう一度止まっても、何も書かない
@@ -414,17 +416,30 @@ class SettingTest(Base):
         self.assertIsNone(result["backend_switch"])
         self.assertEqual(result["action"], "invoke_toc_updater")
 
-    def test_an_invalid_setting_stops_the_build_without_writing_anything(self):
-        # AC-048
-        self.config('{"backend": "doc-db"}')
-        before = self.snapshot()
+    def advance_without_connecting(self):
         with mock.patch.object(
             docdb_runtime, "ensure_available", side_effect=AssertionError("接続しない")
         ):
             code, result = self.advance()
         self.assertEqual(code, 1)
         self.assertIn(".doc-link/config.json", result["errors"][0])
-        self.assertEqual(self.snapshot(), before)
+        return result
+
+    def test_an_invalid_setting_stops_the_build_without_writing_anything(self):
+        # AC-048
+        for text in ('{"symlinks": "x"}', '{"unknown": 1}', "{broken"):
+            with self.subTest(text=text):
+                self.config(text)
+                before = self.snapshot()
+                self.advance_without_connecting()
+                self.assertEqual(self.snapshot(), before)
+
+    def test_an_invalid_forced_switch_stops_only_the_toc(self):
+        # AC-048: [DLID 索引]は完成させてから、原因を返す
+        self.config('{"backend": "doc-db"}')
+        result = self.advance_without_connecting()
+        self.assertTrue(result["dlid_index"]["ready"])
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
 
     def test_there_is_no_per_call_override_of_the_forced_switch(self):
         with self.assertRaises(SystemExit) as raised:
@@ -463,9 +478,17 @@ class StartupPermissionTest(Base):
             detail="接続できない",
         )
 
-    def test_without_an_answer_it_asks_and_writes_nothing(self):
+    def assert_only_the_dlid_index_is_written(self, result):
+        """[doc-db]の回答を待つ間も、[DLID 索引]は完成している。[ToC]は作らない。"""
+        self.assertTrue(result["dlid_index"]["ready"])
+        self.assertEqual(state_store.list_dlid_ids(self.root), [ID_A, ID_B])
+        self.assertEqual(state_store.list_scope_keys(self.root), ["k"])
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
+        work = self.root / ".temp" / "doc-link" / "index-docs"
+        self.assertEqual([p for p in work.rglob("*") if p.is_file()], [])
+
+    def test_without_an_answer_it_asks_and_writes_only_the_dlid_index(self):
         self.use_real_decide(self.required())
-        before = self.snapshot()
         code, result = self.advance()
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "confirm_docdb_startup")
@@ -474,7 +497,7 @@ class StartupPermissionTest(Base):
             ["--docdb-startup start", "--docdb-startup toc"],
         )
         self.assertEqual(self.allowed, [False])
-        self.assertEqual(self.snapshot(), before)
+        self.assert_only_the_dlid_index_is_written(result)
 
     def test_the_permission_starts_and_the_build_uses_doc_db(self):
         client = FakeDocDb()
@@ -498,13 +521,12 @@ class StartupPermissionTest(Base):
                 "10 秒以内に接続できなかった",
             )
         )
-        before = self.snapshot()
         code, result = self.advance("--docdb-startup", "start")
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_startup_failed")
         self.assertEqual(result["cause"], "reconnect_failed")
         self.assertNotIn("backend_switch", result)
-        self.assertEqual(self.snapshot(), before)
+        self.assert_only_the_dlid_index_is_written(result)
 
     def test_declining_builds_as_toc_with_the_notice(self):
         self.use_real_decide(self.required())

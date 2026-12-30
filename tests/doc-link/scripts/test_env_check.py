@@ -1,13 +1,18 @@
+import importlib.metadata
 import json
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[3] / "plugins" / "doc-link" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import env_check  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import run_json  # noqa: E402
 
 
 class EnvCheckTest(unittest.TestCase):
@@ -47,6 +52,15 @@ class EnvCheckTest(unittest.TestCase):
             check=False,
         )
         self.assertEqual(completed.returncode, 2)
+
+
+class EnvCheckMainTest(unittest.TestCase):
+    def test_a_missing_library_is_an_error(self):
+        missing = importlib.metadata.PackageNotFoundError("markdown-it-py")
+        with mock.patch.object(env_check, "collect_environment", side_effect=missing):
+            code, result = run_json(env_check.main, [])
+        self.assertEqual(code, 1)
+        self.assertIn("markdown-it-py", result["errors"][0])
 
 
 if __name__ == "__main__":

@@ -174,7 +174,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 標準出力は、文書・節・[直書き]の件数、調べられなかった文書の件数と理由ごとの内訳、警告、明細ファイルのパスとする。調べられなかった文書の一覧は、明細ファイルに書く。
 - [Index 対象文書]と管理状態を書き換えない。
 
-[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "fded56ab6492 DLID-h9bg56gdypm5"
 [des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact- "bb62009fb334 DLID-1nny3y551m4v"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "e5346f721074 DLID-7d2f9n4a3vry"
@@ -189,12 +189,12 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "9622248dee25 DLID-c3prh9y4nbzw"
 [req-003-sec-7-3]: ../requirement/REQ-003_toc.md#73-参照エントリ- "640ee0d76681 DLID-r2n99ygsnvcd"
-[des-003]: DES-003_data-model.md "f40a9a6aa478 DLID-yqqrwtycr379"
+[des-003]: DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
 [req-005-fr-007]: ../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照- "3d899d6d5564 DLID-p7t2pht6h17a"
 [req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定- "ef89c2dbe39b DLID-cnw6h5pzv3wz"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "4a66937e9726 DLID-5p5ms6a74w73"
 [req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外- "a0abd63c5d0d DLID-ag3rwsh3paj1"
-[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "9e5d7a94da62 DLID-dfsegbf7p2q9"
+[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "78b2340bc473 DLID-dfsegbf7p2q9"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
 [req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"

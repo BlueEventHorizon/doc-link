@@ -532,5 +532,89 @@ class SymlinkedProjectRootTest(unittest.TestCase):
             )
 
 
+class UntouchedDocumentTest(unittest.TestCase):
+    """移せない文書・対象に無い文書へのリンクは、書き換えずに報告する。"""
+
+    def issues(self, result):
+        return [(issue.path, issue.reason) for issue in result.issues]
+
+    def test_a_bom_or_an_unclosed_frontmatter_is_reported_and_left_as_it_is(self):
+        texts = {
+            "bom.md": "\ufeff---\ndoc_link_id: dl-000001\n---\n# A dl-000002\n",
+            "ok.md": "# C dl-000005\n",
+            "open.md": "---\ndoc_link_id: dl-000003\n# B dl-000004\n",
+        }
+        result = plan_migration(texts)
+        self.assertEqual(result.outputs, {**texts, "ok.md": "# C<!-- dl-000005 -->\n"})
+        self.assertEqual(
+            self.issues(result),
+            [
+                ("bom.md", "frontmatter_unrecognized"),
+                ("open.md", "frontmatter_unrecognized"),
+            ],
+        )
+
+    def test_links_to_documents_outside_the_target_are_reported_and_kept(self):
+        text = (
+            "# A dl-000001\n\n[x](other.md#b-dl-000002)\n\n[r][r]\n\n"
+            '[r]: other.md "0123456789ab dl-000003"\n'
+        )
+        result = plan_migration({"a.md": text})
+        self.assertEqual(
+            result.outputs["a.md"], text.replace("A dl-000001", "A<!-- dl-000001 -->")
+        )
+        self.assertEqual(
+            self.issues(result), [("a.md", "target_not_selected_or_missing")] * 2
+        )
+
+    def test_a_fragment_of_a_file_that_is_not_markdown_is_ignored(self):
+        text = "# A dl-000001\n\n[x](page.html#b-dl-000002)\n"
+        result = plan_migration({"a.md": text})
+        self.assertIn("[x](page.html#b-dl-000002)", result.outputs["a.md"])
+        self.assertFalse(result.issues)
+
+    def test_spaces_before_the_destination_and_encoded_letters_are_kept(self):
+        text = "# 概要 dl-000001\n\n[a](  #%E6%A6%82要-dl-000001 )\n"
+        result = plan_migration({"a.md": text})
+        self.assertFalse(result.issues)
+        self.assertIn("[a](  #%E6%A6%82要 )", result.outputs["a.md"])
+
+    def test_an_explicit_anchor_in_an_html_block_is_not_rewritten(self):
+        text = '# A dl-000001\n\n<div><a id="a-dl-000001"></a></div>\n\n[x](#a-dl-000001)\n'
+        result = plan_migration({"a.md": text})
+        self.assertIn("[x](#a-dl-000001)", result.outputs["a.md"])
+        self.assertEqual(self.issues(result), [("a.md", "fragment_collision_before")])
+
+
+class UnreadableTargetTest(unittest.TestCase):
+    """対象に読めない文書があるときは、試行で報告し、適用しない。"""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / "project"
+        self.root.mkdir()
+        self.outside = Path(temporary.name) / "outside.md"
+        self.outside.write_text("# X dl-000009\n", encoding="utf-8")
+        (self.root / "a.md").write_text("# A dl-000001\n", encoding="utf-8")
+
+    def assert_reported_and_nothing_is_written(self, name, reason):
+        spec = migration.TargetSpec(key="k", dirs=(".",), follow_symlinks=True)
+        trial = migration.trial(self.root, spec)
+        self.assertEqual([(p.path, p.reason) for p in trial.problems], [(name, reason)])
+        with self.assertRaisesRegex(ValueError, "何も書き込まない"):
+            migration.apply(self.root, spec, trial.token)
+        self.assertEqual((self.root / "a.md").read_text("utf-8"), "# A dl-000001\n")
+        self.assertEqual(self.outside.read_text("utf-8"), "# X dl-000009\n")
+
+    def test_a_document_that_is_not_utf8(self):
+        (self.root / "b.md").write_bytes(b"# \xff dl-000002\n")
+        self.assert_reported_and_nothing_is_written("b.md", "unreadable")
+
+    def test_a_link_to_a_document_outside_the_project(self):
+        (self.root / "b.md").symlink_to(self.outside)
+        self.assert_reported_and_nothing_is_written("b.md", "outside_root")
+
+
 if __name__ == "__main__":
     unittest.main()

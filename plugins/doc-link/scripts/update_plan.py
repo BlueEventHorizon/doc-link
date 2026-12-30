@@ -4,8 +4,7 @@ DES-005 §4・§5、DES-003 §2・§4、DES-004 §3（B-04・B-08）、DES-008 �
 REQ-001 D-024・D-044 を実装する。入口 script ではないので、PEP 723 とロックは持たない。AI の起動・依頼の組み立て・
 Agent の結果の受け取り（`index-docs` の入口 script）、[ToC 候補]の組み立てと公開（`toc_candidate`）は持たない。
 
-使う部品: 変更集合は `change_set.ChangeSet`、[ToC]の文書ごとの情報の保存・読取りは `state_store`、文書のパスの記録は
-`dlid_index`（パスは[DLID 索引]の値であり、ここでは持たない）、生成結果の検証は
+使う部品: 変更集合は `change_set.ChangeSet`、[ToC]の文書ごとの情報の保存・読取りは `state_store`、生成結果の検証は
 `ai_output_validator.validate_generated_fields`、文書の読み取りは `document_reading.read_text`、
 文書の解析は `markdown_reader.read_document`。再実装しない。
 
@@ -13,7 +12,6 @@ Agent の結果の受け取り（`index-docs` の入口 script）、[ToC 候補]
 
 - `build_update_plan(project_root, change_set)` が `UpdatePlan` を返す。文書と[文書情報]を読むだけで、何も書き込まない。
   入力は変更集合と[文書情報]だけであり、指定されていないキーの[ToC]は読まない
-- `apply_path_updates(project_root, skill, plan)` が、パスだけの更新を保存する
 - `apply_unfilled(project_root, skill, plan)` が、[doc-db]を使う構築のために、生成対象の文書の[文書情報]を、AI に生成させ
   ずに整える（下の「[AI 生成フィールド]を作らない構築」）
 - `store_generated(project_root, skill, plan, generated)` が、検証済みの生成結果を文書ごとに保存する
@@ -33,24 +31,23 @@ Agent の結果の受け取り（`index-docs` の入口 script）、[ToC 候補]
 
 機械取得の `doc_link_id`・`content_hash` は、計画（変更集合から引き継いだ値）から書く。
 この処理が[ToC]の文書ごとの情報へ書くのは要約の 7 項目だけである。`applied_hash` は、`state_store.save_toc_document` が
-保存済みの値を保ち、[ToC 候補]の公開が書く。文書のパスは、`dlid_index.record_path` が[DLID 索引]の記録へ書く
-（構築が確定した事実は、記録に保たれ、[ToC 候補]の公開が書く）。
+保存済みの値を保ち、[ToC 候補]の公開が書く。[DLID 索引]の記録（パスを含む）は読まず、書かない。
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
 更新計画（文書ごとの `action`）:
 
-- 対象は変更集合の[確定 Index 対象リスト]の文書。各文書について `state_store.load_toc_document` と、必要なら `dlid_index.recorded_path` を読み、次で決める
+- 対象は変更集合の[確定 Index 対象リスト]の文書。各文書について `state_store.load_toc_document` を読み、次で決める
   - `missing`（[文書 ID]自体が新規、または[文書情報]が無い）: `generate`
   - 読めた[文書情報]の `content_hash` が現在の[内容ハッシュ]と違う: `generate`
-  - 同じ: AI に生成させない。`path` が現在のパスと違えば `update_path`（現在パスだけを更新）、同じなら `reuse`
+  - 同じ: AI に生成させない（`reuse`。文書が移動していても同じである）
   - `corrupt`・`unreadable`・`invalid` は新規で代替せず、`kind` を保って `change_set.ChangeFailure` にする。
     失敗はすべて集めて 1 つの失敗にする。文書を読めない失敗（`document_unreadable`）と[文書情報]を読めない失敗
     （`state_unreadable`）が両方あるときは、`kind` を `document_unreadable` とし、`problems` に両方を並べる
     （[文書情報]の失敗は `Problem.state_kind` を持つ）
-- 「指定キーの[ToC]では新規」（`new`）でも、[文書 ID]と[内容ハッシュ]に対応する[文書情報]があれば `reuse` または
-  `update_path` であり、生成対象にならない（D-024）。判定に[確定 ToC]の `applied_hash` を使わない
-- 参照変更だけで[内容ハッシュ]が同じ文書は、`reuse`（または `update_path`）である
+- 「指定キーの[ToC]では新規」（`new`）でも、[文書 ID]と[内容ハッシュ]に対応する[文書情報]があれば `reuse` であり、
+  生成対象にならない（D-024）。判定に[確定 ToC]の `applied_hash` を使わない
+- 参照変更だけで[内容ハッシュ]が同じ文書は、`reuse` である
 - 対象離脱の文書は、計画に入れず、[文書情報]を消さない。[ToC 候補]は[確定 Index 対象リスト]から組み立てるので、
   離脱した文書は候補に入らない（`toc_candidate`）
 - タイトル: 文書の最初のレベル 1 の見出しのテキストから、行末の[セクション ID]を除き前後の空白を除いたもの。
@@ -66,7 +63,7 @@ Agent の結果の受け取り（`index-docs` の入口 script）、[ToC 候補]
   文字列。実在の[内容ハッシュ]と一致しない）、タイトルは H1 から取れたタイトル（無ければ空の文字列）とする。
   [内容ハッシュ]が[現在ハッシュ]と一致しないので、次の更新計画は、この文書を `generate`（生成対象）にする
   （「[AI 生成フィールド]が要る文書」）
-- [文書情報]がある文書（[内容ハッシュ]が違う文書）は、現在のパスだけを更新する。[AI 生成フィールド]と、その[内容ハッシュ]は
+- [文書情報]がある文書（[内容ハッシュ]が違う文書）には、何も書かない。[AI 生成フィールド]と、その[内容ハッシュ]は
   既存のまま残す。[内容ハッシュ]が[現在ハッシュ]と違うので、[ToC]へ切り替えたとき、再生成の対象になる
 - 文書ごとに保存し、失敗しても残りを続ける。内容が変わらない[文書情報]は書き換えない
 
@@ -85,7 +82,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-import dlid_index
 import state_store
 from ai_output_validator import ARRAY_LIMIT, PURPOSE_LIMIT, validate_generated_fields
 from change_set import ChangeFailure, ChangeSet
@@ -99,7 +95,6 @@ from document_reading import (
 from markdown_reader import read_document
 
 ACTION_GENERATE = "generate"
-ACTION_UPDATE_PATH = "update_path"
 ACTION_REUSE = "reuse"
 
 STATUS_SAVED = "saved"
@@ -109,7 +104,7 @@ STATUS_FAILED = "failed"
 #: 未生成の[文書情報]の[内容ハッシュ]。実在の[内容ハッシュ]（SHA-256）と一致しない
 UNFILLED_CONTENT_HASH = ""
 
-UNREADABLE_INFO = "[ToC]の文書ごとの情報か[DLID 索引]の記録を読めない"
+UNREADABLE_INFO = "[ToC]の文書ごとの情報を読めない"
 
 KIND_REJECTED = "rejected"
 KIND_NOT_PLANNED = "not_planned"
@@ -234,17 +229,7 @@ def build_update_plan(project_root: str | Path, change_set: ChangeSet) -> Update
         if info is None or info["content_hash"] != content_hash:
             action = ACTION_GENERATE
         else:
-            try:
-                recorded = dlid_index.recorded_path(root, item.doc_link_id)
-            except state_store.StateStoreError as exc:
-                state_problems.append(
-                    state_problem(exc, item.doc_link_id, UNREADABLE_INFO)
-                )
-                continue
-            if recorded != item.path:
-                action = ACTION_UPDATE_PATH
-            else:
-                action = ACTION_REUSE
+            action = ACTION_REUSE
         generate_fields: tuple[str, ...] = ()
         if action == ACTION_GENERATE:
             generate_fields = tuple(
@@ -282,37 +267,15 @@ def _store(
     project_root: Path,
     skill: str,
     plan_doc: DocumentPlan,
-    info: dict | None,
-    record_path: bool,
+    info: dict,
 ) -> StoreOutcome:
-    """[ToC]の文書ごとの情報（`info` があれば）と、[DLID 索引]の記録のパス（`record_path` なら）を保存する。"""
-    written = False
+    """[ToC]の文書ごとの情報を保存する。"""
     try:
-        if info is not None:
-            written |= state_store.save_toc_document(project_root, skill, info)
-        if record_path:
-            written |= dlid_index.record_path(
-                project_root, skill, plan_doc.doc_link_id, plan_doc.path
-            )
+        written = state_store.save_toc_document(project_root, skill, info)
     except state_store.StateStoreError as exc:
         return _failed(plan_doc, exc.kind, [FieldFailure(None, str(exc))])
     status = STATUS_SAVED if written else STATUS_UNCHANGED
     return StoreOutcome(plan_doc.doc_link_id, plan_doc.path, status)
-
-
-def apply_path_updates(
-    project_root: str | Path, skill: str, plan: UpdatePlan
-) -> list[StoreOutcome]:
-    """パスだけの変更の文書について、現在パスだけを[DLID 索引]の記録へ書く。
-
-    要約などの AI 生成情報は変えない。文書ごとに保存し、失敗しても残りを続ける。
-    """
-    root = Path(project_root)
-    return [
-        _store(root, skill, plan_doc, None, True)
-        for plan_doc in plan.documents
-        if plan_doc.action == ACTION_UPDATE_PATH
-    ]
 
 
 def apply_unfilled(
@@ -339,9 +302,11 @@ def apply_unfilled(
                 "keywords": [],
                 "content_hash": UNFILLED_CONTENT_HASH,
             }
+            outcomes.append(_store(root, skill, plan_doc, info))
         else:
-            info = None
-        outcomes.append(_store(root, skill, plan_doc, info, True))
+            outcomes.append(
+                StoreOutcome(plan_doc.doc_link_id, plan_doc.path, STATUS_UNCHANGED)
+            )
     return outcomes
 
 
@@ -394,7 +359,7 @@ def store_generated(
                 info_name: result[name] for name, info_name in GENERATED_TO_INFO.items()
             },
         }
-        outcomes.append(_store(root, skill, plan_doc, info, True))
+        outcomes.append(_store(root, skill, plan_doc, info))
     for doc_id in generated:
         if doc_id not in targets:
             outcomes.append(

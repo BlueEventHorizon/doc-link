@@ -106,7 +106,7 @@ def execute(args: argparse.Namespace) -> int:
     try:
         _reject_malformed_arguments(args, root)
         follow_outside = target_spec.load_follow_symlinks(root)
-        config = backend_config.load(root)
+        config = backend_config.load_dlid_settings(root)
         result = issue(root, args.count, config.dlid_format, follow_outside)
     except (target_spec.TargetSpecError, backend_config.BackendConfigError) as exc:
         return script_output.emit_error(exc.errors)

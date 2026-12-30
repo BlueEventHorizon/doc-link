@@ -16,7 +16,7 @@ REQ-003 §11.2.3・§11.2.4・FR-004・AC-017・AC-018・AC-020、REQ-001 D-024�
 - `assemble_candidate(...)`: [ToC 候補]（`state_store.CONFIRMED_TOC_FIELDS` を過不足なく持つ dict）を組み立てる。
   何も書き込まない。失敗は `CandidateFailure`（段階 `candidate_assembly`）
 - `validate_candidate(...)`: 候補を検査する。何も書き込まない。失敗は `CandidateFailure`（段階 `candidate_validation`）
-- `publish_candidate(...)`: 検査済みの候補を、`state_store.save_confirmed_toc` で公開する。文書ごとの値を
+- `publish_candidate(...)`: 検査済みの候補を、`state_store.save_confirmed_toc` で公開する。[反映済みハッシュ]を
   [文書情報]へ書いてから、[確定 ToC]のファイルを置き換える。失敗は `CandidateFailure`（段階 `publish`）。
   [確定 ToC]のファイルは置き換わらず、書き終えた[文書情報]は戻らない（残りは次の検査が変更として検出する）
 - `build_and_publish(...)`: 上の 3 つを順に行う
@@ -43,7 +43,7 @@ B-08 にあたる。公開は B-07（候補検査済み → 完了）の処理�
 - `references`・`last_checks`: `dlid_index.assemble_facts` が、参照の照合の結果から作る値である。値の決め方は、その
   module docstring に従う。所属文書は、この候補の `sections` から先に引く
 - `reverse_references`: `references` から機械的に作る（参照先 → 参照元）。同じ組は 1 件にまとめる
-- `version`: 前の版（`state_store.load_confirmed_toc`）から決める。前の版が無ければ `1`。前の版があり、`version`
+- `version`: 前の版（`state_store.load_confirmed_toc`。`previous_records` があれば、[DLID 索引]を新しくする前の値）から決める。前の版が無ければ `1`。前の版があり、`version`
   を除く内容が同じなら前の版のまま（再実行で不要な差分を作らない。NFR-003）。違えば前の版に 1 を足す。前の版が
   整数でないときは次の版を決められないので、組み立ての失敗にする
 - [ToC]は対象指定を持たない（対象範囲の唯一の定義は[文書スコープ]。`scope_registry` が記録する）
@@ -151,9 +151,9 @@ def _failure(
 # --- 組み立て ----------------------------------------------------------------
 
 
-def _load_previous(root: Path, toc_key: str) -> dict | None:
+def _load_previous(root: Path, toc_key: str, records: dict | None) -> dict | None:
     try:
-        return state_store.load_confirmed_toc(root, toc_key)
+        return state_store.load_confirmed_toc(root, toc_key, records)
     except state_store.StateStoreError as exc:
         if exc.kind == state_store.KIND_MISSING:
             return None
@@ -257,6 +257,7 @@ def assemble_candidate(
     toc_key: str,
     change_set: ChangeSet,
     check: CheckResult,
+    previous_records: dict[str, dict] | None = None,
 ) -> dict:
     """[ToC 候補]を組み立てる。何も書き込まない。同じ入力から常に同じ候補を返す。
 
@@ -264,7 +265,7 @@ def assemble_candidate(
     """
     root = Path(project_root)
     confirmed = change_set.confirmed_documents
-    previous = _load_previous(root, toc_key)
+    previous = _load_previous(root, toc_key, previous_records)
     current = _read_current(root, toc_key, confirmed)
 
     hashes = {
@@ -444,34 +445,18 @@ def publish_candidate(
     project_root: str | Path,
     skill: str,
     candidate: dict,
-    confirmed_documents: Iterable[ConfirmedDocument],
 ) -> bool:
-    """検査済みの候補を公開する。[DLID 索引]の記録・[ToC]の文書ごとの情報・[確定 ToC]のファイルのどれかを
-    書き換えたとき真。
+    """検査済みの候補を公開する。[ToC]の文書ごとの情報か[確定 ToC]のファイルを書き換えたとき真。
 
-    文書ごとの事実を[DLID 索引]の記録へ書き（`dlid_index.publish_records`）、反映済みハッシュを[ToC]の
-    文書ごとの情報へ書いてから、[確定 ToC]のファイルを置き換える。失敗したときは `CandidateFailure`
+    反映済みハッシュを[ToC]の文書ごとの情報へ書いてから、[確定 ToC]のファイルを置き換える。[DLID 索引]は書かない
+    （先に `dlid_index.build` が完成させている）。失敗したときは `CandidateFailure`
     （段階 `publish`）で、[確定 ToC]のファイルは置き換わらない。
     """
     root = Path(project_root)
     toc_key = candidate.get("toc_key") if isinstance(candidate, dict) else None
     try:
         state_store.validate_confirmed_toc(candidate)
-        hashes = {
-            entry["doc_link_id"]: entry["applied_hash"]
-            for entry in candidate["documents"]
-        }
-        written = dlid_index.publish_records(
-            root, skill, tuple(confirmed_documents), hashes, candidate
-        )
-        return state_store.save_confirmed_toc(root, skill, candidate) or written
-    except dlid_index.FactsFailure as exc:
-        raise _failure(
-            root,
-            toc_key if isinstance(toc_key, str) else "",
-            STAGE_PUBLISH,
-            list(exc.problems),
-        ) from exc
+        return state_store.save_confirmed_toc(root, skill, candidate)
     except state_store.StateStoreError as exc:
         raise _failure(
             root,
@@ -494,11 +479,12 @@ def build_and_publish(
     toc_key: str,
     change_set: ChangeSet,
     check: CheckResult,
+    previous_records: dict[str, dict] | None = None,
 ) -> PublishResult:
     """組み立て → 検査 → 公開を順に行う。どの段階の失敗も `CandidateFailure`。"""
-    candidate = assemble_candidate(project_root, toc_key, change_set, check)
-    validate_candidate(project_root, candidate, change_set.confirmed_documents)
-    written = publish_candidate(
-        project_root, skill, candidate, change_set.confirmed_documents
+    candidate = assemble_candidate(
+        project_root, toc_key, change_set, check, previous_records
     )
+    validate_candidate(project_root, candidate, change_set.confirmed_documents)
+    written = publish_candidate(project_root, skill, candidate)
     return PublishResult(candidate, written)

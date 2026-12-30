@@ -82,17 +82,17 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 [ToC]、管理状態、[Index 対象文書]には書き込まない。
 
-[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子- "e1d50653a1b2 DLID-m8vs7s3gahbx"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "b2945680b988 DLID-1m0mz21ac6eg"
+[des-003-sec-2]: DES-003_data-model.md#2-情報と識別子- "8817da6e26aa DLID-m8vs7s3gahbx"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "417b78a6a9e6 DLID-1m0mz21ac6eg"
 [des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査- "3809d930b1a6 DLID-h87td10ebpf7"
 [des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約- "b4bd31cdfb95 DLID-tg62wwpqbmsy"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み- "efb3a0d1c4e2 DLID-cf1n0ndmf0fe"
-[des-005]: DES-005_indexing.md "ae42652e4455 DLID-dgphqw70rkpz"
+[des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "b49f0e53e9ba DLID-7hjmngynv8sb"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "3a51b62d1a5a DLID-7hjmngynv8sb"
 [req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク- "65327da9aaa7 DLID-99p6p9nf7npz"
-[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ- "52717b91051c DLID-ef9szvy6w2cj"
+[req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ- "7a3ff60133f2 DLID-ef9szvy6w2cj"
 [req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査- "1ba6ae736fde DLID-jhkngqtfdnhn"

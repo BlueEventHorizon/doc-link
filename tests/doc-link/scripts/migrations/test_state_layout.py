@@ -481,6 +481,20 @@ class BlockedTest(Base):
                 self.assertIn(missing, result["problems"][0])
                 self.assertNotIn("Traceback", json.dumps(result))
 
+    def test_a_document_that_is_not_an_object_blocks(self):
+        self.standard_state()
+        state_store.dlid_record_path(self.root, "B").write_bytes(b"[]")
+        result = self.assert_blocked_without_writing()
+        self.assertIn("オブジェクトでない", result["problems"][0])
+
+    def test_a_toc_whose_members_are_not_ids_blocks(self):
+        for documents in ("A", [1]):
+            with self.subTest(documents=documents):
+                toc = {**self.old_toc("one", ["A"]), "documents": documents}
+                self.write_old([old_document("A", "docs/a.md")], [toc])
+                result = self.assert_blocked_without_writing()
+                self.assertIn("移行の対象外", result["problems"][0])
+
     def test_a_project_that_does_not_exist_blocks(self):
         code, result = self.run_main("--apply", project=self.root / "no-such-dir")
         self.assertEqual((code, result["status"]), (1, "blocked"))
@@ -491,6 +505,39 @@ class BlockedTest(Base):
         path = state_store.dlid_record_path(self.root, "A")
         path.rename(state_store.dlid_record_path(self.root, "B"))
         self.assert_blocked_without_writing()
+
+
+class LeftoverTest(Base):
+    """旧配置のディレクトリに残っているもの、既にある記録の扱い。"""
+
+    def old_directory(self):
+        return self.root / ".doc-link" / "tocs"
+
+    def test_a_finder_file_does_not_keep_the_old_directory(self):
+        self.standard_state()
+        (self.old_directory() / ".DS_Store").write_bytes(b"x")
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["warnings"]), (0, []))
+        self.assertFalse(self.old_directory().exists())
+
+    def test_another_file_is_kept_with_a_warning(self):
+        self.standard_state()
+        kept = self.old_directory() / "memo.txt"
+        kept.write_text("memo", encoding="utf-8")
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["status"]), (0, "migrated"))
+        self.assertIn("移行の対象でないファイル", "".join(result["warnings"]))
+        self.assertEqual(kept.read_text("utf-8"), "memo")
+
+    def test_an_unreadable_scope_is_kept_with_a_warning(self):
+        self.standard_state()
+        path = self.scope_path("one")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"{broken")
+        code, result = self.run_main("--apply")
+        self.assertEqual((code, result["status"]), (0, "migrated"))
+        self.assertIn("文書スコープを読めない", "".join(result["warnings"]))
+        self.assertEqual(path.read_bytes(), b"{broken")
 
 
 if __name__ == "__main__":

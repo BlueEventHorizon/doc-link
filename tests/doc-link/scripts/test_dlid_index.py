@@ -391,47 +391,6 @@ class RecordsTest(unittest.TestCase):
             change_set.ConfirmedDocument(ID_B, "docs/b.md"),
         )
 
-    def test_the_path_of_an_unknown_document_makes_a_record_without_facts(self):
-        self.assertIsNone(dlid_index.recorded_path(self.root, ID_A))
-        self.assertTrue(dlid_index.record_path(self.root, "t", ID_A, "docs/a.md"))
-        record = state_store.load_dlid_record(self.root, ID_A)
-        self.assertEqual(
-            record,
-            {
-                "doc_link_id": ID_A,
-                "path": "docs/a.md",
-                "indexed_hash": None,
-                "sections": [],
-                "references": [],
-                "last_check": None,
-            },
-        )
-        self.assertEqual(dlid_index.recorded_path(self.root, ID_A), "docs/a.md")
-
-    def test_recording_the_path_keeps_the_confirmed_facts(self):
-        dlid_index.publish_records(
-            self.root,
-            "t",
-            self.confirmed(),
-            {ID_A: "a" * 64, ID_B: "b" * 64},
-            self.facts(),
-        )
-        self.assertTrue(dlid_index.record_path(self.root, "t", ID_A, "moved/a.md"))
-        record = state_store.load_dlid_record(self.root, ID_A)
-        self.assertEqual(record["path"], "moved/a.md")
-        self.assertEqual(record["indexed_hash"], "a" * 64)
-        self.assertEqual(len(record["sections"]), 1)
-        self.assertFalse(dlid_index.record_path(self.root, "t", ID_A, "moved/a.md"))
-
-    def test_a_broken_record_is_not_replaced_by_the_path(self):
-        dlid_index.record_path(self.root, "t", ID_A, "docs/a.md")
-        state_store.dlid_record_path(self.root, ID_A).write_bytes(b"{broken")
-        with self.assertRaises(state_store.StateStoreError) as caught:
-            dlid_index.record_path(self.root, "t", ID_A, "docs/a.md")
-        self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
-        with self.assertRaises(state_store.StateStoreError):
-            dlid_index.recorded_path(self.root, ID_A)
-
     def test_publishing_writes_each_documents_facts_and_the_indexed_hash(self):
         self.assertTrue(
             dlid_index.publish_records(

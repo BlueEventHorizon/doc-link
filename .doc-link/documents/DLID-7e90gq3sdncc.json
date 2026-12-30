@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-7e90gq3sdncc",
-  "indexed_hash": "9ebd00388f95cbb64d2886fa636626661e87f5aca4d115cfb4502ce52d63b3f3",
+  "indexed_hash": "72c631d60d05e1af91340c97bb9912495b427ca60de1346cfafbf475bf9108e5",
   "last_check": {
     "result": "success"
   },
@@ -83,6 +83,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
       "target_section_id": "dl-1486v8"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 74,
+      "recorded_path": "DES-005_indexing.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": null
     },
     {
       "check": {
@@ -983,22 +996,16 @@
       "section_id": "DLID-88bfc282eve1"
     },
     {
-      "content_hash": "299a506ee5174be4c42527d540a1bbf3eec88f3f2a1e3db7d5133fe9f5c35683",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
-    },
-    {
-      "content_hash": "2f08d4049a1e1f6605ef106d7b09cdf503f2161ddae930e221550efbb4ef2a36",
-      "heading": "1.1 操作と照会の SKILL の責務",
-      "position": 2,
-      "section_id": "DLID-qd4t2gvpvqfw"
-    },
-    {
       "content_hash": "3737980d1eeb377b12406b4545e6fc2813566aa59f33d94832b7969db765919f",
       "heading": "3.8 resolve-dlid",
       "position": 13,
       "section_id": "DLID-venmkyh8532z"
+    },
+    {
+      "content_hash": "55cfe257bcbcb28c9bf6988abd800b04ec83f0a057c0d39bf17ca4634738ac0e",
+      "heading": "3.2 index-docs",
+      "position": 7,
+      "section_id": "DLID-ryhengxjsv39"
     },
     {
       "content_hash": "5fd08a2dd8d90a28e3accc277cb47f3cf0344e0f46c7a4a0cbe9a132118b6f7b",
@@ -1019,28 +1026,22 @@
       "section_id": "DLID-20xt1fpqm1k7"
     },
     {
-      "content_hash": "8e1b980edfe85388214cf01c297c28de939dfbfbe69e4489170bbeab8f8fd69e",
-      "heading": "3.11 issue-dlid",
-      "position": 16,
-      "section_id": "dl-61j80m"
-    },
-    {
-      "content_hash": "92966ef10ad56b2e277c54a2f429e0bca7ac49307bfe5778361464b6d6132b92",
+      "content_hash": "6aedc5f93420ca7412514f49e89975cab9d26684d893c4f9f4dacc8194d4cb79",
       "heading": "1. 構成",
       "position": 1,
       "section_id": "DLID-154xfxg7rkzy"
     },
     {
-      "content_hash": "92b8594b76c1f1d585fcad0e5d2178b845cdd95d2183a7c2ed22a481b1e9d7be",
-      "heading": "3.2 index-docs",
-      "position": 7,
-      "section_id": "DLID-ryhengxjsv39"
+      "content_hash": "76ee3064dbe8e75d6d0fda497ecd1eef27eb38e3a91bafebff4e3e0688ea1db1",
+      "heading": "1.1 操作と照会の SKILL の責務",
+      "position": 2,
+      "section_id": "DLID-qd4t2gvpvqfw"
     },
     {
-      "content_hash": "93c4b162e98bada4daf309307e1baf5c4b832f238f5024d94d624ad4c876abec",
-      "heading": "3. SKILL ごとのシーケンス",
-      "position": 5,
-      "section_id": "DLID-av4127n5ws5j"
+      "content_hash": "8e1b980edfe85388214cf01c297c28de939dfbfbe69e4489170bbeab8f8fd69e",
+      "heading": "3.11 issue-dlid",
+      "position": 16,
+      "section_id": "dl-61j80m"
     },
     {
       "content_hash": "96123ce507bbba1b629cab9f5ceaf56b5f5b6f0c2ffefe2d74a4f7334bcb9f38",
@@ -1053,6 +1054,18 @@
       "heading": "3.1 embed-dlid",
       "position": 6,
       "section_id": "DLID-z9j2ys29jx12"
+    },
+    {
+      "content_hash": "a0410d2aa2010b2026fcb195f453c316c6f1ae344b55154066109eac4b200c61",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
+    },
+    {
+      "content_hash": "a595060c21f98d3b6bba11c6bfd26153666a9a5d88f1fe1f90f5121d54546075",
+      "heading": "3. SKILL ごとのシーケンス",
+      "position": 5,
+      "section_id": "DLID-av4127n5ws5j"
     },
     {
       "content_hash": "ad377c636ea84c360afcbeab08b8e948cc56288fbc5b9b2bec2dbe3c2974c15a",
@@ -1079,7 +1092,7 @@
       "section_id": "DLID-6tfvncts0q8x"
     },
     {
-      "content_hash": "e707419250ed9e50efc1146629d1a4de456c1aac96c4438dc2846dc98b85a2a4",
+      "content_hash": "e92929abb343d7e85aa5f0e910c3eddfe5151a8a63975ddd073de07ebd7f4870",
       "heading": "3.13 index-dlid",
       "position": 18,
       "section_id": "dl-kexxmq"

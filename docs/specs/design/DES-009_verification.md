@@ -41,7 +41,7 @@ doc_link_id: DLID-xmg0jcmep2h2
 - 明細ファイルを書けないとき、件数だけを返さず、エラーとして終了する。
 - 検査の前後で、対象文書と管理状態が変わらず、書くのが明細ファイルだけである。
 
-状態遷移でない決定論的処理は別に単体テストを持つ。対象指定の展開、Markdown 解析、ID 認識・発行・重複、[DLID]の解決、パス解決、参照の検査結果の分類、比較値、AI 出力検証、[ToC 候補]整合性、構築の完了結果の組み立て（種別ごとの件数、明細ファイルの内容と置き換え、移動の記録と集計）、明細ファイルの書き込み、[DLID]とパスの対応による参照先の探索、参照している箇所の取り出し（定義を使うリンクとインラインリンクの区別、行と節の決定）を対象にする。
+状態遷移でない決定論的処理は別に単体テストを持つ。対象指定の展開、Markdown 解析、ID 認識・発行・重複、[DLID]の解決、パス解決、参照の検査結果の分類、比較値、AI 出力検証、[ToC 候補]整合性、構築の完了結果の組み立て（種別ごとの件数、明細ファイルの内容と置き換え、前回の値の控えと比較）、明細ファイルの書き込み、[DLID]とパスの対応による参照先の探索、参照している箇所の取り出し（定義を使うリンクとインラインリンクの区別、行と節の決定）を対象にする。
 
 <a id="sec-2"></a>
 
@@ -59,7 +59,7 @@ doc_link_id: DLID-xmg0jcmep2h2
 | [FR-030][req-002-fr-030] 書き込まない[DLID]の発行             | [DES-005][des-005]（§2.2）、[DES-010][des-010]（§3.11）                           | 個数の既定と 0 以下の拒否、設定の形式（不正な設定での失敗）、[ToC 識別キー]と対象指定の有無で結果が変わらないこと、[文書スコープ]の記録が無い・壊れているときも発行できること、[プロジェクトルートの下の Markdown]・同じ発行で採用した値との照合、引き直しの上限での失敗（1 つも返さないこと）、文書・ディレクトリが読めないときの報告、何も書き込まないこと、書いた値を DLID 付与操作が既存の[DLID]として扱うこと、AC-057／060                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [FR-031][req-005-fr-031] 参照している箇所の照会               | [DES-007][des-007]（§5）、[DES-010][des-010]（§3.12）                             | 定義を使うリンクの書き方（完全形・省略形・短縮形・任意のラベル・ラベルの大文字小文字）、数えないもの（定義の行・見出しの自身の[DLID]・frontmatter・インラインリンク・定義の無いラベル・コード・画像・リンクでない記載）、完全一致、行（複数行の段落・表・リスト・引用）、最も内側の節と最初の見出しより前の文書 ID、[セクション ID]の無い見出し、同じ行の重複、参照の無い[DLID]、[DLID]でない値と対象指定の拒否、読めない文書、件数と明細ファイル、何も書き換えないこと、AC-058                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [FR-034][req-005-fr-034] 節と直書きの照会                     | [DES-007][des-007]（§6）、[DES-010][des-010]（§3.15）                             | [文書 ID]とパスの指定で結果が同じこと、重ねた指定、節の範囲・階層・子の有無（Setext 見出し・[セクション ID]の無い見出し・新旧の表記）、数えないもの（自身の[セクション ID]・frontmatter・定義・リンク・画像・コード）、HTML の中の[直書き]、見出しの途中の[直書き]、行（複数行の段落・表・リスト・引用）、最も内側の節と最初の見出しより前の[文書 ID]、実在しない[DLID]、調べられなかった理由の区別、名指しされていない文書を読まないこと、[文書スコープ]の記録が無い・壊れているときも照会できること、除外した文書・シンボリックリンク・大文字小文字だけ違うパスの名指し、指定なし・上限超過での失敗、明細ファイルが呼び出しごとに残ること、何も書き換えないこと、AC-067                                                                                                                                                                                                                                                                                                                    |
-| [FR-032][req-002-fr-032] [DLID 索引]の構築                    | [DES-005][des-005]（§3.1）、[DES-004][des-004]（§7）、[DES-010][des-010]（§3.13） | ToC が無いキーでの構築、AI 生成フィールドを作らないこと、利用者の文書を書き換えないこと、再実行で書き換わらないこと、ToC の構築と同じ DLID 記録の値、ID 未付与・重複の除外、失敗の段階と原因、AC-061                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| [FR-032][req-002-fr-032] [DLID 索引]の構築                    | [DES-005][des-005]（§3.1）、[DES-004][des-004]（§7）、[DES-010][des-010]（§3.13） | ToC が無いキーでの構築、AI 生成フィールドを作らないこと、利用者の文書を書き換えないこと、再実行で書き換わらないこと、ToC の構築と同じ DLID 記録の値、ToC の構築がどこで止まっても DLID を解決できること、ID 未付与・重複の除外、失敗の段階と原因、AC-061                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [FR-033][req-002-fr-033] [DLID 索引]の鮮度の検査              | [DES-005][des-005]（§3.1）、[DES-010][des-010]（§3.14）                           | 未構築・最新・更新が必要・判定不能の区別、ToC を読まないこと、変更の種別ごとの件数、何も書き込まないこと、AC-062                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [FR-013][req-005-fr-013]／014／015 [変更影響候補の通知]       | [DES-007][des-007]                                                                | 逆引き範囲、記録と現在ハッシュの比較、参照元の通知、記録を書き換えるまでの毎回の通知、[AC-006][req-005-ac-006]〜009                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [FR-016][req-005-fr-016] 不整合検査                           | [DES-007][des-007]、[DES-010][des-010]                                            | ID、参照、[ToC]不整合（古いハッシュを含む）、記録と現在ハッシュが異なる参照の列挙。検査の SKILL が管理状態を書き換えないこと。[DLID]の無いリンクへ title に書く値を添えること（文書・セクションの値、解決しないフラグメントの理由、書いた参照が一致になること）、[AC-032][req-005-ac-032]。書き直しで直せるものと、利用者へ一覧を示して確認するものを分ける案内、[AC-033][req-005-ac-033]。検査の結果を件数と明細ファイルに分けること、[AC-034][req-005-ac-034]。付与で変わったアンカーを指すリンク（同じ文書の中を含む）の検出と現在のアンカーの添付、AC-055。同じラベルの[リンク定義]の警告                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -81,21 +81,21 @@ doc_link_id: DLID-xmg0jcmep2h2
 4. 失敗：AI 生成・参照の検査・候補確定の各失敗位置で、旧[確定 ToC]の扱いを区別する。それまでに確定した[文書情報]は戻さず、[ToC]が旧版のキーからも最新の[文書情報]が見える（要件 [D-024][req-003-fr-004]）。
 5. 複数キー：同一 ID が A と B に所属し、A の更新・離脱が B の所属と版を書き換えない。A の構築が確定した文書の値は、B からも同じに見える。別のキーにだけ所属する文書への参照も、`check-impact` が比べる。同じ ID・[内容ハッシュ]の検証済み情報を再利用できる場合、B への追加だけで AI 要約を再生成しない。B は A と同じ[文書情報]を参照するため表示は一致する（要件 [D-024][req-003-fr-004]）。
 6. 依存の向き：[DLID 索引]を扱う部品（照合の核、[DLID 索引]の構築・検査、`check-impact`、`resolve-dlid`、`embed-dlid` など）が、[ToC]の部品を import せず、[ToC]の管理状態（`toc/`）を読み書きする操作を使わない。[ToC]が無くても、壊れていても、これらの SKILL の結果が変わらない。静的に検査する。
-7. 同値：同じ文書・同じ現物に対して、[DLID 索引]の構築（`index-dlid`）が書く[DLID 記録]の値と、[ToC]の構築（`index-docs`）が書く[DLID 記録]の値が一致する。`check-impact`・`resolve-dlid` の標準出力と終了コードが、[ToC]の有無で変わらない。
+7. 同値と優先：同じ文書・同じ現物に対して、`index-dlid` が書く[DLID 記録]の値と、`index-docs` が最初に行う[DLID 索引]の構築が書く値が一致する。[ToC]の構築が、[doc-db]の起動の確認待ち・起動の失敗・同期の失敗、生成の待機・失敗、[確定 ToC]の破損のどれで止まっても、`resolve-dlid` が対象の文書を解決できる。[ToC]の側の部品が、[DLID 記録]を書く操作を使わない（静的に検査する）。`check-impact`・`resolve-dlid` の標準出力と終了コードが、[ToC]の有無で変わらない。
 8. 範囲外参照：[Index 対象リスト]の外にある参照先も、[プロジェクトルートの下の Markdown]から探して照合し、結果に範囲・時点を付ける。参照先として読んだ文書を、検査済みとして報告しない。どこにも無い参照先は、見つからないと記録し、移動先を推測しない。
 9. 後からの参照：DLID 付与操作が全見出しに[セクション ID]を付けた文書の見出しへ、別の文書から、title にその[セクション ID]を書いたリンクを新しく書く。参照先の文書へ書き込むことなく、そのリンクが[正式な参照]として抽出されることを確かめる（要件 [D-033][req-005-sec-13-1]）。DLID 付与操作が、title に[DLID]の無いリンクにも書き込まないことを確かめる（要件 [D-042][req-005-fr-016]）。
 
-[des-004]: DES-004_state-machines.md "d2d3b73021a2 DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "ae42652e4455 DLID-dgphqw70rkpz"
+[des-004]: DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
+[des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
 [des-008]: DES-008_content-rules.md "7f7d2ba07a3d DLID-ywa6htx8vq09"
 [des-007]: DES-007_references-impact.md "022341fa7386 DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
-[des-003]: DES-003_data-model.md "f40a9a6aa478 DLID-yqqrwtycr379"
-[des-002]: DES-002_execution-responsibilities.md "57c425c348bd DLID-anz9vack2xzt"
-[des-011]: DES-011_backend-switch.md "ec9a895c744f DLID-dwtbdwda6d0e"
-[req-006]: ../requirement/REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
+[des-010]: DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
+[des-003]: DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
+[des-002]: DES-002_execution-responsibilities.md "86f1feebd1e8 DLID-anz9vack2xzt"
+[des-011]: DES-011_backend-switch.md "afe6ae971fec DLID-dwtbdwda6d0e"
+[req-006]: ../requirement/REQ-006_backend-switch.md "4e483f79ff47 DLID-emxm9mx5a4d2"
 [req-001-nfr-001]: ../requirement/REQ-001_overview.md#nfr-001-toc再構築の一貫性- "a68d83544fec DLID-j4xry3ca5rsb"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
 [req-001-nfr-006]: ../requirement/REQ-001_overview.md#nfr-006-中断後の再実行- "e7e523832c80 DLID-wwhfthxzv8pv"
@@ -103,7 +103,7 @@ doc_link_id: DLID-xmg0jcmep2h2
 [req-002-ac-021]: ../requirement/REQ-002_document-id.md#ac-021-toc-識別キーごとの-desired-state- "4a5848484fe3 DLID-rrhdkcqvbmgt"
 [req-002-ac-031]: ../requirement/REQ-002_document-id.md#ac-031-dlidの解決- "af53a2597341 DLID-3yrk3sey2krp"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
-[req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "5ad4da08cd80 dl-t1xqkc"
+[req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "53be938f5732 dl-t1xqkc"
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
 [req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "e3b6763b00f2 dl-87eg0z"
 [req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "71adc9d7f6dd DLID-3wc02prwb6x7"
@@ -111,7 +111,7 @@ doc_link_id: DLID-xmg0jcmep2h2
 [req-003-ac-001]: ../requirement/REQ-003_toc.md#ac-001-文書移動- "ff78f16865d3 DLID-7z3rvbfsdwtq"
 [req-003-ac-010]: ../requirement/REQ-003_toc.md#ac-010-ai-生成フィールドの許容余白- "449152164f97 DLID-5btzbc2qvhqz"
 [req-003-fr-003]: ../requirement/REQ-003_toc.md#fr-003-文書の移動改名の認識- "1cd7663d13bb DLID-grzqdx81bakh"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "b49f0e53e9ba DLID-7hjmngynv8sb"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "3a51b62d1a5a DLID-7hjmngynv8sb"
 [req-003-fr-008]: ../requirement/REQ-003_toc.md#fr-008-参照関係の抽出- "33e3d1510516 DLID-vdkqzhjf68hj"
 [req-004-ac-019]: ../requirement/REQ-004_search.md#ac-019-検索前のtoc再構築確認- "f27d574b428f DLID-36g5pqvaxrh9"
 [req-004-ac-052]: ../requirement/REQ-004_search.md#ac-052-タスクの語と本文の照合- "30a746bcb1c7 DLID-cmd4kkw7c34y"

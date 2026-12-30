@@ -1,6 +1,6 @@
 ---
 name: index-docs
-description: ToC（確定 ToC）を構築・再構築する。対象の文書の DLID を確かめ、確定済みの ToC と現物の差分を検出し、生成が必要な文書だけ toc-updater に文書情報の生成を依頼して検証し、参照を検査して、ToC の新しい版を一括して確定する。ID 未付与・ID 重複の文書は ToC に入れずに報告する。ToC を初めて作るとき、check-toc が不一致を検出したとき、文書や参照を変更した後に使う。
+description: ToC（確定 ToC）を構築・再構築する。最初に DLID 索引を完成させ（ToC の構築が止まっても DLID は解決できる）、対象の文書の DLID を確かめ、確定済みの ToC と現物の差分を検出し、生成が必要な文書だけ toc-updater に文書情報の生成を依頼して検証し、参照を検査して、ToC の新しい版を一括して確定する。ID 未付与・ID 重複の文書は ToC に入れずに報告する。ToC を初めて作るとき、check-toc が不一致を検出したとき、文書や参照を変更した後に使う。
 argument-hint: "--key <キー> [--dirs <ディレクトリ>...] [--paths <ファイル>...] [--exclude <除外>...]"
 ---
 
@@ -8,13 +8,13 @@ argument-hint: "--key <キー> [--dirs <ディレクトリ>...] [--paths <ファ
 
 このスキルは ToC の構築・再構築のみを行う。親が依頼している他の作業を引き継いではならない。自身を Skill ツールで呼ばない。
 
-対象の文書（Index 対象文書）は書き換えない。DLID を発行・書き込みしない（それは `embed-dlid` の責務である）。管理状態（文書情報・確定 ToC）は、入口の script だけが書く。
+対象の文書（Index 対象文書）は書き換えない。DLID を発行・書き込みしない（それは `embed-dlid` の責務である）。管理状態（DLID 索引・文書情報・確定 ToC）は、入口の script だけが書く。DLID 索引だけが要るときは、`index-dlid` を使う。
 
 ## 引数
 
 - ToC 識別キーと Index 対象指定だけを受け取る（`--key <キー>` と、`--paths`・`--paths-json`・`--paths-file`・`--dirs`・`--dirs-json`・`--exclude`・`--exclude-json` のいずれか。対象の指定を渡すときは `--key` が必要で、プロジェクト全体は `--dirs .` と明示する。`--key` だけを渡したときは、記録された文書スコープを使う）。`--target-file <パス>` は、doc-link の script が書いた対象指定ファイルを渡す形式で、ほかの対象の引数と併せて渡されない
 - 受け取った引数を、解釈せずにそのまま script へ渡す。引数の検証は script が行い、反する指定は拒否される
-- ToC の新しい版を確定すると、script が `--key` と対象指定を「文書スコープ」として記録する（`.doc-link/scopes/`）
+- script は、呼ばれるたびに、最初に DLID 索引を完成させ、`--key` と対象指定を「文書スコープ」として記録する（`.doc-link/scopes/`）。検索基盤の判定と ToC の構築は、その後である
 - 親の文脈（作業の指示・差分・文書の本文など）を引数へ足さない
 
 ## 検索基盤
@@ -49,9 +49,10 @@ argument-hint: "--key <キー> [--dirs <ディレクトリ>...] [--paths <ファ
 uv run --locked "${CLAUDE_SKILL_DIR}/scripts/index_docs.py" advance --project-root "${CLAUDE_PROJECT_DIR}" {受け取った対象指定の引数}
 ```
 
+- 結果の `dlid_index` は、DLID 索引の状態である。`ready` が真なら、`action` や終了コードに依らず、DLID 索引は最新で、`resolve-dlid`・`check-impact` を使える。途中で止まった・失敗したときは、このことも利用者へ伝える。`dlid_index` の `scope_changed` が `null` でないときは、手順 3 の文書スコープの変更と同じに扱う
 - 終了コードが 0 のときは、標準出力の JSON の `action` に従う（手順 2・3）。`backend_switch` があれば、その `notice` を利用者へ伝える
-- `action` が `confirm_docdb_startup` のとき（doc-db に接続できず、起動していない。構築はまだ始まっていない）は、返った `question` と `options` を、AskUserQuestion で利用者に確認する。選択肢は「doc-db を起動する」と「今回は ToC で続ける」である。理由・原因を自分で書き足さない。利用者の選択を、そのまま `--docdb-startup` に渡し（`options` の `argument`）、同じ呼び出し（`build_id` なし）をやり直す。選択を推測して決めない。利用者が選ばずに終えたときは、構築せずに終える。利用者に確認できない文脈（`AskUserQuestion` を使えないなど）では、起動も ToC への切り替えも自分で決めず、質問と選択肢を呼び出し元へ返して終える
-- `action` が `docdb_startup_failed` のとき（許可を得て起動したが、接続できなかった。構築はまだ始まっていない）は、返った `message`（起動できなかったこと・原因の分類・起動の command）を、そのまま利用者へ伝え、AskUserQuestion で「起動してやり直す」か「今回は ToC で続ける」かを確認する。原因を断定しない・自分で書き足さない。「起動してやり直す」は、利用者が `command` で doc-db を起動した後に、`--docdb-startup` なしで同じ呼び出しをやり直す。「今回は ToC で続ける」は、`options` の `argument` を付けて、やり直す
+- `action` が `confirm_docdb_startup` のとき（doc-db に接続できず、起動していない。DLID 索引は完成していて、ToC の構築はまだ始まっていない）は、返った `question` と `options` を、AskUserQuestion で利用者に確認する。選択肢は「doc-db を起動する」と「今回は ToC で続ける」である。理由・原因を自分で書き足さない。利用者の選択を、そのまま `--docdb-startup` に渡し（`options` の `argument`）、同じ呼び出し（`build_id` なし）をやり直す。選択を推測して決めない。利用者が選ばずに終えたときは、構築せずに終える。利用者に確認できない文脈（`AskUserQuestion` を使えないなど）では、起動も ToC への切り替えも自分で決めず、質問と選択肢を呼び出し元へ返して終える
+- `action` が `docdb_startup_failed` のとき（許可を得て起動したが、接続できなかった。DLID 索引は完成していて、ToC の構築はまだ始まっていない）は、返った `message`（起動できなかったこと・原因の分類・起動の command）を、そのまま利用者へ伝え、AskUserQuestion で「起動してやり直す」か「今回は ToC で続ける」かを確認する。原因を断定しない・自分で書き足さない。「起動してやり直す」は、利用者が `command` で doc-db を起動した後に、`--docdb-startup` なしで同じ呼び出しをやり直す。「今回は ToC で続ける」は、`options` の `argument` を付けて、やり直す
 - `action` が `docdb_failed` のとき（doc-db が導入済みで、同期が失敗した。1 回再試行しても同じだった、または OpenAI の失敗である。切り替えていない。確定 ToC は確定済みで、`toc_published` が真）は、返った `message`（失敗の分類・原因・再試行したか・不具合の可能性）を、そのまま利用者へ伝え、AskUserQuestion で `options` の「原因を直して、もう一度 doc-db で試す」か「今回は ToC で続ける」かを確認する。原因を断定しない・自分で書き足さない。「もう一度 doc-db で試す」は、利用者が原因を直した後に、引数を足さずに同じ呼び出し（`build_id` なし）をやり直す。「今回は ToC で続ける」は、`options` の `argument` を付けて、やり直す。選択を推測して決めない。利用者が選ばずに終えたときは、そのまま終える。利用者に確認できない文脈では、自分で決めず、`message` と選択肢を呼び出し元へ返して終える
 - 終了コードが 3 のときは、構築が失敗している。手順 4 へ進む
 - 終了コードが 4 のときは、doc-db を使う構築で、確定 ToC は確定したが、doc-db の同期が障害で失敗している。手順 4 の後半へ進む
@@ -103,9 +104,10 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/index_docs.py" advance --project-ro
 
 終了コードが 3 のときは、標準出力の `errors`・`stage`・`problems`（失敗した文書・フィールド・原因）・`confirmed_toc_present` をそのまま利用者へ報告する。
 
-- 候補は公開されておらず、旧い確定 ToC は変わっていない。確定済みの文書情報は戻らない
+- 候補は公開されておらず、旧い確定 ToC は変わっていない。確定済みの文書情報と DLID 索引は戻らない
+- `stage` が `dlid_index` のときは、DLID 索引を構築できていない（`dlid_index` の `ready` が偽）。ほかの段階の失敗では、`ready` を確かめ、DLID 索引が最新であることも伝える
 - 自動で再試行しない。`toc-updater` へ生成のやり直しを頼まない。原因を直した後、利用者の指示で、`build_id` を付けずに手順 1 から再実行する
 
 ### 5. 変更の影響を検査する（プロジェクト管理 AI）
 
-手順 3 で ToC が確定したら（DLID 索引も、このとき最新になる）、`check-impact` で変更の影響を検査する。このスキルは実行しない。変更影響候補があるときは、`check-impact` の手順 3 に従い、参照元ごとに読んで確かめた参照だけの title を書き換える。読まずに一括で書き換えない。参照元の本文を直したときは、ToC が古くなるので、手順 0 からやり直す。title の内容ハッシュだけを書いたときは、やり直さない。
+手順 3 で ToC が確定したら、`check-impact` で変更の影響を検査する。このスキルは実行しない。変更影響候補があるときは、`check-impact` の手順 3 に従い、参照元ごとに読んで確かめた参照だけの title を書き換える。読まずに一括で書き換えない。参照元の本文を直したときは、ToC が古くなるので、手順 0 からやり直す。title の内容ハッシュだけを書いたときは、やり直さない。

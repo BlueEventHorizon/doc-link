@@ -98,11 +98,11 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 #### Search index (ToC or doc-db)
 
-| Skill        | What it does                                                                                                                                             |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index-docs` | Builds or updates the search index: the ToC and the DLID index. With doc-db as the search backend, it also syncs doc-db and skips AI-generated metadata. |
-| `check-toc`  | Checks whether the ToC matches the current documents without editing them.                                                                               |
-| `query-docs` | Checks index freshness, then finds documents relevant to a task.                                                                                         |
+| Skill        | What it does                                                                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index-docs` | Completes the DLID index first, then builds or updates the search index (the ToC). DLIDs resolve even if the ToC build stops or fails. With doc-db as the search backend, it also syncs doc-db and skips AI-generated metadata. |
+| `check-toc`  | Checks whether the ToC matches the current documents without editing them.                                                                                                                                                      |
+| `query-docs` | Checks index freshness, then finds documents relevant to a task.                                                                                                                                                                |
 
 #### References
 
@@ -196,7 +196,7 @@ New section IDs are written with no space before the comment, so adding them doe
    2. Run `check-links` to inspect references.
    3. If some can be fixed, run `update-links`. It writes without asking for confirmation, because it writes only values with a single candidate.
    4. Review the references that `update-links` returns. Your project agent reads them, shows you a list of proposed edits, and applies only the ones you approve. When a DLID appears in more than one place, fix that first.
-   5. Build the index: `index-docs` for the search index (it also builds the DLID index), or `index-dlid` if you only need the DLID index and do not search.
+   5. Build the index: `index-docs` for the search index (it completes the DLID index first), or `index-dlid` if you only need the DLID index and do not search.
 2. Run `query-docs` to find documents relevant to the task. When searching with ToC, the skill checks whether the ToC is stale and can ask whether to rebuild it.
 3. After editing a document, repeat step 1, then run `check-impact`. Review each affected reference against the changed content before refreshing its recorded hash. If the DLID index is stale, `check-impact` reports that instead of returning impact candidates; `check-dlid-index` gives the same check on its own.
 
@@ -216,7 +216,7 @@ Other skills fit into this flow when you need them:
 - With doc-db, doc-link always requests reranking. If reranking fails and doc-db returns the original order, doc-link reports a search failure and does not return those results.
 - If an installed doc-db fails to sync or search, doc-link does not silently switch to ToC. It retries once if there was no response. If the operation still fails, you can fix the cause and retry or choose ToC for that run. If there is no response after the 600-second operation timeout, doc-link reports that doc-db itself may have a problem.
 - When doc-db fails, the report includes the error text doc-db returned, such as `推論 API が HTTP 401 を返しました`, unchanged. doc-link adds no guesses of its own to that text. Keeping API keys out of that text is doc-db's responsibility.
-- To keep using ToC, run `/doc-link:config-backend --backend toc`. This writes `{"backend": "toc"}` to `.doc-link/config.json`. The supported values are `auto` (the default) and `toc`. Run `config-backend` without arguments to see the current setting. An invalid configuration stops indexing and search with an error. There is no per-call backend setting.
+- To keep using ToC, run `/doc-link:config-backend --backend toc`. This writes `{"backend": "toc"}` to `.doc-link/config.json`. The supported values are `auto` (the default) and `toc`. Run `config-backend` without arguments to see the current setting. An invalid `backend` value stops the ToC build and search with an error, but DLIDs keep working: `index-docs` still completes the DLID index first. A file that is not valid JSON, an unknown key, or an invalid value in another setting also stops the DLID skills that read the settings. There is no per-call backend setting.
 - Of your documents, doc-link writes only to the target, and only through `embed-dlid` and `update-links` (or through `migrate`, after you approve a trial). The target is the files and directories you name (`--paths`, `--dirs`), or the recorded document scope when you pass `--key` alone, minus `--exclude` and the fixed exclusions. Symlinks are not part of the target by default; run `/doc-link:config-backend --symlinks follow` to include them (written as `{"symlinks": "follow"}`). Exclusions apply to both the link path and the real path. For the documents that doc-link reads outside the target, see [What doc-link reads](#what-doc-link-reads).
 - Search and indexing do not write configuration. A Git-tracked `.doc-link/config.json` can affect everyone using the project.
 - **Run doc-db outside the sandbox.** A sandboxed Claude Code session can interfere with doc-db's OpenAI connection, for example through a TLS proxy. doc-link does not inspect or change sandbox settings.

@@ -40,18 +40,19 @@ dprint check
 # 整形を適用
 dprint fmt
 
-# 単体テスト
+# テスト（内容・置き場・テスト用の文書は tests/README.md）
 uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python -m unittest discover -s tests -p 'test_*.py'
 ```
 
 ## 変更した SKILL・script を実際に検証する
 
-単体テストだけで「検証した」としない。
+単体テストだけで「検証した」としない。テストの内容、テスト用の文書、手動確認の手順は [tests/README.md][tests_readme] にある。テストを足す・直すときは、先に読む。
 
 - 利用者に「`claude --plugin-dir plugins/doc-link` で起動して `/reload-plugins` してください」と依頼する
 - `Skill` で SKILL を起動し、`Base directory` が作業ツリーなら変更後が読み込まれている。SKILL.md の手順どおり実行する
 - 確認に `cache/` や `installed_plugins.json` を見ない（インストール版の情報）
-- 検証用の文書は `.temp/` に作り、後で削除する
+- 検証用の文書は `tests/doc-link/fixtures/` のものを使う。足りなければ足し、恒久的に残す（作って捨てない）
+- 確かめた手順は、自動テストにするか、`tests/doc-link/manual/` に残す
 
 ## ドキュメント構成
 
@@ -82,6 +83,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python -m un
   - script の終了コード・標準出力の契約: [plugin_script_error_output_rules.md][plugin_script_error_output_rules]（`0`/`1`/`2` は全 script 共通、`3` 以上は script 自身の docstring で宣言）
 - SKILL とカスタム Agent の間の一過性データの受け渡しは [docs/rules/agent_data_exchange_rules.md][agent_data_exchange_rules] に従う。
 
+[tests_readme]: tests/README.md
 [doc_link_implementation_rules]: docs/rules/doc-link_implementation_rules.md
 [plugin_implementation_guidelines]: docs/rules/plugin_implementation_guidelines.md
 [plugin_uv_usage_rules]: docs/rules/plugin_uv_usage_rules.md

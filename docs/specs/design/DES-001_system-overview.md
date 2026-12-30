@@ -93,7 +93,7 @@ sequenceDiagram
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
 [des-002]: DES-002_execution-responsibilities.md "57c425c348bd DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "404baf9b7167 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
 [des-004]: DES-004_state-machines.md "d2d3b73021a2 DLID-3f92k3tz4rew"
 [des-007]: DES-007_references-impact.md "022341fa7386 DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"

@@ -49,4 +49,4 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 
 [des-003]: ../../design/DES-003_data-model.md "f40a9a6aa478 DLID-yqqrwtycr379"
 [des-004]: ../../design/DES-004_state-machines.md "d2d3b73021a2 DLID-3f92k3tz4rew"
-[des-010]: ../../design/DES-010_skill-composition.md "404baf9b7167 DLID-7e90gq3sdncc"
+[des-010]: ../../design/DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"

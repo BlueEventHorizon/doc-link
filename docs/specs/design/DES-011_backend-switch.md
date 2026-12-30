@@ -439,6 +439,6 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 [des-004]: DES-004_state-machines.md "d2d3b73021a2 DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "ae42652e4455 DLID-dgphqw70rkpz"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "404baf9b7167 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
 [des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "7ec60192b88f DLID-qxveh3z6rq85"
 [dl-adcrj2]: DES-017_markdown_files_design.md#7-モジュール表 "494ce27710de dl-adcrj2"

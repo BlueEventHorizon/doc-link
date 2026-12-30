@@ -35,7 +35,7 @@ doc_link_id: DLID-zvepba87h7zk
 [des-007]: DES-007_references-impact.md "022341fa7386 DLID-pr3jp4hzb8js"
 [des-008]: DES-008_content-rules.md "7f7d2ba07a3d DLID-ywa6htx8vq09"
 [des-009]: DES-009_verification.md "4bcbe06b2c13 DLID-xmg0jcmep2h2"
-[des-010]: DES-010_skill-composition.md "404baf9b7167 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
 [des-011]: DES-011_backend-switch.md "ec9a895c744f DLID-dwtbdwda6d0e"
 [des-017]: DES-017_markdown_files_design.md "6b0503ae57a5 dl-6z9093"
 [des-018]: DES-018_markdown_files_detail_design.md "97f456b53356 dl-2b404c"

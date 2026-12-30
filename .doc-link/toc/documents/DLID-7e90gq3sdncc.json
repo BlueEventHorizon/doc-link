@@ -1,34 +1,35 @@
 {
-  "applied_hash": "404baf9b7167cf6dfc2670641fcfec868a27b11a1d91ad9807dd52222bb8f7ed",
-  "content_hash": "404baf9b7167cf6dfc2670641fcfec868a27b11a1d91ad9807dd52222bb8f7ed",
+  "applied_hash": "9ebd00388f95cbb64d2886fa636626661e87f5aca4d115cfb4502ce52d63b3f3",
+  "content_hash": "9ebd00388f95cbb64d2886fa636626661e87f5aca4d115cfb4502ce52d63b3f3",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
-    "SKILL",
+    "SKILL の構成",
     "カスタム Agent",
-    "toc-updater",
-    "query-worker",
-    "embed-dlid",
+    "シーケンス図",
     "index-docs",
     "query-docs",
     "check-impact",
-    "運用の流れ",
-    "シーケンス図"
+    "embed-dlid",
+    "toc-updater",
+    "query-worker",
+    "DLID"
   ],
-  "purpose": "doc-link を構成する 15 の SKILL と 2 つのカスタム Agent の責務、処理シーケンス、運用の流れ、SKILL と Agent の受け渡しを定める。",
+  "purpose": "doc-link を構成する SKILL とカスタム Agent について、各責務、ユースケース、処理シーケンス、運用の流れ、SKILL と Agent の受け渡しを定める設計書",
   "summary": [
-    "15 の SKILL の種類、Index 対象文書への書き込み、管理状態の書き換え、対応する要件の一覧",
-    "カスタム Agent の toc-updater と query-worker の責務と起動元",
-    "操作・照会の SKILL と検査の SKILL の責務、--key だけを渡したときの文書スコープの扱い",
-    "利用者・プロジェクト管理 AI・呼び出し元スキルのユースケース",
-    "embed-dlid、index-docs、query-docs、各検査、照会などの SKILL ごとのシーケンス",
-    "check-dlid から check-impact までの、導入と変更後で共通の運用の流れ",
-    "SKILL とカスタム Agent の間の識別値・依頼・結果・終了の値の受け渡し"
+    "15 の SKILL と 2 つのカスタム Agent (toc-updater、query-worker) の構成と、各 SKILL の種類・書き込み範囲・対応する要件",
+    "embed-dlid、update-links、index-dlid、index-docs、query-docs などの操作と照会の SKILL の責務",
+    "検査の SKILL が検出する状態、検出事項の扱い、作業ファイルへの出力、記録された文書スコープの使い方",
+    "利用者・プロジェクト管理 AI・呼び出し元スキルのユースケースと、SKILL ごとのシーケンス図",
+    "check-dlid から embed-dlid、check-links、update-links、index-docs、check-impact へ進む、導入と変更後で共通の運用の流れ",
+    "check-impact の後に参照元を確認し、title の内容ハッシュを書き換える手順と、参照を書くときの順序",
+    "カスタム Agent との依頼・結果の受け渡し (識別値、エラー値、script の検査、削除する時点)"
   ],
   "tasks": [
-    "doc-link の SKILL の追加・変更の設計と実装",
-    "toc-updater・query-worker との受け渡しの実装とレビュー",
-    "SKILL の責務分担と書き込み境界の確認",
-    "検査の結果への対応や参照の書き方など、運用手順の確認"
+    "doc-link の SKILL を実装・変更するときの責務と書き込み範囲の確認",
+    "SKILL.md と入口の script の処理の流れを設計・実装する作業",
+    "toc-updater・query-worker と SKILL の受け渡しを実装・変更する作業",
+    "検査の SKILL の検出事項の扱いや出力を確認する作業",
+    "文書の追加・変更後に doc-link の SKILL を使う順序を確認する作業"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

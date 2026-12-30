@@ -174,7 +174,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 標準出力は、文書・節・[直書き]の件数、調べられなかった文書の件数と理由ごとの内訳、警告、明細ファイルのパスとする。調べられなかった文書の一覧は、明細ファイルに書く。
 - [Index 対象文書]と管理状態を書き換えない。
 
-[des-010]: DES-010_skill-composition.md "404baf9b7167 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "fded56ab6492 DLID-h9bg56gdypm5"
 [des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact- "bb62009fb334 DLID-1nny3y551m4v"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "e5346f721074 DLID-7d2f9n4a3vry"

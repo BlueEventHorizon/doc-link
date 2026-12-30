@@ -91,7 +91,7 @@ doc_link_id: DLID-xmg0jcmep2h2
 [des-007]: DES-007_references-impact.md "022341fa7386 DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "404baf9b7167 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
 [des-003]: DES-003_data-model.md "f40a9a6aa478 DLID-yqqrwtycr379"
 [des-002]: DES-002_execution-responsibilities.md "57c425c348bd DLID-anz9vack2xzt"
 [des-011]: DES-011_backend-switch.md "ec9a895c744f DLID-dwtbdwda6d0e"

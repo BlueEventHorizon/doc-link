@@ -399,23 +399,27 @@ class ReferencesTest(SampleProjectBase):
         self.assertEqual(
             result["summary"]["findings_by_category"],
             {
-                "absent": 2,
+                "absent": 1,
                 "inline_link_with_dlid": 1,
-                "link_without_dlid": 1,
+                "link_without_dlid": 3,
                 "missing_section": 1,
-                "self_fragment_unresolved": 1,
+                "path_mismatch": 1,
             },
         )
 
     def test_the_self_fragment_resolves_to_a_heading_with_the_standard_id_form(self):
         self.record_scopes(RULES_ARGS, SPECS_ARGS)
         code, result = self.run_script(check_links, *EDGE_ARGS)
-        unresolved = [
-            f["target"]
+        found = {
+            f["target"]: f
             for f in result["findings"]
-            if f["category"] == "self_fragment_unresolved"
-        ]
-        self.assertEqual(unresolved, ["#存在しない"])  # `#参照の種類` は解決する
+            if f["category"] == "link_without_dlid"
+        }
+        self.assertIn("dl-s00070", found["#参照の種類"]["suggested_title"])
+        self.assertEqual(
+            found["#存在しない"]["suggested_title_unavailable_reason"],
+            "fragment_unresolved",
+        )
 
     def test_references_inside_code_are_not_references(self):
         self.record_scopes(RULES_ARGS, SPECS_ARGS)

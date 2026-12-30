@@ -15,7 +15,6 @@ import dlid_index  # noqa: E402
 import state_store  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
 from markdown_reader import read_document  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from project_support import ProjectTestCase  # noqa: E402
@@ -23,7 +22,6 @@ from project_support import ProjectTestCase  # noqa: E402
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
 S1 = "DLID-00000000s001"
-WHEN = "2026-11-13T00:00:00+00:00"
 
 A_TEXT = f"""---
 doc_link_id: {ID_A}
@@ -57,15 +55,9 @@ class Base(ProjectTestCase):
         for item in cs.confirmed_documents:
             text = (self.root / item.path).read_text(encoding="utf-8")
             current[item.doc_link_id] = (item.path, read_document(text), text)
-        scanner = DirectoryScanner(self.root, files)
-        results = {
-            item.doc_link_id: check_document(
-                self.root, item.path, checked_at=WHEN, scanner=scanner
-            )
-            for item in cs.confirmed_documents
-        }
+        check = dlid_index.check_references(self.root, cs.confirmed_documents)
         facts = dlid_index.assemble_facts(
-            self.root, cs.confirmed_documents, current, results
+            self.root, cs.confirmed_documents, current, check
         )
         hashes = {
             item.doc_link_id: document_content_hash(current[item.doc_link_id][2])

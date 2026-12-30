@@ -16,14 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backend_select  # noqa: E402
 import scope_registry  # noqa: E402
-import toc_change  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
-import toc_candidate  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 from test_query_docs import (  # noqa: E402
     A_TEXT,
@@ -219,8 +217,7 @@ class DocdbSearchTest(Base):
         """[Index 対象文書]が 0 件の[確定 ToC]を、index-docs が確定した状態として保存する。"""
         (self.root / "empty").mkdir()
         spec = TargetSpec(key=KEY, dirs=("empty",))
-        cs = toc_change.build_change_set(self.root, KEY, [])
-        toc_candidate.build_and_publish(self.root, "test", KEY, cs, {})
+        state_fixtures.publish_toc(self.root, KEY, [])
         scope_registry.record(self.root, "test", spec)
 
     def prepare_empty(self):

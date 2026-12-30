@@ -1,14 +1,7 @@
-"""[文書スコープ]の記録と、[読む範囲]の確定を行う共通モジュール（標準ライブラリのみ）。
+"""[文書スコープ]の記録と、記録からの対象指定の確定を行う共通モジュール（標準ライブラリのみ）。
 
 要件 REQ-002 §6.1.9、設計 DES-005 §2.3 を実装する。入口 script ではないので、PEP 723 とロックは持たない
-（使う script が宣言する）。保存と読取りは `state_store`、指定の展開は `target_spec` を使う。これらを再実装しない。
-
-## 書く範囲と読む範囲
-
-- 書く範囲は、今回の[Index 対象リスト]だけである。このモジュールは書き込む範囲を広げない
-- 読む範囲は、今回の[Index 対象リスト]と、記録された[文書スコープ]を展開した文書の和集合である。読む範囲の文書は、
-  リンクの検査での参照先の探索に、読むためだけに使う
-- 読む範囲は、読むたびに、記録された指定から展開する。展開した一覧は保存しない（文書の追加・削除に追随するため）
+（使う script が宣言する）。保存と読取りは `state_store`、指定の検証は `target_spec` を使う。これらを再実装しない。
 
 ## 記録
 
@@ -34,20 +27,11 @@
 
 ## 失敗
 
-`resolve` は、次のときに `ScopeRegistryError` で失敗する。「無い」を空の範囲として扱わない。
-
-- 記録が読めない・壊れている・保存した指定を受理できない（`kind` が `state_store` の失敗の種別を保つ。記録の方法を
-  案内する）
-- `require_scope` が真で、使える記録が 1 つも無い（記録の方法を案内する）
-- `key` を指定して、そのキーの記録が無い（記録の方法を案内する）
-- 設定ファイルの `symlinks` を受理できない
-
-展開で見つからなかったパス（削除・移動した文書）や、対象が 0 件になる記録は、失敗にしない。読めなかった
-ディレクトリは、配下の文書を照合から外したことを警告に載せる。
+使う記録が無い・読めない・壊れている・保存した指定を受理できないときは、`TargetSpecError` で失敗し、記録の方法を
+案内する。「無い」を空の範囲として扱わない。`read_recorded_scopes` だけは、失敗にせず、読めなかった記録を返す。
 """
 
 import os
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -63,29 +47,6 @@ RECORD_GUIDANCE = (
 def _unusable(reason: str) -> list[str]:
     """使える[文書スコープ]が無い失敗の文。記録が無い・読めない・壊れているのどれでも、記録の方法を案内する。"""
     return [f"{reason}。{RECORD_GUIDANCE}"]
-
-
-class ScopeRegistryError(Exception):
-    """[文書スコープ]の記録・読取り・展開の失敗。`errors` に自然文の理由を持つ。"""
-
-    def __init__(self, errors: list[str], kind: str | None = None):
-        super().__init__("; ".join(errors))
-        self.errors = errors
-        self.kind = kind
-
-
-@dataclass
-class ReadScope:
-    """確定した[読む範囲]。
-
-    - `files`: 読む範囲の文書（プロジェクトルート相対）。対象の文書を先に、残りを昇順に並べ、同じ実体は 1 つだけ残す
-    - `outside`: `files` のうち、対象の文書の外の文書（記録された[文書スコープ]だけが示す文書）
-    - `warnings`: 読めなかったディレクトリなど、読む範囲が完全でないことの自然文
-    """
-
-    files: list[str] = field(default_factory=list)
-    outside: list[str] = field(default_factory=list)
-    warnings: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -149,57 +110,6 @@ def _brief(scope: dict) -> str:
     return f"paths={scope['paths']}, dirs={scope['dirs']}, exclude={scope['exclude']}"
 
 
-def resolve(
-    root: str | Path,
-    target_files: Iterable[str] = (),
-    key: str | None = None,
-    require_scope: bool = False,
-) -> ReadScope:
-    """[読む範囲]を確定する。
-
-    - `target_files`: 今回の[Index 対象リスト]（`target_spec.expand` の `files`）。無ければ空
-    - `key`: 指定したときは、そのキーの[文書スコープ]だけを使う。`None` なら、記録されたすべてを使う
-    - `require_scope`: 真のとき、使える[文書スコープ]が 1 つも無ければ失敗にする
-    """
-    root = os.path.abspath(root)
-    try:
-        follow = target_spec.load_follow_symlinks(root)
-    except target_spec.TargetSpecError as exc:
-        raise ScopeRegistryError(list(exc.errors)) from exc
-
-    try:
-        keys = [key] if key is not None else state_store.list_scope_keys(Path(root))
-        scopes = [state_store.load_document_scope(Path(root), each) for each in keys]
-    except state_store.StateStoreError as exc:
-        if exc.kind == state_store.KIND_MISSING and key is not None:
-            raise ScopeRegistryError(
-                _unusable(f"[ToC 識別キー] {key!r} の文書スコープが記録されていない"),
-                exc.kind,
-            ) from exc
-        raise ScopeRegistryError(_unusable(str(exc)), exc.kind) from exc
-    if require_scope and not scopes:
-        raise ScopeRegistryError(_unusable("文書スコープが 1 つも記録されていない"))
-
-    target = sorted(set(target_files))
-    others: set[str] = set()
-    warnings: list[str] = []
-    for scope in scopes:
-        expansion = target_spec.expand(_to_spec(root, scope, follow), root)
-        others.update(expansion.files)
-        warnings.extend(
-            f"{problem.path}: ディレクトリを読めないので、配下の文書を照合から外した"
-            for problem in expansion.problems
-            if problem.reason == target_spec.PROBLEM_UNREADABLE
-        )
-    files = target_spec.dedupe_by_entity(root, [*target, *sorted(others - set(target))])
-    target_set = set(target)
-    return ReadScope(
-        files=files,
-        outside=[path for path in files if path not in target_set],
-        warnings=sorted(set(warnings)),
-    )
-
-
 def _to_spec(root: str, scope: dict, follow: bool) -> target_spec.TargetSpec:
     """記録された指定を、引数で渡した指定と同じ規則で検証し直して、展開できる指定にする。"""
     try:
@@ -217,11 +127,10 @@ def _to_spec(root: str, scope: dict, follow: bool) -> target_spec.TargetSpec:
             follow_symlinks=follow,
         )
     except target_spec.TargetSpecError as exc:
-        raise ScopeRegistryError(
+        raise target_spec.TargetSpecError(
             _unusable(
                 f"文書スコープ {scope['key']!r} の指定を受理できない: {'; '.join(exc.errors)}"
-            ),
-            state_store.KIND_CORRUPT,
+            )
         ) from exc
 
 
@@ -260,7 +169,7 @@ def read_recorded_scopes(root: str | Path) -> RecordedScopes:
         try:
             scope = state_store.load_document_scope(Path(root), key)
             specs.append(_to_spec(root, scope, follow=False))
-        except (state_store.StateStoreError, ScopeRegistryError) as exc:
+        except (state_store.StateStoreError, target_spec.TargetSpecError) as exc:
             unreadable.append(UnreadableScope(key, str(exc)))
     return RecordedScopes(tuple(specs), tuple(unreadable))
 
@@ -302,10 +211,7 @@ def all_recorded_spec(root: str | Path) -> target_spec.TargetSpec:
         raise target_spec.TargetSpecError(
             _unusable("文書スコープが 1 つも記録されていない")
         )
-    try:
-        specs = tuple(_to_spec(root, scope, follow) for scope in scopes)
-    except ScopeRegistryError as exc:
-        raise target_spec.TargetSpecError(list(exc.errors)) from exc
+    specs = tuple(_to_spec(root, scope, follow) for scope in scopes)
     return target_spec.TargetSpec(scopes=specs, follow_symlinks=follow)
 
 
@@ -394,7 +300,4 @@ def _recorded_spec_or_none(root: str | Path, key: str) -> target_spec.TargetSpec
         if exc.kind == state_store.KIND_MISSING:
             return None
         raise target_spec.TargetSpecError(_unusable(str(exc))) from exc
-    try:
-        return _to_spec(root, scope, follow)
-    except ScopeRegistryError as exc:
-        raise target_spec.TargetSpecError(list(exc.errors)) from exc
+    return _to_spec(root, scope, follow)

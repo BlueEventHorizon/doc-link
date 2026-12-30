@@ -113,6 +113,13 @@ class SitesTest(FindTestBase):
         self.assertEqual(result["summary"]["sites_without_section_id"], 1)
         self.assertTrue(any("節の DLID が無い" in w for w in result["warnings"]))
 
+    def test_the_use_of_a_label_defined_twice_is_found(self):
+        definition = f'[r]: b.md "{TARGET}"\n'
+        self.write("docs/a.md", f"# A\n\n[x][r]\n\n{definition}{definition}")
+        code, _result, detail = self.run_main("--dlids", TARGET)
+        self.assertEqual(code, 0)
+        self.assertEqual([site["line"] for site in self.sites(detail, TARGET)], [3])
+
     def test_exact_match_only_and_unreferenced_dlids_are_empty(self):
         code, result, detail = self.run_main(
             "--dlids", OTHER, SEC_1, DOC_A, "--key", "k", "--dirs", "."

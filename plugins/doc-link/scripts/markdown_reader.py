@@ -37,13 +37,17 @@ markdown-it-py の解析結果を使い、独自の正規表現で判定しな�
   表は、GitHub の規則（github-slugger）の除去対象の正規表現（Alphabetic を除いて生成されたもの）の、
   U+24B6〜U+24E9 を残す範囲と、U+1F130〜U+1F189 の残す範囲から導いた。
 - リファレンスリンクの定義のラベルは、markdown-it-py が正規化した値（前後の空白の除去・空白の圧縮・case fold
-  相当）で返す。同じラベルの定義が複数あるときは、最初の定義だけを返す（markdown-it-py の解析結果のとおり）
+  相当）で返す。同じラベルの定義が複数あるときは、最初の定義だけを `references` に返す（markdown-it-py の解析
+  結果のとおり）。2 つ目以降は `duplicate_definitions` に、原文の表記のラベルで返す
+- 明示アンカーは、`<a id="…">` と `<a name="…">` のどちらも認識する（HTML ブロックと行内 HTML の `a` 要素の属性。
+  コードブロックの中は除く）
 - スキーム付き宛先の判定は、英字で始まり英数字・`+`・`.`・`-` が続いて `:` で終わる接頭辞の有無で行う
 """
 
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
@@ -171,6 +175,10 @@ class Heading:
     # 末尾の[セクション ID]を除いた見出しから作ったアンカー。[セクション ID]を付ける前の見出しが持っていた
     # アンカーを、付与後の文書だけから復元するために使う。[セクション ID]が無ければ `anchor` と同じ。
     anchor_before_id: str
+    # `anchor` と `anchor_before_id` の、重複の連番を付ける前の文字列。見出しがもともと `-1` で終わることがあるので、
+    # 連番の有無をアンカーの末尾から決めず、同名の見出しはこの値で比べる。
+    anchor_base: str
+    anchor_base_before_id: str
 
     @property
     def id_is_separated(self) -> bool:
@@ -208,13 +216,25 @@ class ReferenceDefinition:
 
 
 @dataclass(frozen=True)
+class DuplicateDefinition:
+    """同じラベルの 2 つ目以降のリンク定義（どのリンクからも使われない）。`label` は原文の表記。"""
+
+    label: str
+    line: int
+
+
+@dataclass(frozen=True)
 class Link:
-    """インライン解析で得たリンク。画像は含めない。autolink は title を持たない。"""
+    """インライン解析で得たリンク。画像は含めない。autolink は title を持たない。
+
+    `uses_definition` は、宛先と title をリンク定義から得た（`[表示][ラベル]` など）か。
+    """
 
     kind: str
     href: str
     title: str | None
     line: int
+    uses_definition: bool
 
 
 @dataclass(frozen=True)
@@ -224,6 +244,8 @@ class MarkdownDocument:
     headings: tuple[Heading, ...]
     references: tuple[ReferenceDefinition, ...]
     links: tuple[Link, ...]
+    duplicate_definitions: tuple[DuplicateDefinition, ...]
+    explicit_anchors: frozenset[str]
 
     def heading_at(self, line: int) -> Heading | None:
         """行を範囲に含む、最も内側の節の見出し。最初の見出しより前なら `None`。
@@ -362,7 +384,11 @@ def _read_scalar(raw: str | None) -> str | None:
 
 
 def _markdown_parser() -> MarkdownIt:
-    parser = MarkdownIt("commonmark")
+    # `store_labels`: リンク定義を使うリンクのトークンの `meta` に `label` を残す
+    # `inline_definitions`: リンク定義のトークンに、原文の表記のラベルを残す
+    parser = MarkdownIt(
+        "commonmark", {"store_labels": True, "inline_definitions": True}
+    )
     for name, rule, token_type in (
         ("link", link, "link_open"),
         ("autolink", autolink, "link_open"),
@@ -415,6 +441,8 @@ def read_document(text: str) -> MarkdownDocument:
         headings=_read_headings(tokens, offset, len(lines)),
         references=_read_references(env, offset),
         links=_read_links(tokens, offset),
+        duplicate_definitions=_read_duplicate_definitions(tokens, env, offset),
+        explicit_anchors=_read_explicit_anchors(tokens),
     )
 
 
@@ -449,17 +477,29 @@ def read_direct_mentions(document: MarkdownDocument) -> tuple[DirectMention, ...
     return tuple(mentions)
 
 
-def read_without_definitions(document: MarkdownDocument) -> MarkdownDocument:
-    """リファレンスリンクの定義の行を空行に置き換えた文書を読み直す。
+class _AnchorCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.anchors: set[str] = set()
 
-    行の数と行番号は変わらない。定義に依存する参照形式の利用は、定義が無いのでリンクにならず、`links` には
-    定義に依存しないインラインリンクだけが残る。インラインリンクと、定義を使うリンクを見分けるために使う。
-    """
-    lines = list(document.lines)
-    for definition in document.references:
-        for index in range(definition.start_line, definition.end_line):
-            lines[index] = "\n"
-    return read_document("".join(lines))
+    def handle_starttag(self, tag, attrs) -> None:
+        if tag != "a":
+            return
+        for name, value in attrs:
+            if name in ("id", "name") and value:
+                self.anchors.add(value)
+
+
+def _read_explicit_anchors(tokens: list[Token]) -> frozenset[str]:
+    collector = _AnchorCollector()
+    for token in tokens:
+        if token.type == "html_block":
+            collector.feed(token.content)
+        for child in token.children or ():
+            if child.type == "html_inline":
+                collector.feed(child.content)
+    collector.close()
+    return frozenset(collector.anchors)
 
 
 def _read_headings(
@@ -511,6 +551,8 @@ def _read_headings(
                 id_markup=id_markup,
                 anchor=anchors.slug(display),
                 anchor_before_id=anchors_before_id.slug(shown),
+                anchor_base=anchor_base(display),
+                anchor_base_before_id=anchor_base(shown),
             )
         )
     return tuple(headings)
@@ -567,6 +609,21 @@ def _read_references(env: dict, offset: int) -> tuple[ReferenceDefinition, ...]:
     return tuple(definitions)
 
 
+def _read_duplicate_definitions(
+    tokens: list[Token], env: dict, offset: int
+) -> tuple[DuplicateDefinition, ...]:
+    # 解析器の重複の一覧のラベルは大文字にそろえてあるので、原文の表記は、同じ行のリンク定義のトークンから取る
+    labels = {
+        token.map[0]: token.meta["label"]
+        for token in tokens
+        if token.type == "definition"
+    }
+    return tuple(
+        DuplicateDefinition(label=labels[start], line=start + offset)
+        for start in (entry["map"][0] for entry in env.get("duplicate_refs", ()))
+    )
+
+
 def _read_links(tokens: list[Token], offset: int) -> tuple[Link, ...]:
     links = []
     for token in tokens:
@@ -585,6 +642,7 @@ def _read_links(tokens: list[Token], offset: int) -> tuple[Link, ...]:
                     href=str(child.attrGet("href") or ""),
                     title=_title(child),
                     line=line,
+                    uses_definition="label" in child.meta,
                 )
             )
     return tuple(links)

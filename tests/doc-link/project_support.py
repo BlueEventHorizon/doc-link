@@ -18,6 +18,7 @@ sys.path.insert(
 )
 
 import backend_select  # noqa: E402
+import link_check  # noqa: E402
 
 WORK_DIR = ".temp"
 
@@ -60,6 +61,20 @@ def force_toc_backend(testcase):
     )
     patcher.start()
     testcase.addCleanup(patcher.stop)
+
+
+def unreadable_reference_source(path):
+    """参照の照合だけで、参照元 `path` を読めない状態を作る差し替え。
+
+    実際の読めない文書では、照合より前の変更集合の確定で構築が失敗し、参照の検査の段階に届かない。
+    """
+    return mock.patch.object(
+        link_check,
+        "check",
+        return_value=link_check.CheckResult(
+            unreadable_documents=[{"path": path, "reason": "読めない"}]
+        ),
+    )
 
 
 def run_json(entry, *args) -> tuple[int, dict]:

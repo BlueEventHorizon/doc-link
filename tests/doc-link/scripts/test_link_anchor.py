@@ -38,6 +38,21 @@ class LinksOfTest(unittest.TestCase):
     def test_a_same_document_link_has_an_empty_path(self):
         self.assertEqual(self.links("[a](#f)\n"), [("inline", "", "f", "", 0)])
 
+    def test_a_link_inside_a_label_or_an_image_description_adds_no_other_link(self):
+        # 定義の行が無いものとして読むと、元の文書に無いインラインリンク `x.md` が現れる書き方
+        for text in (
+            "[a [b][r] c](x.md)\n\n[r]: y.md\n",
+            "![d [b](x.md) c][r]\n\n[r]: y.md\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    self.links(text), [("definition", "y.md", None, "", 2)]
+                )
+
+    def test_a_use_of_a_label_defined_twice_is_not_an_inline_link(self):
+        text = "[a][r]\n\n[r]: y.md\n[r]: z.md\n"
+        self.assertEqual(self.links(text), [("definition", "y.md", None, "", 2)])
+
     def test_percent_encoding_is_decoded(self):
         self.assertEqual(
             self.links("[a](x%20y.md#%E6%97%A5)\n"), [("inline", "x y.md", "日", "", 0)]
@@ -59,7 +74,7 @@ class ResolveLinkTest(unittest.TestCase):
 
 class LocateFragmentTest(unittest.TestCase):
     def locate(self, text, fragment):
-        return link_anchor.locate_fragment(text, read_document(text), fragment)
+        return link_anchor.locate_fragment(read_document(text), fragment)
 
     def test_current_anchor_resolves_to_the_heading(self):
         kind, index = self.locate(AFTER, "example-dl-cccccc")

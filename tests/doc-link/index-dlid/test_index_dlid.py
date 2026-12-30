@@ -17,7 +17,12 @@ import dlid_index  # noqa: E402
 import state_store  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from project_support import ProjectTestCase, read_detail, run_json  # noqa: E402
+from project_support import (  # noqa: E402
+    ProjectTestCase,
+    read_detail,
+    run_json,
+    unreadable_reference_source,
+)
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -73,7 +78,14 @@ class BuildTest(IndexDlidTest):
         self.assertNotIn("change_set", result)
         self.assertNotIn("reference_findings", result)
         detail = read_detail(result)
-        self.assertEqual(set(detail), {"key", "change_set", "reference_findings"})
+        self.assertEqual(
+            set(detail),
+            {"key", "change_set", "reference_findings", *dlid_index.REPORTED_ITEMS},
+        )
+        self.assertEqual(
+            result["reference_check"],
+            {"summary": {}, **{name: 0 for name in dlid_index.REPORTED_ITEMS}},
+        )
         self.assertEqual(len(detail["change_set"]["documents"]), 2)
         self.assertEqual(detail["reference_findings"], [])
 
@@ -84,7 +96,7 @@ class BuildTest(IndexDlidTest):
         self.assertEqual(result["reference_check"]["summary"]["absent"], 1)
         detail = read_detail(result)
         self.assertEqual(
-            [(f["source_path"], f["status"]) for f in detail["reference_findings"]],
+            [(f["source_path"], f["category"]) for f in detail["reference_findings"]],
             [("docs/a.md", "absent")],
         )
 
@@ -95,6 +107,28 @@ class BuildTest(IndexDlidTest):
         self.assertEqual(code, 0)
         self.assertFalse(result["published"])
         self.assertEqual(self.snapshot(".doc-link"), before)
+
+    def test_a_corrupt_record_of_another_key_is_reported_and_the_build_completes(self):
+        self.write(".doc-link/scopes/other.json", "{")
+        code, result = self.run_cli()
+        self.assertEqual(code, 0, result)
+        self.assertTrue(result["published"])
+        self.assertEqual(result["reference_check"]["unreadable_scopes"], 1)
+        self.assertTrue(any("unreadable_scopes" in w for w in result["warnings"]))
+        self.assertEqual(
+            [s["key"] for s in read_detail(result)["unreadable_scopes"]], ["other"]
+        )
+
+    def test_an_unreadable_reference_source_fails_and_writes_nothing(self):
+        before = self.saved_files()
+        with unreadable_reference_source("docs/a.md"):
+            code, result = self.run_cli()
+        self.assertEqual(code, 3)
+        self.assertEqual(result["stage"], dlid_index.STAGE_REFERENCES)
+        (problem,) = result["problems"]
+        self.assertEqual((problem["doc_link_id"], problem["path"]), (ID_A, "docs/a.md"))
+        self.assertIn("読めない", problem["cause"])
+        self.assertEqual(self.saved_files(), before)
 
     def test_excluded_documents_are_counted_and_not_recorded(self):
         self.write("docs/c.md", "# C\n")

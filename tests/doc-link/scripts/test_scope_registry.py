@@ -1,4 +1,4 @@
-"""`scope_registry`（[文書スコープ]の記録と[読む範囲]の確定）のテスト。AC-060。"""
+"""`scope_registry`（[文書スコープ]の記録と、記録からの対象指定の確定）のテスト。AC-060・AC-064。"""
 
 import json
 import os
@@ -160,115 +160,6 @@ class RecordTest(RegistryBase):
         self.assertEqual(len(warnings), 1)
         self.assertIn("書けない", warnings[0])
         self.assertIn("操作は完了している", warnings[0])
-
-
-class ResolveTest(RegistryBase):
-    def test_without_records_the_read_scope_is_the_target(self):
-        scope = scope_registry.resolve(self.root, ["b.md", "a.md"])
-        self.assertEqual(scope.files, ["a.md", "b.md"])
-        self.assertEqual(scope.outside, [])
-        self.assertEqual(scope.warnings, [])
-
-    def test_the_union_of_the_target_and_all_recorded_scopes(self):
-        self.write("docs/specs/a.md", "# T\n")
-        self.write("docs/rules/r.md", "# T\n")
-        self.write("docs/other/o.md", "# T\n")
-        self.record("specs", dirs=["docs/specs"])
-        self.record("rules", dirs=["docs/rules"])
-        scope = scope_registry.resolve(self.root, ["docs/specs/a.md"])
-        self.assertEqual(scope.files, ["docs/specs/a.md", "docs/rules/r.md"])
-        self.assertEqual(scope.outside, ["docs/rules/r.md"])
-        self.assertNotIn("docs/other/o.md", scope.files)
-
-    def test_the_target_comes_first_and_is_not_repeated_in_outside(self):
-        self.write("z.md", "# T\n")
-        self.write("docs/a.md", "# T\n")
-        self.record("k", dirs=["docs"], paths=["z.md"])
-        scope = scope_registry.resolve(self.root, ["z.md"])
-        self.assertEqual(scope.files, ["z.md", "docs/a.md"])
-        self.assertEqual(scope.outside, ["docs/a.md"])
-
-    def test_a_key_narrows_the_read_scope_to_its_record(self):
-        self.write("docs/specs/a.md", "# T\n")
-        self.write("docs/rules/r.md", "# T\n")
-        self.record("specs", dirs=["docs/specs"])
-        self.record("rules", dirs=["docs/rules"])
-        scope = scope_registry.resolve(self.root, key="rules", require_scope=True)
-        self.assertEqual(scope.files, ["docs/rules/r.md"])
-
-    def test_without_any_record_a_required_scope_fails_with_guidance(self):
-        with self.assertRaises(scope_registry.ScopeRegistryError) as caught:
-            scope_registry.resolve(self.root, require_scope=True)
-        message = "".join(caught.exception.errors)
-        self.assertIn("embed-dlid", message)
-        self.assertIn("index-docs", message)
-
-    def test_a_key_without_a_record_fails_with_guidance(self):
-        self.record("specs", dirs=["docs"])
-        with self.assertRaises(scope_registry.ScopeRegistryError) as caught:
-            scope_registry.resolve(self.root, key="rules", require_scope=True)
-        self.assertIn("rules", "".join(caught.exception.errors))
-        self.assertIn("index-docs", "".join(caught.exception.errors))
-        self.assertEqual(caught.exception.kind, state_store.KIND_MISSING)
-
-    def test_exclusions_of_a_record_apply(self):
-        self.write("docs/a.md", "# T\n")
-        self.write("docs/old/b.md", "# T\n")
-        self.record("k", dirs=["docs"], exclude=["docs/old"])
-        scope = scope_registry.resolve(self.root)
-        self.assertEqual(scope.files, ["docs/a.md"])
-
-    def test_fixed_exclusions_apply_to_a_recorded_scope(self):
-        self.write("docs/a.md", "# T\n")
-        self.write("docs/node_modules/x.md", "# T\n")
-        self.record("k", dirs=["docs"])
-        scope = scope_registry.resolve(self.root)
-        self.assertEqual(scope.files, ["docs/a.md"])
-
-    def test_a_removed_document_and_an_empty_scope_are_not_failures(self):
-        self.record("gone", paths=["docs/missing.md"])
-        self.record("empty", dirs=["nowhere"])
-        scope = scope_registry.resolve(self.root, ["a.md"], require_scope=True)
-        self.assertEqual(scope.files, ["a.md"])
-
-    def test_a_corrupt_record_fails_instead_of_being_ignored(self):
-        self.record("k", dirs=["docs"])
-        self.record_path("k").write_text("{", encoding="utf-8")
-        with self.assertRaises(scope_registry.ScopeRegistryError) as caught:
-            scope_registry.resolve(self.root)
-        self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
-        self.assertIn("index-docs", "".join(caught.exception.errors))
-
-    def test_a_record_the_target_rules_reject_fails_as_corrupt(self):
-        self.record("k", dirs=["docs"])
-        path = self.record_path("k")
-        value = json.loads(path.read_text(encoding="utf-8"))
-        value["paths"] = ["../outside.md"]
-        path.write_text(json.dumps(value), encoding="utf-8")
-        with self.assertRaises(scope_registry.ScopeRegistryError) as caught:
-            scope_registry.resolve(self.root)
-        self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
-        self.assertIn("'k'", "".join(caught.exception.errors))
-        self.assertIn("index-docs", "".join(caught.exception.errors))
-
-    def test_an_invalid_symlinks_setting_fails(self):
-        self.write(".doc-link/config.json", '{"symlinks": "maybe"}')
-        with self.assertRaises(scope_registry.ScopeRegistryError):
-            scope_registry.resolve(self.root)
-
-    @unittest.skipIf(
-        hasattr(os, "geteuid") and os.geteuid() == 0, "root は権限で読めなくならない"
-    )
-    def test_an_unreadable_directory_becomes_a_warning(self):
-        self.write("locked/a.md", "# T\n")
-        self.record("k", dirs=["locked"])
-        locked = self.root / "locked"
-        locked.chmod(0)
-        self.addCleanup(locked.chmod, 0o755)
-        scope = scope_registry.resolve(self.root)
-        self.assertEqual(scope.files, [])
-        self.assertEqual(len(scope.warnings), 1)
-        self.assertTrue(scope.warnings[0].startswith("locked:"))
 
 
 class ReadRecordedScopesTest(RegistryBase):
@@ -529,6 +420,41 @@ class ParseNamespaceTest(RegistryBase):
         self.assertIn("specs.json", "".join(caught.exception.errors))
         self.assertIn("index-docs", "".join(caught.exception.errors))
 
+    def test_a_record_the_target_rules_reject_fails_and_names_the_key(self):
+        self.record("specs", dirs=["../outside"])
+        for parse in (lambda: self.parse("--key", "specs"), self.parse_all_scopes):
+            with self.assertRaises(target_spec.TargetSpecError) as caught:
+                parse()
+            message = "".join(caught.exception.errors)
+            self.assertIn("'specs'", message)
+            self.assertIn("index-docs", message)
+
+    def test_an_invalid_symlinks_setting_fails(self):
+        self.record("specs", dirs=["docs"])
+        self.write(".doc-link/config.json", '{"symlinks": "maybe"}')
+        for parse in (lambda: self.parse("--key", "specs"), self.parse_all_scopes):
+            with self.assertRaises(target_spec.TargetSpecError) as caught:
+                parse()
+            self.assertIn("symlinks", "".join(caught.exception.errors))
+
+    def test_a_removed_document_and_an_empty_scope_are_not_failures(self):
+        self.write("a.md", "# T\n")
+        self.record("gone", paths=["docs/missing.md", "a.md"])
+        self.record("empty", dirs=["nowhere"])
+        spec = self.parse_all_scopes()
+        self.assertEqual(target_spec.expand(spec, self.root).files, ["a.md"])
+
+    def test_the_symlinks_setting_applies_to_a_recorded_scope(self):
+        self.write("real/a.md", "# T\n")
+        (self.root / "docs").mkdir()
+        os.symlink(self.root / "real", self.root / "docs" / "linked")
+        self.record("k", dirs=["docs"])
+        for setting, files in (("skip", []), ("follow", ["docs/linked/a.md"])):
+            with self.subTest(setting=setting):
+                self.write(".doc-link/config.json", '{"symlinks": "%s"}' % setting)
+                spec = self.parse("--key", "k")
+                self.assertEqual(target_spec.expand(spec, self.root).files, files)
+
     def test_the_removed_forms_are_still_rejected(self):
         self.record("specs", dirs=["docs"])
         for argv in (
@@ -562,35 +488,6 @@ class ParseNamespaceTest(RegistryBase):
             if p.is_file()
         }
         self.assertEqual(before, after)
-
-
-class SymlinkTest(RegistryBase):
-    def link(self):
-        self.write("real/a.md", "# T\n")
-        (self.root / "docs").mkdir()
-        os.symlink(self.root / "real", self.root / "docs" / "linked")
-
-    def test_links_are_skipped_by_default(self):
-        self.link()
-        self.record("k", dirs=["docs"])
-        self.assertEqual(scope_registry.resolve(self.root).files, [])
-
-    def test_links_are_followed_when_the_setting_says_so(self):
-        self.link()
-        self.write(".doc-link/config.json", '{"symlinks": "follow"}')
-        self.record("k", dirs=["docs"])
-        self.assertEqual(scope_registry.resolve(self.root).files, ["docs/linked/a.md"])
-
-
-class DedupeTest(RegistryBase):
-    def test_the_same_entity_is_kept_once_with_the_target_path_first(self):
-        self.write("real/a.md", "# T\n")
-        (self.root / "docs").mkdir()
-        os.symlink(self.root / "real", self.root / "docs" / "linked")
-        self.write(".doc-link/config.json", '{"symlinks": "follow"}')
-        self.record("k", dirs=["docs", "real"])
-        scope = scope_registry.resolve(self.root, ["real/a.md"])
-        self.assertEqual(scope.files, ["real/a.md"])
 
 
 if __name__ == "__main__":

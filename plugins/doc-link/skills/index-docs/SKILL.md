@@ -82,12 +82,12 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/index_docs.py" advance --project-ro
 - 使った検索基盤（`backend`）。doc-db のときは、同期の結果（`docdb_sync`。一覧の件数 `listed`・一覧から除いた文書の件数 `missing_count`・doc-db の処理の件数 `counts`）。`warnings` に doc-db の契約を満たすと確認できない旨があれば、あわせて伝える
 - 確定結果（`version`・`published`。`published` が偽なら、前回と同じ内容で、書き換えていない。doc-db の同期が止まった後に ToC で続けた構築では、機械取得の確定が、止まった実行で済んでいるので、`published` が偽でも異常ではない）と、生成した文書の件数（`generated_count`。doc-db のときは 0）
 - 変更の種別ごとの件数（`change_summary`）
-- 参照検査結果（`reference_check`）。`summary` の、分類ごとの件数。一致（`match`）以外の件数があれば、参照に検出事項がある
+- 参照検査結果（`reference_check`）。`summary` の、分類ごとの件数。一致（`match`）以外の件数があれば、参照に検出事項がある。0 でなければ、リンク先を読めず判定できなかったリンク（`unverified_links`）、同じラベルの 2 つ目以降のリンク定義（`duplicate_definitions`）、参照先を探すときに読めなかった文書とディレクトリ（`unsearched_documents`）、読めない文書スコープの記録（`unreadable_scopes`）の件数も報告する
 - 除外した文書の件数（`excluded_counts`。ID 未付与は `missing`、ID 重複は `duplicate`）
 - `problems`・`warnings` があれば、あわせて報告する
 - 文書スコープの変更（`scope_changed`）。`null` でないときは、同じキーの文書スコープを、既存の記録と違う指定で置き換えたことを示す。`before`・`after`（変更前後の対象指定）と `warnings` の文を、人間の利用者へ伝える。このキーの DLID 索引・ToC が新しい範囲と合わなくなりうる（再構築が要りうる）ことを添える。意図した変更かは、利用者が決める。`null` のとき（初回の記録・同じ内容の記録）は、伝えない
 
-標準出力は件数までで、全件の明細は `detail_path` のファイルにある。変更集合（`change_set`。除外した文書の一覧 `excluded` を含む）、生成した文書の一覧（`generated_documents`）、一致以外の参照の検出事項（`reference_findings`）である。報告に文書ごとの明細が要るときだけ、そのファイルを読む。明細が要らないときは読まない。件数が多いときは、一度に全部を読まない。
+標準出力は件数までで、全件の明細は `detail_path` のファイルにある。変更集合（`change_set`。除外した文書の一覧 `excluded` を含む）、生成した文書の一覧（`generated_documents`）、一致以外の参照の検出事項（`reference_findings`）、`reference_check` に件数のある 4 つの項目の全件（同じ名前の項目）である。報告に文書ごとの明細が要るときだけ、そのファイルを読む。明細が要らないときは読まない。件数が多いときは、一度に全部を読まない。
 
 ### 4. 構築が失敗したとき（終了コード 4 を含む）
 

@@ -7,6 +7,8 @@
 """
 
 import json
+import os
+import posixpath
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass, replace
@@ -23,7 +25,6 @@ import definition_position
 import dlid_writer
 import document_replace
 import markdown_reader as md
-import reference_check
 import state_store
 from definition_position import Span, fragment_offsets, line_span
 from link_anchor import resolve_link
@@ -95,7 +96,7 @@ def _inline_locations(state, silent):
     return matched
 
 
-class _ExplicitAnchors(reference_check._AnchorCollector):
+class _ExplicitAnchors(md._AnchorCollector):
     """既存の明示アンカー認識を使い、別要素の同名アンカーを数える。"""
 
     def __init__(self):
@@ -119,7 +120,6 @@ class Source:
     @cached_property
     def syntax(self):
         parser = md._markdown_parser()
-        parser.options.update(store_labels=True)
         parser.inline.ruler.at("link", _inline_locations)
         definition_position.track_definitions(parser)
         offset = self.doc.frontmatter.body_start_line
@@ -322,44 +322,72 @@ def _formal_section(target, reference):
     )
 
 
-class _SnapshotScanner:
-    """既存の正式な参照検査に、移行中の同じスナップショットを渡す。"""
+class _Scanner:
+    """ディレクトリの下の文書が持つ[DLID]の箇所を、移行中の同じスナップショットから調べる。結果は使い回す。"""
 
-    def __init__(self, root, sources):
-        self.root = str(root)
+    def __init__(self, sources):
         self.sources = sources
-        self.directories = {}
+        self._found = {}
 
-    def scan(self, directory):
-        if directory in self.directories:
-            return self.directories[directory]
-        prefix = "" if directory == "." else directory + "/"
-        scanned = reference_check.ScannedDirectory(
-            directory,
-            {
-                path: reference_check.ScannedDocument(
-                    path,
-                    source.doc.frontmatter.doc_link_id,
-                    source.doc.headings,
-                    frozenset(source.anchors),
-                )
-                for path, source in self.sources.items()
-                if path.startswith(prefix)
-            },
-        )
-        self.directories[directory] = scanned
-        return scanned
+    def _read(self, directory):
+        prefix = directory + "/" if directory else ""
+        return {
+            path: source
+            for path, source in self.sources.items()
+            if path.startswith(prefix)
+        }
+
+    def locations(self, directory):
+        """[DLID]ごとの（パス、文書、見出し）。見出しは、[文書 ID]なら `None`。読めなければ `None` を返す。"""
+        if directory not in self._found:
+            self._found[directory] = self._locate(self._read(directory))
+        return self._found[directory]
+
+    @staticmethod
+    def _locate(sources):
+        if sources is None:
+            return None
+        found = {}
+        for path, source in sources.items():
+            ids = [(source.doc.frontmatter.doc_link_id, None)] + [
+                (heading.section_id, heading) for heading in source.doc.headings
+            ]
+            for dlid, heading in ids:
+                if dlid is not None:
+                    found.setdefault(dlid, []).append((path, source, heading))
+        return found
 
 
-def _formal_match(scanner, source_path, reference, target_path):
-    result = reference_check.check_reference(
-        scanner.root, source_path, reference, scanner=scanner
-    )
-    return (
-        result.status == reference_check.STATUS_MATCH
-        and result.resolved_path == target_path
-        and not result.unreadable_files
-    )
+class _DiskScanner(_Scanner):
+    """ディスクの現物を読み直して調べる。ディレクトリか文書のどれかを読めなければ、そのディレクトリは調べられない。"""
+
+    def __init__(self, root, paths):
+        super().__init__(dict.fromkeys(paths))
+        self._root = root
+
+    def _read(self, directory):
+        try:
+            os.listdir(self._root / directory)
+            return {
+                path: Source((self._root / path).read_bytes().decode("utf-8"))
+                for path in super()._read(directory)
+            }
+        except (OSError, UnicodeDecodeError):
+            return None
+
+
+def _formal_match(scanner, reference, target_path):
+    """リンク先の文書だけがその[DLID]を持ち（同じディレクトリの下に重複が無く）、フラグメントも合うか。"""
+    found = scanner.locations(posixpath.dirname(target_path))
+    hits = found.get(reference.dlid, ()) if found is not None else ()
+    if len(hits) != 1 or hits[0][0] != target_path:
+        return False
+    _path, target, heading = hits[0]
+    if not reference.fragment:
+        return True
+    if heading is not None:
+        return reference.fragment == heading.anchor
+    return bool(target.fragment_targets(reference.fragment))
 
 
 def _original_formal_targets(originals, scanner, disk_scanner):
@@ -370,9 +398,8 @@ def _original_formal_targets(originals, scanner, disk_scanner):
             target = resolve_link(path, reference.path) if reference.path else path
             if target not in originals:
                 continue
-            if _formal_match(scanner, path, reference, target) and (
-                disk_scanner is None
-                or _formal_match(disk_scanner, path, reference, target)
+            if _formal_match(scanner, reference, target) and (
+                disk_scanner is None or _formal_match(disk_scanner, reference, target)
             ):
                 verified.add((path, label))
     return verified
@@ -529,7 +556,7 @@ def _plan_hashes(
         if (
             old_hits != new_hits
             or len(old_hits) > 1
-            or not _formal_match(after_scanner, path, current, target)
+            or not _formal_match(after_scanner, current, target)
         ):
             issues.append(
                 Issue(path, site.line + 1, "formal_target_changed", site.href)
@@ -552,7 +579,7 @@ def _plan_hashes(
         after is not None
         and after.hashes == source.hashes
         and all(
-            _formal_match(after_scanner, path, after.formal[label], target)
+            _formal_match(after_scanner, after.formal[label], target)
             and content_hash.record_matches(after.formal[label].recorded_hash, new_hash)
             for label, target, new_hash in checks
         )
@@ -577,7 +604,7 @@ class Plan:
     issues: list[Issue]
 
 
-def plan_migration(texts, root, *, disk_scanner=None):
+def plan_migration(texts, *, disk_scanner=None):
     originals = {path: Source(text) for path, text in sorted(texts.items())}
     issues = []
     headings, links, outputs = {}, {}, {}
@@ -589,7 +616,7 @@ def plan_migration(texts, root, *, disk_scanner=None):
     }
     protected = set()
     formal_targets = _original_formal_targets(
-        originals, _SnapshotScanner(root, originals), disk_scanner
+        originals, _Scanner(originals), disk_scanner
     )
     for path, source in originals.items():
         if source.text.startswith("\ufeff") or md.has_unclosed_frontmatter(
@@ -617,7 +644,7 @@ def plan_migration(texts, root, *, disk_scanner=None):
             )
             statistics["definition_fragments"] += counts["definition"]
             statistics["inline_fragments"] += counts["inline"]
-    after_scanner = _SnapshotScanner(root, links)
+    after_scanner = _Scanner(links)
     for path, source in links.items():
         if path not in protected:
             source, count = _plan_hashes(
@@ -778,9 +805,7 @@ class Trial:
 def trial(root: Path, spec: TargetSpec) -> Trial:
     """対象の文書を読み、移行の内容と試行トークンを求める。何も書かない。"""
     originals, problems, warnings = _snapshot(root, spec)
-    plan = plan_migration(
-        originals, root, disk_scanner=reference_check.DirectoryScanner(root, originals)
-    )
+    plan = plan_migration(originals, disk_scanner=_DiskScanner(root, originals))
     return Trial(
         root,
         spec,

@@ -145,6 +145,10 @@ class ExtractUsesTest(unittest.TestCase):
         text = f'[x](b.md "{ID_B}") [y][r]\n\n[r]: b.md "{ID_B}"\n'
         self.assertEqual(uses(text), [(ID_B, 0)])
 
+    def test_the_use_of_a_label_defined_twice_is_returned(self):
+        text = f'[x][r]\n\n[r]: b.md "{ID_B}"\n[r]: b.md "{ID_B}"\n'
+        self.assertEqual(uses(text), [(ID_B, 0)])
+
     def test_frontmatter_offsets_lines(self):
         text = f'---\ntitle: t\n---\n\n[x][r]\n\n[r]: b.md "{ID_B}"\n'
         self.assertEqual(uses(text), [(ID_B, 4)])

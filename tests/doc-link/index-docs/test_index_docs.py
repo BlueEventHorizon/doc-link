@@ -324,16 +324,22 @@ doc_link_id: {ID_A}
         self.write("docs/a.md", broken)
         code, result = self.build("k", ALL)
         self.assertEqual(code, 0, result)
-        # ID_B は対象文書（docs/b.md）にあるので、リンク先のディレクトリに無くても、移動先が分かる（D-062）。
-        # どの対象文書にも無い DLID だけが、不在のまま残る
-        report = result["reference_check"]
-        self.assertEqual(report, {"summary": {"absent": 1, "path_mismatch": 2}})
+        # ID_B は docs/b.md にあるので、リンク先のディレクトリに無くても、移動先が分かる。
+        # プロジェクトルートの下のどこにも無い DLID だけが、不在になる
+        self.assertEqual(
+            result["reference_check"],
+            {
+                "summary": {"absent": 1, "path_mismatch": 2},
+                **{name: 0 for name in dlid_index.REPORTED_ITEMS},
+            },
+        )
         findings = json.loads(Path(result["detail_path"]).read_text(encoding="utf-8"))[
             "reference_findings"
         ]
         self.assertEqual(
             sorted(
-                (f["status"], f["absent_reason"], f["current_path"]) for f in findings
+                (f["category"], f.get("absent_reason"), f.get("current_path"))
+                for f in findings
             ),
             [
                 ("absent", "not_found", None),
@@ -348,7 +354,7 @@ doc_link_id: {ID_A}
         )
 
     def test_moved_target_excluded_as_a_duplicate_id_is_recorded_as_duplicate(self):
-        # 移動先の文書が ID 重複で[ToC]に入らなくても、[Index 対象リスト]の文書なので探す（D-062）
+        # 移動先の文書が ID 重複で[ToC]に入らなくても、参照先としては探す
         dup = "DLID-dddddddddddd"
         self.write(
             "docs/a.md",
@@ -360,7 +366,7 @@ doc_link_id: {ID_A}
         code, result = self.build("k", ALL + ["docs/one/x.md", "docs/two/x.md"])
         self.assertEqual(code, 0, result)
         self.assertEqual(result["excluded_counts"]["duplicate"], 2)
-        self.assertEqual(result["reference_check"], {"summary": {"duplicate": 1}})
+        self.assertEqual(result["reference_check"]["summary"], {"duplicate": 1})
 
     def test_no_target_is_rejected_without_building(self):
         before = self.snapshot()
@@ -405,16 +411,12 @@ class IdempotenceTest(Base):
         self.assertEqual(result["generated_count"], 0)
         self.assertEqual(self.snapshot(".doc-link"), state_before)
 
-    def test_rerun_after_a_second_does_not_rewrite_toc(self):
-        self.build("k", ALL)
-        state_before = self.snapshot(".doc-link")
-        with mock.patch.object(
-            dlid_index, "utc_now", return_value="2099-01-01T00:00:00+00:00"
-        ):
-            code, result = self.advance("k", ALL)
-        self.assertEqual(code, 0)
-        self.assertFalse(result["published"])
-        self.assertEqual(self.snapshot(".doc-link"), state_before)
+    def test_the_time_of_the_check_is_neither_saved_nor_reported(self):
+        # 時点を持つと、同じ内容の再実行が保存内容を書き換える
+        _, result = self.build("k", ALL)
+        self.assertNotIn("checked_at", json.dumps(result))
+        for path in (*(self.root / ".doc-link").rglob("*.json"), result["detail_path"]):
+            self.assertNotIn("checked_at", Path(path).read_text(encoding="utf-8"))
 
     def test_only_changed_document_is_a_generation_target(self):
         self.build("k", ALL)
@@ -540,6 +542,7 @@ class DetailFileTest(Base):
                 "generated_documents",
                 "change_set",
                 "reference_findings",
+                *dlid_index.REPORTED_ITEMS,
             },
         )
         self.assertEqual(detail["reference_findings"], [])
@@ -964,7 +967,7 @@ class MultipleKeysTest(Base):
 
 
 class ScopeRecordTest(Base):
-    """構築の確定が[文書スコープ]を記録し、別のキーの記録を参照の検査の参照先に使う（AC-060）。"""
+    """構築の確定が[文書スコープ]を記録し、参照の検査の参照先は、記録に依らない（AC-060）。"""
 
     def test_a_build_records_the_key_and_the_target_spec(self):
         code, result = self.build("one", ["docs/a.md", "docs/b.md"])
@@ -1022,7 +1025,7 @@ class ScopeRecordTest(Base):
         self.build("two", ["docs/b.md", "docs/c.md"])
         code, result = self.build("one", ["docs/a.md"])
         self.assertEqual(code, 0, result)
-        self.assertEqual(result["reference_check"], {"summary": {"match": 1}})
+        self.assertEqual(result["reference_check"]["summary"], {"match": 1})
         # 参照先を読むだけで、別のキーの[確定 ToC]・文書の内容は変わらない
         self.assertEqual(
             [
@@ -1032,22 +1035,24 @@ class ScopeRecordTest(Base):
             [ID_A],
         )
 
-    def test_a_reference_into_a_range_nobody_recorded_stays_absent(self):
+    def test_a_reference_into_a_range_nobody_recorded_is_found(self):
         code, result = self.build("one", ["docs/a.md"])
         self.assertEqual(code, 0, result)
-        self.assertEqual(result["reference_check"], {"summary": {"absent": 1}})
+        self.assertEqual(result["reference_check"]["summary"], {"match": 1})
 
-    def test_a_corrupt_record_fails_the_reference_stage_and_keeps_the_old_toc(self):
+    def test_a_corrupt_record_of_another_key_is_reported_and_the_build_completes(self):
         self.build("two", ["docs/b.md", "docs/c.md"])
         state_store.document_scope_path(self.root, "two").write_text("{")
-        toc_before = state_store.confirmed_toc_path(self.root, "two").read_bytes()
+        toc_before = self.toc_bytes("two")
         code, result = self.build("one", ["docs/a.md"])
-        self.assertEqual(code, index_docs.EXIT_BUILD_FAILED, result)
-        self.assertEqual(result["stage"], "reference_check")
-        self.assertFalse(state_store.confirmed_toc_path(self.root, "one").exists())
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["action"], "done")
+        self.assertEqual(result["reference_check"]["unreadable_scopes"], 1)
+        self.assertTrue(any("unreadable_scopes" in w for w in result["warnings"]))
         self.assertEqual(
-            state_store.confirmed_toc_path(self.root, "two").read_bytes(), toc_before
+            state_store.document_scope_path(self.root, "two").read_text(), "{"
         )
+        self.assertEqual(self.toc_bytes("two"), toc_before)
 
 
 class ExcludedDocumentsTest(Base):

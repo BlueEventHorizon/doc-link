@@ -13,12 +13,9 @@ sys.path.insert(
 )
 
 import dlid_index  # noqa: E402
-import reference_check  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
 import toc_change  # noqa: E402
-
-CHECKED_AT = "2026-11-13T00:00:00+00:00"
 
 _TOC_FIELDS = (
     "doc_link_id",
@@ -134,17 +131,8 @@ def save_confirmed_toc(root, skill, toc) -> bool:
 def publish_toc(root, key, paths):
     """保存済みの文書の状態から、`index-docs` が確定した[ToC]と同じものを作って公開する。
 
-    参照の検査は、対象の文書だけを読む。[文書スコープ]は記録しない（要るテストが記録する）。
+    [文書スコープ]は記録しない（要るテストが記録する）。
     """
     changes = toc_change.build_change_set(root, key, list(paths))
-    scope = [document.path for document in changes.confirmed_documents]
-    results = {
-        document.doc_link_id: reference_check.check_document(
-            root,
-            document.path,
-            checked_at=CHECKED_AT,
-            scanner=reference_check.DirectoryScanner(root, scope),
-        )
-        for document in changes.confirmed_documents
-    }
-    return toc_candidate.build_and_publish(root, "test", key, changes, results)
+    check = dlid_index.check_references(root, changes.confirmed_documents)
+    return toc_candidate.build_and_publish(root, "test", key, changes, check)

@@ -12,13 +12,7 @@ import posixpath
 import unicodedata
 from dataclasses import dataclass
 
-import reference_check
-from markdown_reader import (
-    MarkdownDocument,
-    has_scheme,
-    read_without_definitions,
-    split_destination,
-)
+from markdown_reader import MarkdownDocument, has_scheme, split_destination
 
 KIND_DEFINITION = "definition"
 KIND_INLINE = "inline"
@@ -47,13 +41,8 @@ class PlainLink:
 def links_of(document: MarkdownDocument) -> list[PlainLink]:
     """スキームの無い宛先のリンクを返す。
 
-    [正式な参照]を除くリファレンスリンクの定義と、定義に依存しないインラインリンクである。インラインリンクは、
-    定義の行を空行に置き換えた文書を読み直して得る（`markdown_reader.read_without_definitions`）。
+    [正式な参照]を除くリンク定義と、リンク定義を使わないインラインリンクである。
     """
-    inline = [
-        link for link in read_without_definitions(document).links if link.kind == "link"
-    ]
-
     links = [
         PlainLink(
             KIND_DEFINITION,
@@ -66,7 +55,9 @@ def links_of(document: MarkdownDocument) -> list[PlainLink]:
         for d in document.references
         if d.dlid is None
     ]
-    for link in inline:
+    for link in document.links:
+        if link.kind != "link" or link.uses_definition:
+            continue
         path, fragment = split_destination(link.href)
         links.append(
             PlainLink(
@@ -88,7 +79,7 @@ def resolve_link(source: str, link_path: str) -> str | None:
 
 
 def locate_fragment(
-    text: str, document: MarkdownDocument, fragment: str
+    document: MarkdownDocument, fragment: str
 ) -> tuple[str, int | None]:
     """フラグメントの到達先を返す。（区別、見出しの添字）で、見出しに解決したときだけ添字がある。
 
@@ -98,7 +89,7 @@ def locate_fragment(
     for index, heading in enumerate(document.headings):
         if heading.anchor == fragment:
             return LOCATED_HEADING, index
-    if fragment in reference_check.explicit_anchors(text):
+    if fragment in document.explicit_anchors:
         return LOCATED_EXPLICIT, None
     for index, heading in enumerate(document.headings):
         if heading.section_id is not None and heading.anchor_before_id == fragment:

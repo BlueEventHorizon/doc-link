@@ -12,19 +12,15 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 import change_set  # noqa: E402
 import dlid_change  # noqa: E402
 import dlid_index  # noqa: E402
+import link_check  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from project_support import ProjectTestCase  # noqa: E402
+from project_support import ProjectTestCase, unreadable_reference_source  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
 from content_hash import document_content_hash, section_content_hashes  # noqa: E402
 from markdown_reader import read_document  # noqa: E402
-from reference_check import (  # noqa: E402
-    DirectoryScanner,
-    ReferenceCheckError,
-    check_document,
-)
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -32,7 +28,6 @@ ID_C = "DLID-pqrstvwxyz01"
 S1 = "DLID-00000000s001"
 S2 = "DLID-00000000s002"
 S3 = "DLID-00000000s003"
-WHEN = "2026-11-13T00:00:00+00:00"
 
 A_TEXT = f"""---
 doc_link_id: {ID_A}
@@ -44,7 +39,7 @@ doc_link_id: {ID_A}
 ## Sub {S2}
 
 [b]: b.md "{ID_B}"
-[s3]: b.md "{S3}"
+[s3]: b.md#b-{S3.lower()} "{S3}"
 [g]: missing.md "{ID_C}"
 """
 
@@ -61,34 +56,28 @@ class Base(ProjectTestCase):
         self.write("docs/a.md", A_TEXT)
         self.write("docs/b.md", B_TEXT)
 
-    def prepare(self, files=("docs/a.md", "docs/b.md"), scope=None):
+    def prepare(self, files=("docs/a.md", "docs/b.md")):
         cs = dlid_change.build_dlid_change_set(self.root, list(files))
         current = {}
         for item in cs.confirmed_documents:
             text = (self.root / item.path).read_text(encoding="utf-8")
             current[item.doc_link_id] = (item.path, read_document(text), text)
-        scanner = DirectoryScanner(self.root, list(files if scope is None else scope))
-        results = {
-            item.doc_link_id: check_document(
-                self.root, item.path, checked_at=WHEN, scanner=scanner
-            )
-            for item in cs.confirmed_documents
-        }
-        return cs, current, results
+        check = dlid_index.check_references(self.root, cs.confirmed_documents)
+        return cs, current, check
 
 
 class AssembleFactsTest(Base):
     def test_returns_only_sections_references_and_last_checks(self):
-        cs, current, results = self.prepare()
+        cs, current, check = self.prepare()
         facts = dlid_index.assemble_facts(
-            self.root, cs.confirmed_documents, current, results
+            self.root, cs.confirmed_documents, current, check
         )
         self.assertEqual(set(facts), {"sections", "references", "last_checks"})
 
     def test_sections_use_heading_position_and_section_hash(self):
-        cs, current, results = self.prepare()
+        cs, current, check = self.prepare()
         facts = dlid_index.assemble_facts(
-            self.root, cs.confirmed_documents, current, results
+            self.root, cs.confirmed_documents, current, check
         )
         hashes = section_content_hashes(A_TEXT)
         self.assertEqual(
@@ -115,9 +104,9 @@ class AssembleFactsTest(Base):
         )
 
     def test_references_record_the_check_results_and_the_section_owner(self):
-        cs, current, results = self.prepare()
+        cs, current, check = self.prepare()
         facts = dlid_index.assemble_facts(
-            self.root, cs.confirmed_documents, current, results
+            self.root, cs.confirmed_documents, current, check
         )
         refs = {r["position"]: r for r in facts["references"]}
         self.assertEqual(sorted(refs), [0, 1, 2])
@@ -164,56 +153,193 @@ class AssembleFactsTest(Base):
                 "last_check": None,
             },
         )
-        cs, current, _ = self.prepare(files=("docs/a.md",))
-        scanner = DirectoryScanner(self.root, ["docs/a.md", "docs/b.md"])
-        results = {
-            item.doc_link_id: check_document(
-                self.root, item.path, checked_at=WHEN, scanner=scanner
-            )
-            for item in cs.confirmed_documents
-        }
+        cs, current, check = self.prepare(files=("docs/a.md",))
         facts = dlid_index.assemble_facts(
-            self.root, cs.confirmed_documents, current, results
+            self.root, cs.confirmed_documents, current, check
         )
         section_ref = next(r for r in facts["references"] if r["kind"] == "section")
         self.assertEqual(section_ref["target_doc_id"], ID_B)
 
-    def test_a_document_without_a_check_result_fails(self):
-        cs, current, results = self.prepare()
-        del results[ID_B]
-        with self.assertRaises(dlid_index.FactsFailure) as caught:
-            dlid_index.assemble_facts(
-                self.root, cs.confirmed_documents, current, results
-            )
-        problem = caught.exception.problems[0]
-        self.assertEqual((problem.doc_link_id, problem.field), (ID_B, "references"))
-
     def test_a_result_for_another_path_fails(self):
-        cs, current, results = self.prepare()
-        results[ID_A] = [
-            dataclasses.replace(result, source_path="docs/other.md")
-            for result in results[ID_A]
-        ]
-        with self.assertRaises(dlid_index.FactsFailure) as caught:
-            dlid_index.assemble_facts(
-                self.root, cs.confirmed_documents, current, results
-            )
-        problem = caught.exception.problems[0]
-        self.assertEqual((problem.doc_link_id, problem.field), (ID_A, "references"))
-        self.assertIn("docs/other.md", problem.cause)
+        cs, current, check = self.prepare()
+        for name in ("matched", "findings"):
+            with self.subTest(name=name):
+                other = [
+                    {**found, "source_path": "docs/other.md"}
+                    for found in getattr(check, name)
+                ]
+                with self.assertRaises(dlid_index.FactsFailure) as caught:
+                    dlid_index.assemble_facts(
+                        self.root,
+                        cs.confirmed_documents,
+                        current,
+                        dataclasses.replace(check, **{name: other}),
+                    )
+                (problem,) = caught.exception.problems
+                self.assertEqual(
+                    (problem.path, problem.field), ("docs/other.md", "references")
+                )
 
     def test_unreadable_recorded_state_fails_when_owners_outside_are_needed(self):
         documents = self.root / ".doc-link" / "documents"
         documents.mkdir(parents=True)
         (documents / "broken.json").write_text("{broken", encoding="utf-8")
-        cs, current, results = self.prepare(
-            files=("docs/a.md",), scope=("docs/a.md", "docs/b.md")
-        )
+        cs, current, check = self.prepare(files=("docs/a.md",))
         with self.assertRaises(dlid_index.FactsFailure) as caught:
-            dlid_index.assemble_facts(
-                self.root, cs.confirmed_documents, current, results
-            )
+            dlid_index.assemble_facts(self.root, cs.confirmed_documents, current, check)
         self.assertEqual(caught.exception.problems[0].field, "references")
+
+
+class RecordedReferenceTest(ProjectTestCase):
+    """[DLID 記録]の参照に書く値（DES-016 §7.3）。"""
+
+    TEXT = f"---\ndoc_link_id: {ID_A}\n---\n# A {S1}\n\n"
+
+    def entries(self, *definitions):
+        """定義の並び（リンク先、title の[DLID]）を持つ文書の、[DLID 記録]の参照と最終検査状態。"""
+        self.write(
+            "docs/a.md",
+            self.TEXT
+            + "\n".join(
+                f'[r{index}]: {target} "{dlid}"'
+                for index, (target, dlid) in enumerate(definitions)
+            )
+            + "\n",
+        )
+        dlid_index.build(
+            self.root,
+            "t",
+            target_spec.TargetSpec(key="k", paths=("docs/a.md",)),
+            ["docs/a.md"],
+        )
+        record = state_store.load_dlid_record(self.root, ID_A)
+        return sorted(record["references"], key=lambda e: e["position"]), record[
+            "last_check"
+        ]
+
+    def assert_recorded(self, target, dlid, kind, scope, result, found_path):
+        with self.subTest(target=target, dlid=dlid):
+            (entry,), last_check = self.entries((target, dlid))
+            section = kind == "section"
+            self.assertEqual(
+                entry,
+                {
+                    "source_section_id": None,
+                    "position": 0,
+                    "target_doc_id": dlid,
+                    "target_section_id": dlid if section else None,
+                    "recorded_path": target,
+                    "kind": kind,
+                    "check": {
+                        "scope": scope,
+                        "result": result,
+                        "found_path": found_path,
+                    },
+                },
+            )
+            self.assertEqual(last_check, {"result": "success"})
+
+    def test_match_and_fragment_mismatch_record_the_linked_path(self):
+        self.write("sub/b.md", B_TEXT)
+        self.write("top.md", f"# T {S2}\n")
+        anchor = f"b-{S3.lower()}"
+        for case in (
+            ("../sub/b.md", ID_B, "document", "sub", "match", "sub/b.md"),
+            ("../sub/b.md#", ID_B, "document", "sub", "match", "sub/b.md"),
+            (f"../sub/b.md#{anchor}", S3, "section", "sub", "match", "sub/b.md"),
+            ("../sub/b.md#x", ID_B, "document", "sub", "fragment_mismatch", "sub/b.md"),
+            ("../sub/b.md", S3, "section", "sub", "fragment_mismatch", "sub/b.md"),
+            ("../top.md#x", S2, "section", ".", "fragment_mismatch", "top.md"),
+        ):
+            self.assert_recorded(*case)
+
+    def test_path_mismatch_records_the_current_path(self):
+        self.write("new/b.md", B_TEXT)
+        for target, dlid, kind, scope in (
+            ("../old/b.md", ID_B, "document", "old"),
+            ("../old/b.md#x", S3, "section", "old"),
+            ("../b.html", ID_B, "document", "."),
+            ("../../b.md", ID_B, "document", ""),
+        ):
+            self.assert_recorded(target, dlid, kind, scope, "path_mismatch", "new/b.md")
+
+    def test_a_current_path_that_is_not_determined_is_null(self):
+        self.write("new/b.md", B_TEXT)
+        (self.root / "new/c.md").symlink_to(self.root / "new/b.md")
+        self.assert_recorded(
+            "../old/b.md", ID_B, "document", "old", "path_mismatch", None
+        )
+
+    def test_the_other_categories_record_neither_the_path_nor_the_kind(self):
+        self.write("sub/b.md", B_TEXT)
+        self.write("sub/x.html", "<p>")
+        self.write("one/d.md", f"# D {S2}\n")
+        self.write("two/d.md", f"# D {S2}\n")
+        for target, dlid, scope, result in (
+            ("../one/d.md", S2, "one", "duplicate"),
+            ("../sub/b.md#x", ID_C, "sub", "absent"),  # missing_section
+            ("../sub/none.md", ID_C, "sub", "absent"),
+            ("../none/x.md", ID_C, "none", "absent"),
+            ("../sub/x.html", ID_C, "sub", "unresolved"),
+            ("../../x.md", ID_C, "", "unresolved"),
+        ):
+            self.assert_recorded(target, dlid, "unknown", scope, result, None)
+
+    def test_positions_follow_the_lines_whatever_the_category(self):
+        self.write("sub/b.md", B_TEXT)
+        definitions = (
+            ("../none/x.md", ID_C),
+            ("../sub/b.md", ID_B),
+            ("../old/b.md", ID_B),
+            ("../sub/b.md#", ID_B),
+            ("../../x.md", ID_C),
+        )
+        entries, last_check = self.entries(*definitions)
+        self.assertEqual([e["position"] for e in entries], [0, 1, 2, 3, 4])
+        self.assertEqual(
+            [(e["recorded_path"], e["target_doc_id"]) for e in entries],
+            list(definitions),
+        )
+        self.assertEqual(last_check, {"result": "success"})
+        # 記録した参照は、現物の参照記述と同じ値で比べられる
+        (change,) = dlid_change.build_dlid_change_set(
+            self.root, ["docs/a.md"]
+        ).documents
+        self.assertTrue(change.unchanged)
+
+
+class CheckReferencesTest(Base):
+    def test_an_unreadable_source_fails_with_its_id_path_and_cause(self):
+        confirmed = self.prepare()[0].confirmed_documents
+        with unreadable_reference_source("docs/b.md"):
+            with self.assertRaises(dlid_index.ReferenceFailure) as caught:
+                dlid_index.check_references(self.root, confirmed)
+        (problem,) = caught.exception.problems
+        self.assertEqual(
+            (problem.doc_link_id, problem.path, problem.field),
+            (ID_B, "docs/b.md", "references"),
+        )
+        self.assertIn("読めない", problem.cause)
+
+    def test_an_invalid_symlinks_setting_fails(self):
+        confirmed = self.prepare()[0].confirmed_documents
+        self.write(".doc-link/config.json", '{"symlinks": "maybe"}')
+        with self.assertRaises(dlid_index.ReferenceFailure) as caught:
+            dlid_index.check_references(self.root, confirmed)
+        self.assertIn("symlinks", caught.exception.problems[0].cause)
+
+    def test_the_symlinks_setting_is_passed_to_the_check(self):
+        confirmed = self.prepare()[0].confirmed_documents
+        for setting, follow in (("skip", False), ("follow", True)):
+            with self.subTest(setting=setting):
+                self.write(".doc-link/config.json", '{"symlinks": "%s"}' % setting)
+                with unittest.mock.patch.object(
+                    link_check, "check", wraps=link_check.check
+                ) as check:
+                    dlid_index.check_references(self.root, confirmed)
+                check.assert_called_once()
+                self.assertEqual(check.call_args.args[1], ["docs/a.md", "docs/b.md"])
+                self.assertEqual(check.call_args.kwargs["follow_outside"], follow)
 
 
 class IndexProblemTest(unittest.TestCase):
@@ -389,7 +515,16 @@ class BuildTest(Base):
         self.assertEqual(
             result.changes.summary()["documents"][change_set.CHANGE_NEW], 2
         )
-        self.assertEqual(result.reference_summary, {"absent": 1, "match": 2})
+        self.assertEqual(
+            result.reference_check,
+            {
+                "summary": {"absent": 1, "match": 2},
+                "unverified_links": 0,
+                "duplicate_definitions": 0,
+                "unsearched_documents": 0,
+                "unreadable_scopes": 0,
+            },
+        )
 
     def test_a_second_build_changes_nothing(self):
         self.build()
@@ -423,9 +558,7 @@ class BuildTest(Base):
         )
 
     def test_an_unreadable_reference_source_fails_before_any_record_is_written(self):
-        with unittest.mock.patch.object(
-            dlid_index, "check_document", side_effect=ReferenceCheckError("読めない")
-        ):
+        with unreadable_reference_source("docs/a.md"):
             with self.assertRaises(dlid_index.BuildFailure) as caught:
                 self.build()
         self.assertEqual(caught.exception.stage, dlid_index.STAGE_REFERENCES)
@@ -477,10 +610,35 @@ class BuildTest(Base):
         )
         self.assertEqual(len(state_store.list_dlid_ids(self.root)), 2)
 
-    def test_reference_report_counts_by_status_and_lists_the_findings(self):
+    def test_what_cannot_be_read_and_document_errors_do_not_stop_the_build(self):
+        self.write("other/bad.md", b"\xff\xfe")
+        self.write(".doc-link/scopes/broken.json", "{")
+        self.write("docs/a.md", A_TEXT + f'[p]: ../other/bad.md\n[B]: b.md "{ID_B}"\n')
         result = self.build()
-        self.assertEqual(len(result.reference_findings), 1)
-        self.assertEqual(result.reference_findings[0]["status"], "absent")
+        self.assertEqual(
+            {k: v for k, v in result.reference_check.items() if k != "summary"},
+            {name: 1 for name in dlid_index.REPORTED_ITEMS},
+        )
+        self.assertEqual(len(result.warnings), 3)
+
+    def test_the_report_has_only_formal_references(self):
+        self.write("docs/a.md", A_TEXT + f'[plain]: b.md\n\n[x](b.md "{ID_B}")\n')
+        result = self.build()
+        self.assertEqual(
+            [f["category"] for f in result.reference_detail["reference_findings"]],
+            ["absent"],
+        )
+        self.assertEqual(result.reference_check["summary"], {"absent": 1, "match": 2})
+        self.assertEqual(
+            len(state_store.load_dlid_record(self.root, ID_A)["references"]), 3
+        )
+
+    def test_a_missing_section_is_counted_apart_from_an_absent_target(self):
+        self.write("docs/a.md", A_TEXT + f'[m]: b.md#x "{ID_C}"\n')
+        self.assertEqual(
+            self.build().reference_check["summary"],
+            {"absent": 1, "match": 2, "missing_section": 1},
+        )
 
 
 if __name__ == "__main__":

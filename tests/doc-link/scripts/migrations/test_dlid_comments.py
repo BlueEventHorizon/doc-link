@@ -18,7 +18,7 @@ from content_hash import document_content_hash, section_content_hashes, title_va
 
 
 def plan_migration(texts, **kwargs):
-    return migration.plan_migration(texts, ROOT, **kwargs)
+    return migration.plan_migration(texts, **kwargs)
 
 
 class MigrationTest(unittest.TestCase):
@@ -92,6 +92,22 @@ class MigrationTest(unittest.TestCase):
         self.assertFalse(result.issues)
         new = title_value(section_content_hashes(result.outputs["a.md"])[0])
         self.assertEqual(result.outputs["b.md"], f'[r]: a.md?v=1#a "{new} dl-000002"\n')
+
+    def test_formal_section_reference_without_a_fragment_updates_the_hash(self):
+        target = "---\ndoc_link_id: dl-000001\n---\n# A dl-000002\n"
+        old = title_value(section_content_hashes(target)[0])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "a.md").write_text(target, encoding="utf-8")
+            (root / "b.md").write_text(
+                f'[r]: a.md "{old} dl-000002"\n', encoding="utf-8"
+            )
+            spec = migration.TargetSpec(key="k", dirs=(".",))
+            plan = migration.trial(root, spec).plan
+        self.assertFalse(plan.issues)
+        new = title_value(section_content_hashes(plan.outputs["a.md"])[0])
+        self.assertNotEqual(old, new)
+        self.assertEqual(plan.outputs["b.md"], f'[r]: a.md "{new} dl-000002"\n')
 
     def test_isolate_setext_when_last_line_contains_only_the_id(self):
         bad = "A\ndl-000001\n===\n"

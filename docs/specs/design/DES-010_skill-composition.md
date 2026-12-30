@@ -28,7 +28,7 @@ doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する�
 | `check-dlid-index` | 検査 | なし                                                                                | なし                                                                           | [FR-016][req-005-fr-016]、[FR-033][req-002-fr-033]                                                                                                                                                                    |
 | `check-impact`     | 検査 | なし                                                                                | なし                                                                           | [FR-013][req-005-fr-013]〜[FR-015][req-005-fr-015]、[FR-016][req-005-fr-016]                                                                                                                                          |
 
-`index-docs` と `query-docs` は、入口で[検索基盤]（[doc-db]か[ToC]）を判定し、[doc-db]へ接続できないときは、利用者の許可を得てから起動する（[DES-011 §2][des-011-sec-2]）。検査・解決の SKILL は、[検索基盤]によらず変わらない（[DES-011 §9][des-011-sec-9]）。`config-backend` は、[強制スイッチ]と新規に発行する[DLID]の形式と、シンボリックリンクの扱いの設定を読み書きする入口であり、[検索基盤]の判定には関わらない（[DES-011 §2][des-011-sec-2]）。
+`index-docs` は、最初に[DLID 索引]を完成させる（[DES-005 §3.2][des-005]）。`index-docs`（その後）と `query-docs`（入口）は、[検索基盤]（[doc-db]か[ToC]）を判定し、[doc-db]へ接続できないときは、利用者の許可を得てから起動する（[DES-011 §2][des-011-sec-2]）。検査・解決の SKILL は、[検索基盤]によらず変わらない（[DES-011 §9][des-011-sec-9]）。`config-backend` は、[強制スイッチ]と新規に発行する[DLID]の形式と、シンボリックリンクの扱いの設定を読み書きする入口であり、[検索基盤]の判定には関わらない（[DES-011 §2][des-011-sec-2]）。
 
 検査の SKILL は検出して返し、管理状態を書き換える SKILL はない。`check-impact` も書き換えない（要件 [D-038][req-005-fr-015]、[DES-007 §3][des-007-sec-3]）。
 
@@ -62,12 +62,12 @@ doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する�
 
 `index-docs`
 
+- 最初に、`index-dlid` と同じ[DLID 索引]の構築を完成させ、[ToC 識別キー]の[文書スコープ]を記録する。以下はすべてその後に行い、どこで止まっても[DLID]を解決できる（要件: [FR-032][req-002-fr-032]／設計: [DES-005 §3.2][des-005]）
 - 対象を確定し、[文書 ID]を確認する。ID の無い文書と ID が重複する文書は[ToC]に入れずに報告する（要件: [REQ-002 §8][req-002-sec-8]、[REQ-002 §9.1][req-002-sec-9-1]／設計: [DES-005 §2][des-005-sec-2]）
-- 新しい版を確定したとき、[ToC 識別キー]の[文書スコープ]を記録する（要件: REQ-002 §6.1.9／設計: DES-005 §2.3）
 - [確定 ToC]と現物の差分を検出する（要件: [REQ-003 §10][req-003-sec-10]／設計: [DES-005 §3][des-005-sec-3]）
 - [検索基盤]を判定する。[doc-db]のときは、機械取得の構築の後に[doc-db]を同期し、[AI 生成フィールド]を作らない。[doc-db]が失敗したときは、止まって報告し、利用者が[ToC]で続けることを選んだときに、[AI 生成フィールド]が要る文書を生成する（要件: [REQ-006][req-006]／設計: [DES-011 §6][des-011-sec-6]）
 - 生成が必要な文書だけ `toc-updater` に依頼し、結果を検証する（要件: [REQ-003 §11.2.2][req-003-sec-11-2-2]、[REQ-003 §7.4][req-003-sec-7-4]／設計: [DES-005 §4][des-005-sec-4]・[§5][des-005-sec-5]、[DES-008 §4][des-008-sec-4]）
-- 参照先を[プロジェクトルートの下の Markdown]から探して、参照を検査する（要件: [REQ-005 §13][req-005-sec-13]／設計: [DES-007 §1][des-007-sec-1]）
+- 参照の検査は、[DLID 索引]の構築で済んだ結果（参照先を[プロジェクトルートの下の Markdown]から探す）を使う（要件: [REQ-005 §13][req-005-sec-13]／設計: [DES-007 §1][des-007-sec-1]）
 - [ToC]の候補を検査し、一括して確定する（要件: [REQ-003 §11.2.4][req-003-sec-11-2-4]／設計: [DES-005 §4][des-005-sec-4]、[DES-004 §3][des-004-sec-3]）
 
 `query-docs`
@@ -244,7 +244,7 @@ sequenceDiagram
 
 ### 3.2 index-docs <!-- DLID-ryhengxjsv39 -->
 
-SKILL は入口の script を 1 本だけ呼ぶ。入口の script は段階を進め、次に SKILL が行うこと（`toc-updater` の起動、起動した Agent の完了の待機、完了、エラー）を返す。SKILL はそれに従って動き、終えたら入口の script を再び呼ぶ。図の「script 群」は入口の script とその下の script を指す。`toc-updater` は、1 回の起動で最大 3 文書を受け持たせ、同時に最大 10 本を走らせる。この SKILL の前に行う工程（`check-dlid`・`embed-dlid`・`check-links`・`update-links`）は、§3.9 のとおり、[プロジェクト管理 AI]が `index-docs` の手順 0 として行う。
+SKILL は入口の script を 1 本だけ呼ぶ。入口の script は、呼ばれるたびに、最初に[DLID 索引]を完成させ（[DES-005 §3.2][des-005]）、その後に[検索基盤]を判定して段階を進め、次に SKILL が行うこと（`toc-updater` の起動、起動した Agent の完了の待機、完了、エラー）を返す。SKILL はそれに従って動き、終えたら入口の script を再び呼ぶ。図の「script 群」は入口の script とその下の script を指す。`toc-updater` は、1 回の起動で最大 3 文書を受け持たせ、同時に最大 10 本を走らせる。この SKILL の前に行う工程（`check-dlid`・`embed-dlid`・`check-links`・`update-links`）は、§3.9 のとおり、[プロジェクト管理 AI]が `index-docs` の手順 0 として行う。
 
 ```mermaid
 sequenceDiagram
@@ -257,7 +257,11 @@ sequenceDiagram
     participant RefDirs as プロジェクトルートの下の Markdown
 
     PM->>Skill: ToC 識別キーと完全な対象指定
-    Skill->>Scripts: 対象確定と ID 確認
+    Skill->>Scripts: 構築を進める
+    Scripts->>RefDirs: 参照先の DLID を探す
+    Scripts->>State: DLID 索引を完成させる
+    Scripts-->>Skill: DLID 索引の状態
+    Skill->>Scripts: 検索基盤の判定、対象確定と ID 確認
     Scripts->>Docs: frontmatter を読み取る
     Scripts-->>Skill: 確定 Index 対象リストと除外した文書
     Skill->>Scripts: 差分検出と更新計画
@@ -269,15 +273,14 @@ sequenceDiagram
         Scripts->>State: 検証して文書情報を書き込む
         Agent-->>Skill: 完了
     end
-    Skill->>Scripts: 参照検査と候補の検査・確定
-    Scripts->>RefDirs: 参照先の DLID を探す
+    Skill->>Scripts: 候補の検査・確定
     Scripts->>State: ToC の版を一括して確定する
     Scripts->>Scripts: 変更集合、生成した文書、参照の検出事項の明細を作業ファイルへ書く
     Scripts-->>Skill: 確定結果、変更の件数、参照検査結果の件数、除外した文書の件数、明細ファイルのパス
     Skill-->>PM: 確定結果、変更の件数、参照検査結果の件数、ID 未付与・重複で除外した文書の件数、明細ファイルのパス
 ```
 
-上の図は、[検索基盤]が[ToC]のときの構築である。[doc-db]のときは、基盤判定の後、機械取得の構築と[確定 ToC]の確定を行い、`toc-updater` を起動せず、[doc-db]を同期する。同期が止まり、利用者が[ToC]で続けることを選んだときは、確定の後に、[AI 生成フィールド]が要る文書だけを `toc-updater` に生成させる（[DES-011 §6][des-011-sec-6]）。
+上の図は、[検索基盤]が[ToC]のときの構築である。[DLID 索引]を完成させるところまでは、[検索基盤]によらず同じである。[doc-db]のときは、基盤判定の後、機械取得の構築と[確定 ToC]の確定を行い、`toc-updater` を起動せず、[doc-db]を同期する。同期が止まり、利用者が[ToC]で続けることを選んだときは、確定の後に、[AI 生成フィールド]が要る文書だけを `toc-updater` に生成させる（[DES-011 §6][des-011-sec-6]）。
 
 完了結果は、標準出力に判断に要る項目と件数だけを持ち、変更集合（除外した文書を含む）、生成した文書、一致以外の参照の検出事項の全件は、作業ファイル（`.temp/doc-link/index-docs/`）に置く。SKILL は、明細が要るときだけ、そのファイルを読む（要件 [D-059][req-003-sec-11-2-4]、[DES-005 §4][des-005-sec-4]）。
 
@@ -656,7 +659,7 @@ sequenceDiagram
     end
 ```
 
-[ToC]を読まず、書かない。[Index 対象文書]へは書かない。`index-docs` と同じ部品で、同じ[DLID 記録]を確定する（[DES-005 §3.1][des-005-sec-3-1]）。
+[ToC]を読まず、書かない。[Index 対象文書]へは書かない。`index-docs` が最初に呼ぶ部品と同じ部品で、同じ[DLID 記録]を確定する（[DES-005 §3.1][des-005-sec-3-1]）。
 
 <a id="sec-3-14"></a>
 
@@ -749,28 +752,28 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-003-sec-11-2-2]: ../requirement/REQ-003_toc.md#1122-文書情報の取得と生成- "d4f2adc9bd26 DLID-6vjpqdstr90y"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "4a66937e9726 DLID-5p5ms6a74w73"
 [req-002-sec-8]: ../requirement/REQ-002_document-id.md#8-index-対象リストの確定- "b016d8a5e55d DLID-ephpayqvh78w"
-[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "6ddec67059ff DLID-3mhrvbx44c87"
+[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "b71200b47013 DLID-3mhrvbx44c87"
 [des-002-sec-3]: DES-002_execution-responsibilities.md#3-skill-と-script-の接続規則- "c0df9e910fdf DLID-gjwba2n3mq4v"
 [des-008-sec-4]: DES-008_content-rules.md#4-ai-生成フィールド- "db4f46758070 DLID-7et3ryybpbag"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "8a57de6a4d25 DLID-p07g3hc4e4xd"
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"
 [des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作- "ceec2470483a DLID-kxx8fczbwref"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み- "efb3a0d1c4e2 DLID-cf1n0ndmf0fe"
-[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "b8831d2db426 DLID-6b3d2nqzpw75"
-[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "adc21ac89e8a DLID-ext9ze054hbx"
-[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "9e5d7a94da62 DLID-dfsegbf7p2q9"
+[des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "f2f62693600a DLID-6b3d2nqzpw75"
+[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "09434608a130 DLID-ext9ze054hbx"
+[des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "78b2340bc473 DLID-dfsegbf7p2q9"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位- "81a1b21f58e5 DLID-hs82xgzwkpyz"
 [des-007-sec-1]: DES-007_references-impact.md#1-正式な参照と検査根拠- "e464a4162e82 DLID-pnrn5dyy7z05"
-[des-004-sec-3]: DES-004_state-machines.md#3-toc構築再構築の実行- "cadb3222612b DLID-kz06g0w7tsvs"
+[des-004-sec-3]: DES-004_state-machines.md#3-toc構築再構築の実行- "9a3f0746e6ec DLID-kz06g0w7tsvs"
 [des-004-sec-5]: DES-004_state-machines.md#5-dlid-付与操作の実行- "82a90487c315 DLID-evgp45p8prf7"
 [des-006-sec-1]: DES-006_search.md#1-検索前の判定- "04b78714750b DLID-ksmh21dbz9zv"
 [des-007-sec-2]: DES-007_references-impact.md#2-逆参照と影響候補- "6cfe708aeaec DLID-9chw5bzdm8zm"
 [des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知- "0ad2245def0d DLID-mjeyc85ak4w3"
-[req-006]: ../requirement/REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "b2945680b988 DLID-1m0mz21ac6eg"
-[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
+[req-006]: ../requirement/REQ-006_backend-switch.md "c9d4e2ed7b9c DLID-emxm9mx5a4d2"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "02786b17d5a1 DLID-1m0mz21ac6eg"
+[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "5c8fc1465832 DLID-bxb28mdy9mv6"
 [des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs- "d5a87f02f513 DLID-2g8yj5b314bg"
-[des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill- "733a5a161c77 DLID-fa8b68px7c38"
+[des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill- "b54e9fcce46a DLID-fa8b68px7c38"
 [exchange-rules]: ../../rules/agent_data_exchange_rules.md "a0265234eeb5 DLID-2g3cgnnry3bm"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "bc49263045f0 DLID-8ck587eq1qnd"
 [req-001-nfr-008]: ../requirement/REQ-001_overview.md#nfr-008-生成指示と検証基準の分離- "6e9a7dfc967a DLID-fc5e4s6nctp9"
@@ -794,13 +797,13 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "af90698a6186 DLID-8btcs80840gr"
 [req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査- "1ba6ae736fde DLID-jhkngqtfdnhn"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
-[req-001-sec-3-1]: ../requirement/REQ-001_overview.md#31-システム全体フロー- "5ac8fdae3b3d DLID-5e8mpztyp4me"
+[req-001-sec-3-1]: ../requirement/REQ-001_overview.md#31-システム全体フロー- "2602854e1c8b DLID-5e8mpztyp4me"
 [des-007-sec-4]: DES-007_references-impact.md#4-不整合検査- "8444ac0f5d3b DLID-wpjybjaee1df"
-[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知- "f7ed236730ee DLID-dgcb7xq6remn"
-[req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "5ad4da08cd80 dl-t1xqkc"
+[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知- "0d92a309f486 DLID-dgcb7xq6remn"
+[req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "53be938f5732 dl-t1xqkc"
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
-[des-005-sec-3-1]: DES-005_indexing.md#31-dlid-索引の構築と鮮度の検査- "533552c059aa dl-2rwdbw"
-[des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "a95c3a69548d dl-1486v8"
+[des-005-sec-3-1]: DES-005_indexing.md#31-dlid-索引の構築と鮮度の検査- "a06d7e9bd8e3 dl-2rwdbw"
+[des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "4164458a121e dl-1486v8"
 [req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
 [des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "438fdf6c5b53 dl-gbgdcr"
 [dl-m1va8c]: ../reference-update/requirement/REQ-008_reference-update.md#起動と対象 "6623b3a17666 dl-m1va8c"
@@ -814,3 +817,4 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"
 [dl-4qr3xc]: ../reference-update/design/DES-016_reference_update_detail_design.md#8-検査の案内 "4c9e61e92fb3 dl-4qr3xc"
 [dl-nnhr9n]: ../reference-update/design/DES-016_reference_update_detail_design.md#31-引数と対象の確定 "d5b6208895f2 dl-nnhr9n"
+[des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"

@@ -33,15 +33,15 @@ doc-link が[Index 対象文書]に書き込めるのは、[DLID]と、[リン�
 | [DLID 索引]の鮮度検査 | [ToC 識別キー]、完全な[Index 対象指定]、現物、[DLID 記録]                                                                                       | 未構築・最新・更新が必要・判定不能と、変更の件数と、全件を収めた明細のファイル                                               | 何も書き換えない。[ToC]を読まない（要件 [FR-033][req-002-fr-033]）                                                                                    |
 | 設定の読み書き        | `--project-root`、任意の `--backend`（`auto` か `toc`）、任意の `--dlid-format`（`short` か `long`）、任意の `--symlinks`（`skip` か `follow`） | 現行設定（値と設定ファイルの有無）。書いたときは、前の値と変更の有無                                                         | 設定ファイル `.doc-link/config.json` だけを書く。呼ばれたときだけ書き、[Index 対象文書]と管理状態は書かない（[DES-011 §2.4][des-011-sec-2-4]）        |
 
-[ToC]構築・再構築と文書検索は、入口で[検索基盤]（[doc-db]か[ToC]）を判定する（[DES-011 §2][des-011-sec-2]）。[検索基盤]によらず、機械取得の情報（[文書 ID]・パス・[内容ハッシュ]・セクション・参照）は構築し、[DLID 索引]を保つ。[DLID 索引]は[ToC]から独立して構築・検査でき（`index-dlid`・`check-dlid-index`）、[DLID]の解決と[変更影響候補の通知]は[DLID 索引]だけを読む。依存は[ToC]から[DLID 索引]への一方向だけである。[AI 生成フィールド]の生成と文書検索の実体が、[検索基盤]に依存する。
+[ToC]構築・再構築（[DLID 索引]の完成後）と文書検索（入口）は、[検索基盤]（[doc-db]か[ToC]）を判定する（[DES-011 §2][des-011-sec-2]）。[ToC]構築・再構築は、この判定より前に、機械取得の情報（[文書 ID]・パス・[内容ハッシュ]・セクション・参照）を持つ[DLID 索引]を完成させる。[DLID 索引]は[ToC]から独立して構築・検査でき（`index-dlid`・`check-dlid-index`）、[DLID]の解決と[変更影響候補の通知]は[DLID 索引]だけを読む。依存は[ToC]から[DLID 索引]への一方向だけである。[DLID 索引]を書くのは[DLID 索引]の構築だけで、[ToC]の側は読むだけである。[AI 生成フィールド]の生成と文書検索の実体が、[検索基盤]に依存する。
 
-[ToC]構築・再構築は、対象確定、ID 確認、変更検出、必要情報の取得、参照検査、候補検査、確定の順に行う。ID 確認では ID 未付与・重複の文書を除外して報告し、構築を止めない（要件 [D-036][req-002-sec-9-1]）。初回[ToC]がないキーでは検索できない。検索は、[ToC]確定後の別操作である。[DLID]の解決と[変更影響候補の通知]は、[DLID 索引]の確定後の別操作であり、[ToC]を要さない。通知の成功は、[ToC]更新の成功と同義ではない。
+[ToC]構築・再構築は、[DLID 索引]の構築を完成させてから、[検索基盤]の判定、対象確定、ID 確認、変更検出、必要情報の取得、参照検査、候補検査、確定の順に行う。[DLID 索引]が完成した後は、どの段階で止まっても、[DLID]を解決できる。ID 確認では ID 未付与・重複の文書を除外して報告し、構築を止めない（要件 [D-036][req-002-sec-9-1]）。初回[ToC]がないキーでは検索できない。検索は、[ToC]確定後の別操作である。[DLID]の解決と[変更影響候補の通知]は、[DLID 索引]の確定後の別操作であり、[ToC]を要さない。通知の成功は、[ToC]更新の成功と同義ではない。
 
 <a id="sec-3"></a>
 
 ## 3. 全体シーケンスの概要 <!-- DLID-wa3zfxxced6j -->
 
-次の図は[ToC]構築（`index-docs`。同じ[DLID 索引]を確定する）と、その後に別操作として行う[変更影響候補の通知]（`check-impact`。[DLID 索引]だけを読む）の正常系を示す。SKILL の構成と各 SKILL のシーケンスは[DES-010][des-010]に置く。修正要否は doc-link では判定しない。失敗分岐、検索時の確認、状態遷移の許可条件は処理別文書と[DES-004][des-004]に置く。
+次の図は[ToC]構築（`index-docs`。最初に[DLID 索引]を完成させる）と、その後に別操作として行う[変更影響候補の通知]（`check-impact`。[DLID 索引]だけを読む）の正常系を示す。SKILL の構成と各 SKILL のシーケンスは[DES-010][des-010]に置く。修正要否は doc-link では判定しない。失敗分岐、検索時の確認、状態遷移の許可条件は処理別文書と[DES-004][des-004]に置く。
 
 ```mermaid
 sequenceDiagram
@@ -53,14 +53,16 @@ sequenceDiagram
     participant ProjectDocs
 
     ProjectAI->>IndexDocs: ToC 識別キーと完全な対象指定
-    IndexDocs->>DeterministicScripts: 対象の走査とID確認
+    IndexDocs->>DeterministicScripts: DLID 索引の構築（参照走査を含む）
+    DeterministicScripts-->>IndexDocs: 完成した DLID 索引
+    IndexDocs->>DeterministicScripts: 検索基盤の判定、対象の走査とID確認
     DeterministicScripts->>ProjectDocs: IDの読取り
     ProjectDocs-->>DeterministicScripts: doc_link_idと現在パス
     IndexDocs->>DeterministicScripts: 差分検出と更新計画
     DeterministicScripts-->>IndexDocs: 変更集合と生成対象
     IndexDocs->>ContentAI: 必要な文書情報だけ生成依頼
     ContentAI-->>IndexDocs: 要約などの生成結果
-    IndexDocs->>DeterministicScripts: 検証と参照走査と候補確定
+    IndexDocs->>DeterministicScripts: 検証と候補確定
     DeterministicScripts-->>IndexDocs: 確定 ToCと変更集合
     IndexDocs-->>ProjectAI: ToC確定結果と参照検査結果
     opt 参照先の内容が参照元の記録と違う
@@ -92,15 +94,15 @@ sequenceDiagram
 
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
-[des-002]: DES-002_execution-responsibilities.md "57c425c348bd DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
-[des-004]: DES-004_state-machines.md "d2d3b73021a2 DLID-3f92k3tz4rew"
+[des-002]: DES-002_execution-responsibilities.md "86f1feebd1e8 DLID-anz9vack2xzt"
+[des-010]: DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
+[des-004]: DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
 [des-007]: DES-007_references-impact.md "022341fa7386 DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
-[des-005]: DES-005_indexing.md "ae42652e4455 DLID-dgphqw70rkpz"
-[des-003]: DES-003_data-model.md "f40a9a6aa478 DLID-yqqrwtycr379"
+[des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
+[des-003]: DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "b2945680b988 DLID-1m0mz21ac6eg"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "02786b17d5a1 DLID-1m0mz21ac6eg"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "5e9f407777d4 DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
@@ -110,7 +112,7 @@ sequenceDiagram
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "af90698a6186 DLID-8btcs80840gr"
-[req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "5ad4da08cd80 dl-t1xqkc"
+[req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "53be938f5732 dl-t1xqkc"
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
 [req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
 [dl-pzaj26]: ../reference-update/design/DES-015_reference_update_design.md#1-概要 "f95596c507c8 dl-pzaj26"

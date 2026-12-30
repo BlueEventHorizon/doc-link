@@ -241,6 +241,7 @@ class DocdbFailureDuringBuildTest(Base):
     def assert_stopped_after_publishing_the_machine_toc(self, code, result):
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_failed")
+        self.assertTrue(result["dlid_index"]["ready"])
         self.assertEqual([o["id"] for o in result["options"]], ["retry", "toc"])
         self.assertIsNone(result["options"][0]["argument"])
         self.assertEqual(result["options"][1]["argument"], "--docdb-startup toc")
@@ -289,6 +290,7 @@ class DocdbFailureDuringBuildTest(Base):
         self.decide_with(docdb_decision(FakeDocDb(start=error)))
         _, result = self.advance()
         self.assertEqual(result["action"], "docdb_failed")
+        self.assertTrue(result["dlid_index"]["ready"])
         self.assertEqual(self.info(ID_A)["purpose"], "")
         self.assertEqual(self.info(ID_B)["purpose"], "")
         # 機械取得の[確定 ToC]は止まる前に確定している。もう一度止まっても、何も書かない
@@ -463,9 +465,17 @@ class StartupPermissionTest(Base):
             detail="接続できない",
         )
 
-    def test_without_an_answer_it_asks_and_writes_nothing(self):
+    def assert_only_the_dlid_index_is_written(self, result):
+        """[doc-db]の回答を待つ間も、[DLID 索引]は完成している。[ToC]は作らない。"""
+        self.assertTrue(result["dlid_index"]["ready"])
+        self.assertEqual(state_store.list_dlid_ids(self.root), [ID_A, ID_B])
+        self.assertEqual(state_store.list_scope_keys(self.root), ["k"])
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
+        work = self.root / ".temp" / "doc-link" / "index-docs"
+        self.assertEqual([p for p in work.rglob("*") if p.is_file()], [])
+
+    def test_without_an_answer_it_asks_and_writes_only_the_dlid_index(self):
         self.use_real_decide(self.required())
-        before = self.snapshot()
         code, result = self.advance()
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "confirm_docdb_startup")
@@ -474,7 +484,7 @@ class StartupPermissionTest(Base):
             ["--docdb-startup start", "--docdb-startup toc"],
         )
         self.assertEqual(self.allowed, [False])
-        self.assertEqual(self.snapshot(), before)
+        self.assert_only_the_dlid_index_is_written(result)
 
     def test_the_permission_starts_and_the_build_uses_doc_db(self):
         client = FakeDocDb()
@@ -498,13 +508,12 @@ class StartupPermissionTest(Base):
                 "10 秒以内に接続できなかった",
             )
         )
-        before = self.snapshot()
         code, result = self.advance("--docdb-startup", "start")
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_startup_failed")
         self.assertEqual(result["cause"], "reconnect_failed")
         self.assertNotIn("backend_switch", result)
-        self.assertEqual(self.snapshot(), before)
+        self.assert_only_the_dlid_index_is_written(result)
 
     def test_declining_builds_as_toc_with_the_notice(self):
         self.use_real_decide(self.required())

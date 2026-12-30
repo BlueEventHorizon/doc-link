@@ -72,15 +72,16 @@ class FailureScenarioBase(ScenarioBase):
         self.assertTrue(result["confirmed_toc_present"])
         self.assertEqual(self.toc_bytes(KEY), toc_before)
 
-    def assert_latest_summary_and_confirmed_hash(self, toc_before_version):
-        """保存済みの要約は戻さず、参照用のハッシュは確定済みの値を返す。"""
+    def assert_latest_summary_and_dlid_index(self, toc_before_version):
+        """保存済みの要約は戻さない。[DLID 索引]は[ToC]より先に完成し、[ToC]の失敗に依らず新しい内容を指す。"""
         info = self.info(ID_B)
         self.assertEqual(info["purpose"], "新しい目的")
         entry = next(d for d in self.toc(KEY)["documents"] if d["doc_link_id"] == ID_B)
         self.assertNotEqual(entry["applied_hash"], info["content_hash"])
+        self.assertEqual(info["indexed_hash"], info["content_hash"])
         resolved = self.resolve_one(ID_B)
         self.assertEqual(resolved["status"], "resolved")
-        self.assertEqual(resolved["content_hash"], title_value(entry["applied_hash"]))
+        self.assertEqual(resolved["content_hash"], title_value(info["indexed_hash"]))
         self.assertEqual(self.toc(KEY)["version"], toc_before_version)
 
 
@@ -102,7 +103,7 @@ class GenerationFailureScenarioTest(FailureScenarioBase):
         code, result = self.advance(KEY, PATHS, "--build-id", build_id)
         self.assert_failed_keeping_old_toc(code, result, "information", toc_before)
         self.assertEqual([p["doc_link_id"] for p in result["problems"]], [ID_C])
-        self.assert_latest_summary_and_confirmed_hash(1)
+        self.assert_latest_summary_and_dlid_index(1)
         self.assertEqual(self.info(ID_C), info_c_before)
 
     def test_scenario_4_first_build_rejection_creates_no_toc(self):
@@ -122,8 +123,8 @@ class GenerationFailureScenarioTest(FailureScenarioBase):
         self.assertEqual(code, 0)
         item = resolved["results"][0]
         self.assertEqual(item["status"], "resolved")
-        self.assertIsNone(item["content_hash"])
-        self.assertEqual(item["content_hash_state"], "unavailable")
+        # [DLID 索引]は先に完成しているので、内容ハッシュも得られる
+        self.assertEqual(item["content_hash_state"], "recorded")
 
     def test_scenario_4_missing_generation_keeps_old_toc(self):
         self.build_ok(KEY, PATHS)
@@ -183,9 +184,9 @@ class ReferenceScanFailureScenarioTest(FailureScenarioBase):
         code, result = self.failure_result(
             build_id, unreadable_reference_source("docs/a.md")
         )
-        self.assert_failed_keeping_old_toc(code, result, "reference_check", toc_before)
-        self.assertEqual(result["failed_from"], "情報確定")
-        self.assert_latest_summary_and_confirmed_hash(1)
+        self.assert_failed_keeping_old_toc(code, result, "dlid_index", toc_before)
+        self.assertEqual(result["dlid_index"], {"ready": False})
+        self.assert_latest_summary_and_dlid_index(1)
 
     def test_scenario_4_first_build_scan_failure_creates_no_toc(self):
         build_id = self.advance(KEY, PATHS)[1]["build_id"]
@@ -194,7 +195,7 @@ class ReferenceScanFailureScenarioTest(FailureScenarioBase):
         with unreadable_reference_source("docs/a.md"):
             code, result = self.advance(KEY, PATHS, "--build-id", build_id)
         self.assertEqual(code, index_docs.EXIT_BUILD_FAILED, result)
-        self.assertEqual(result["stage"], "reference_check")
+        self.assertEqual(result["stage"], "dlid_index")
         self.assertFalse(result["confirmed_toc_present"])
         self.assertFalse(state_store.confirmed_toc_path(self.root, KEY).exists())
         self.assertEqual(self.info(ID_C)["purpose"], "新しい目的")
@@ -224,7 +225,7 @@ class CandidateFailureScenarioTest(FailureScenarioBase):
             code, result, "candidate_validation", toc_before
         )
         self.assertEqual(result["failed_from"], "参照検査確定")
-        self.assert_latest_summary_and_confirmed_hash(1)
+        self.assert_latest_summary_and_dlid_index(1)
         # 再実行（B-09）で、生成せずに確定し、[確定 ToC]が最新の[文書情報]に追いつく
         result = self.build_ok(KEY, PATHS)
         self.assertEqual(self.requested, [])
@@ -246,17 +247,7 @@ class CandidateFailureScenarioTest(FailureScenarioBase):
         )
         self.assert_failed_keeping_old_toc(code, result, "publish", toc_before)
         self.assertEqual(result["failed_from"], "候補検査済み")
-        # [DLID 索引]の記録は[確定 ToC]より先に確定するので、[ToC]の公開が失敗しても新しい値のまま残る。
-        # 要約は戻さず、[確定 ToC]は旧版のまま、参照用のハッシュ（[索引済みハッシュ]）は新しい内容を指す
-        info = self.info(ID_B)
-        self.assertEqual(info["purpose"], "新しい目的")
-        entry = next(d for d in self.toc(KEY)["documents"] if d["doc_link_id"] == ID_B)
-        self.assertNotEqual(entry["applied_hash"], info["content_hash"])
-        resolved = self.resolve_one(ID_B)
-        self.assertEqual(resolved["status"], "resolved")
-        self.assertEqual(resolved["content_hash"], title_value(info["indexed_hash"]))
-        self.assertEqual(info["indexed_hash"], info["content_hash"])
-        self.assertEqual(self.toc(KEY)["version"], 1)
+        self.assert_latest_summary_and_dlid_index(1)
 
     def test_scenario_4_first_build_candidate_failure_creates_no_toc(self):
         build_id = self.advance(KEY, PATHS)[1]["build_id"]

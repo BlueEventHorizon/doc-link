@@ -14,10 +14,10 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 初回と再開を区別しない。今どの段階かは、前の呼び出しの自己申告ではなく、毎回、現物と管理状態（`.doc-link/`）から
 判定し直す。段階の前提は `build_state_machine`（`BuildSession`）のガードで検査し、許可されない遷移を拒否する。
 対象の指定は `target_spec`、ID 確認と変更集合は `change_set`、更新計画と[文書情報]の保存は `update_plan`、
-生成結果の検証は `update_plan` が使う `ai_output_validator`、参照の検査は `dlid_index`、候補の組み立て・検査・
+生成結果の検証は `update_plan` が使う `ai_output_validator`、[DLID 索引]の構築と参照の検査は `dlid_index`、候補の組み立て・検査・
 一括公開は `toc_candidate`、管理状態の書き込みは `state_store` を使う。このファイルは段階の処理を再実装せず、
-順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。構築を確定したときに、
-`--key` と対象指定を[文書スコープ]として記録する（`scope_registry`）。
+順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。`--key` と対象指定は、
+[DLID 索引]を構築したときに、[文書スコープ]として記録する。
 
 ## 検索基盤（DES-011、REQ-006）
 
@@ -25,7 +25,8 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 [doc-db]への接続の可否）。[強制スイッチ]の呼び出しごとの指定（引数）は無い。
 
 [doc-db]に接続できないとき（実行ファイルはある）、script は[doc-db]を起動せずに止まり、`action` が `confirm_docdb_startup`
-（利用者に、起動してよいかを聞く）の結果を返す（終了コード 0。何も書き込まない）。利用者の回答は、build-id を付けない
+（利用者に、起動してよいかを聞く）の結果を返す（終了コード 0。[DLID 索引]と[文書スコープ]は、先に最新にしてある。
+ほかは何も書き込まない）。利用者の回答は、build-id を付けない
 最初の呼び出しの `--docdb-startup` で渡す。`start` は起動してよい（期限付きの再接続）、`toc` は起動せず今回は[ToC]で続ける。
 許可を得て起動したのに接続できなかったときは、切り替えずに `action` が `docdb_startup_failed`（起動できなかったこと・原因の
 分類・起動の command・選択肢）の結果を返す。実行ファイルが無い・[doc-db]の設定から `port` を得られないとき（未導入）は、
@@ -123,17 +124,19 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 読むため）。一時ファイルへ書き終えてから 1 回の置き換えで公開する。呼び出し元は、明細が要るときだけ、`detail_path`
 のファイルを読む。
 
-## 移動の記録
+## [DLID 索引]を最初に完成させる
 
-移動（`path_changed`）だけは、比べる相手が構築の途中で書き換わる。[ToC]はパスを持たず、パスは[文書情報]が持ち、
-構築の最初の `advance` で新しくなる。そのため、あとの比較には移動が現れない。そこで `advance` は、移動を検出する
-たびに、パスを新しくする前に、`.temp/doc-link/index-docs/moves-<符号化した[ToC 識別キー]>.json` へ、
-`{"doc_link_id", "old_path", "new_path"}` を足す（同じ組は足さない。足すものが無ければ書かない）。この記録は、構築の
-作業状態（`BUILD-*`）とは別で、`build_id` なしのやり直しをまたいで残る。完了結果の変更集合は、最後の比較に、
-記録した移動を合わせて作る（`ChangeSet.with_first_old_paths`）。文書ごとに、記録の最初の `old_path` と現在のパスを
-比べ、違えば `path_changed`、同じなら（移動して元に戻した場合）移動なしとする。記録は、[確定 ToC]を公開した後に
-削除し、構築が失敗したときは残す。複数のキーで同じ文書を使うとき、移動を報告するのは、[文書情報]のパスを新しくした
-構築で、あとに構築するキーには現れない。
+`advance` は、対象指定を受理したら、呼ばれるたびに、最初に[DLID 索引]を構築する（`dlid_index.build`。`index-dlid` と同じ
+処理で、[文書スコープ]も記録する）。[検索基盤]の判定・[doc-db]への接続・AI の生成・[ToC]の構築は、すべてその後である。
+その後のどの段階で止まっても失敗しても、[DLID]は解決できる。[ToC]の段階は、[DLID 索引]を書かない。結果とエラーの JSON は、
+`dlid_index` に、[DLID 索引]の状態を持つ: `ready`（最新にできたか）・`published`（書き換えたか）・`scope_changed`
+（[文書スコープ]を違う指定で置き換えたときの前後）・`warnings`。[DLID 索引]の構築に失敗したときは、`stage` が
+`dlid_index` の構築の失敗（終了コード 3）で、`ready` が偽である。対象指定を受理できないときは、`dlid_index` を持たない。
+
+[ToC]は、パス・セクション・参照を[DLID 索引]から読む。前回の[確定 ToC]との違いを報告し、版を決めるために、[DLID 索引]を
+新しくする前の記録を控え（`toc_previous`）、比べる元にする。控えは、[確定 ToC]を公開した後に削除し、途中で止まった・
+失敗したときは残す（やり直しで使う）。[DLID 索引]が変わらなければ残さない。複数のキーで同じ文書を使うとき、移動・
+セクション・参照の変更を報告するのは、[DLID 索引]を新しくした構築で、あとに構築するキーには現れない。
 
 ## `toc-updater` との受け渡し
 
@@ -163,9 +166,10 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 
 - 段階の判定: 生成が必要な文書（`update_plan` の生成対象）が残っていれば、情報確定（B-04）に進まず、依頼を返す。
   残っていなければ、そのまま参照検査・候補の検査・公開まで進める
-- 失敗の段階（`stage`）: `target_scope`（対象を展開できない。読めないディレクトリがある。B-01）、`id_confirmation`（文書を読めない。B-02）、`change_set`（[確定 ToC]・[文書情報]を読めない。B-03）、
-  `update_plan`・`path_update`（B-04 の前。パスを更新できない、移動を記録できない・記録を読めない）、`information`（生成結果が検証に通らない・届かない。B-04）、
-  `reference_check`（参照元を読めない。B-05）、`candidate_assembly`・`candidate_validation`・`publish`（`toc_candidate`
+- 失敗の段階（`stage`）: `dlid_index`（[DLID 索引]を構築できない。[ToC]の段階へ進まない）、`previous_values`（前回の値を
+  控えられない・読めない。[DLID 索引]は最新である）、`target_scope`（対象を展開できない。読めないディレクトリがある。B-01）、`id_confirmation`（文書を読めない。B-02）、`change_set`（[確定 ToC]・[文書情報]を読めない。B-03）、
+  `update_plan`・`unfilled_information`（B-04 の前。未生成の[文書情報]を書けない）、`information`（生成結果が検証に通らない・届かない。B-04）、
+`candidate_assembly`・`candidate_validation`・`publish`（`toc_candidate`
   の段階。B-06・B-07）、`result_detail`（明細ファイルを書けない。[確定 ToC]を公開する前に書くので、書けなければ公開しない）
 - 構築を失敗にする生成の失敗: 依頼した文書のうち、`advance` の再呼び出しの時点で生成対象のままの文書（結果が届かない、
   または検証に通らなかった）。Agent の完了の後に呼ぶ前提なので、待たず失敗にする
@@ -211,6 +215,7 @@ import state_store  # noqa: E402
 import target_spec  # noqa: E402
 import toc_change  # noqa: E402
 import toc_candidate  # noqa: E402
+import toc_previous  # noqa: E402
 import update_plan  # noqa: E402
 
 SKILL = "index-docs"
@@ -230,15 +235,14 @@ MAX_DOCUMENTS_PER_AGENT = 3
 MAX_CONCURRENT_AGENTS = 10
 
 STAGE_SCOPE = "target_scope"
+STAGE_DLID = "dlid_index"
+STAGE_PREVIOUS = "previous_values"
 STAGE_IDS = "id_confirmation"
 STAGE_CHANGES = "change_set"
 STAGE_PLAN = "update_plan"
-STAGE_PATHS = "path_update"
+STAGE_UNFILLED = "unfilled_information"
 STAGE_INFORMATION = "information"
-STAGE_REFERENCES = "reference_check"
 STAGE_DETAIL = "result_detail"
-
-MOVES_PREFIX = "moves-"
 
 _BUILD_ID = re.compile(r"BUILD-[0-9a-f]{8}")
 
@@ -264,6 +268,15 @@ class BuildFailed(Exception):
         self.stage = stage
         self.problems = problems
         self.publication = publication
+
+
+class PreviousUnavailable(Exception):
+    """[DLID 索引]は完成したが、[ToC]が比べる元に使う前回の値を控えられなかった。"""
+
+    def __init__(self, result: dlid_index.BuildResult, failure: BuildFailed):
+        super().__init__(str(failure))
+        self.result = result
+        self.failure = failure
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -435,82 +448,6 @@ def _write_detail(
         ) from exc
 
 
-def _moves_path(root: Path, toc_key: str) -> Path:
-    """移動の記録。[ToC 識別キー]ごとに 1 つで、構築の作業状態（`BUILD-*`）とは別に、やり直しをまたいで残る。"""
-    return (
-        _work_dir(root)
-        / f"{MOVES_PREFIX}{state_store.encode_name(toc_key)}{state_store.FILE_SUFFIX}"
-    )
-
-
-def _moves_failure(toc_key: str, cause: str) -> BuildFailed:
-    return BuildFailed(
-        STAGE_PATHS,
-        [toc_candidate.CandidateProblem(None, toc_key, None, cause)],
-    )
-
-
-def _read_moves(root: Path, toc_key: str) -> list[dict]:
-    """記録した移動（[文書 ID]・前のパス・後のパス）を、記録した順に返す。記録が無ければ空。"""
-    try:
-        path = _moves_path(root, toc_key)
-        try:
-            recorded = json.loads(path.read_bytes().decode("utf-8"))
-        except FileNotFoundError:
-            return []
-        return list(recorded["moves"])
-    except (
-        OSError,
-        UnicodeDecodeError,
-        json.JSONDecodeError,
-        KeyError,
-        TypeError,
-        state_store.StateStoreError,
-    ) as exc:
-        raise _moves_failure(toc_key, f"移動の記録を読めない: {exc}") from exc
-
-
-def _record_moves(root: Path, toc_key: str, changes: cs.ChangeSet) -> None:
-    """検出した移動を、パスを新しくする前に、記録へ足す。同じ組は足さない。足すものが無ければ書かない。"""
-    detected = [
-        {
-            "doc_link_id": document.doc_link_id,
-            "old_path": document.old_path,
-            "new_path": document.new_path,
-        }
-        for document in changes.documents
-        if cs.CHANGE_PATH in document.kinds
-    ]
-    if not detected:
-        return
-    moves = _read_moves(root, toc_key)
-    added = [move for move in detected if move not in moves]
-    if not added:
-        return
-    try:
-        state_store.write_if_changed(
-            root,
-            SKILL,
-            _moves_path(root, toc_key),
-            state_store.serialize({"toc_key": toc_key, "moves": moves + added}),
-        )
-    except state_store.StateStoreError as exc:
-        raise _moves_failure(toc_key, f"移動を記録できない: {exc}") from exc
-
-
-def _first_old_paths(moves: list[dict]) -> dict[str, str]:
-    """[文書 ID]ごとに、記録の最初の前のパスを返す。"""
-    first: dict[str, str] = {}
-    for move in moves:
-        first.setdefault(move["doc_link_id"], move["old_path"])
-    return first
-
-
-def _clear_moves(root: Path, toc_key: str) -> None:
-    """[確定 ToC]を公開した後に、記録を削除する。公開済みなので、構築の失敗にしない（`_remove_build` と同じ）。"""
-    _moves_path(root, toc_key).unlink(missing_ok=True)
-
-
 def _read_build(root: Path, build_id: str) -> dict:
     """識別値に対応する作業状態を読む。無い・読めない・識別値が合わないときは拒否する。"""
     if _BUILD_ID.fullmatch(build_id) is None:
@@ -572,40 +509,40 @@ def _change_problems(exc: cs.ChangeFailure) -> list[toc_candidate.CandidateProbl
     ]
 
 
+def _unreadable_directories(expansion) -> list[toc_candidate.CandidateProblem]:
+    return [
+        toc_candidate.CandidateProblem(
+            None, problem.path, None, "ディレクトリを読めない"
+        )
+        for problem in expansion.problems
+        if problem.reason == target_spec.PROBLEM_UNREADABLE
+    ]
+
+
 def _prepare(
     root,
     spec,
     toc_key,
     session: bsm.BuildSession,
-    write_paths: bool,
+    write: bool,
     backend: str = backend_select.BACKEND_TOC,
 ):
     """対象確定（B-01）・ID 確認（B-02）・変更確定（B-03）と更新計画を行う。失敗は `BuildFailed`。
 
-    `backend` が `doc-db` のとき、`write_paths` なら、生成対象の文書の[文書情報]を、AI に生成させずに整える
+    [DLID 索引]は、呼び出し側が先に完成させている。`backend` が `doc-db` のとき、`write` なら、生成対象の文書の[文書情報]を、AI に生成させずに整える
     （`update_plan.apply_unfilled`。[AI 生成フィールド]を作らない）。
     """
     expansion = target_spec.expand(spec, root)
-    unreadable = [
-        problem
-        for problem in expansion.problems
-        if problem.reason == target_spec.PROBLEM_UNREADABLE
-    ]
+    unreadable = _unreadable_directories(expansion)
     if unreadable:
         # 読めないディレクトリの配下の文書は一覧に入らない。[Index 対象リスト]を確定できないので、構築を失敗にする
         # （一覧に無い文書を、対象離脱として[確定 ToC]から除かない）
-        raise BuildFailed(
-            STAGE_SCOPE,
-            [
-                toc_candidate.CandidateProblem(
-                    None, problem.path, None, "ディレクトリを読めない"
-                )
-                for problem in unreadable
-            ],
-        )
+        raise BuildFailed(STAGE_SCOPE, unreadable)
     session.apply(bsm.EVENT_EXPAND_SCOPE, bsm.BuildFacts(scope_validated=True))
     try:
-        changes = toc_change.build_change_set(root, toc_key, expansion.files)
+        changes = toc_change.build_change_set(
+            root, toc_key, expansion.files, _previous(root, toc_key)
+        )
     except cs.ChangeFailure as exc:
         if exc.kind == document_reading.FAILURE_DOCUMENT_UNREADABLE:
             raise BuildFailed(STAGE_IDS, _change_problems(exc)) from exc
@@ -617,28 +554,17 @@ def _prepare(
         plan = update_plan.build_update_plan(root, changes)
     except cs.ChangeFailure as exc:
         raise BuildFailed(STAGE_PLAN, _change_problems(exc)) from exc
-    if write_paths:
-        # 移動は、パスを新しくする前に記録する。あとの比較には、移動が現れない
-        _record_moves(root, toc_key, changes)
-        outcomes = update_plan.apply_path_updates(root, SKILL, plan)
-        if backend == backend_select.BACKEND_DOCDB:
-            outcomes += update_plan.apply_unfilled(root, SKILL, plan)
-        failed = [
-            outcome
-            for outcome in outcomes
-            if outcome.status == update_plan.STATUS_FAILED
-        ]
-        if failed:
-            raise BuildFailed(
-                STAGE_PATHS,
-                [
-                    toc_candidate.CandidateProblem(
-                        outcome.doc_link_id, outcome.path, failure.field, failure.reason
-                    )
-                    for outcome in failed
-                    for failure in outcome.failures
-                ],
+    if write and backend == backend_select.BACKEND_DOCDB:
+        problems = [
+            toc_candidate.CandidateProblem(
+                outcome.doc_link_id, outcome.path, failure.field, failure.reason
             )
+            for outcome in update_plan.apply_unfilled(root, SKILL, plan)
+            if outcome.status == update_plan.STATUS_FAILED
+            for failure in outcome.failures
+        ]
+        if problems:
+            raise BuildFailed(STAGE_UNFILLED, problems)
     return expansion, changes, plan
 
 
@@ -742,7 +668,14 @@ def _info_from_build(build: dict) -> dict:
 
 
 def _issue_wave(
-    root, toc_key, spec, session, build: dict | None, targets, info: dict
+    root,
+    toc_key,
+    spec,
+    session,
+    build: dict | None,
+    targets,
+    info: dict,
+    dlid: dlid_index.BuildResult,
 ) -> dict:
     """生成対象の依頼（1 回に最大 10 件）を、作業状態に記録して、`invoke_toc_updater` の内容を返す。
 
@@ -782,6 +715,7 @@ def _issue_wave(
                 for document in wave_documents
             ],
             "generated": generated,
+            "scope": (build or {}).get("scope") or _scope_notice(dlid),
             **_build_backend_record(info),
         },
     )
@@ -819,23 +753,22 @@ def _finish(
     build,
     expansion,
     changes,
+    dlid: dlid_index.BuildResult,
     require_ai_fields: bool = True,
 ) -> dict:
-    """参照検査（B-05）・候補の検査（B-06）・一括公開（B-07）まで進める。
+    """参照検査（B-05。[DLID 索引]の構築の結果 `dlid` を使う）・候補の検査（B-06）・一括公開（B-07）まで進める。
 
     `require_ai_fields` が偽（[doc-db]を使う構築）のとき、候補の検査は、[文書情報]の[内容ハッシュ]を求めない。
     """
     session.apply(bsm.EVENT_ACQUIRE_INFO, bsm.BuildFacts(info_acquired=True))
-    try:
-        check = dlid_index.check_references(root, changes.confirmed_documents)
-    except dlid_index.ReferenceFailure as exc:
-        raise BuildFailed(STAGE_REFERENCES, list(exc.problems)) from exc
     session.apply(
         bsm.EVENT_CHECK_REFERENCES, bsm.BuildFacts(references_classified=True)
     )
 
     try:
-        candidate = toc_candidate.assemble_candidate(root, toc_key, changes, check)
+        candidate = toc_candidate.assemble_candidate(
+            root, toc_key, changes, dlid.check, _previous(root, toc_key)
+        )
         toc_candidate.validate_candidate(
             root, candidate, changes.confirmed_documents, require_ai_fields
         )
@@ -846,36 +779,30 @@ def _finish(
     )
 
     generated = [] if build is None else list(build["generated"])
-    # 完了結果の変更集合は、最後の比較に、記録した移動を合わせて作る
-    reported = changes.with_first_old_paths(
-        _first_old_paths(_read_moves(root, toc_key))
-    )
-    reference_check, reference_detail = dlid_index.reference_report(check)
     detail_path = _write_detail(
-        root, toc_key, candidate["version"], reported, generated, reference_detail
+        root, toc_key, candidate["version"], changes, generated, dlid.reference_detail
     )
     try:
-        written = toc_candidate.publish_candidate(
-            root, SKILL, candidate, changes.confirmed_documents
-        )
+        written = toc_candidate.publish_candidate(root, SKILL, candidate)
     except toc_candidate.CandidateFailure as exc:
         raise _candidate_failed(exc) from exc
     session.apply(bsm.EVENT_COMMIT, bsm.BuildFacts(commit_succeeded=True))
-    _clear_moves(root, toc_key)
+    toc_previous.clear(root, SKILL, toc_key)
     if build is not None:
         _remove_build(root, build["build_id"])
-    scope = scope_registry.record(root, SKILL, spec)
+    # 前の `advance` が[文書スコープ]を置き換えたときは、その知らせを完了結果にも載せる
+    scope = (build or {}).get("scope") or _scope_notice(dlid)
     return {
         "action": ACTION_DONE,
         "state": session.build.state,
         "publication_state": session.publication.state,
         "toc_key": toc_key,
         "version": candidate["version"],
-        "published": written,
+        "published": written or dlid.written,
         "generated_count": len(generated),
-        "change_summary": reported.summary(),
+        "change_summary": changes.summary(),
         "detail_path": detail_path,
-        "reference_check": reference_check,
+        "reference_check": dlid.reference_check,
         "excluded_counts": {
             reason: sum(1 for item in changes.excluded if item.reason == reason)
             for reason in (cs.REASON_MISSING, cs.REASON_DUPLICATE)
@@ -883,10 +810,10 @@ def _finish(
         "problems": [problem.to_dict() for problem in expansion.problems],
         "warnings": [
             *expansion.warnings,
-            *check.warnings,
-            *scope.warnings,
+            *dlid.check.warnings,
+            *scope["warnings"],
         ],
-        "scope_changed": scope.changed,
+        "scope_changed": scope["changed"],
     }
 
 
@@ -903,17 +830,30 @@ def _emit(payload: dict, code: int) -> int:
     return code
 
 
-def _rejected(session: bsm.BuildSession, errors: list[str]) -> int:
+def _rejected(
+    session: bsm.BuildSession, errors: list[str], extra: dict | None = None
+) -> int:
     state = session.build.state
     if state in bsm.FAILABLE_STATES:
         session.apply(bsm.EVENT_FAIL, bsm.BuildFacts(stage_failed=True))
     return _emit(
-        {"errors": errors, "state": session.build.state, "failed_from": state},
+        {
+            "errors": errors,
+            "state": session.build.state,
+            "failed_from": state,
+            **(extra or {}),
+        },
         script_output.EXIT_ERROR,
     )
 
 
-def _failed(root, toc_key, session: bsm.BuildSession, failure: BuildFailed) -> int:
+def _failed(
+    root,
+    toc_key,
+    session: bsm.BuildSession,
+    failure: BuildFailed,
+    extra: dict | None = None,
+) -> int:
     failed_from = session.build.state
     session.apply(bsm.EVENT_FAIL, bsm.BuildFacts(stage_failed=True))
     if failure.publication:
@@ -934,6 +874,7 @@ def _failed(root, toc_key, session: bsm.BuildSession, failure: BuildFailed) -> i
             "state": session.build.state,
             "failed_from": failed_from,
             **report.to_dict(),
+            **(extra or {}),
         },
         EXIT_BUILD_FAILED,
     )
@@ -955,7 +896,67 @@ def _parse_target(args, root: Path):
     return spec, spec.key
 
 
-def _docdb_done(root, toc_key, spec, session, expansion, changes, decision, info: dict):
+def _scope_notice(dlid: dlid_index.BuildResult) -> dict:
+    """[文書スコープ]を違う指定で置き換えたことの知らせ。置き換えていなければ、`changed` は `None`。"""
+    scope_warnings = [w for w in dlid.warnings if w not in dlid.check.warnings]
+    return {"changed": dlid.scope_changed, "warnings": scope_warnings}
+
+
+def _previous(root: Path, toc_key: str) -> dict[str, dict]:
+    try:
+        return toc_previous.load(root, SKILL, toc_key)
+    except state_store.StateStoreError as exc:
+        raise _previous_failure(toc_key, exc) from exc
+
+
+def _previous_failure(toc_key: str, exc: state_store.StateStoreError) -> BuildFailed:
+    return BuildFailed(
+        STAGE_PREVIOUS,
+        [toc_candidate.CandidateProblem(None, toc_key, None, str(exc))],
+    )
+
+
+def _build_dlid_index(root: Path, spec, toc_key: str) -> dlid_index.BuildResult:
+    """[DLID 索引]を完成させる。[ToC]の状態に依らない。失敗は `BuildFailed`。
+
+    [ToC]が比べる元に使う前回の値を、先に控える。控えられないことは[ToC]の失敗なので、[DLID 索引]を完成させてから、
+    `PreviousUnavailable` で知らせる。
+    """
+    expansion = target_spec.expand(spec, root)
+    unreadable = _unreadable_directories(expansion)
+    if unreadable:
+        raise BuildFailed(STAGE_SCOPE, unreadable)
+    saved, failure = False, None
+    try:
+        saved = toc_previous.save(root, SKILL, toc_key)
+    except state_store.StateStoreError as exc:
+        failure = _previous_failure(toc_key, exc)
+    try:
+        result = dlid_index.build(root, SKILL, spec, expansion.files)
+    except dlid_index.BuildFailure as exc:
+        raise BuildFailed(STAGE_DLID, list(exc.problems)) from exc
+    if saved and not result.written:
+        toc_previous.clear(root, SKILL, toc_key)
+    if failure is not None:
+        raise PreviousUnavailable(result, failure)
+    return result
+
+
+def _dlid_state(result: dlid_index.BuildResult) -> dict:
+    notice = _scope_notice(result)
+    return {
+        "dlid_index": {
+            "ready": True,
+            "published": result.written,
+            "scope_changed": notice["changed"],
+            "warnings": notice["warnings"],
+        }
+    }
+
+
+def _docdb_done(
+    root, toc_key, spec, session, expansion, changes, decision, info: dict, dlid
+):
     """[doc-db]を使う構築。機械取得の構築を公開した後、[doc-db]を同期する。`(payload, 終了コード)` を返す。
 
     同期が応答なし・OpenAI の失敗で止まったときは、切り替えず、失敗の報告（`docdb_failed`）を返す。[確定 ToC]は既に確定している。
@@ -968,6 +969,7 @@ def _docdb_done(root, toc_key, spec, session, expansion, changes, decision, info
         None,
         expansion,
         changes,
+        dlid,
         require_ai_fields=False,
     )
     outcome = docdb_sync.run_sync(decision.client, root, toc_key)
@@ -1017,8 +1019,8 @@ def advance(args: argparse.Namespace) -> int:
         return _rejected(bsm.BuildSession(), exc.errors)
     session = _session(root, toc_key)
     build = None
+    dlid_state = {"dlid_index": {"ready": False}}
     try:
-        decision = None
         if args.build_id is not None:
             if args.docdb_startup is not None:
                 raise Rejected(
@@ -1027,55 +1029,74 @@ def advance(args: argparse.Namespace) -> int:
                     ]
                 )
             build = _load_build(root, args.build_id, toc_key, spec)
-            info = _info_from_build(build)
-        else:
-            try:
-                decision = backend_select.decide(root, startup=args.docdb_startup)
-            except backend_config.BackendConfigError as exc:
-                raise Rejected(exc.errors) from exc
-            if decision.pending is not None:
-                # 利用者の回答を待つ。構築しない（何も書き込まない）
-                return _emit(decision.pending.to_dict(), script_output.EXIT_OK)
-            info = decision.to_dict()
-        backend = info["backend"]
-        expansion, changes, plan = _prepare(root, spec, toc_key, session, True, backend)
-        code = script_output.EXIT_OK
-        if backend == backend_select.BACKEND_DOCDB:
-            payload, code = _docdb_done(
-                root, toc_key, spec, session, expansion, changes, decision, info
-            )
-        else:
-            targets = plan.generation_targets
-            if build is not None:
-                _check_generation_received(root, build, targets)
-            if decision is not None and decision.switch is not None:
-                # 利用者の選択で[ToC]へ切り替えたとき、通知の影響に、生成する文書の件数を添える（要件 FR-023）
-                info = {
-                    **info,
-                    "backend_switch": decision.switch.with_impact(
-                        len(targets)
-                    ).to_dict(),
-                }
-            if targets:
-                payload = _issue_wave(
-                    root, toc_key, spec, session, build, targets, info
-                )
-            else:
-                payload = {
-                    **_finish(root, toc_key, spec, session, build, expansion, changes),
-                    **info,
-                }
+        # [DLID 索引]を最初に完成させる。[検索基盤]の判定と[ToC]の構築は、すべてその後である
+        try:
+            dlid = _build_dlid_index(root, spec, toc_key)
+        except PreviousUnavailable as exc:
+            dlid_state = _dlid_state(exc.result)
+            raise exc.failure from exc
+        dlid_state = _dlid_state(dlid)
+        payload, code = _advance_toc(root, spec, toc_key, session, build, dlid, args)
     except Rejected as exc:
-        return _rejected(session, exc.errors)
+        return _rejected(session, exc.errors, dlid_state)
     except bsm.TransitionRejected as exc:
         return _rejected(
-            session, [f"段階の前提が満たされず、次の段階へ進めない: {exc}"]
+            session,
+            [f"段階の前提が満たされず、次の段階へ進めない: {exc}"],
+            dlid_state,
         )
     except BuildFailed as failure:
         if build is not None:
             _remove_build(root, build["build_id"])
-        return _failed(root, toc_key, session, failure)
-    return _emit(payload, code)
+        return _failed(root, toc_key, session, failure, dlid_state)
+    return _emit({**payload, **dlid_state}, code)
+
+
+def _advance_toc(
+    root: Path,
+    spec,
+    toc_key: str,
+    session: bsm.BuildSession,
+    build: dict | None,
+    dlid: dlid_index.BuildResult,
+    args: argparse.Namespace,
+) -> tuple[dict, int]:
+    """[検索基盤]を決め、[ToC]の構築を進める。[DLID 索引]は完成している。`(payload, 終了コード)` を返す。"""
+    decision = None
+    if build is not None:
+        info = _info_from_build(build)
+    else:
+        try:
+            decision = backend_select.decide(root, startup=args.docdb_startup)
+        except backend_config.BackendConfigError as exc:
+            raise Rejected(exc.errors) from exc
+        if decision.pending is not None:
+            # 利用者の回答を待つ。[ToC]を構築しない（[DLID 索引]と[文書スコープ]のほかは、何も書き込まない）
+            return decision.pending.to_dict(), script_output.EXIT_OK
+        info = decision.to_dict()
+    backend = info["backend"]
+    expansion, changes, plan = _prepare(root, spec, toc_key, session, True, backend)
+    if backend == backend_select.BACKEND_DOCDB:
+        return _docdb_done(
+            root, toc_key, spec, session, expansion, changes, decision, info, dlid
+        )
+    targets = plan.generation_targets
+    if build is not None:
+        _check_generation_received(root, build, targets)
+    if decision is not None and decision.switch is not None:
+        # 利用者の選択で[ToC]へ切り替えたとき、通知の影響に、生成する文書の件数を添える（要件 FR-023）
+        info = {
+            **info,
+            "backend_switch": decision.switch.with_impact(len(targets)).to_dict(),
+        }
+    if targets:
+        payload = _issue_wave(root, toc_key, spec, session, build, targets, info, dlid)
+    else:
+        payload = {
+            **_finish(root, toc_key, spec, session, build, expansion, changes, dlid),
+            **info,
+        }
+    return payload, script_output.EXIT_OK
 
 
 def _generated_result(args: argparse.Namespace) -> dict:

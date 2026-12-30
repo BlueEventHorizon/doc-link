@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-kxe3nxfgk491",
-  "indexed_hash": "7f9a4e4bb3e7c21e96ac257c5577a3801d062dd997679c5f7e9c3385d34ad744",
+  "indexed_hash": "421c567ce05ad91536ad13195e07b92a7f786ea16107eea0a3d7b07ef71ca152",
   "last_check": {
     "result": "success"
   },
@@ -109,6 +109,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "DLID-5h2et5v540gs"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 23,
+      "recorded_path": "REQ-002_document-id.md#fr-032-dlid-索引の構築-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-t1xqkc"
     },
     {
       "check": {
@@ -314,6 +327,12 @@
       "section_id": "DLID-ebhw0kw8r901"
     },
     {
+      "content_hash": "100fa0db2da3b2d18856242443eb7d488935a026026938ce8f56883401a1d053",
+      "heading": "AC-018 再構築失敗時の現在状態確定防止",
+      "position": 32,
+      "section_id": "DLID-fny54ay3xtpe"
+    },
+    {
       "content_hash": "1294d845ae15b00f08e759a42e368d75cc744fe15396a1ba0df26ccd849dd980",
       "heading": "AC-002 パス変更時の再解析抑制",
       "position": 28,
@@ -324,12 +343,6 @@
       "heading": "FR-003 文書の移動・改名の認識",
       "position": 8,
       "section_id": "DLID-grzqdx81bakh"
-    },
-    {
-      "content_hash": "23ac239919477fca9bc021ade3d216eaa8272bbe725c3ee08fac59f0aa10f446",
-      "heading": "AC-018 再構築失敗時の現在状態確定防止",
-      "position": 32,
-      "section_id": "DLID-fny54ay3xtpe"
     },
     {
       "content_hash": "29c40c11281d05b499a6d4fde6aeab3b1c94c90380857850519aa254a91f10d4",
@@ -350,10 +363,10 @@
       "section_id": "DLID-gq27wn8ztw78"
     },
     {
-      "content_hash": "37e7c848d86fb08276d07d4903ce4121cffbc7e4ae1f95e911a46fa56d5d3d21",
-      "heading": "doc-link 要件定義書 — [ToC]管理",
-      "position": 0,
-      "section_id": "DLID-4pgmjg3my8bn"
+      "content_hash": "3a51b62d1a5acf023fe536dbfe03aeac14acdb4f9447114033989b9ae9279e46",
+      "heading": "FR-004 [ToC]の構築と再構築",
+      "position": 17,
+      "section_id": "DLID-7hjmngynv8sb"
     },
     {
       "content_hash": "3cc5d5af9d9f648c4cf5839c5c93444e262e7a36a2bcfb4035f5d249465cce8c",
@@ -374,22 +387,22 @@
       "section_id": "DLID-5btzbc2qvhqz"
     },
     {
-      "content_hash": "49a586e313cea1318052e3bf361b223d40acd0a6a958f146a3d18314bad4616b",
-      "heading": "AC-026 情報更新前の変更集合確定",
-      "position": 34,
-      "section_id": "DLID-cd8djfkh9w69"
+      "content_hash": "45fcce70dc52385d613aed7ce09312f1616f41687151a4bfc8b243b6dd3dc80b",
+      "heading": "11. 必要情報の取得と[ToC]の更新",
+      "position": 16,
+      "section_id": "DLID-772hg7hs84em"
     },
     {
-      "content_hash": "50f4aba01cb32f02c22f841d0d76ebae18fdc5f7e6519ec531ac2b0f86642a79",
+      "content_hash": "497f887d256a5ae2112520f68140c7dc83486f8b489b143c58e57fa3c9fd8d91",
       "heading": "AC-027 変更種別に応じた情報更新",
       "position": 35,
       "section_id": "DLID-p7c5kwmbknz3"
     },
     {
-      "content_hash": "52717b91051ce3489016e6ab863f88b6d004e833152f025ac80c67aa7e48e15f",
-      "heading": "7.5 [ToC]のメタデータ",
-      "position": 6,
-      "section_id": "DLID-ef9szvy6w2cj"
+      "content_hash": "49a586e313cea1318052e3bf361b223d40acd0a6a958f146a3d18314bad4616b",
+      "heading": "AC-026 情報更新前の変更集合確定",
+      "position": 34,
+      "section_id": "DLID-cd8djfkh9w69"
     },
     {
       "content_hash": "52a6aacc0782cdc4dac56f893ba046fdc35ee3115e0e023738c5429fb44f5921",
@@ -398,28 +411,28 @@
       "section_id": "DLID-a7nqc4aq8zwb"
     },
     {
-      "content_hash": "5888ef023a33bcb258f7b140612f9a1846fc3ce0757d3f5b00b238629c84968b",
-      "heading": "11.2 情報取得・[ToC]更新処理",
-      "position": 21,
-      "section_id": "DLID-eba00rv8bg66"
-    },
-    {
       "content_hash": "640ee0d76681efdcf151357e557c502da2dc7a207414507f2597bf1614ac6e1c",
       "heading": "7.3 参照エントリ",
       "position": 4,
       "section_id": "DLID-r2n99ygsnvcd"
     },
     {
-      "content_hash": "6b4700c1a197fc0eb0875b2ff2c0752db94da726193411dd1bcf8ba011d819bb",
+      "content_hash": "73e79ea0707495d069b4b36be4ddd6cdd3f3343f410f464b8353c66ee1b6bacf",
+      "heading": "AC-017 [ToC]の再構築",
+      "position": 31,
+      "section_id": "DLID-ewwpxdk5fbg4"
+    },
+    {
+      "content_hash": "7a3ff60133f2b2eaf2180bfaa235d9262722286bffb20813af4c169b036ae4e5",
+      "heading": "7.5 [ToC]のメタデータ",
+      "position": 6,
+      "section_id": "DLID-ef9szvy6w2cj"
+    },
+    {
+      "content_hash": "8fafb56f4617ae8ab8017f7d532946ac41cd2861d09077a20ec01a8ac47849ae",
       "heading": "受け入れ条件",
       "position": 26,
       "section_id": "DLID-2p5r1mzsx4w7"
-    },
-    {
-      "content_hash": "6ddec67059ff692da2c4610f8d08d52c6a0539ffd6158c70166307ff57010930",
-      "heading": "11.2.4 [ToC 候補]の検査と確定",
-      "position": 25,
-      "section_id": "DLID-3mhrvbx44c87"
     },
     {
       "content_hash": "9622248dee252b42f5305df6f5b9472862c784f774c64e4fc9318a083d0e4b02",
@@ -428,10 +441,16 @@
       "section_id": "DLID-c3prh9y4nbzw"
     },
     {
-      "content_hash": "97ffb6551c31288ec0dea13ccdcece6b43650f226e4fad05e9a806c0dcb2c9d1",
-      "heading": "AC-017 [ToC]の再構築",
-      "position": 31,
-      "section_id": "DLID-ewwpxdk5fbg4"
+      "content_hash": "99812510ba9dcfb40bf28602d65ade9d2262218f00cd2763181381e9859b272a",
+      "heading": "11.1 情報ごとの一次情報源",
+      "position": 20,
+      "section_id": "DLID-51sw4vnthwzg"
+    },
+    {
+      "content_hash": "9ddd3f48045b08f7e2330a76aa77a69d7d61dce48022e950057d8963ab151915",
+      "heading": "7. [ToC]の情報要件",
+      "position": 1,
+      "section_id": "DLID-3x56epwte9qn"
     },
     {
       "content_hash": "9f23bd5f0f0b2cc226a35fd9ebea2736d8931b961c210fe016792ba70801d30e",
@@ -452,28 +471,28 @@
       "section_id": "DLID-dmkbxbz5ph81"
     },
     {
-      "content_hash": "b31de5a499b44ccc3d937670340be8d064f33bc0a210b41408bbfdcc14d94078",
-      "heading": "11. 必要情報の取得と[ToC]の更新",
-      "position": 16,
-      "section_id": "DLID-772hg7hs84em"
-    },
-    {
-      "content_hash": "b49f0e53e9ba7e17432a1ecdf1cb387d9a62459059d38d6546f82382e280d5a4",
-      "heading": "FR-004 [ToC]の構築と再構築",
-      "position": 17,
-      "section_id": "DLID-7hjmngynv8sb"
-    },
-    {
       "content_hash": "b5dc7d434a072014dbfa940df956959fde3fc38aa0983061b51a19f6791e222e",
       "heading": "FR-005 [文書情報]の生成",
       "position": 18,
       "section_id": "DLID-65nf6n2jax82"
     },
     {
+      "content_hash": "b71200b47013af2549b682172f89d9565416a67323c496d4b8dfaa5d26e90ef1",
+      "heading": "11.2.4 [ToC 候補]の検査と確定",
+      "position": 25,
+      "section_id": "DLID-3mhrvbx44c87"
+    },
+    {
       "content_hash": "bc14a182ee4d1b23a5cc24afefcd96a1330c2574db022480a738668eb2e650d7",
       "heading": "AC-020 再構築と通知の独立",
       "position": 33,
       "section_id": "DLID-snfg4kcq0805"
+    },
+    {
+      "content_hash": "bdee63245dde01c3ff4d44b248a7738210252e65ef4dd0f9003de9f3b8b42638",
+      "heading": "doc-link 要件定義書 — [ToC]管理",
+      "position": 0,
+      "section_id": "DLID-4pgmjg3my8bn"
     },
     {
       "content_hash": "cd6aa800c0bc1d06d87ffb6f0a7ced4b0a1bd36a08219331a6b865e7250f61e4",
@@ -488,10 +507,10 @@
       "section_id": "DLID-6vjpqdstr90y"
     },
     {
-      "content_hash": "da3f8630a772c36aabf22d769a89e6c10b0e356d543fcc2896360351f150dc2c",
-      "heading": "7. [ToC]の情報要件",
-      "position": 1,
-      "section_id": "DLID-3x56epwte9qn"
+      "content_hash": "dc07dcc068f78fb267b2d6d02a3a21266ba0c41de00f51c4093531ec4a605669",
+      "heading": "11.2 情報取得・[ToC]更新処理",
+      "position": 21,
+      "section_id": "DLID-eba00rv8bg66"
     },
     {
       "content_hash": "dca816a484674523c2366971a04829a36783e64bc864114ffb95447f96f27578",
@@ -504,12 +523,6 @@
       "heading": "10. 既存[ToC]との比較による変更検出",
       "position": 7,
       "section_id": "DLID-djxbs1zd8bwk"
-    },
-    {
-      "content_hash": "ee1f4ba06a86eea581bcb1e24d335ee1314e6ebf3042f835437ae0683fe51fe8",
-      "heading": "11.1 情報ごとの一次情報源",
-      "position": 20,
-      "section_id": "DLID-51sw4vnthwzg"
     },
     {
       "content_hash": "fd29f745f704183983fa3ce00e3778921240d9422a707198b75b3564ab2b3156",

@@ -29,7 +29,7 @@ doc_link_id: DLID-anz9vack2xzt
 | ID の確認             | [Index 対象リスト]                                                         | 認識可能で重複のない ID と現在パスの一覧、除外した文書                       | 書き込まない。ID 未付与・重複の文書を除外して報告する（要件 [D-036][req-002-sec-9-1]）                                                                                                                                                                                                            |
 | DLID 付与             | 対象の指定                                                                 | 発行・書き込みした[DLID]、重複の原本候補                                     | [DLID]だけを書き、書き込み後に差分を検証する。重複は利用者が原本を確定してから、複製側に新しい ID を発行する（要件 [D-029][req-002-fr-002]、[D-031][req-001-nfr-004]）。ID の衝突は[プロジェクトルートの下の Markdown]と照合し（[DES-018 §4.1][dl-s934ks]）、成功したとき[文書スコープ]を記録する |
 | 比較値の取得          | [確定 Index 対象リスト]                                                    | 内容・参照・パスの比較値                                                     | 読取不能を変更なしと扱わない                                                                                                                                                                                                                                                                      |
-| [DLID 索引]の構築     | [ToC 識別キー]、[Index 対象指定]                                           | 確定した[DLID 記録]、記録した[文書スコープ]、変更の件数、参照検査の件数      | [ToC]を読まず、書かない。[AI 生成フィールド]を作らない。失敗時は段階と原因を返し、確定済みの[DLID 記録]は戻さない（[DES-005 §3][des-005-sec-3]）                                                                                                                                                  |
+| [DLID 索引]の構築     | [ToC 識別キー]、[Index 対象指定]                                           | 確定した[DLID 記録]、記録した[文書スコープ]、変更の件数、参照検査の件数      | [DLID 記録]を書くのは、この操作だけである。[ToC]を読まず、書かない。[AI 生成フィールド]を作らない。失敗時は段階と原因を返し、確定済みの[DLID 記録]は戻さない（[DES-005 §3][des-005-sec-3]）                                                                                                       |
 | [DLID 索引]の鮮度検査 | [ToC 識別キー]、[Index 対象指定]                                           | 未構築・最新・更新が必要・判定不能と、変更の件数                             | [ToC]を読まない。何も書き込まない（明細の作業ファイルを除く）（[DES-005 §3][des-005-sec-3]）                                                                                                                                                                                                      |
 | 差分判定              | 比較値、[DLID 索引]（[DLID 記録]）、[確定 ToC]（所属と[反映済みハッシュ]） | 併存可能な変更種別と更新計画                                                 | 要約生成や[ToC]確定を行わない。[DLID 索引]との差と[ToC]との差は、同じ照合の部品が判定する（[DES-005 §3][des-005-sec-3]）                                                                                                                                                                          |
 | 参照の抽出・検査      | 参照元、記載パス、参照先 ID                                                | 参照記述と、[プロジェクトルートの下の Markdown]から参照先を探した検査結果    | 一致、パスの不一致、フラグメントの不一致、見つからない、重複を区別する                                                                                                                                                                                                                            |
@@ -80,7 +80,7 @@ doc-link の管理状態は、プロジェクトルート直下の `.doc-link/` 
 
 script は同じ内容から常に同じバイト列を出力する（UTF-8、オブジェクトのキーの並べ替え、インデントの固定）。内容が変わらないファイルは書き換えない。[DLID 記録]と[ToC]のファイルが衝突した場合は、どちらかの内容を採って構築を再実行すれば、[内容ハッシュ]が変わった文書だけの AI 生成で収束する。書き込みの単位は[DES-005 §5][des-005-sec-5]に定める。
 
-[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
 [des-012-sec-1]: ../dlid-comment/design/DES-012_dlid-comment.md#移行の構成 "790d8debbbd2 dl-gmwqy4"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "5e9f407777d4 DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
@@ -96,7 +96,7 @@ script は同じ内容から常に同じバイト列を出力する（UTF-8、�
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "af90698a6186 DLID-8btcs80840gr"
-[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "adc21ac89e8a DLID-ext9ze054hbx"
+[des-005-sec-3]: DES-005_indexing.md#3-変更集合の確定- "09434608a130 DLID-ext9ze054hbx"
 [des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "438fdf6c5b53 dl-gbgdcr"
 [dl-s934ks]: DES-018_markdown_files_detail_design.md#41-dlid-の発行 "869181696d1c dl-s934ks"
 [dl-t0d9z9]: ../reference-update/design/DES-016_reference_update_detail_design.md#21-アクターの手段 "9055f18168d4 dl-t0d9z9"

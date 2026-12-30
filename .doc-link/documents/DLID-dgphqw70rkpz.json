@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dgphqw70rkpz",
-  "indexed_hash": "ae42652e4455f2c27f14fbf58b365ab5ee8c9945dae1018386c8f0ea520f6b9d",
+  "indexed_hash": "2eae864fbedbfb1468d931cbb65ca753cb288b556d92e639695c192c90f3ec3f",
   "last_check": {
     "result": "success"
   },
@@ -57,6 +57,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
       "target_section_id": "DLID-7d2f9n4a3vry"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-011_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 31,
+      "recorded_path": "DES-011_backend-switch.md",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dwtbdwda6d0e",
+      "target_section_id": null
     },
     {
       "check": {
@@ -273,6 +286,19 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
+      "position": 30,
+      "recorded_path": "../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-t1xqkc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
       "position": 7,
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-002-文書-idの検証-",
       "source_section_id": null,
@@ -399,27 +425,27 @@
   ],
   "sections": [
     {
-      "content_hash": "11bf1a5e6e9c7d035b076e5773533625da646c89be212849dac889e521766116",
-      "heading": "2.3 [文書スコープ]の記録",
-      "position": 5,
-      "section_id": "dl-aaqmhe"
+      "content_hash": "09434608a1308d42e3578726a42bdf26a5b584c385ad1db4a43e696ae0111763",
+      "heading": "3. 変更集合の確定",
+      "position": 6,
+      "section_id": "DLID-ext9ze054hbx"
     },
     {
-      "content_hash": "4473b02a685d7b76858663bfac7f2b60979f1948d9e296c93bf98fa0688adca9",
-      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
-      "position": 0,
-      "section_id": "DLID-yhb7552z92k6"
+      "content_hash": "24e2e4401f0791b55d7e0713ef487294e7048cf98e49d5e17462370b2ea9119c",
+      "heading": "3.2 [ToC]の構築の前に[DLID 索引]を完成させる",
+      "position": 8,
+      "section_id": "dl-3xnx46"
     },
     {
-      "content_hash": "533552c059aa454b464d4387f8cee06f62af8a78b720252c45cf2b0dc9432ce4",
-      "heading": "3.1 [DLID 索引]の構築と鮮度の検査",
-      "position": 7,
-      "section_id": "dl-2rwdbw"
+      "content_hash": "78b2340bc4735541833956723093e25b608903ccce66608c12afc35d7e59665d",
+      "heading": "4. 必要情報の取得と候補確定",
+      "position": 9,
+      "section_id": "DLID-dfsegbf7p2q9"
     },
     {
       "content_hash": "81a1b21f58e5aa7d7d3cd544198f9f88476e527a7ba19c621c050e418d5d1136",
       "heading": "5. 書き込みの単位",
-      "position": 9,
+      "position": 10,
       "section_id": "DLID-hs82xgzwkpyz"
     },
     {
@@ -429,22 +455,10 @@
       "section_id": "dl-zn44qp"
     },
     {
-      "content_hash": "9e5d7a94da62f154fe8c0c068d56a5d13fa20496aa9fb202c296d937bbe379ec",
-      "heading": "4. 必要情報の取得と候補確定",
-      "position": 8,
-      "section_id": "DLID-dfsegbf7p2q9"
-    },
-    {
-      "content_hash": "adc21ac89e8ab540efbe5a6ac100f9e47805c0c37ea628cb5090135a029ab1dd",
-      "heading": "3. 変更集合の確定",
-      "position": 6,
-      "section_id": "DLID-ext9ze054hbx"
-    },
-    {
-      "content_hash": "b8831d2db42664c710516eb65272a9690cbf7e0ce6e99179d099aeb8fa06f6b9",
-      "heading": "2. 対象確定・ID 確認と DLID 付与",
-      "position": 2,
-      "section_id": "DLID-6b3d2nqzpw75"
+      "content_hash": "a06d7e9bd8e384b97d01fcc6c4ef64758d0d09ae2d73e545691ce6b6599a2f25",
+      "heading": "3.1 [DLID 索引]の構築と鮮度の検査",
+      "position": 7,
+      "section_id": "dl-2rwdbw"
     },
     {
       "content_hash": "ceec2470483a795f02609443493473053ab1d66cdb02188aa7b0e9bd8331b555",
@@ -453,10 +467,28 @@
       "section_id": "DLID-kxx8fczbwref"
     },
     {
+      "content_hash": "f2f62693600a55ee0f5adfa51a9e985ea7ecfb7fd21e14e46dad5c763125d111",
+      "heading": "2. 対象確定・ID 確認と DLID 付与",
+      "position": 2,
+      "section_id": "DLID-6b3d2nqzpw75"
+    },
+    {
+      "content_hash": "f67323e2560161c29f5a4e7a59b76e6b026e2cc59eac8861db6f87b3520e8465",
+      "heading": "2.3 [文書スコープ]の記録",
+      "position": 5,
+      "section_id": "dl-aaqmhe"
+    },
+    {
       "content_hash": "f687f7836a72f8d485cb7d92fd45d7761d3f50e6b71ef9063a08de29c51c9131",
       "heading": "6. 完了と再実行",
-      "position": 10,
+      "position": 11,
       "section_id": "DLID-y2hq26s4zws0"
+    },
+    {
+      "content_hash": "fd807f3ddbac7ddca9e3b1c6edf25c99ca43db77993410c8d7a0c5ac9c31f69d",
+      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
+      "position": 0,
+      "section_id": "DLID-yhb7552z92k6"
     },
     {
       "content_hash": "ff3bc91ea9ba003d43705c525e83defe97d30f1be6179088f601c6199c9741a9",

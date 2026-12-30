@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-yqqrwtycr379",
-  "indexed_hash": "f40a9a6aa4781db8c0aef590d62599984bc85ba4a919b259611f0a8baeb9e6af",
+  "indexed_hash": "d467c0cf139e3e1d047cdb0033f9d0bea6c824ba7ff7b13d292131128f13a8c0",
   "last_check": {
     "result": "success"
   },
@@ -164,6 +164,12 @@
       "section_id": "DLID-1dsp2vtrmj3q"
     },
     {
+      "content_hash": "8817da6e26aa152e20ebdee96015be4784406392f62aec912b373fa938a85683",
+      "heading": "2. 情報と識別子",
+      "position": 2,
+      "section_id": "DLID-m8vs7s3gahbx"
+    },
+    {
       "content_hash": "94f2d5411bb9d6a5ff7a642c32c975d24a1a67620aabeece9e82ed1a49ce4d4f",
       "heading": "4. 値の意味と鮮度",
       "position": 4,
@@ -176,13 +182,7 @@
       "section_id": "DLID-yakr636h28ce"
     },
     {
-      "content_hash": "e1d50653a1b23cf1c921be73102febf6a528e49c8b6eda8a7e44505d73f1a180",
-      "heading": "2. 情報と識別子",
-      "position": 2,
-      "section_id": "DLID-m8vs7s3gahbx"
-    },
-    {
-      "content_hash": "ee8f1b57627d75863d0a76f69d4264619559a3ac5544e54d98c720d532650b37",
+      "content_hash": "c916989c888b3db893b8103eed4db37dba5ae67e20e1f9319fb2d27b10873247",
       "heading": "DES-003 論理データモデル",
       "position": 0,
       "section_id": "DLID-r0cbjnptm8qv"

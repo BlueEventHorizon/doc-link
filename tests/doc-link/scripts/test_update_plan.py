@@ -82,7 +82,7 @@ class Base(ProjectTestCase):
 
 
 class PlanTest(Base):
-    def test_path_only_change_updates_path_without_generation(self):
+    def test_path_only_change_needs_no_generation_and_writes_nothing(self):
         text = doc(ID_A, "# Title", "body")
         self.write("old.md", text)
         h = document_content_hash(text)
@@ -91,14 +91,9 @@ class PlanTest(Base):
         (self.root / "old.md").rename(self.root / "new.md")
         plan = self.plan("main", ["new.md"])
         item = self.by_id(plan)[ID_A]
-        self.assertEqual(item.action, update_plan.ACTION_UPDATE_PATH)
+        self.assertEqual(item.action, update_plan.ACTION_REUSE)
+        self.assertEqual(item.path, "new.md")
         self.assertEqual(plan.generation_targets, ())
-        outcomes = update_plan.apply_path_updates(self.root, "test", plan)
-        self.assertEqual([o.status for o in outcomes], ["saved"])
-        info = state_fixtures.load_document(self.root, ID_A)
-        self.assertEqual(info["path"], "new.md")
-        self.assertEqual(info["purpose"], "old purpose")
-        self.assertEqual(info["title"], "old title")
 
     def test_document_known_by_other_key_is_not_generated_for_new_key(self):
         text = doc(ID_A, "# Title", "body")
@@ -243,15 +238,15 @@ class StoreTest(Base):
         self.assertEqual(failed.kind, update_plan.KIND_REJECTED)
         self.assertEqual(failed.failures[0].field, "purpose")
         self.assertNotIn("260", failed.failures[0].reason)
-        info_a = state_fixtures.load_document(self.root, ID_A)
+        info_a = state_store.load_toc_document(self.root, ID_A)
         self.assertEqual(info_a["title"], "A")  # H1 を優先
         self.assertEqual(info_a["tasks"], ["task"])
         self.assertEqual(info_a["content_hash"], plan.documents[0].content_hash)
         with self.assertRaises(state_store.StateStoreError) as caught:
-            state_fixtures.load_document(self.root, ID_B)
+            state_store.load_toc_document(self.root, ID_B)
         self.assertEqual(caught.exception.kind, "missing")
         self.assertEqual(
-            state_fixtures.load_document(self.root, ID_C)["purpose"], "c purpose"
+            state_store.load_toc_document(self.root, ID_C)["purpose"], "c purpose"
         )
 
     def test_generated_title_is_used_without_h1(self):
@@ -260,7 +255,7 @@ class StoreTest(Base):
             self.root, "test", plan, {ID_B: generated(title="From AI")}
         )
         self.assertEqual(
-            state_fixtures.load_document(self.root, ID_B)["title"], "From AI"
+            state_store.load_toc_document(self.root, ID_B)["title"], "From AI"
         )
 
     def test_earlier_save_is_kept_when_later_save_raises(self):
@@ -283,7 +278,7 @@ class StoreTest(Base):
             )
         self.assertEqual([o.status for o in outcomes], ["saved", "failed", "saved"])
         self.assertEqual(outcomes[1].kind, "write")
-        self.assertEqual(state_fixtures.load_document(self.root, ID_A)["title"], "A")
+        self.assertEqual(state_store.load_toc_document(self.root, ID_A)["title"], "A")
 
     def test_missing_and_unplanned_results_fail(self):
         plan = self.setup_two()
@@ -328,7 +323,7 @@ class UnfilledTest(Base):
         )  # [文書情報]がまだ無い新規の文書は、未生成ではない
         outcomes = update_plan.apply_unfilled(self.root, "test", plan)
         self.assertEqual([o.status for o in outcomes], [update_plan.STATUS_SAVED])
-        info = state_fixtures.load_document(self.root, ID_A)
+        info = state_store.load_toc_document(self.root, ID_A)
         self.assertEqual(
             (
                 info["title"],
@@ -340,13 +335,14 @@ class UnfilledTest(Base):
             ("Title", "", [], [], []),
         )
         self.assertEqual(info["content_hash"], update_plan.UNFILLED_CONTENT_HASH)
-        self.assertEqual(info["path"], "a.md")
+        # [DLID 索引]は書かない
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
 
     def test_a_document_without_an_h1_gets_an_empty_title(self):
         self.write("a.md", doc(ID_A, "body only"))
         plan = self.plan("main", ["a.md"])
         update_plan.apply_unfilled(self.root, "test", plan)
-        self.assertEqual(state_fixtures.load_document(self.root, ID_A)["title"], "")
+        self.assertEqual(state_store.load_toc_document(self.root, ID_A)["title"], "")
 
     def test_the_unfilled_info_is_a_generation_target_marked_unfilled(self):
         self.write("a.md", doc(ID_A, "# Title", "body"))
@@ -370,7 +366,7 @@ class UnfilledTest(Base):
         self.assertEqual(plan.unfilled_targets, ())
         update_plan.apply_unfilled(self.root, "test", plan)
         info = state_fixtures.load_document(self.root, ID_A)
-        self.assertEqual(info["path"], "new.md")
+        self.assertEqual(info["path"], "old.md")  # [DLID 索引]は書かない
         self.assertEqual(info["purpose"], "old purpose")
         self.assertEqual(info["content_hash"], h)
 

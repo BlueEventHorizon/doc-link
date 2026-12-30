@@ -42,7 +42,7 @@ stateDiagram-v2
 
 ## 3. [ToC]構築・再構築の実行 <!-- DLID-kz06g0w7tsvs -->
 
-実行ごとの状態は次の通り。成功した段階から次へ進む。AI への生成依頼は `変更確定` 以降に限り、[検索基盤]が[ToC]のときだけ行う。構築は[Index 対象文書]を書き換えない。ID の付与は構築とは別の DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）。
+`index-docs` は、呼ばれるたびに、[DLID 索引]の構築（§7）を完了させてから、[検索基盤]を判定し、この実行を始める。[DLID 索引]の構築が失敗したときは、この実行を開始から失敗とし、先へ進まない。実行ごとの状態は次の通り。成功した段階から次へ進む。AI への生成依頼は `変更確定` 以降に限り、[検索基盤]が[ToC]のときだけ行う。構築は[Index 対象文書]を書き換えない。ID の付与は構築とは別の DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）。
 
 | 遷移 | 元                                                                      | イベント・ガード                                                                                      | 次           | 効果・失敗時の意味                                                                                                                           |
 | ---- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ stateDiagram-v2
 | B-02 | 対象確定                                                                | 全対象の frontmatter を読み取れた                                                                     | ID 確定      | ID 未付与・重複の文書を除外して報告する（要件 [D-036][req-002-sec-9-1]）                                                                     |
 | B-03 | ID 確定                                                                 | 旧[確定 ToC]と現物の比較が成功                                                                        | 変更確定     | 変更集合を確定する                                                                                                                           |
 | B-04 | 変更確定                                                                | 必要情報の取得・AI 出力検証が成功。[検索基盤]が[doc-db]のときは、機械取得の情報の取得が成功           | 情報確定     | 未変更文書の要約は再利用する。[文書情報]は文書ごとに確定する。[doc-db]のときは、[AI 生成フィールド]を作らない（[DES-011 §6][des-011-sec-6]） |
-| B-05 | 情報確定                                                                | 参照先の必要な探索と結果分類が完了                                                                    | 参照検査確定 | 見つからない参照先・重複・パスの不一致は結果として保持する                                                                                   |
+| B-05 | 情報確定                                                                | 参照先の必要な探索と結果分類が完了                                                                    | 参照検査確定 | 直前の[DLID 索引]の構築（§7 の D-04）の結果を使う。見つからない参照先・重複・パスの不一致は結果として保持する                                |
 | B-06 | 参照検査確定                                                            | 必須情報と整合条件が満たされた。必須情報は、[検索基盤]が[doc-db]のとき、[AI 生成フィールド]を含まない | 候補検査済み | 見つからない参照先・重複・パスの不一致は結果として記録し、確定を妨げない（要件 [D-025][req-005-fr-009]）                                     |
 | B-07 | 候補検査済み                                                            | 一括確定が成功                                                                                        | 完了         | [確定 ToC]を P-01 または P-02 で切り替える。完了結果は、件数と明細ファイルのパスで返す（要件 [D-059][req-003-sec-11-2-4]）                   |
 | B-08 | 開始／対象確定／ID 確定／変更確定／情報確定／参照検査確定／候補検査済み | 当該段階の処理が失敗                                                                                  | 失敗         | 候補を公開せず、旧[確定 ToC]を維持して報告する。報告には、失敗した文書・フィールド・理由を含める（要件 §11.2）。自動では再試行しない         |
@@ -134,7 +134,7 @@ DLID 付与操作（`embed-dlid`）の実行ごとの状態は次の通り。[In
 
 ## 7. [DLID 索引]の構築の実行 <!-- dl-1486v8 -->
 
-[DLID 索引]の構築（`index-dlid`）の実行ごとの状態は次の通り。成功した段階から次へ進む。[ToC]を読まず、書かない。[Index 対象文書]を書き換えない。[ToC]の構築（§3）の B-02・B-03 の ID 確認と変更集合の照合は、D-02・D-03 と同じ照合（`change_set.compare_documents`）で、比べる元だけが違う（[ToC]の構築は旧[確定 ToC]の所属と[反映済みハッシュ]、[DLID 索引]の構築は[DLID 索引]の記録）。B-05 の参照検査は、D-04 と同じ処理を使う。
+[DLID 索引]の構築（`index-dlid`）の実行ごとの状態は次の通り。成功した段階から次へ進む。[ToC]を読まず、書かない。[Index 対象文書]を書き換えない。[ToC]の構築（§3）の B-02・B-03 の ID 確認と変更集合の照合は、D-02・D-03 と同じ照合（`change_set.compare_documents`）で、比べる元だけが違う（[ToC]の構築は旧[確定 ToC]の所属と[反映済みハッシュ]、[DLID 索引]の構築は[DLID 索引]の記録）。B-05 の参照検査は、直前の D-04 の結果を使い、探索をやり直さない。この構築は、`index-dlid` が単独で行うほか、`index-docs` が[ToC]の構築の前に行う。
 
 | 遷移 | 元                                                        | イベント・ガード                   | 次           | 効果・失敗時の意味                                                                                                                 |
 | ---- | --------------------------------------------------------- | ---------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -176,20 +176,20 @@ stateDiagram-v2
 
 `開始` で対象指定を拒否した場合も D-07 の失敗結果を返す。
 
-[des-009]: DES-009_verification.md "4bcbe06b2c13 DLID-xmg0jcmep2h2"
+[des-009]: DES-009_verification.md "0fa9f7e53a65 DLID-xmg0jcmep2h2"
 [des-008]: DES-008_content-rules.md "7f7d2ba07a3d DLID-ywa6htx8vq09"
 [req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期- "6edc9f731e97 DLID-d7rhtwt0669r"
-[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "af39ea4aa36b DLID-bxb28mdy9mv6"
+[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "5c8fc1465832 DLID-bxb28mdy9mv6"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "65ab0ed4ddcf DLID-edwjjf150svm"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "3caf29a67ab6 DLID-mkcvqte59nvc"
-[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "b49f0e53e9ba DLID-7hjmngynv8sb"
-[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "6ddec67059ff DLID-3mhrvbx44c87"
+[req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "3a51b62d1a5a DLID-7hjmngynv8sb"
+[req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "b71200b47013 DLID-3mhrvbx44c87"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "af90698a6186 DLID-8btcs80840gr"
-[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知- "f7ed236730ee DLID-dgcb7xq6remn"
+[des-011-sec-8]: DES-011_backend-switch.md#8-失敗の報告と通知- "0d92a309f486 DLID-dgcb7xq6remn"
 [des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類- "34dbee54b604 DLID-2fn0zmfkgx72"
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"

@@ -98,11 +98,11 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 #### Search index (ToC or doc-db)
 
-| Skill        | What it does                                                                                                                                             |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index-docs` | Builds or updates the search index: the ToC and the DLID index. With doc-db as the search backend, it also syncs doc-db and skips AI-generated metadata. |
-| `check-toc`  | Checks whether the ToC matches the current documents without editing them.                                                                               |
-| `query-docs` | Checks index freshness, then finds documents relevant to a task.                                                                                         |
+| Skill        | What it does                                                                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index-docs` | Completes the DLID index first, then builds or updates the search index (the ToC). DLIDs resolve even if the ToC build stops or fails. With doc-db as the search backend, it also syncs doc-db and skips AI-generated metadata. |
+| `check-toc`  | Checks whether the ToC matches the current documents without editing them.                                                                                                                                                      |
+| `query-docs` | Checks index freshness, then finds documents relevant to a task.                                                                                                                                                                |
 
 #### References
 
@@ -196,7 +196,7 @@ New section IDs are written with no space before the comment, so adding them doe
    2. Run `check-links` to inspect references.
    3. If some can be fixed, run `update-links`. It writes without asking for confirmation, because it writes only values with a single candidate.
    4. Review the references that `update-links` returns. Your project agent reads them, shows you a list of proposed edits, and applies only the ones you approve. When a DLID appears in more than one place, fix that first.
-   5. Build the index: `index-docs` for the search index (it also builds the DLID index), or `index-dlid` if you only need the DLID index and do not search.
+   5. Build the index: `index-docs` for the search index (it completes the DLID index first), or `index-dlid` if you only need the DLID index and do not search.
 2. Run `query-docs` to find documents relevant to the task. When searching with ToC, the skill checks whether the ToC is stale and can ask whether to rebuild it.
 3. After editing a document, repeat step 1, then run `check-impact`. Review each affected reference against the changed content before refreshing its recorded hash. If the DLID index is stale, `check-impact` reports that instead of returning impact candidates; `check-dlid-index` gives the same check on its own.
 

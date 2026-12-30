@@ -32,5 +32,5 @@ doc_link_id: DLID-4beh25rg3ar8
 渡された内容から導ける影響は示されていない。
 
 [des-006]: ../design/DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-011]: ../design/DES-011_backend-switch.md "f06b3fc984db DLID-dwtbdwda6d0e"
-[req-006]: ../requirement/REQ-006_backend-switch.md "c9d4e2ed7b9c DLID-emxm9mx5a4d2"
+[des-011]: ../design/DES-011_backend-switch.md "afe6ae971fec DLID-dwtbdwda6d0e"
+[req-006]: ../requirement/REQ-006_backend-switch.md "4e483f79ff47 DLID-emxm9mx5a4d2"

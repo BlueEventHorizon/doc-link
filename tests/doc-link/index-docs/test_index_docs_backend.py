@@ -416,17 +416,30 @@ class SettingTest(Base):
         self.assertIsNone(result["backend_switch"])
         self.assertEqual(result["action"], "invoke_toc_updater")
 
-    def test_an_invalid_setting_stops_the_build_without_writing_anything(self):
-        # AC-048
-        self.config('{"backend": "doc-db"}')
-        before = self.snapshot()
+    def advance_without_connecting(self):
         with mock.patch.object(
             docdb_runtime, "ensure_available", side_effect=AssertionError("接続しない")
         ):
             code, result = self.advance()
         self.assertEqual(code, 1)
         self.assertIn(".doc-link/config.json", result["errors"][0])
-        self.assertEqual(self.snapshot(), before)
+        return result
+
+    def test_an_invalid_setting_stops_the_build_without_writing_anything(self):
+        # AC-048
+        for text in ('{"symlinks": "x"}', '{"unknown": 1}', "{broken"):
+            with self.subTest(text=text):
+                self.config(text)
+                before = self.snapshot()
+                self.advance_without_connecting()
+                self.assertEqual(self.snapshot(), before)
+
+    def test_an_invalid_forced_switch_stops_only_the_toc(self):
+        # AC-048: [DLID 索引]は完成させてから、原因を返す
+        self.config('{"backend": "doc-db"}')
+        result = self.advance_without_connecting()
+        self.assertTrue(result["dlid_index"]["ready"])
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
 
     def test_there_is_no_per_call_override_of_the_forced_switch(self):
         with self.assertRaises(SystemExit) as raised:

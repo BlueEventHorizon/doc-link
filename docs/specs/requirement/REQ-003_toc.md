@@ -480,7 +480,7 @@ Index 対象の Markdown 文書を追加、移動、改名、対象範囲から�
 
 参照情報だけが変更された文書（[内容ハッシュ]が同じもの）では参照関係を更新し、[AI 生成フィールド]を再利用すること。
 
-[req-006]: REQ-006_backend-switch.md "c9d4e2ed7b9c DLID-emxm9mx5a4d2"
+[req-006]: REQ-006_backend-switch.md "4e483f79ff47 DLID-emxm9mx5a4d2"
 [des-003]: ../design/DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
 [req-002-sec-6-2]: REQ-002_document-id.md#62-markdown-への文書-id記載- "d911e21c42d7 DLID-5h2et5v540gs"
 [req-003-sec-10-1]: REQ-003_toc.md#101-変更検出に使用するハッシュ- "a30d56fd840e DLID-dmkbxbz5ph81"

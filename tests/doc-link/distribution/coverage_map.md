@@ -365,6 +365,7 @@
 - [AI 生成フィールド]を作らず、[情報生成 AI]への依頼を返さない → `index-dlid/test_index_dlid.py::BuildTest::test_no_ai_field_is_made_and_no_generation_is_requested`
 - 失敗したとき段階と原因を返し、[ToC]を変えず、確定済みの記録を壊さず、再実行で収束する → `index-dlid/test_index_dlid.py::PartialFailureTest::test_a_failure_leaves_the_toc_unchanged`、`index-dlid/test_index_dlid.py::FailureTest::test_a_publish_failure_is_exit_3_with_stage_and_problems`、`index-dlid/test_index_dlid.py::FailureTest::test_rerunning_after_a_failure_converges`、`index-dlid/test_index_dlid.py::FailureTest::test_a_broken_record_is_exit_3_and_is_not_replaced`、`scripts/test_dlid_index.py::BuildTest::test_a_write_failure_is_a_publish_failure_and_records_no_scope`
 - DLID 索引を扱う部品が[ToC]の部品・状態を使わない（[DES-009 §3][DLID-7ppw4fp92v08]） → `distribution/test_dependency_direction.py::DependencyDirectionTest::test_dlid_side_never_imports_a_toc_module`、`distribution/test_dependency_direction.py::DependencyDirectionTest::test_dlid_side_never_reads_or_writes_the_toc_state`
+- [ToC]の生成の途中・完成後・破損後のどの時点でも、付与した[DLID]がすべて解決できる → `scenarios/test_dlid_first.py::DlidFirstScenarioTest::test_dlids_resolve_at_every_stage_of_the_toc`、`scenarios/test_dlid_first.py::DlidFirstScenarioTest::test_the_dlid_index_alone_is_enough`、`scenarios/test_dlid_first.py::SearchSideBrokenTest::test_a_broken_document_info_of_the_toc_does_not_stop_the_dlid_index`
 
 ## FR-033 [DLID 索引]の鮮度の検査
 
@@ -526,6 +527,7 @@
 ### AC-048
 
 - 設定が未指定のとき[doc-db]を先に試し、設定が読めない・値が不正なときは、構築・検索を行わず原因を返す → `scripts/test_backend_config.py::LoadTest::test_missing_file_means_auto`、`scripts/test_backend_config.py::LoadTest::test_missing_key_means_auto`、`scripts/test_backend_config.py::LoadTest::test_toc_and_auto_are_accepted`、`scripts/test_backend_config.py::LoadTest::test_invalid_files_are_rejected_without_falling_back_to_auto`、`scripts/test_backend_config.py::LoadTest::test_a_directory_in_place_of_the_file_is_rejected`、`scripts/test_backend_select.py::DecideTest::test_an_invalid_config_is_an_error_and_does_not_probe`、`index-docs/test_index_docs_backend.py::SettingTest::test_an_invalid_setting_stops_the_build_without_writing_anything`、`query-docs/test_query_docs_backend.py::SettingTest::test_an_invalid_setting_stops_the_search_with_the_reason`
+- [強制スイッチ]の値だけが不正なときは、[DLID 索引]の構築を完了してから原因を返し、[DLID]の解決・検査・発行・付与ができる → `scenarios/test_dlid_first.py::SearchSideBrokenTest::test_an_invalid_backend_setting_does_not_stop_the_dlid_side`、`scenarios/test_dlid_first.py::SearchSideBrokenTest::test_index_docs_completes_the_dlid_index_and_then_rejects_the_setting`、`index-docs/test_index_docs_backend.py::SettingTest::test_an_invalid_forced_switch_stops_only_the_toc`
 
 ### AC-049
 

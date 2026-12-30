@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-emxm9mx5a4d2",
-  "indexed_hash": "c9d4e2ed7b9cdfac3733d5c7bb6773447f9dfbf340740c70332cccc23657bd90",
+  "indexed_hash": "4e483f79ff47209633656bb4d760d18b1338a2e106a5d20555c2dcd081ec8208",
   "last_check": {
     "result": "success"
   },
@@ -171,12 +171,6 @@
       "section_id": "DLID-x1h8562xa7ta"
     },
     {
-      "content_hash": "109e24330d47cc558cf70d0f962a3a33b52c1afada6db1a8afd6affc269006c6",
-      "heading": "AC-048 [強制スイッチ]の設定",
-      "position": 29,
-      "section_id": "DLID-6qp5149sa9aq"
-    },
-    {
       "content_hash": "124ee4fe1518a6b92cb8def9fdc075e7fdd00c3575965473fccd54c9c9924c72",
       "heading": "AC-041 切り替え後の構築",
       "position": 22,
@@ -201,10 +195,10 @@
       "section_id": "DLID-1g954jhz9wwv"
     },
     {
-      "content_hash": "1bf766e594871c1c6d980a110b4008866ba5fb27053dcd378a9e76bf0585075d",
-      "heading": "18. 検索基盤の切り替え",
-      "position": 1,
-      "section_id": "DLID-06wcf22rjcdy"
+      "content_hash": "242a2ad63ee60fbba62ecb785168e0524b258910a2387ff7806920ddc399c9d6",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
     },
     {
       "content_hash": "27140821c5e4e169ccfd62f47c4844ba9046a3eaa2fbb0f437b6ef520f61fc2d",
@@ -225,22 +219,16 @@
       "section_id": "DLID-w5by9qqq3a04"
     },
     {
-      "content_hash": "4f079ed0275bb4bbe3aa44433b87a6fa1c92ad15a09825142d88ed15863f4b01",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
+      "content_hash": "4dc7850b536ca369e9112811dc2afcffb92380924a478a7ae0a6db5a2e056b3d",
+      "heading": "FR-020 強制スイッチ",
+      "position": 4,
+      "section_id": "DLID-5xay6r1be1c5"
     },
     {
       "content_hash": "6115b507ad1399135fb261a0964fc0a4fa9c2288aba3cffdd226f9bf29061284",
       "heading": "18.9 既存の要件との関係",
       "position": 15,
       "section_id": "DLID-cxeygdg5k5f5"
-    },
-    {
-      "content_hash": "6bd6e6eec3d5967f14bbe1ff416f3b011b2f65fb7e7b941c504905ef1b789dbd",
-      "heading": "受け入れ条件",
-      "position": 16,
-      "section_id": "DLID-qtt85m1q17zf"
     },
     {
       "content_hash": "70f63eac9cfdc113e7d7df7a28cf7cc0284a239c78a0894bb5573063af0245ae",
@@ -253,6 +241,12 @@
       "heading": "FR-026 [DLID]と管理状態の独立",
       "position": 10,
       "section_id": "DLID-jy4phq1hnd2m"
+    },
+    {
+      "content_hash": "83a3268e68dd40a769a7cfe9560d11f419d3ac64fe29eb4a3694ba655282c0d9",
+      "heading": "18. 検索基盤の切り替え",
+      "position": 1,
+      "section_id": "DLID-06wcf22rjcdy"
     },
     {
       "content_hash": "8d56fc7aa0f0d7d3ab1ed2b5563085a24e9cfb919d6dfd00f0c194a788ec4b26",
@@ -297,6 +291,18 @@
       "section_id": "DLID-qxmk354vw8v5"
     },
     {
+      "content_hash": "bb51f31aaece3a636d6cc1423d89bbac4c93b7569654dbf653f915a19aeed040",
+      "heading": "受け入れ条件",
+      "position": 16,
+      "section_id": "DLID-qtt85m1q17zf"
+    },
+    {
+      "content_hash": "c71e1512f8b951f61e3799cb315788dd7f1ff97bc5fd78283ba64cc239e682c6",
+      "heading": "AC-048 [強制スイッチ]の設定",
+      "position": 29,
+      "section_id": "DLID-6qp5149sa9aq"
+    },
+    {
       "content_hash": "c8df10f7e11f00b9b881a33782debc6ddb60ee69209b82e75723fb23b6923a4b",
       "heading": "AC-047 [doc-db]の起動",
       "position": 28,
@@ -313,12 +319,6 @@
       "heading": "AC-049 エラーの識別子による分類",
       "position": 30,
       "section_id": "DLID-ccq2cdrv3p11"
-    },
-    {
-      "content_hash": "d743de52db18ffb9bf2bc181db4b11f3d4e0d0a9d3cc700612363ea7e5e7f398",
-      "heading": "FR-020 強制スイッチ",
-      "position": 4,
-      "section_id": "DLID-5xay6r1be1c5"
     },
     {
       "content_hash": "df611c33de6901a93847b7be1b4ff081104eafb2f9bbd4c12fc5bac1eaa01faa",

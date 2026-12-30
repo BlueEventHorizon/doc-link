@@ -825,5 +825,15 @@ class SplitStorageTest(StoreTestCase):
         self.assertEqual(ctx.exception.kind, "corrupt")
 
 
+class DecodeNameTest(unittest.TestCase):
+    def test_a_name_that_is_not_the_encoded_form_is_corrupt(self):
+        # 符号化の形でない、UTF-8 でない、符号化しなくてよい文字を符号化している
+        for name in ("a b", "%zz", "%FF", "%61"):
+            with self.subTest(name=name):
+                with self.assertRaises(state_store.StateStoreError) as caught:
+                    state_store.decode_name(name)
+                self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
+
+
 if __name__ == "__main__":
     unittest.main()

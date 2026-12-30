@@ -798,7 +798,7 @@ def _finish(
         "publication_state": session.publication.state,
         "toc_key": toc_key,
         "version": candidate["version"],
-        "published": written or dlid.written,
+        "published": written,
         "generated_count": len(generated),
         "change_summary": changes.summary(),
         "detail_path": detail_path,

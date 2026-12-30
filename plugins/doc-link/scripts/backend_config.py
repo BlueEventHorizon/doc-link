@@ -5,6 +5,9 @@ DES-011 §2.1・§2.4、REQ-006 FR-020・FR-029・AC-048・AC-050（D-065・D-07
 
 - 読む（`load`）のは、基盤判定（`backend_select`）と、設定の入口（`config-backend`）と、DLID を発行する入口
   （`embed-dlid`。発行形式を得る）と、対象を確定する `target_spec`（`symlinks` を得る）だけである
+- [DLID]の側（`embed-dlid`・`issue-dlid`・`target_spec`）は `load_dlid_settings` で読む。`backend` の値が定義外でも
+  失敗しない。[DLID]の処理は[検索基盤]の設定に依存しない（REQ-002 FR-032）。`backend` を確かめるのは、[検索基盤]を
+  判定する入口と、設定の入口だけである
 - 書く（`save`）のは、設定の入口（`config-backend`）だけである。構築・検索・付与は、設定を書かない
 
 ## 設定ファイル
@@ -102,6 +105,22 @@ def config_path(project_root: str | Path) -> Path:
 
 def load(project_root: str | Path) -> BackendConfig:
     """設定を読む。ファイルが無い・キーが無いときは既定値。受理できないときは `BackendConfigError`。"""
+    config = load_dlid_settings(project_root)
+    if config.backend not in BACKENDS:
+        raise BackendConfigError(
+            [
+                f"{state_store.STATE_DIR_NAME}/{CONFIG_NAME} の {KEY_BACKEND} は "
+                f'"{BACKEND_AUTO}" か "{BACKEND_TOC}" でなければならない'
+            ]
+        )
+    return config
+
+
+def load_dlid_settings(project_root: str | Path) -> BackendConfig:
+    """[DLID]の処理に要る設定（`dlid_format`・`symlinks`）を読む。
+
+    `backend` の値は確かめず、書かれたまま返す（[検索基盤]の判定に使わない）。ほかは `load` と同じである。
+    """
     path = config_path(project_root)
     shown = f"{state_store.STATE_DIR_NAME}/{CONFIG_NAME}"
     try:
@@ -131,12 +150,6 @@ def load(project_root: str | Path) -> BackendConfig:
             ]
         )
     backend = data.get(KEY_BACKEND, BACKEND_AUTO)
-    if not isinstance(backend, str) or backend not in BACKENDS:
-        raise BackendConfigError(
-            [
-                f'{shown} の {KEY_BACKEND} は "{BACKEND_AUTO}" か "{BACKEND_TOC}" でなければならない'
-            ]
-        )
     dlid_format = data.get(KEY_DLID_FORMAT, DEFAULT_DLID_FORMAT)
     if not isinstance(dlid_format, str) or dlid_format not in DLID_FORMATS:
         names = " か ".join(f'"{name}"' for name in DLID_FORMATS)

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dwtbdwda6d0e",
-  "indexed_hash": "f06b3fc984dbf171f652eafcfa333082e8a06bda53eab3db62682b798194f1e8",
+  "indexed_hash": "afe6ae971fecffb0ccd4cde5312b0bba59d077fad526d26a49692921be9851d1",
   "last_check": {
     "result": "success"
   },
@@ -152,12 +152,6 @@
   ],
   "sections": [
     {
-      "content_hash": "02786b17d5a1355e31680754d0bae24ade45f7c06038465c223ddeec958fb7af",
-      "heading": "2. 基盤判定",
-      "position": 2,
-      "section_id": "DLID-1m0mz21ac6eg"
-    },
-    {
       "content_hash": "06268c83bf83a69ca383e41acdeaf6225043458b2021789ce1f948a7f0fbc413",
       "heading": "2.4 設定の読み書き（`config-backend`）",
       "position": 6,
@@ -218,6 +212,12 @@
       "section_id": "DLID-xr38wnx30z05"
     },
     {
+      "content_hash": "417b78a6a9e6e2294a53e6a827542702827b27c14c0360b055b15c2e4c961209",
+      "heading": "2. 基盤判定",
+      "position": 2,
+      "section_id": "DLID-1m0mz21ac6eg"
+    },
+    {
       "content_hash": "445ce701f1e69dc195b8e135b18868abe5a51aa31c1eca5bb15bd43718542516",
       "heading": "8.3 [doc-db]が返した文の取り出し",
       "position": 23,
@@ -228,12 +228,6 @@
       "heading": "6. 構築（`index-docs`）",
       "position": 14,
       "section_id": "DLID-bxb28mdy9mv6"
-    },
-    {
-      "content_hash": "5e9f407777d4a18e1820f88bbeefe330a869100efd926259b79537f0608e8c21",
-      "heading": "2.1 強制スイッチの設定ファイル",
-      "position": 3,
-      "section_id": "DLID-mrgdxghyajjc"
     },
     {
       "content_hash": "6edc9f731e9704ea65237955763db09a290adc21a974d85da80c706209bfc382",
@@ -258,6 +252,12 @@
       "heading": "5.4 同期の状態遷移",
       "position": 13,
       "section_id": "DLID-4ejebw3d2t3m"
+    },
+    {
+      "content_hash": "94268b47822e8dea113d5442b883fcca012f0f47e6ce6387b387454e1b146eb5",
+      "heading": "2.1 強制スイッチの設定ファイル",
+      "position": 3,
+      "section_id": "DLID-mrgdxghyajjc"
     },
     {
       "content_hash": "a9fa7f12c38dc3dcd506306c9989bc62e4f1b8660ff06dc354b3acb8b2e09928",
@@ -296,16 +296,16 @@
       "section_id": "DLID-qw5hyw9agt2s"
     },
     {
-      "content_hash": "ba326ba5233ded344132e5d9c5fe721ec494deb226d0f8213cc60105451fd5eb",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "ba34850ad6960f7cb69d4fb3e7a6880482f3a0d6990ed6d691133457cf27c6a1",
       "heading": "2.2 [doc-db]への接続と起動",
       "position": 4,
       "section_id": "DLID-c065g6m6p3zk"
+    },
+    {
+      "content_hash": "be00b25032be8ea7811d2f0b51889da3bb4fabd9c4b28b82f0ba709974c9e916",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "cdda3a35cdd3505da4acd3531897dde68a01ff9675d37c6e1c1b65af4994b961",

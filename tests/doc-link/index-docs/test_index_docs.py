@@ -1369,5 +1369,42 @@ class EntryScriptWithUvTest(Base):
         self.assertEqual(completed.returncode, 2)
 
 
+class BrokenWorkFileTest(Base):
+    """作業状態のファイルが壊れている・合わないときは、例外で落ちずに、原因を返す。"""
+
+    def setUp(self):
+        super().setUp()
+        self.build_id = self.advance("k", ALL)[1]["build_id"]
+        self.path = (
+            self.root / ".temp" / "doc-link" / "index-docs" / f"{self.build_id}.json"
+        )
+
+    def test_a_broken_build_file_is_rejected(self):
+        for data in (b"{broken", b"\xff", b"[]", b'{"build_id": "BUILD-00000000"}'):
+            with self.subTest(data=data):
+                self.path.write_bytes(data)
+                code, result = self.advance("k", ALL, "--build-id", self.build_id)
+                self.assertEqual(code, 1, result)
+                self.assertIn(self.build_id, "".join(result["errors"]))
+                self.assertFalse((self.root / ".doc-link" / "toc").exists())
+
+    def test_a_result_for_an_invalid_target_is_rejected(self):
+        code, result = self.submit("all", ALL, self.build_id, ID_A)
+        self.assertEqual(code, 1)
+        self.assertIn("予約語", "".join(result["errors"]))
+
+    def test_a_build_file_without_a_target_rejects_the_delivery(self):
+        saved = json.loads(self.path.read_text("utf-8"))
+        without_target = {k: v for k, v in saved.items() if k != "target_spec"}
+        for broken in (without_target, {**saved, "toc_key": 1}):
+            with self.subTest(keys=sorted(broken)):
+                self.path.write_text(json.dumps(broken), encoding="utf-8")
+                args = ["deliver", "--project-root", str(self.root)]
+                args += ["--build-id", self.build_id, "--doc-id", ID_A]
+                code, result = run_json(index_docs.main, [*args, "--exit-value", "0"])
+                self.assertEqual(code, 1, result)
+                self.assertIn(self.build_id, "".join(result["errors"]))
+
+
 if __name__ == "__main__":
     unittest.main()

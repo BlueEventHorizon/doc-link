@@ -289,7 +289,7 @@ def execute(args: argparse.Namespace) -> int:
         return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
 
     try:
-        config = backend_config.load(root)
+        config = backend_config.load_dlid_settings(root)
     except backend_config.BackendConfigError as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
         return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)

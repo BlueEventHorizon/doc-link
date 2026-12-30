@@ -82,7 +82,7 @@ script は同じ内容から常に同じバイト列を出力する（UTF-8、�
 
 [des-010]: DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
 [des-012-sec-1]: ../dlid-comment/design/DES-012_dlid-comment.md#移行の構成 "790d8debbbd2 dl-gmwqy4"
-[des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "5e9f407777d4 DLID-mrgdxghyajjc"
+[des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "94268b47822e DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "8a57de6a4d25 DLID-p07g3hc4e4xd"
 [des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"

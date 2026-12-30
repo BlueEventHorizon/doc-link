@@ -126,7 +126,7 @@ class Base(ProjectTestCase):
 
     def publish(self, files=FILES, key=KEY):
         cs, results = self.inputs(files, key)
-        return toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        return state_fixtures.publish_index_and_toc(self.root, "test", key, cs, results)
 
     def toc_bytes(self, key=KEY):
         path = state_store.confirmed_toc_path(self.root, key)
@@ -600,7 +600,7 @@ class PublishTest(Base):
         candidate = state_store.load_confirmed_toc(self.root, KEY)
         del candidate["documents"]
         with self.assertRaises(toc_candidate.CandidateFailure) as caught:
-            toc_candidate.publish_candidate(self.root, "test", candidate, ())
+            toc_candidate.publish_candidate(self.root, "test", candidate)
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_PUBLISH)
         self.assertEqual(self.toc_bytes(), old)
 
@@ -659,19 +659,18 @@ class DocumentValuesTest(Base):
         real = os.replace
         calls = []
 
-        def fail_on_fourth(src, dst):
-            # 書く順は、[DLID 索引]の記録 A・B、[ToC]の文書ごとの情報 A・B、[確定 ToC]のファイル。
-            # 4 つ目（B の文書ごとの情報）で失敗させると、A は 2 つとも書き終え、B は記録だけが新しい
+        def fail_on_second(src, dst):
+            # 書く順は、[ToC]の文書ごとの情報 A・B、[確定 ToC]のファイル。2 つ目（B の文書ごとの情報）で失敗させる
             calls.append(dst)
-            if len(calls) == 4:
+            if len(calls) == 2:
                 raise OSError("boom")
             real(src, dst)
 
-        with mock.patch("state_store.os.replace", side_effect=fail_on_fourth):
+        with mock.patch("state_store.os.replace", side_effect=fail_on_second):
             with self.assertRaises(toc_candidate.CandidateFailure) as caught:
                 toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
         self.assertEqual(caught.exception.report.stage, toc_candidate.STAGE_PUBLISH)
-        # [確定 ToC]のファイルは置き換わっていない。書き終えた記録・文書ごとの情報は戻らない
+        # [確定 ToC]のファイルは置き換わっていない。書き終えた文書ごとの情報は戻らない
         self.assertEqual(self.toc_bytes(), old)
         # 残りは、次の検査が変更として検出し、やり直すと収束する
         remaining = self.change_set()
@@ -683,7 +682,7 @@ class DocumentValuesTest(Base):
             ),
             [ID_B],
         )
-        result = toc_candidate.build_and_publish(
+        result = state_fixtures.publish_index_and_toc(
             self.root, "test", KEY, remaining, self.results(remaining)
         )
         self.assertTrue(result.written)

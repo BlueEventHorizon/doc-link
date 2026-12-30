@@ -63,6 +63,7 @@ TOC_MODULES = frozenset(
         "toc_candidate",
         "toc_change",
         "toc_check",
+        "toc_previous",
         "update_plan",
     }
 )
@@ -117,10 +118,20 @@ class DependencyDirectionTest(unittest.TestCase):
                     self.assertNotIn(operation, text)
 
     def test_toc_side_depends_on_the_dlid_side(self):
-        # 向きの確認: [ToC]側の公開は[DLID 索引]の記録を書く部品を使う
+        # 向きの確認: [ToC]側は[DLID 索引]の結果を使う
         self.assertIn("dlid_index", imported(SCRIPTS / "toc_candidate.py"))
         self.assertIn("dlid_change", imported(SCRIPTS / "dlid_index.py"))
         self.assertIn("change_set", imported(SCRIPTS / "toc_change.py"))
+
+    def test_toc_side_never_writes_the_dlid_index(self):
+        # [DLID 索引]を書くのは `dlid_index.build` だけである。`index-docs` は、それを最初に呼ぶ
+        paths = [SCRIPTS / f"{name}.py" for name in sorted(TOC_MODULES)]
+        paths.append(SKILLS / "index-docs/scripts/index_docs.py")
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            for operation in ("save_dlid_record", "publish_records("):
+                with self.subTest(file=path.name, operation=operation):
+                    self.assertNotIn(operation, text)
 
 
 if __name__ == "__main__":

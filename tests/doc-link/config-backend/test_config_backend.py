@@ -98,6 +98,22 @@ class SetTest(ConfigBackendTestBase):
             json.loads(self.config.read_text("utf-8")), {"backend": "auto"}
         )
 
+    def test_the_newline_of_the_file_is_kept(self):
+        for newline in (b"\n", b"\r\n"):
+            with self.subTest(newline=newline):
+                self.put(b'{\n  "backend": "toc"\n}\n'.replace(b"\n", newline))
+                code, _ = self.run_main("--backend", "auto")
+                self.assertEqual(code, 0)
+                self.assertEqual(
+                    self.config.read_bytes(),
+                    b'{\n  "backend": "auto"\n}\n'.replace(b"\n", newline),
+                )
+
+    def test_a_file_without_a_newline_is_written_with_lf(self):
+        self.put(b'{"backend": "toc"}')
+        self.run_main("--backend", "auto")
+        self.assertEqual(self.config.read_bytes(), b'{\n  "backend": "auto"\n}\n')
+
     def test_the_notice_names_both_values_and_the_reach_of_the_setting(self):
         self.put(b'{"backend": "toc"}')
         _, result = self.run_main("--backend", "auto")

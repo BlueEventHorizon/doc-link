@@ -18,6 +18,7 @@ from markdown_reader import read_document  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from project_support import ProjectTestCase  # noqa: E402
+import state_fixtures  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -82,7 +83,7 @@ class NoIndexTest(Base):
         self.assertEqual([c.kinds for c in cs.sections], [("added",)])
 
     def test_a_record_without_confirmed_facts_is_new(self):
-        dlid_index.record_path(self.root, "t", ID_A, "docs/a.md")
+        state_fixtures.record_path(self.root, "t", ID_A, "docs/a.md")
         cs = self.changes()
         self.assertEqual(self.kinds(cs)[ID_A], {change_set.CHANGE_NEW})
         self.assertTrue(cs.first_build)

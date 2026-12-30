@@ -13,13 +13,13 @@ PLUGIN = PROJECT_ROOT / "plugins" / "doc-link"
 sys.path.insert(0, str(PLUGIN / "skills" / "list-sections" / "scripts"))
 sys.path.insert(0, str(PLUGIN / "scripts"))
 
-import dlid_index  # noqa: E402
 import list_sections as entry  # noqa: E402
 import markdown_files  # noqa: E402
 import state_store  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from project_support import ProjectTestCase, read_detail, run_json  # noqa: E402
+import state_fixtures  # noqa: E402
 
 DOC_A = "dl-aaaaaa"
 DOC_B = "dl-bbbbbb"
@@ -67,7 +67,7 @@ class Base(ProjectTestCase):
         )
 
     def record_path(self, dlid, path):
-        dlid_index.record_path(self.root, "index-dlid", dlid, path)
+        state_fixtures.record_path(self.root, "index-dlid", dlid, path)
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON、明細の JSON または None）を返す。"""

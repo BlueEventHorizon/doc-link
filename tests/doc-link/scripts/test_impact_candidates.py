@@ -14,6 +14,7 @@ from target_spec import TargetSpec  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from project_support import ProjectTestCase  # noqa: E402
+import state_fixtures  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -318,7 +319,7 @@ class OtherKeyTargetTest(ImpactTestBase):
     def test_record_without_confirmed_facts_is_not_compared(self):
         # パスだけの記録（[索引済みハッシュ]が未確定）の文書は、確定した値を持たない
         self.build({"a.md": (ID_A, a_text())}, key="one")
-        dlid_index.record_path(self.root, "test", ID_B, "b.md")
+        state_fixtures.record_path(self.root, "test", ID_B, "b.md")
         self.assertEqual(self.enumerate("one").changed_documents, ())
 
     def test_section_recorded_in_several_documents_outside_the_key(self):

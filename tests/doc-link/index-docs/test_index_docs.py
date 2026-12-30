@@ -14,10 +14,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SKILL_SCRIPTS_DIR = (
     PROJECT_ROOT / "plugins" / "doc-link" / "skills" / "index-docs" / "scripts"
 )
+sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
+sys.path.append(str(PROJECT_ROOT / "plugins/doc-link/skills/resolve-dlid/scripts"))
 
 import dlid_index  # noqa: E402
 import index_docs  # noqa: E402
+import resolve_dlid  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -450,6 +453,7 @@ class IdempotenceTest(Base):
 
 
 DONE_KEYS = {
+    "dlid_index",
     "action",
     "state",
     "publication_state",
@@ -615,13 +619,13 @@ class DetailFileTest(Base):
         self.assertFalse(state_store.confirmed_toc_path(self.root, "k").exists())
 
 
-class PathMoveRecordTest(Base):
-    """移動は、[文書情報]のパスを新しくする前に記録し、完了結果の変更集合へ合わせる。"""
+class PreviousValuesTest(Base):
+    """[DLID 索引]を新しくする前の値を控え、[ToC]の変更集合の比べる元にする。"""
 
     MOVED = ["docs/a.md", "docs/b.md", "docs/sub/c.md"]
 
-    def moves_file(self, key="k"):
-        return self.root / ".temp" / "doc-link" / "index-docs" / f"moves-{key}.json"
+    def previous_file(self, key="k"):
+        return self.root / ".temp" / "doc-link" / "index-docs" / f"previous-{key}.json"
 
     def move_c(self):
         (self.root / "docs" / "sub").mkdir(exist_ok=True)
@@ -648,7 +652,7 @@ class PathMoveRecordTest(Base):
         self.assertEqual(moved["kinds"], ["path_changed"])
         self.assertEqual(moved["old_path"], "docs/c.md")
         self.assertEqual(moved["new_path"], "docs/sub/c.md")
-        self.assertFalse(self.moves_file().exists())
+        self.assertFalse(self.previous_file().exists())
 
     def test_a_document_that_moved_and_changed_has_both_kinds(self):
         self.build("k", ALL)
@@ -667,10 +671,10 @@ class PathMoveRecordTest(Base):
         self.edit_b()
         _, first = self.advance("k", self.MOVED)
         self.assertEqual(first["action"], "invoke_toc_updater")
-        self.assertTrue(self.moves_file().is_file())
+        self.assertTrue(self.previous_file().is_file())
         _, result = self.build("k", self.MOVED)
         self.assertEqual(result["change_summary"]["documents"]["path_changed"], 1)
-        self.assertFalse(self.moves_file().exists())
+        self.assertFalse(self.previous_file().exists())
 
     def test_a_move_that_was_undone_is_not_a_move(self):
         self.build("k", ALL)
@@ -685,12 +689,12 @@ class PathMoveRecordTest(Base):
         self.assertEqual(documents["unchanged"], 2)
         self.assertEqual(self.documents_of(result)[ID_C]["kinds"], [])
 
-    def test_no_record_is_written_without_a_move(self):
+    def test_no_record_is_left_after_a_finished_build(self):
         self.assertEqual(self.build("k", ALL)[0], 0)
-        self.assertFalse(self.moves_file().exists())
+        self.assertFalse(self.previous_file().exists())
         self.edit_b()
         self.assertEqual(self.build("k", ALL)[0], 0)
-        self.assertFalse(self.moves_file().exists())
+        self.assertFalse(self.previous_file().exists())
 
     def test_the_record_is_kept_when_the_build_fails_and_used_by_the_next_one(self):
         self.build("k", ALL)
@@ -708,32 +712,109 @@ class PathMoveRecordTest(Base):
             code, failed = self.build("k", self.MOVED)
         self.assertEqual(code, 3, failed)
         self.assertEqual(failed["stage"], "result_detail")
-        self.assertTrue(self.moves_file().is_file())
+        self.assertTrue(self.previous_file().is_file())
         _, result = self.build("k", self.MOVED)
         self.assertEqual(result["change_summary"]["documents"]["path_changed"], 1)
-        self.assertFalse(self.moves_file().exists())
+        self.assertFalse(self.previous_file().exists())
 
     def test_unreadable_record_stops_the_build_before_publishing(self):
         self.build("k", ALL)
         toc_before = self.toc_bytes("k")
-        self.moves_file().write_bytes(b"\xff not json")
+        self.previous_file().write_bytes(b"\xff not json")
         code, result = self.advance("k", ALL)
         self.assertEqual(code, 3, result)
-        self.assertEqual(result["stage"], "path_update")
+        self.assertEqual(result["stage"], "previous_values")
         self.assertEqual(self.toc_bytes("k"), toc_before)
+        self.assertTrue(result["dlid_index"]["ready"])
 
     def test_only_the_key_that_updates_the_path_records_the_move(self):
-        # 複数のキーで同じ文書を使うとき、移動を報告するのは、[文書情報]のパスを新しくした構築だけである
+        # 複数のキーで同じ文書を使うとき、移動を報告するのは、[DLID 索引]を新しくした構築だけである
         self.build("k", ALL)
         self.build("other", ALL)
         self.move_c()
         self.edit_b()
-        self.assertFalse(self.moves_file("k").exists())
+        self.assertFalse(self.previous_file("k").exists())
         for key in ("k", "other"):
             code, result = self.advance(key, self.MOVED)
             self.assertEqual((code, result["action"]), (0, "invoke_toc_updater"))
-        self.assertTrue(self.moves_file("k").is_file())
-        self.assertFalse(self.moves_file("other").exists())
+        self.assertTrue(self.previous_file("k").is_file())
+        self.assertFalse(self.previous_file("other").exists())
+
+
+class DlidIndexFirstTest(Base):
+    """[DLID 索引]は最初に完成し、[ToC]・意味検索の側がどう止まっても、[DLID]を解決できる。"""
+
+    def statuses(self):
+        code, result = run_json(
+            resolve_dlid.main, ["--project-root", str(self.root), ID_A, S_B, ID_C]
+        )
+        self.assertEqual(code, 0, result)
+        return [item["status"] for item in result["results"]]
+
+    def assert_resolved(self, result):
+        self.assertTrue(result["dlid_index"]["ready"], result)
+        self.assertEqual(self.statuses(), ["resolved"] * 3)
+
+    def test_dlids_resolve_while_the_generation_has_not_started(self):
+        code, result = self.advance("k", ALL)
+        self.assertEqual((code, result["action"]), (0, "invoke_toc_updater"))
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
+        self.assertTrue(result["dlid_index"]["published"])
+        self.assert_resolved(result)
+
+    def test_dlids_resolve_after_the_generation_failed(self):
+        build_id = self.advance("k", ALL)[1]["build_id"]
+        code, result = self.advance("k", ALL, "--build-id", build_id)
+        self.assertEqual((code, result["stage"]), (3, "information"))
+        self.assert_resolved(result)
+
+    def test_dlids_resolve_when_the_toc_is_broken(self):
+        self.build("k", ALL)
+        path = state_store.confirmed_toc_path(self.root, "k")
+        for data in (b"{broken", b"\xff"):
+            with self.subTest(data=data):
+                path.write_bytes(data)
+                (self.root / "docs" / "c.md").rename(self.root / "docs" / "d.md")
+                code, result = self.advance(
+                    "k", ["docs/a.md", "docs/b.md", "docs/d.md"]
+                )
+                self.assertEqual(code, 3, result)
+                self.assertEqual(path.read_bytes(), data)
+                self.assert_resolved(result)
+                (self.root / "docs" / "d.md").rename(self.root / "docs" / "c.md")
+
+    def test_a_moved_document_resolves_before_the_toc_is_rebuilt(self):
+        self.build("k", ALL)
+        self.write("docs/b.md", B_TEXT + "\nmore\n")
+        (self.root / "docs" / "c.md").rename(self.root / "docs" / "d.md")
+        _, result = self.advance("k", ["docs/a.md", "docs/b.md", "docs/d.md"])
+        self.assertEqual(result["action"], "invoke_toc_updater")
+        self.assert_resolved(result)
+
+    def test_a_failure_of_the_dlid_index_stops_before_the_toc(self):
+        failure = dlid_index.BuildFailure(
+            "publish", [dlid_index.IndexProblem(ID_A, "docs/a.md", "record", "x")]
+        )
+        with mock.patch.object(dlid_index, "build", side_effect=failure):
+            code, result = self.advance("k", ALL)
+        self.assertEqual((code, result["stage"]), (3, "dlid_index"))
+        self.assertEqual(result["dlid_index"], {"ready": False})
+        self.assertFalse((self.root / ".doc-link").exists())
+
+    def test_the_toc_stage_never_writes_the_dlid_index(self):
+        self.advance("k", ALL)
+        before = self.snapshot(".doc-link/documents")
+        self.assertEqual(self.build("k", ALL)[0], 0)
+        self.assertEqual(self.snapshot(".doc-link/documents"), before)
+
+    def test_section_and_reference_changes_are_reported_after_the_dlid_index_is_new(
+        self,
+    ):
+        self.build("k", ALL)
+        self.write("docs/b.md", B_TEXT.replace("body of b", "changed body"))
+        _, result = self.build("k", ALL)
+        self.assertEqual(result["change_summary"]["sections"]["body_changed"], 1)
+        self.assertEqual(result["version"], 2)
 
 
 class OldVersionKeptTest(Base):
@@ -807,7 +888,7 @@ class OldVersionKeptTest(Base):
     def test_rejected_generation_fails_build_and_keeps_old_toc_and_saved_info(self):
         self.build("k", ALL)
         toc_before = self.toc_bytes("k")
-        info_c_before = state_fixtures.load_document(self.root, ID_C)
+        info_c_before = state_store.load_toc_document(self.root, ID_C)
         self.write("docs/b.md", B_TEXT + "\nmore\n")
         self.write("docs/c.md", C_TEXT + "\nmore\n")
         new_values = {**FIXED, "purpose": "新しい目的"}
@@ -836,7 +917,7 @@ class OldVersionKeptTest(Base):
         self.assertEqual(
             state_fixtures.load_document(self.root, ID_B)["purpose"], "新しい目的"
         )
-        self.assertEqual(state_fixtures.load_document(self.root, ID_C), info_c_before)
+        self.assertEqual(state_store.load_toc_document(self.root, ID_C), info_c_before)
         # 作業状態は削除される
         self.assertEqual(
             list((self.root / ".temp" / "doc-link" / "index-docs").glob("BUILD-*")),
@@ -859,8 +940,8 @@ class OldVersionKeptTest(Base):
         (self.root / "docs" / "b.md").write_bytes(b"\xff\xfe\x00bad\n")
         code, result = self.advance("k", ALL)
         self.assertEqual(code, index_docs.EXIT_BUILD_FAILED)
-        self.assertEqual(result["stage"], "id_confirmation")
-        self.assertEqual(result["failed_from"], "対象確定")
+        self.assertEqual(result["stage"], "dlid_index")
+        self.assertEqual(result["failed_from"], "開始")
         self.assertEqual(result["problems"][0]["path"], "docs/b.md")
         self.assertFalse((self.root / ".doc-link").exists())
 
@@ -887,7 +968,8 @@ class OldVersionKeptTest(Base):
         path.write_bytes(b"not json")
         code, result = self.advance("k", ALL)
         self.assertEqual(code, index_docs.EXIT_BUILD_FAILED)
-        self.assertEqual(result["stage"], "change_set")
+        self.assertEqual(result["stage"], "previous_values")
+        self.assertTrue(result["dlid_index"]["ready"])
         self.assertEqual(path.read_bytes(), b"not json")
 
 
@@ -998,10 +1080,10 @@ class ScopeRecordTest(Base):
         self.assertEqual(result["scope_changed"]["after"]["paths"], ["docs/a.md"])
         self.assertTrue(any("文書スコープ" in w for w in result["warnings"]))
 
-    def test_a_build_that_is_not_finished_does_not_record(self):
+    def test_a_build_that_waits_for_generation_has_recorded_with_the_dlid_index(self):
         code, result = self.advance("one", ALL)
         self.assertEqual((code, result["action"]), (0, "invoke_toc_updater"))
-        self.assertEqual(state_store.list_scope_keys(self.root), [])
+        self.assertEqual(state_store.list_scope_keys(self.root), ["one"])
 
     def test_rebuilding_with_the_same_spec_rewrites_nothing(self):
         self.build("one", ["docs/a.md", "docs/b.md"])
@@ -1097,14 +1179,15 @@ class PremiseTest(Base):
         ):
             self.assertEqual(code, 1)
             self.assertIn("対象指定が合わない", "".join(result["errors"]))
-        self.assertFalse((self.root / ".doc-link").exists())
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
+        self.assertEqual(state_store.list_scope_keys(self.root), ["k"])
 
     def test_submit_for_document_outside_the_request_is_rejected(self):
         build_id = self.advance("k", ALL)[1]["build_id"]
         code, result = self.submit("k", ALL, build_id, "DLID-zzzzzzzzzzzz")
         self.assertEqual(code, 1)
         self.assertIn("依頼に含まれない文書の結果", "".join(result["errors"]))
-        self.assertFalse((self.root / ".doc-link").exists())
+        self.assertFalse((self.root / ".doc-link" / "toc").exists())
 
     def test_submit_twice_is_rejected_and_does_not_overwrite(self):
         build_id = self.advance("k", ALL)[1]["build_id"]
@@ -1279,11 +1362,48 @@ class EntryScriptWithUvTest(Base):
             *ALL,
         )
         self.assertEqual(completed.returncode, 3, completed.stderr)
-        self.assertEqual(json.loads(completed.stdout)["stage"], "id_confirmation")
+        self.assertEqual(json.loads(completed.stdout)["stage"], "dlid_index")
 
     def test_invalid_argument_exits_2(self):
         completed = self.uv_run("advance", "--unknown")
         self.assertEqual(completed.returncode, 2)
+
+
+class BrokenWorkFileTest(Base):
+    """作業状態のファイルが壊れている・合わないときは、例外で落ちずに、原因を返す。"""
+
+    def setUp(self):
+        super().setUp()
+        self.build_id = self.advance("k", ALL)[1]["build_id"]
+        self.path = (
+            self.root / ".temp" / "doc-link" / "index-docs" / f"{self.build_id}.json"
+        )
+
+    def test_a_broken_build_file_is_rejected(self):
+        for data in (b"{broken", b"\xff", b"[]", b'{"build_id": "BUILD-00000000"}'):
+            with self.subTest(data=data):
+                self.path.write_bytes(data)
+                code, result = self.advance("k", ALL, "--build-id", self.build_id)
+                self.assertEqual(code, 1, result)
+                self.assertIn(self.build_id, "".join(result["errors"]))
+                self.assertFalse((self.root / ".doc-link" / "toc").exists())
+
+    def test_a_result_for_an_invalid_target_is_rejected(self):
+        code, result = self.submit("all", ALL, self.build_id, ID_A)
+        self.assertEqual(code, 1)
+        self.assertIn("予約語", "".join(result["errors"]))
+
+    def test_a_build_file_without_a_target_rejects_the_delivery(self):
+        saved = json.loads(self.path.read_text("utf-8"))
+        without_target = {k: v for k, v in saved.items() if k != "target_spec"}
+        for broken in (without_target, {**saved, "toc_key": 1}):
+            with self.subTest(keys=sorted(broken)):
+                self.path.write_text(json.dumps(broken), encoding="utf-8")
+                args = ["deliver", "--project-root", str(self.root)]
+                args += ["--build-id", self.build_id, "--doc-id", ID_A]
+                code, result = run_json(index_docs.main, [*args, "--exit-value", "0"])
+                self.assertEqual(code, 1, result)
+                self.assertIn(self.build_id, "".join(result["errors"]))
 
 
 if __name__ == "__main__":

@@ -8,16 +8,13 @@
 
 - `assemble_facts(...)`: [確定 Index 対象リスト]の各文書について、セクションエントリ・参照エントリ・最終検査状態を
   組み立てる。同じ入力から常に同じ結果を返す。何も書き込まない。失敗は `FactsFailure`
-- `recorded_path(...)`: 記録のパスを返す。記録が無ければ `None`
-- `record_path(...)`: 文書のパスだけを[DLID 索引]の記録へ書く。記録が無ければ、確定した事実を持たない（`indexed_hash` が
-  `None`）記録を作り、あれば確定した事実を保つ。文書の移動を、事実を確定する前に記録するために使う
 - `publish_records(...)`: 組み立てた事実を、[確定 Index 対象リスト]の文書ごとに記録として書く。[索引済みハッシュ]を
   確定した[内容ハッシュ]にする。書き込みの失敗は `FactsFailure`
 - `check_references(...)`: [確定 Index 対象リスト]の全文書の参照を、`link_check` で照合する。参照の検査と同じ照合である。
   失敗は `ReferenceFailure`
 - `reference_report(...)`: 照合の結果の、件数（標準出力）と全件（明細ファイル）
 - `build(...)`: [DLID 索引]の構築（対象の照合・参照検査・事実の組み立て・記録の公開・文書スコープの記録）。
-  `index-dlid` の本体である。失敗は `BuildFailure`
+  `index-dlid` の本体で、`index-docs` も最初に呼ぶ。失敗は `BuildFailure`
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -261,47 +258,6 @@ def assemble_facts(
     return {"sections": sections, "references": references, "last_checks": last_checks}
 
 
-def _unconfirmed_record(doc_link_id: str, path: str) -> dict:
-    return {
-        "doc_link_id": doc_link_id,
-        "path": path,
-        "indexed_hash": None,
-        "sections": [],
-        "references": [],
-        "last_check": None,
-    }
-
-
-def recorded_path(project_root: str | Path, doc_link_id: str) -> str | None:
-    """[DLID 索引]の記録のパス。記録が無ければ `None`。読めない・壊れた記録は `StateStoreError` で失敗する。"""
-    try:
-        return state_store.load_dlid_record(Path(project_root), doc_link_id)["path"]
-    except state_store.StateStoreError as exc:
-        if exc.kind == state_store.KIND_MISSING:
-            return None
-        raise
-
-
-def record_path(
-    project_root: str | Path, skill: str, doc_link_id: str, path: str
-) -> bool:
-    """文書のパスだけを[DLID 索引]の記録へ書く。書き換えたとき `True`。
-
-    記録が無ければ、確定した事実を持たない記録を作る。あれば確定した事実を保つ。
-    読めない・壊れた記録は、新しい記録で置き換えず、`state_store.StateStoreError` のまま失敗する。
-    """
-    root = Path(project_root)
-    try:
-        record = state_store.load_dlid_record(root, doc_link_id)
-    except state_store.StateStoreError as exc:
-        if exc.kind != state_store.KIND_MISSING:
-            raise
-        record = _unconfirmed_record(doc_link_id, path)
-    else:
-        record["path"] = path
-    return state_store.save_dlid_record(root, skill, record)
-
-
 def _record_of(entry_id: str, path: str, hash_: str, facts: dict) -> dict:
     return {
         "doc_link_id": entry_id,
@@ -453,7 +409,7 @@ class BuildFailure(Exception):
 class BuildResult:
     """構築の結果。`changes` は、構築前の[DLID 索引]との差（公開した記録の差）である。
 
-    `reference_check`・`reference_detail` は、`reference_report` が返す 2 つの値である。
+    `reference_check`・`reference_detail` は、`reference_report` が返す 2 つの値、`check` はその元の照合の結果である。
     """
 
     changes: ChangeSet
@@ -461,6 +417,7 @@ class BuildResult:
     reference_detail: dict
     written: bool
     warnings: tuple[str, ...]
+    check: link_check.CheckResult
     scope_changed: dict | None = None
 
 
@@ -534,5 +491,6 @@ def build(
         reference_detail=reference_detail,
         written=written,
         warnings=tuple([*check.warnings, *scope.warnings]),
+        check=check,
         scope_changed=scope.changed,
     )

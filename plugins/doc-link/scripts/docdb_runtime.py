@@ -224,8 +224,8 @@ def ensure_available(
             return unavailable(
                 CAUSE_EXITED_EARLY,
                 f"起動した {DOCDB_EXECUTABLE} のプロセスが、接続の前に終了した"
-                f"（終了コード {exit_code}。接続の失敗: {detail}。OpenAI の認証情報が無いときも、"
-                f"この形になる。{DOCDB_EXECUTABLE} のログで確認する）",
+                f"（終了コード {exit_code}。接続の失敗: {detail}。推論の準備（OpenAI の認証情報、"
+                f"ローカルのモデルなど）が整っていないときも、この形になる。{DOCDB_EXECUTABLE} のログで確認する）",
             )
         if remaining <= 0:
             return unavailable(

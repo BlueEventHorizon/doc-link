@@ -15,6 +15,9 @@ import embed_plan  # noqa: E402
 import markdown_reader  # noqa: E402
 from dlid import KIND_DOCUMENT, KIND_SECTION  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
+
 D1 = "DLID-000000000001"
 D2 = "DLID-000000000002"
 D3 = "DLID-000000000003"
@@ -40,17 +43,7 @@ def replace(project_root, target, data):
     )
 
 
-class WriterTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class WriterTestBase(ProjectTestCase):
     def read(self, path):
         return (self.root / path).read_bytes().decode("utf-8")
 
@@ -65,13 +58,6 @@ class WriterTestBase(unittest.TestCase):
         result = dlid_writer.apply_plan(self.root, self.plan([name]))
         self.assertTrue(result.succeeded, result.failed)
         return self.read(name)
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
 
     def temp_files(self):
         directory = self.root / ".temp" / "doc-link" / "embed-dlid"
@@ -158,6 +144,10 @@ class ExactBytesTest(WriterTestBase):
             "doc_link_id: ": f"doc_link_id: {D1}",
             "doc_link_id:  ": f"doc_link_id:  {D1}",
             "doc_link_id: # note": f"doc_link_id: {D1} # note",
+            "doc_link_id: null": f"doc_link_id: {D1}",
+            "doc_link_id: ~": f"doc_link_id: {D1}",
+            'doc_link_id: ""': f"doc_link_id: {D1}",
+            'doc_link_id: "   "': f"doc_link_id: {D1}",
             "doc_link_id:\t# note": f"doc_link_id:\t{D1} # note",
         }
         for before, after in cases.items():

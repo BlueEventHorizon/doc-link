@@ -280,7 +280,9 @@ def execute(args: argparse.Namespace) -> int:
         return script_output.emit_error(exc.errors)
     except state_store.StateStoreError as exc:
         return script_output.emit_error(
-            [f"DLID 索引の記録を読めない: kind={exc.kind}（対象: {exc.path}）: {exc}"]
+            [
+                f"DLID 索引の記録を読めない: kind={exc.kind}（対象: {exc.path}）: {exc.reason}"
+            ]
         )
     summary = {
         "summary": {

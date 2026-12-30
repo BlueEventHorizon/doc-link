@@ -7,7 +7,7 @@
 
 - 書く範囲は、今回の[Index 対象リスト]だけである。このモジュールは書き込む範囲を広げない
 - 読む範囲は、今回の[Index 対象リスト]と、記録された[文書スコープ]を展開した文書の和集合である。読む範囲の文書は、
-  ID の衝突の照合・リンクの検査での参照先の探索・付与で壊れるリンクの警告に、読むためだけに使う
+  ID の衝突の照合・リンクの検査での参照先の探索・節と[直書き]の照会に、読むためだけに使う
 - 読む範囲は、読むたびに、記録された指定から展開する。展開した一覧は保存しない（文書の追加・削除に追随するため）
 
 ## 記録
@@ -31,9 +31,10 @@
 
 `resolve` は、次のときに `ScopeRegistryError` で失敗する。「無い」を空の範囲として扱わない。
 
-- 記録が読めない・壊れている・保存した指定を受理できない（`kind` が `state_store` の失敗の種別を保つ）
+- 記録が読めない・壊れている・保存した指定を受理できない（`kind` が `state_store` の失敗の種別を保つ。記録の方法を
+  案内する）
 - `require_scope` が真で、使える記録が 1 つも無い（記録の方法を案内する）
-- `key` を指定して、そのキーの記録が無い
+- `key` を指定して、そのキーの記録が無い（記録の方法を案内する）
 - 設定ファイルの `symlinks` を受理できない
 
 展開で見つからなかったパス（削除・移動した文書）や、対象が 0 件になる記録は、失敗にしない。読めなかった
@@ -52,6 +53,11 @@ RECORD_GUIDANCE = (
     "`embed-dlid`（書き込みの実行）・`index-dlid`・`index-docs` のいずれかを `--key` と対象指定で実行して範囲を記録するか、"
     "`--key` と `--paths`・`--dirs` で対象を指定する"
 )
+
+
+def _unusable(reason: str) -> list[str]:
+    """使える[文書スコープ]が無い失敗の文。記録が無い・読めない・壊れているのどれでも、記録の方法を案内する。"""
+    return [f"{reason}。{RECORD_GUIDANCE}"]
 
 
 class ScopeRegistryError(Exception):
@@ -162,16 +168,12 @@ def resolve(
     except state_store.StateStoreError as exc:
         if exc.kind == state_store.KIND_MISSING and key is not None:
             raise ScopeRegistryError(
-                [
-                    f"[ToC 識別キー] {key!r} の文書スコープが記録されていない。{RECORD_GUIDANCE}"
-                ],
+                _unusable(f"[ToC 識別キー] {key!r} の文書スコープが記録されていない"),
                 exc.kind,
             ) from exc
-        raise ScopeRegistryError([str(exc)], exc.kind) from exc
+        raise ScopeRegistryError(_unusable(str(exc)), exc.kind) from exc
     if require_scope and not scopes:
-        raise ScopeRegistryError(
-            [f"文書スコープが 1 つも記録されていない。{RECORD_GUIDANCE}"]
-        )
+        raise ScopeRegistryError(_unusable("文書スコープが 1 つも記録されていない"))
 
     target = sorted(set(target_files))
     others: set[str] = set()
@@ -211,9 +213,9 @@ def _to_spec(root: str, scope: dict, follow: bool) -> target_spec.TargetSpec:
         )
     except target_spec.TargetSpecError as exc:
         raise ScopeRegistryError(
-            [
+            _unusable(
                 f"文書スコープ {scope['key']!r} の指定を受理できない: {'; '.join(exc.errors)}"
-            ],
+            ),
             state_store.KIND_CORRUPT,
         ) from exc
 
@@ -250,10 +252,10 @@ def all_recorded_spec(root: str | Path) -> target_spec.TargetSpec:
         keys = state_store.list_scope_keys(Path(root))
         scopes = [state_store.load_document_scope(Path(root), key) for key in keys]
     except state_store.StateStoreError as exc:
-        raise target_spec.TargetSpecError([str(exc)]) from exc
+        raise target_spec.TargetSpecError(_unusable(str(exc))) from exc
     if not scopes:
         raise target_spec.TargetSpecError(
-            [f"文書スコープが 1 つも記録されていない。{RECORD_GUIDANCE}"]
+            _unusable("文書スコープが 1 つも記録されていない")
         )
     try:
         specs = tuple(_to_spec(root, scope, follow) for scope in scopes)
@@ -332,9 +334,7 @@ def recorded_spec(root: str | Path, key: str) -> target_spec.TargetSpec:
     spec = _recorded_spec_or_none(root, key)
     if spec is None:
         raise target_spec.TargetSpecError(
-            [
-                f"[ToC 識別キー] {key!r} の文書スコープが記録されていない。{RECORD_GUIDANCE}"
-            ]
+            _unusable(f"[ToC 識別キー] {key!r} の文書スコープが記録されていない")
         )
     return spec
 
@@ -348,7 +348,7 @@ def _recorded_spec_or_none(root: str | Path, key: str) -> target_spec.TargetSpec
     except state_store.StateStoreError as exc:
         if exc.kind == state_store.KIND_MISSING:
             return None
-        raise target_spec.TargetSpecError([str(exc)]) from exc
+        raise target_spec.TargetSpecError(_unusable(str(exc))) from exc
     try:
         return _to_spec(root, scope, follow)
     except ScopeRegistryError as exc:

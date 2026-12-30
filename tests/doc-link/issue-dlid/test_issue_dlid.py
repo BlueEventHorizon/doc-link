@@ -2,10 +2,8 @@
 
 import contextlib
 import io
-import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -25,6 +23,9 @@ import target_spec  # noqa: E402
 from dlid import MAX_ISSUE_ATTEMPTS  # noqa: E402
 from markdown_reader import is_dlid  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json  # noqa: E402
+
 SHORT = r"^dl-[0-9a-hjkmnp-tv-z]{6}$"
 LONG = r"^DLID-[0-9a-hjkmnp-tv-z]{12}$"
 
@@ -35,17 +36,7 @@ def sequence(values):
     return lambda _format: next(iterator)
 
 
-class IssueTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class IssueTestBase(ProjectTestCase):
     def run_main(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
         if "--key" not in args:
@@ -64,17 +55,7 @@ class IssueTestBase(unittest.TestCase):
         )
 
     def run_raw(self, *args):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = entry.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
+        return run_json(entry.main, ["--project-root", str(self.root), *args])
 
 
 class CountTest(IssueTestBase):
@@ -123,10 +104,12 @@ class FormatTest(IssueTestBase):
 
     def test_an_unacceptable_setting_fails_and_returns_no_value(self):
         self.write(".doc-link/config.json", '{"dlid_format": "medium"}')
+        before = self.snapshot()
         code, result = self.run_main()
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("dlid_format", "".join(result["errors"]))
         self.assertNotIn("dlids", result)
+        self.assertEqual(self.snapshot(), before)
 
 
 class NoTargetTest(IssueTestBase):
@@ -147,9 +130,12 @@ class NoTargetTest(IssueTestBase):
 
     def test_all_flag_is_rejected_even_with_records(self):
         self.record("k", dirs=["."])
+        before = self.snapshot()
         code, result = self.run_raw("--all")
         self.assertEqual(code, 1)
+        self.assertIn("廃止した", "".join(result["errors"]))
         self.assertNotIn("dlids", result)
+        self.assertEqual(self.snapshot(), before)
 
     def test_the_read_scope_is_every_recorded_scope(self):
         self.write("docs/specs/a.md", "# A dl-aaaaaa\n")
@@ -179,19 +165,30 @@ class NoTargetTest(IssueTestBase):
 
     def test_a_key_without_a_record_fails_with_guidance(self):
         self.record("specs", dirs=["docs/specs"])
+        before = self.snapshot()
         code, result = self.run_raw("--key", "rules")
         self.assertEqual(code, 1)
-        self.assertIn("rules", "".join(result["errors"]))
+        errors = "".join(result["errors"])
+        self.assertIn("'rules'", errors)
+        self.assertIn("embed-dlid", errors)  # 記録の方法を案内する
+        self.assertIn("index-docs", errors)
         self.assertNotIn("dlids", result)
+        self.assertEqual(self.snapshot(), before)
 
     def test_a_corrupt_record_fails_and_returns_no_value(self):
         self.record("specs", dirs=["docs/specs"])
         state_store.document_scope_path(self.root, "specs").write_text(
             "{", encoding="utf-8"
         )
+        before = self.snapshot()
         code, result = self.run_raw()
         self.assertEqual(code, 1)
+        errors = "".join(result["errors"])
+        self.assertIn("specs.json", errors)
+        self.assertIn("embed-dlid", errors)
+        self.assertIn("index-docs", errors)
         self.assertNotIn("dlids", result)
+        self.assertEqual(self.snapshot(), before)
 
     def test_an_unreadable_document_in_the_read_scope_is_reported(self):
         self.write("docs/ok.md", "# A dl-aaaaaa\n")
@@ -220,14 +217,21 @@ class NoTargetTest(IssueTestBase):
         self.write("a.md", "# A\n")
         self.record("specs", dirs=["."])
         before = self.snapshot()
-        self.run_raw("--count", "3")
-        self.run_raw("--key", "other", "--dirs", ".")
+        for args in (
+            ("--count", "3"),
+            ("--count", "3", "--key", "other", "--dirs", "."),
+        ):
+            code, result = self.run_raw(*args)
+            self.assertEqual((code, len(result["dlids"])), (0, 3))
         self.assertEqual(self.snapshot(), before)
 
     def test_a_target_without_a_key_is_rejected(self):
+        before = self.snapshot()
         code, result = self.run_raw("--dirs", ".")
         self.assertEqual(code, 1)
+        self.assertIn("--key が必要", "".join(result["errors"]))
         self.assertNotIn("dlids", result)
+        self.assertEqual(self.snapshot(), before)
 
 
 class CollisionTest(IssueTestBase):
@@ -304,7 +308,7 @@ class CollisionTest(IssueTestBase):
         with mock.patch.object(entry, "issue_dlid", sequence(values)):
             code, result = self.run_main("--count", "2")
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("100 回続けて発行できなかった", "".join(result["errors"]))
         self.assertNotIn("dlids", result)
 
     def test_an_unreadable_document_is_reported_without_stopping(self):

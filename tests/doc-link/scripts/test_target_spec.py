@@ -1432,11 +1432,11 @@ class PersistenceTest(TreeTestCase):
             dirs=["docs", "do*"],
             exclude=["skip"],
         )
-        before = target_spec.expand(spec, self.root).to_dict()
+        before = target_spec.expand(spec, self.root)
         saved = json.dumps(spec.to_dict(), ensure_ascii=False)
         restored = target_spec.TargetSpec.from_dict(json.loads(saved))
         self.assertEqual(restored, spec)
-        self.assertEqual(target_spec.expand(restored, self.root).to_dict(), before)
+        self.assertEqual(target_spec.expand(restored, self.root), before)
 
     def test_same_spec_in_different_order_gives_same_saved_form(self):
         first = self.parse(key="k", paths=["e.md", "docs/a.md"], dirs=["x", "y"])
@@ -1497,8 +1497,8 @@ class TargetFileTest(TreeTestCase):
         self.assertEqual(restored, spec)
         self.assertEqual(target_spec.toc_key_of(restored), "k")
         self.assertEqual(
-            target_spec.expand(restored, self.root).to_dict(),
-            target_spec.expand(spec, self.root).to_dict(),
+            target_spec.expand(restored, self.root),
+            target_spec.expand(spec, self.root),
         )
 
     def test_a_file_that_cannot_be_decoded_is_rejected_with_the_option_and_the_path(

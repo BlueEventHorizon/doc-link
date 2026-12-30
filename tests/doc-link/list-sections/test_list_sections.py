@@ -1,11 +1,8 @@
 """`list_sections`（節と[直書き]の照会の入口 script）のテスト。FR-034・AC-067。"""
 
-import contextlib
-import io
 import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -18,6 +15,9 @@ sys.path.insert(0, str(PLUGIN / "scripts"))
 import dlid_index  # noqa: E402
 import list_sections as entry  # noqa: E402
 import state_store  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, read_detail, run_json  # noqa: E402
 
 DOC_A = "dl-aaaaaa"
 DOC_B = "dl-bbbbbb"
@@ -50,18 +50,12 @@ doc_link_id: {DOC_A}
 """
 
 
-class Base(unittest.TestCase):
+class Base(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name).resolve()
+        super().setUp()
+        self.root = self.root.resolve()
         self.write("docs/a.md", TEXT_A)
         self.write("docs/b.md", f"---\ndoc_link_id: {DOC_B}\n---\n\n# B\n")
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
 
     def record_scope(self, exclude=()):
         state_store.save_document_scope(
@@ -75,25 +69,12 @@ class Base(unittest.TestCase):
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON、明細の JSON または None）を返す。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = entry.main(["--project-root", str(self.root), *args])
-        result = json.loads(out.getvalue())
-        detail = None
-        if "detail_path" in result:
-            detail = json.loads(Path(result["detail_path"]).read_text("utf-8"))
-        return code, result, detail
+        code, result = run_json(entry.main, ["--project-root", str(self.root), *args])
+        return code, result, read_detail(result)
 
     def reasons(self, detail):
         return {
             item["requested"]: item["reason"] for item in detail["unexamined_documents"]
-        }
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
         }
 
 
@@ -475,11 +456,14 @@ class OutputTest(Base):
         self.assertNotIn(MENTIONED, json.dumps(result))
 
     def test_documents_and_state_are_unchanged(self):
-        before = self.snapshot()
+        before = self.saved_files()
         temp = self.root / ".temp" / "doc-link"
         places = set(os.listdir(temp))
-        self.run_main("--documents", DOC_A, "docs/b.md", "docs/none.md")
-        self.assertEqual(self.snapshot(), before)
+        code, result, _detail = self.run_main(
+            "--documents", DOC_A, "docs/b.md", "docs/none.md"
+        )
+        self.assertEqual((code, result["summary"]["documents"]), (0, 2))
+        self.assertEqual(self.saved_files(), before)
         self.assertEqual(set(os.listdir(temp)) - places, {"list-sections"})
 
 

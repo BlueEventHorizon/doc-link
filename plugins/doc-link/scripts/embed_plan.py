@@ -1,10 +1,11 @@
 """embed-dlid の付与計画を、何も書き込まずに作る共通モジュール。
 
 DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP 723 とロックは持たない。書き込みと書き込み後の
-検証・取消し（TASK-007）は持たない。この処理は対象文書と管理状態を読むだけである。
+検証・取消しは `dlid_writer` が持つ。この処理は対象文書と管理状態を読むだけである。
 
 使う部品: 文書の解析は `markdown_reader.read_document`、重複の検出と発行は `dlid.find_duplicates`・
-`dlid.issue_dlid`、新規候補の照合は `dlid.UniqueIssuer`、管理状態の読取りは `state_store`。これらを再実装しない。
+`dlid.issue_dlid`、新規候補の照合は `dlid.UniqueIssuer`、対象文書の読み取りと失敗の 1 件の型は `document_reading`、
+管理状態の読取りは `state_store`。これらを再実装しない。
 
 ## 入力と出力
 
@@ -24,7 +25,7 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 
 失敗は `PlanFailure`（`kind`・`problems`）で、読めなかった文書と管理状態を空の結果や既定値で代替しない。
 
-## 書き込む位置の表し方（TASK-007 が使う）
+## 書き込む位置の表し方（`dlid_writer` が使う）
 
 計画の各項目（`IssueItem`）の `position` は次の 2 種類に限る。リンク・リンクの title・本文を書き換える項目は
 作らない。
@@ -38,7 +39,7 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
     その行を置き換える。偽ならキーを足す
 - `HeadingPosition`（`kind` が `section`）: 見出しの行の末尾。`start_line`・`end_line` は見出しの開始行と終了行の
   次の行（`[start, end)`、0 始まり、文書全体の行番号）。[セクション ID]を末尾に足す。再発行（`replaces` が値を持つ）では、
-  見出しの末尾の語を置き換える
+  見出しの末尾の ID の表記全体（コメント形式ではコメント、旧形式では語）を置き換える
 
 ## 仕様の解釈（設計書が値や形式を定めていない点）
 
@@ -82,35 +83,24 @@ from dlid import (
     find_duplicates,
     issue_dlid,
 )
+from document_reading import (
+    FAILURE_STATE_UNREADABLE,
+    Problem,
+    ProblemsError,
+    read_texts,
+    state_problem,
+)
 from markdown_reader import MarkdownDocument, read_document
 
 REASON_MISSING = "missing"
 REASON_DUPLICATE = "duplicate"
 
-FAILURE_DOCUMENT_UNREADABLE = "document_unreadable"
-FAILURE_STATE_UNREADABLE = "state_unreadable"
 FAILURE_INVALID_ORIGIN = "invalid_origin"
 FAILURE_ISSUANCE = "issuance_failed"
 
 
-@dataclass(frozen=True)
-class Problem:
-    """失敗の 1 件。`path` は文書のパスまたは管理状態のパス、`state_kind` は管理状態の失敗の `kind`。"""
-
-    path: str | None
-    reason: str
-    state_kind: str | None = None
-
-
-class PlanFailure(Exception):
+class PlanFailure(ProblemsError):
     """計画を作れなかった。`kind` は失敗の区別、`problems` は読めなかった文書・管理状態などの一覧。"""
-
-    def __init__(self, kind: str, problems: Iterable[Problem]):
-        self.problems = tuple(problems)
-        super().__init__(
-            f"{kind}: " + "; ".join(f"{p.path}: {p.reason}" for p in self.problems)
-        )
-        self.kind = kind
 
 
 @dataclass(frozen=True)
@@ -180,8 +170,7 @@ def build_plan(
 ) -> EmbedPlan:
     """付与計画を作る。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
-    paths = list(files)
-    texts = _read_texts(root, paths)
+    texts = read_texts(root, files, PlanFailure)
     issuer = UniqueIssuer(root, issue, texts, read_files)
     documents = {index: read_document(text) for index, (_, text) in enumerate(texts)}
 
@@ -189,9 +178,7 @@ def build_plan(
     reports = _resolve_by_document_reissue(
         _report_duplicates(root, duplicates, dict(origins or {}))
     )
-    reissue_locations, reissue_documents = _reissue_targets(
-        reports, [path for path, _ in texts]
-    )
+    reissue_locations, reissue_documents = _reissue_targets(reports)
 
     items: list[IssueItem] = []
     try:
@@ -212,29 +199,6 @@ def build_plan(
     )
 
 
-def _read_texts(root: Path, paths: list[str]) -> list[tuple[str, str]]:
-    texts: list[tuple[str, str]] = []
-    problems: list[Problem] = []
-    for path in paths:
-        try:
-            raw = (root / path).read_bytes()
-            texts.append((path, raw.decode("utf-8")))
-        except UnicodeDecodeError as exc:
-            problems.append(Problem(path, f"UTF-8 として読めない: {exc}"))
-        except OSError as exc:
-            problems.append(Problem(path, f"読めない: {exc}"))
-    if problems:
-        raise PlanFailure(FAILURE_DOCUMENT_UNREADABLE, problems)
-    return texts
-
-
-def _state_failure(exc: state_store.StateStoreError) -> PlanFailure:
-    return PlanFailure(
-        FAILURE_STATE_UNREADABLE,
-        [Problem(str(exc.path) if exc.path else None, str(exc), exc.kind)],
-    )
-
-
 def _recorded_paths(root: Path) -> dict[str, tuple[str, ...]]:
     """[DLID]から、その[DLID]を持つと記録された文書のパス（昇順）への対応。
 
@@ -245,7 +209,7 @@ def _recorded_paths(root: Path) -> dict[str, tuple[str, ...]]:
     try:
         infos = state_store.load_all_dlid_records(root)
     except state_store.StateStoreError as exc:
-        raise _state_failure(exc) from exc
+        raise PlanFailure(FAILURE_STATE_UNREADABLE, [state_problem(exc)]) from exc
     for info in infos:
         if info["indexed_hash"] is None:
             continue  # 確定した事実が無い文書は、[DLID]の持ち主として記録されていない
@@ -278,11 +242,7 @@ def _report_duplicates(
                     )
                 ],
             )
-    if not duplicates:
-        # 管理状態は重複の記録のパスを得るためだけに読む。重複が無いときも、読めないことは失敗にする。
-        _recorded_paths(root)
-        return []
-
+    # 管理状態は重複の記録のパスを得るためだけに読む。重複が無いときも、読めないことは失敗にする。
     recorded = _recorded_paths(root)
     reports = []
     for duplicate in duplicates:
@@ -331,7 +291,7 @@ def _resolve_by_document_reissue(
 
 
 def _reissue_targets(
-    reports: list[DuplicateReport], paths: list[str]
+    reports: list[DuplicateReport],
 ) -> tuple[set[tuple[str, str, int | None]], set[str]]:
     """原本が確定した重複の、原本でない箇所。（箇所の集合、文書ごと再発行する文書のパス）を返す。"""
     locations: set[tuple[str, str, int | None]] = set()

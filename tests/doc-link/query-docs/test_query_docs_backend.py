@@ -4,6 +4,7 @@
 """
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -14,7 +15,6 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import backend_select  # noqa: E402
-import change_set  # noqa: E402
 import scope_registry  # noqa: E402
 import toc_change  # noqa: E402
 import docdb_client  # noqa: E402
@@ -190,13 +190,15 @@ class DocdbSearchTest(Base):
         self.build()
         self.use_docdb(FakeDocDb(query={"results": [hit("a.md")]}))
         before = self.snapshot()
-        self.prepare()
+        code, result = self.prepare()
+        self.assertEqual((code, result["action"]), (0, "docdb_result"))
         self.assertEqual(self.snapshot(), before)
 
     def test_no_working_files_are_left_for_a_doc_db_search(self):
         self.build()
         self.use_docdb(FakeDocDb())
-        self.prepare()
+        code, result = self.prepare()
+        self.assertEqual((code, result["action"]), (0, "docdb_result"))
         directory = self.root / ".temp" / "doc-link" / "query-docs"
         self.assertEqual(
             sorted(p.name for p in directory.glob("SEARCH-*"))
@@ -303,6 +305,7 @@ class DocdbAutomaticUpdateTest(Base):
         self.use_docdb(FakeDocDb())
         code, result = self.prepare("--choice", "existing")
         self.assertEqual(code, 1)
+        self.assertIn("を提供しない", "".join(result["errors"]))
         self.assertNotIn("search_id", result)
 
     def test_after_the_rebuild_the_search_runs(self):
@@ -329,6 +332,9 @@ class DocdbAutomaticUpdateTest(Base):
         self.use_docdb(FakeDocDb())
         code, result = self.prepare("--choice", "rebuild")
         self.assertEqual(code, 1)
+        self.assertIn(
+            "再構築後も[ToC]が現物と一致していない", "".join(result["errors"])
+        )
 
     def test_undeterminable_is_a_fault_for_doc_db_too(self):
         self.build()
@@ -337,6 +343,7 @@ class DocdbAutomaticUpdateTest(Base):
         self.use_docdb(client)
         code, result = self.prepare()
         self.assertEqual(code, 1)
+        self.assertIn("再構築要否を判定できない", "".join(result["errors"]))
         self.assertEqual(client.synced, [])
 
 
@@ -407,6 +414,8 @@ class DocdbFailureTest(Base):
         self.assertIn("推定", result["message"])
         code, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
         self.assertEqual(code, 1)
+        self.assertIn("doc-db", "".join(result["errors"]))
+        self.assertNotIn("options", result)
 
     def test_no_response_after_the_retry_stops_and_reports_a_likely_defect(self):
         error = docdb_client.TransportError(
@@ -431,20 +440,48 @@ class DocdbFailureTest(Base):
 
     def test_a_stop_changes_neither_the_state_nor_the_documents(self):
         self.build()
-        self.use_docdb(FakeDocDb(sync_error=docdb_client.TransportError("x")))
+        openai = docdb_client.ToolError(
+            "m", code=-32603, data={"code": "EMBEDDING_FAILED", "http_status": 401}
+        )
         before = self.snapshot()
-        code, result = self.prepare()
-        self.assertEqual(result["action"], "docdb_failed")
-        self.assertEqual(self.snapshot(), before)
+        work = self.root / ".temp" / "doc-link" / "query-docs"
+        for reason, docdb, queried in (
+            (
+                "docdb_no_response",
+                FakeDocDb(sync_error=docdb_client.TransportError("x")),
+                0,
+            ),
+            (
+                "docdb_openai_failed",
+                FakeDocDb(query_error=openai, contract=True),
+                1,
+            ),
+        ):
+            with self.subTest(reason=reason):
+                self.use_docdb(docdb)
+                _, result = self.prepare()
+                self.assertEqual(
+                    (result["action"], result["reason_code"]), ("docdb_failed", reason)
+                )
+                # 同期で止まったときは検索を呼ばず、検索で止まったときは結果を返さない
+                self.assertEqual(len(docdb.queried), queried)
+                self.assertNotIn("documents", result)
+                self.assertFalse(work.exists())
+                self.assertEqual(self.snapshot(), before)
 
     def test_the_report_carries_no_secrets(self):
         error = docdb_client.ToolError(
             "m", code=-32603, data={"code": "EMBEDDING_FAILED", "http_status": 401}
         )
-        _, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
+        dummy = "dummy-value-for-test"
+        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": dummy}):
+            _, result = self.stop_result(FakeDocDb(query_error=error, contract=True))
         text = json.dumps(result, ensure_ascii=False)
         self.assertIn("401", text)
         self.assertNotIn("OPENAI_API_KEY", text)
+        self.assertNotIn(dummy, text)
+        written = b"".join(self.snapshot().values()).decode("utf-8")
+        self.assertNotIn(dummy, written)
 
     def test_other_failures_stop_as_faults_without_a_choice(self):
         # AC-040
@@ -566,9 +603,14 @@ class TocRuleTest(Base):
         self.assertNotIn("options", result)
         code, refused = self.prepare("--choice", "existing")
         self.assertEqual(code, 1)
+        self.assertIn("「既存のまま検索する」を選べない", "".join(refused["errors"]))
         self.assertNotIn("search_id", refused)
         code, mismatch = self.prepare("--choice", "rebuild")
         self.assertEqual(code, 1)
+        self.assertIn(
+            "再構築後も[ToC]が現物と一致していない", "".join(mismatch["errors"])
+        )
+        self.assertNotIn("search_id", mismatch)
 
     def test_stale_ai_fields_with_an_up_to_date_toc_force_a_build(self):
         # doc-db を使っている間に変わった文書。機械取得の情報は最新だが、AI 生成フィールドは古い
@@ -618,8 +660,6 @@ class SettingTest(Base):
         # AC-037
         self.build()
         self.config('{"backend": "toc"}')
-        import docdb_runtime
-
         with mock.patch.object(
             docdb_runtime, "ensure_available", side_effect=AssertionError("接続しない")
         ):
@@ -632,8 +672,6 @@ class SettingTest(Base):
         # AC-048
         self.build()
         self.config("not json")
-        import docdb_runtime
-
         with mock.patch.object(
             docdb_runtime, "ensure_available", side_effect=AssertionError("接続しない")
         ):

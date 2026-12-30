@@ -2,11 +2,12 @@
 
 DES-005 §4・§5、DES-003 §2・§4、DES-004 §3（B-04・B-08）、DES-008 §4、REQ-003 §11.2〜11.2.2、
 REQ-001 D-024・D-044 を実装する。入口 script ではないので、PEP 723 とロックは持たない。AI の起動・依頼の組み立て・
-Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公開（TASK-012）は持たない。
+Agent の結果の受け取り（`index-docs` の入口 script）、[ToC 候補]の組み立てと公開（`toc_candidate`）は持たない。
 
 使う部品: 変更集合は `change_set.ChangeSet`、[ToC]の文書ごとの情報の保存・読取りは `state_store`、文書のパスの記録は
 `dlid_index`（パスは[DLID 索引]の値であり、ここでは持たない）、生成結果の検証は
-`ai_output_validator.validate_generated_fields`、文書の解析は `markdown_reader.read_document`。再実装しない。
+`ai_output_validator.validate_generated_fields`、文書の読み取りは `document_reading.read_text`、
+文書の解析は `markdown_reader.read_document`。再実装しない。
 
 ## 入力と出力
 
@@ -16,9 +17,9 @@ Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公
 - `apply_unfilled(project_root, skill, plan)` が、[doc-db]を使う構築のために、生成対象の文書の[文書情報]を、AI に生成させ
   ずに整える（下の「[AI 生成フィールド]を作らない構築」）
 - `store_generated(project_root, skill, plan, generated)` が、検証済みの生成結果を文書ごとに保存する
-- 失敗は `change_set.ChangeFailure`（計画を作れない。`kind` を保つ。例外クラスと失敗の区別は `change_set` のものを使う）、または保存結果 `StoreOutcome` の `failed`（文書ごと）で返す
+- 失敗は `change_set.ChangeFailure`（計画を作れない。`kind` は `document_reading` の失敗の区別）、または保存結果 `StoreOutcome` の `failed`（文書ごと）で返す
 
-## 検証器のキー名と[文書情報]のフィールド名の対応（TASK-012・TASK-014 もこの対応に従う）
+## 検証器のキー名と[文書情報]のフィールド名の対応
 
 `ai_output_validator` の生成結果のキーと、[文書情報]の要約のフィールド名は、次の 1 つを除いて同じである。
 
@@ -40,8 +41,8 @@ Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公
 更新計画（文書ごとの `action`）:
 
 - 対象は変更集合の[確定 Index 対象リスト]の文書。各文書について `state_store.load_toc_document` と、必要なら `dlid_index.recorded_path` を読み、次で決める
-  - `missing`（[文書 ID]自体が新規、または[文書情報]が無い）: `generate`（理由 `new_document`）
-  - 読めた[文書情報]の `content_hash` が現在の[内容ハッシュ]と違う: `generate`（理由 `content_changed`）
+  - `missing`（[文書 ID]自体が新規、または[文書情報]が無い）: `generate`
+  - 読めた[文書情報]の `content_hash` が現在の[内容ハッシュ]と違う: `generate`
   - 同じ: AI に生成させない。`path` が現在のパスと違えば `update_path`（現在パスだけを更新）、同じなら `reuse`
   - `corrupt`・`unreadable`・`invalid` は新規で代替せず、`kind` を保って `change_set.ChangeFailure` にする。
     失敗はすべて集めて 1 つの失敗にする。文書を読めない失敗（`document_unreadable`）と[文書情報]を読めない失敗
@@ -50,8 +51,8 @@ Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公
 - 「指定キーの[ToC]では新規」（`new`）でも、[文書 ID]と[内容ハッシュ]に対応する[文書情報]があれば `reuse` または
   `update_path` であり、生成対象にならない（D-024）。判定に[確定 ToC]の `applied_hash` を使わない
 - 参照変更だけで[内容ハッシュ]が同じ文書は、`reuse`（または `update_path`）である
-- 対象離脱は、指定キーの[ToC]から除くことだけであり、[文書情報]を消さない。`UpdatePlan.departed` に[文書 ID]を
-  並べ、TASK-012 が[ToC 候補]から除く。ここでは何も書かない
+- 対象離脱の文書は、計画に入れず、[文書情報]を消さない。[ToC 候補]は[確定 Index 対象リスト]から組み立てるので、
+  離脱した文書は候補に入らない（`toc_candidate`）
 - タイトル: 文書の最初のレベル 1 の見出しのテキストから、行末の[セクション ID]を除き前後の空白を除いたもの。
   空になる、または H1 が無いときは `title` を `None` とし、生成対象のフィールドに `title` を含める
 - 依頼に必要な情報として、生成対象の文書のパスと、フィールドごとの記述上限 `L`（`limits`）だけを持つ。
@@ -60,12 +61,12 @@ Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公
 
 [AI 生成フィールド]を作らない構築（`apply_unfilled`。DES-011 §3・§6、要件 REQ-006 FR-019・D-064）:
 
-- 生成対象の文書のうち、[文書情報]が無い文書（`new_document`）は、[AI 生成フィールド]を持たない（未生成）[文書情報]を
+- 生成対象の文書のうち、[文書情報]が無い文書は、[AI 生成フィールド]を持たない（未生成）[文書情報]を
   保存する。目的は空の文字列、概要・適用作業・キーワードは空の配列、[内容ハッシュ]は `UNFILLED_CONTENT_HASH`（空の
   文字列。実在の[内容ハッシュ]と一致しない）、タイトルは H1 から取れたタイトル（無ければ空の文字列）とする。
   [内容ハッシュ]が[現在ハッシュ]と一致しないので、次の更新計画は、この文書を `generate`（生成対象）にする
   （「[AI 生成フィールド]が要る文書」）
-- [文書情報]がある文書（`content_changed`）は、現在のパスだけを更新する。[AI 生成フィールド]と、その[内容ハッシュ]は
+- [文書情報]がある文書（[内容ハッシュ]が違う文書）は、現在のパスだけを更新する。[AI 生成フィールド]と、その[内容ハッシュ]は
   既存のまま残す。[内容ハッシュ]が[現在ハッシュ]と違うので、[ToC]へ切り替えたとき、再生成の対象になる
 - 文書ごとに保存し、失敗しても残りを続ける。内容が変わらない[文書情報]は書き換えない
 
@@ -80,19 +81,20 @@ Agent の結果の受け取り（TASK-014）、[ToC 候補]の組み立てと公
 - 生成結果に計画にない文書の[文書 ID]があるとき、または生成対象でない文書の結果があるときは、保存せずその文書の失敗にする
 """
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 import dlid_index
 import state_store
 from ai_output_validator import ARRAY_LIMIT, PURPOSE_LIMIT, validate_generated_fields
-from change_set import (
+from change_set import ChangeFailure, ChangeSet
+from document_reading import (
     FAILURE_DOCUMENT_UNREADABLE,
     FAILURE_STATE_UNREADABLE,
-    ChangeFailure,
-    ChangeSet,
     Problem,
+    read_text,
+    state_problem,
 )
 from markdown_reader import read_document
 
@@ -100,15 +102,14 @@ ACTION_GENERATE = "generate"
 ACTION_UPDATE_PATH = "update_path"
 ACTION_REUSE = "reuse"
 
-REASON_NEW_DOCUMENT = "new_document"
-REASON_CONTENT_CHANGED = "content_changed"
-
 STATUS_SAVED = "saved"
 STATUS_UNCHANGED = "unchanged"
 STATUS_FAILED = "failed"
 
 #: 未生成の[文書情報]の[内容ハッシュ]。実在の[内容ハッシュ]（SHA-256）と一致しない
 UNFILLED_CONTENT_HASH = ""
+
+UNREADABLE_INFO = "[ToC]の文書ごとの情報か[DLID 索引]の記録を読めない"
 
 KIND_REJECTED = "rejected"
 KIND_NOT_PLANNED = "not_planned"
@@ -142,9 +143,7 @@ class DocumentPlan:
     doc_link_id: str
     path: str
     content_hash: str
-    kinds: tuple[str, ...]
     action: str
-    reason: str | None
     title: str | None
     generate_fields: tuple[str, ...]
     # [AI 生成フィールド]が未生成か（[内容ハッシュ]が `UNFILLED_CONTENT_HASH` の[文書情報]がある）。
@@ -161,24 +160,10 @@ class DocumentPlan:
             if name in FIELD_LIMITS
         }
 
-    def to_dict(self) -> dict:
-        return {
-            "doc_link_id": self.doc_link_id,
-            "path": self.path,
-            "content_hash": self.content_hash,
-            "kinds": list(self.kinds),
-            "action": self.action,
-            "reason": self.reason,
-            "title": self.title,
-            "generate_fields": list(self.generate_fields),
-            "limits": self.limits,
-        }
-
 
 @dataclass(frozen=True)
 class UpdatePlan:
     documents: tuple[DocumentPlan, ...]
-    departed: tuple[str, ...]
 
     @property
     def generation_targets(self) -> tuple[DocumentPlan, ...]:
@@ -188,12 +173,6 @@ class UpdatePlan:
     def unfilled_targets(self) -> tuple[DocumentPlan, ...]:
         """生成対象のうち、[AI 生成フィールド]が未生成の文書。"""
         return tuple(d for d in self.generation_targets if d.unfilled)
-
-    def to_dict(self) -> dict:
-        return {
-            "documents": [d.to_dict() for d in self.documents],
-            "departed": list(self.departed),
-        }
 
 
 @dataclass(frozen=True)
@@ -217,15 +196,6 @@ class StoreOutcome:
     kind: str | None = None
     failures: tuple[FieldFailure, ...] = ()
 
-    def to_dict(self) -> dict:
-        return {
-            "doc_link_id": self.doc_link_id,
-            "path": self.path,
-            "status": self.status,
-            "kind": self.kind,
-            "failures": [f.to_dict() for f in self.failures],
-        }
-
 
 # --- 更新計画 ----------------------------------------------------------------
 
@@ -238,52 +208,43 @@ def _h1_title(text: str) -> str | None:
     return None
 
 
-def _state_problem(exc: state_store.StateStoreError, doc_link_id: str) -> Problem:
-    return Problem(
-        str(exc.path) if exc.path else doc_link_id,
-        f"[ToC]の文書ごとの情報か[DLID 索引]の記録を読めない: {exc}",
-        exc.kind,
-    )
-
-
 def build_update_plan(project_root: str | Path, change_set: ChangeSet) -> UpdatePlan:
     """変更集合から更新計画を作る。文書と[文書情報]を読むだけで、何も書き込まない。"""
     root = Path(project_root)
-    kinds = {change.doc_link_id: change.kinds for change in change_set.documents}
+    new_hashes = {c.doc_link_id: c.new_hash for c in change_set.documents}
     documents: list[DocumentPlan] = []
     problems: list[Problem] = []
     state_problems: list[Problem] = []
     for item in change_set.confirmed_documents:
-        change = next(
-            c for c in change_set.documents if c.doc_link_id == item.doc_link_id
-        )
-        try:
-            text = (root / item.path).read_bytes().decode("utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
-            problems.append(Problem(item.path, f"読めない: {exc}"))
+        content_hash = new_hashes[item.doc_link_id]
+        text = read_text(root, item.path)
+        if isinstance(text, Problem):
+            problems.append(text)
             continue
         title = _h1_title(text)
         try:
             info = state_store.load_toc_document(root, item.doc_link_id)
         except state_store.StateStoreError as exc:
             if exc.kind != state_store.KIND_MISSING:
-                state_problems.append(_state_problem(exc, item.doc_link_id))
+                state_problems.append(
+                    state_problem(exc, item.doc_link_id, UNREADABLE_INFO)
+                )
                 continue
             info = None
-        if info is None:
-            action, reason = ACTION_GENERATE, REASON_NEW_DOCUMENT
-        elif info["content_hash"] != change.new_hash:
-            action, reason = ACTION_GENERATE, REASON_CONTENT_CHANGED
+        if info is None or info["content_hash"] != content_hash:
+            action = ACTION_GENERATE
         else:
             try:
                 recorded = dlid_index.recorded_path(root, item.doc_link_id)
             except state_store.StateStoreError as exc:
-                state_problems.append(_state_problem(exc, item.doc_link_id))
+                state_problems.append(
+                    state_problem(exc, item.doc_link_id, UNREADABLE_INFO)
+                )
                 continue
             if recorded != item.path:
-                action, reason = ACTION_UPDATE_PATH, None
+                action = ACTION_UPDATE_PATH
             else:
-                action, reason = ACTION_REUSE, None
+                action = ACTION_REUSE
         generate_fields: tuple[str, ...] = ()
         if action == ACTION_GENERATE:
             generate_fields = tuple(
@@ -293,10 +254,8 @@ def build_update_plan(project_root: str | Path, change_set: ChangeSet) -> Update
             DocumentPlan(
                 doc_link_id=item.doc_link_id,
                 path=item.path,
-                content_hash=change.new_hash,
-                kinds=kinds[item.doc_link_id],
+                content_hash=content_hash,
                 action=action,
-                reason=reason,
                 title=title,
                 generate_fields=generate_fields,
                 unfilled=info is not None
@@ -307,10 +266,7 @@ def build_update_plan(project_root: str | Path, change_set: ChangeSet) -> Update
     if problems or state_problems:
         kind = FAILURE_DOCUMENT_UNREADABLE if problems else FAILURE_STATE_UNREADABLE
         raise ChangeFailure(kind, [*problems, *state_problems])
-    departed = tuple(
-        change.doc_link_id for change in change_set.documents if change.new_path is None
-    )
-    return UpdatePlan(documents=tuple(documents), departed=departed)
+    return UpdatePlan(documents=tuple(documents))
 
 
 # --- 保存 --------------------------------------------------------------------

@@ -9,10 +9,10 @@ from unittest import mock
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
-import change_set  # noqa: E402
 import toc_change  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
@@ -73,19 +73,12 @@ doc_link_id: {ID_E}
 """
 
 
-class Base(unittest.TestCase):
+class Base(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.write("docs/a.md", A_TEXT)
         self.write("docs/b.md", B_TEXT)
         self.write("docs/sub/y.md", Y_TEXT)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def read(self, path):
         return (self.root / path).read_text(encoding="utf-8")
@@ -138,9 +131,9 @@ class Base(unittest.TestCase):
         cs, results = self.inputs(files, key, scope)
         return toc_candidate.assemble_candidate(self.root, key, cs, results)
 
-    def publish(self, files=FILES, key=KEY, skill="test"):
+    def publish(self, files=FILES, key=KEY):
         cs, results = self.inputs(files, key)
-        return toc_candidate.build_and_publish(self.root, skill, key, cs, results)
+        return toc_candidate.build_and_publish(self.root, "test", key, cs, results)
 
     def toc_bytes(self, key=KEY):
         path = state_store.confirmed_toc_path(self.root, key)
@@ -150,13 +143,6 @@ class Base(unittest.TestCase):
         return {
             doc_id: state_store.toc_document_path(self.root, doc_id).read_bytes()
             for doc_id in state_store.list_dlid_ids(self.root)
-        }
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
         }
 
 
@@ -322,7 +308,16 @@ class AssembleTest(Base):
         self.assertEqual(checks, {ID_A: "success", ID_B: "success"})
 
     def test_departed_and_excluded_documents_are_not_in_candidate(self):
-        candidate = self.assemble(files=["docs/a.md"])
+        self.publish()
+        self.write("docs/no_id.md", "# 識別子なし\n")  # [文書 ID]が無いので除外される
+        files = ["docs/a.md", "docs/no_id.md"]  # docs/b.md は対象から離脱する
+        cs = self.change_set(files)
+        self.assertEqual([e.path for e in cs.excluded], ["docs/no_id.md"])
+        departed = [d for d in cs.documents if d.new_path is None]
+        self.assertEqual([d.doc_link_id for d in departed], [ID_B])
+        candidate = toc_candidate.assemble_candidate(
+            self.root, KEY, cs, self.results(cs)
+        )
         self.assertEqual([d["doc_link_id"] for d in candidate["documents"]], [ID_A])
         self.assertEqual({s["doc_link_id"] for s in candidate["sections"]}, {ID_A})
 
@@ -645,7 +640,6 @@ class PublishTest(Base):
             with self.assertRaises(toc_candidate.CandidateFailure):
                 toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
         self.assertEqual(self.toc_bytes(OTHER_KEY), other)
-        self.write("docs/b.md", B_TEXT)
 
     def test_other_key_toc_is_not_read(self):
         # 他のキーの[確定 ToC]が壊れていても、指定したキーの構築に影響しない

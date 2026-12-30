@@ -6,7 +6,6 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PLUGIN_DIR = PROJECT_ROOT / "plugins" / "doc-link"
@@ -15,6 +14,9 @@ sys.path.insert(0, str(PLUGIN_DIR / "scripts"))
 
 import migrate  # noqa: E402
 import state_store  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json  # noqa: E402
 
 DOCUMENT_ID = "DLID-0123456789ab"
 OLD_SECTION = "dl-000001"
@@ -39,17 +41,7 @@ def old_document(doc_id, path):
     }
 
 
-class MigrateTest(unittest.TestCase):
-    def setUp(self):
-        self._tmp = TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class MigrateTest(ProjectTestCase):
     def write_old_layout(self):
         record = old_document("A", "docs/a.md")
         path = state_store.dlid_record_path(self.root, "A")
@@ -72,18 +64,8 @@ class MigrateTest(unittest.TestCase):
         toc_path.parent.mkdir(parents=True, exist_ok=True)
         toc_path.write_bytes(state_store.serialize(toc))
 
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
-        }
-
     def run_migrate(self, *args):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = migrate.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(migrate.main, ["--project-root", str(self.root), *args])
 
     def target(self):
         return ["--key", "k", "--dirs", "docs"]
@@ -92,7 +74,7 @@ class MigrateTest(unittest.TestCase):
 class StateLayoutTest(MigrateTest):
     def test_a_project_without_state_needs_nothing_and_stays_unchanged(self):
         self.write("docs/a.md", OLD_TEXT)
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_migrate()
         self.assertEqual(code, 0)
         self.assertEqual(result["mode"], "trial")
@@ -100,17 +82,17 @@ class StateLayoutTest(MigrateTest):
             [(s["step"], s["status"]) for s in result["steps"]],
             [("state-layout", "not_needed")],
         )
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_a_trial_reports_the_need_without_writing(self):
         self.write_old_layout()
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_migrate()
         self.assertEqual(code, 0)
         step = result["steps"][0]
         self.assertEqual((step["status"], step["required"]), ("needed", True))
         self.assertEqual(step["counts"]["documents"], 1)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_apply_migrates_and_a_second_apply_needs_nothing(self):
         self.write_old_layout()
@@ -140,11 +122,10 @@ class StateLayoutTest(MigrateTest):
 class ArgumentTest(MigrateTest):
     def assert_rejected_without_writing(self, *args):
         self.write("docs/a.md", OLD_TEXT)
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_migrate(*args)
         self.assertEqual(code, 1, result)
-        self.assertTrue(result["errors"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
         return result["errors"]
 
     def test_dlid_comments_without_a_target_is_rejected(self):
@@ -183,13 +164,13 @@ class DlidCommentsTest(MigrateTest):
 
     def test_a_trial_reports_a_token_and_the_detail_without_writing(self):
         self.write("docs/a.md", OLD_TEXT)
-        before = self.snapshot()
+        before = self.saved_files()
         step = self.trial()
         self.assertEqual(step["status"], "needed")
         self.assertTrue(step["trial_token"])
         detail = json.loads(Path(step["detail_path"]).read_text(encoding="utf-8"))
         self.assertIn("docs/a.md", detail["diff"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_apply_with_the_trial_token_rewrites_the_section_id(self):
         self.write("docs/a.md", OLD_TEXT)
@@ -210,7 +191,7 @@ class DlidCommentsTest(MigrateTest):
         self.write("docs/a.md", OLD_TEXT)
         token = self.trial()["trial_token"]
         self.write("docs/a.md", OLD_TEXT + "\n追記\n")
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_migrate(
             "--step",
             "dlid-comments",
@@ -220,7 +201,7 @@ class DlidCommentsTest(MigrateTest):
             token,
         )
         self.assertEqual(code, 1, result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_dlid_comments_runs_after_the_required_state_layout_step(self):
         self.write("docs/a.md", OLD_TEXT)

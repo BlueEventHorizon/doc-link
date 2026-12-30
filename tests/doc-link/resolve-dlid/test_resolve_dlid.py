@@ -4,7 +4,6 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,6 +17,7 @@ import resolve_dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 
@@ -33,17 +33,7 @@ def doc_text(doc_id, *sections):
     return f"---\ndoc_link_id: {doc_id}\n---\n# Top\n{body}"
 
 
-class Base(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class Base(ProjectTestCase):
     def save_info(self, doc_id, path, content_hash="doc-hash"):
         state_fixtures.save_document(
             self.root,
@@ -91,18 +81,8 @@ class Base(unittest.TestCase):
             self.root, "index-docs", self.toc_of(key, sections, applied_hash)
         )
 
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
-
     def run_main(self, *args):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = resolve_dlid.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(resolve_dlid.main, ["--project-root", str(self.root), *args])
 
     def one(self, dlid):
         code, result = self.run_main(dlid)
@@ -372,13 +352,13 @@ class FailureTest(Base):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 1)
-                self.assertTrue(result["errors"])
+                self.assertIn("として認識できない値", "".join(result["errors"]))
                 self.assertNotIn("results", result)
 
     def test_no_dlid_is_rejected(self):
         code, result = self.run_main()
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("1 つも渡されていない", "".join(result["errors"]))
 
     def test_unknown_option_exits_2(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -437,7 +417,9 @@ class EntryScriptWithUvTest(Base):
     def test_invalid_dlid_exits_1(self):
         completed = self.uv_run("--project-root", str(self.root), "bad")
         self.assertEqual(completed.returncode, 1)
-        self.assertTrue(json.loads(completed.stdout)["errors"])
+        self.assertIn(
+            "として認識できない値", "".join(json.loads(completed.stdout)["errors"])
+        )
 
     def test_invalid_argument_exits_2(self):
         self.assertEqual(self.uv_run("--unknown").returncode, 2)

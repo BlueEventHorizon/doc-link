@@ -94,11 +94,16 @@ KIND_WRITE = "write"
 
 
 class StateStoreError(Exception):
-    """管理状態の保存・読取りの失敗。`kind` が原因の区別、`path` が対象（無ければ `None`）。"""
+    """管理状態の保存・読取りの失敗。`kind` が原因の区別、`path` が対象（無ければ `None`）。
 
-    def __init__(self, kind: str, message: str, path: Path | None = None):
-        super().__init__(message)
+    `reason` は、対象のパスを含まない理由の文である。例外の文（`str`）は、`reason` に `path` を 1 回だけ添える。
+    `path` を別に示す呼び出し側は、`reason` を使う（例外の文を使うと、同じパスが 2 回出る）。
+    """
+
+    def __init__(self, kind: str, reason: str, path: Path | None = None):
+        super().__init__(reason if path is None else f"{reason}: {path}")
         self.kind = kind
+        self.reason = reason
         self.path = path
 
 
@@ -496,7 +501,7 @@ def write_if_changed(project_root: Path, skill: str, target: Path, data: bytes) 
         temp_path = None
     except OSError as exc:
         raise StateStoreError(
-            KIND_WRITE, f"書き込み・置き換えに失敗した: {exc}", target
+            KIND_WRITE, f"書き込み・置き換えに失敗した: {_cause(exc)}", target
         ) from exc
     finally:
         if temp_path is not None:
@@ -504,20 +509,25 @@ def write_if_changed(project_root: Path, skill: str, target: Path, data: bytes) 
     return True
 
 
+def _cause(exc: OSError) -> str:
+    """OS の失敗の原因。対象のパスは例外の `path` が持つので、パスを含む `str(exc)` は使わない。"""
+    return exc.strerror or str(exc)
+
+
 def _read_json(path: Path):
     try:
         raw = path.read_bytes()
     except FileNotFoundError as exc:
-        raise StateStoreError(KIND_MISSING, f"ファイルが無い: {path}", path) from exc
+        raise StateStoreError(KIND_MISSING, "ファイルが無い", path) from exc
     except OSError as exc:
         raise StateStoreError(
-            KIND_UNREADABLE, f"ファイルを読めない: {path}: {exc}", path
+            KIND_UNREADABLE, f"ファイルを読めない: {_cause(exc)}", path
         ) from exc
     try:
         return json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise StateStoreError(
-            KIND_CORRUPT, f"UTF-8 の JSON として読めない: {path}: {exc}", path
+            KIND_CORRUPT, f"UTF-8 の JSON として読めない: {exc}", path
         ) from exc
 
 
@@ -533,7 +543,7 @@ def _load_validated(path: Path, validate, id_field: str, expected_id: str):
     except StateStoreError as exc:
         if exc.path is not None:
             raise
-        raise StateStoreError(exc.kind, f"{exc}: {path}", path) from exc
+        raise StateStoreError(exc.kind, exc.reason, path) from exc
     return value
 
 
@@ -565,7 +575,7 @@ def save_dlid_record(project_root: Path, skill: str, record: dict) -> bool:
     try:
         validate_dlid_record(record)
     except StateStoreError as exc:
-        raise StateStoreError(KIND_INVALID, str(exc)) from exc
+        raise StateStoreError(KIND_INVALID, exc.reason) from exc
     path = dlid_record_path(project_root, record["doc_link_id"])
     _check_existing_identity(path, "doc_link_id", record["doc_link_id"])
     return write_if_changed(
@@ -609,7 +619,7 @@ def save_toc_document(project_root: Path, skill: str, info: dict) -> bool:
     try:
         validate_toc_document(info)
     except StateStoreError as exc:
-        raise StateStoreError(KIND_INVALID, str(exc)) from exc
+        raise StateStoreError(KIND_INVALID, exc.reason) from exc
     path = toc_document_path(project_root, info["doc_link_id"])
     _check_existing_identity(path, "doc_link_id", info["doc_link_id"])
     return write_if_changed(project_root, skill, path, serialize(info))
@@ -664,7 +674,7 @@ def save_confirmed_toc(project_root: Path, skill: str, toc: dict) -> bool:
     try:
         validate_confirmed_toc(toc)
     except StateStoreError as exc:
-        raise StateStoreError(KIND_INVALID, str(exc)) from exc
+        raise StateStoreError(KIND_INVALID, exc.reason) from exc
     members = _member_ids(toc)
     path = confirmed_toc_path(project_root, toc["toc_key"])
     _check_existing_identity(path, "toc_key", toc["toc_key"])
@@ -683,7 +693,7 @@ def save_confirmed_toc(project_root: Path, skill: str, toc: dict) -> bool:
                 kind = KIND_INVALID if exc.kind == KIND_MISSING else exc.kind
                 raise StateStoreError(
                     kind,
-                    f"確定 ToC に入れる文書の{label}を読めない（{doc_link_id}）: {exc}",
+                    f"確定 ToC に入れる文書の{label}を読めない（{doc_link_id}）: {exc.reason}",
                     exc.path,
                 ) from exc
             if load is load_toc_document:
@@ -729,7 +739,7 @@ def _assemble_toc(project_root: Path, toc_file: dict) -> dict:
                 kind = KIND_CORRUPT if exc.kind == KIND_MISSING else exc.kind
                 raise StateStoreError(
                     kind,
-                    f"確定 ToC の文書の{label}を読めない（{doc_link_id}）: {exc}",
+                    f"確定 ToC の文書の{label}を読めない（{doc_link_id}）: {exc.reason}",
                     exc.path,
                 ) from exc
         info, record = loaded["info"], loaded["record"]
@@ -774,7 +784,7 @@ def _list_ids(directory: Path) -> list[str]:
         return []
     except OSError as exc:
         raise StateStoreError(
-            KIND_UNREADABLE, f"ディレクトリを読めない: {directory}: {exc}", directory
+            KIND_UNREADABLE, f"ディレクトリを読めない: {_cause(exc)}", directory
         ) from exc
     # 管理状態は `.json` のファイルだけで構成する。それ以外の名前（`.DS_Store`、エディタの
     # 一時ファイルなど）は管理状態ではないので、読み飛ばす。
@@ -839,7 +849,7 @@ def save_document_scope(project_root: Path, skill: str, scope: dict) -> bool:
     try:
         validate_document_scope(scope)
     except StateStoreError as exc:
-        raise StateStoreError(KIND_INVALID, str(exc)) from exc
+        raise StateStoreError(KIND_INVALID, exc.reason) from exc
     path = document_scope_path(project_root, scope["key"])
     _check_existing_identity(path, "key", scope["key"])
     return write_if_changed(

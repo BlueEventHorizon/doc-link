@@ -2,7 +2,7 @@
 
 DES-005 §4・§5・§6、DES-003 §2・§4、DES-004 §2・§3（B-06〜B-08、P-01〜P-03）、DES-007 §1、DES-009 §1 と
 REQ-003 §11.2.3・§11.2.4・FR-004・AC-017・AC-018・AC-020、REQ-001 D-024・D-025・D-038 を実装する。
-入口 script ではないので、PEP 723 とロックは持たない。`index-docs` の入口 script（TASK-013）が、段階を進める
+入口 script ではないので、PEP 723 とロックは持たない。`index-docs` の入口 script が、段階を進める
 ときにこのモジュールの 3 つの操作を呼ぶ。状態遷移のガードは `build_state_machine` が持つ。
 
 使う部品（再実装しない）: 変更集合は `change_set`、[確定 ToC]の保存・読取り・検査・一括置き換えは `state_store`、
@@ -69,7 +69,7 @@ B-08 にあたる。公開は B-07（候補検査済み → 完了）の処理�
 - [ToC]は対象指定を持たない（対象範囲の唯一の定義は[文書スコープ]。`scope_registry` が記録する）
 - [文書情報]の要約（タイトル・目的・概要・適用作業・キーワード）は候補に含めない（D-024）。指定されていない
   キーの[確定 ToC]のファイルは、読まず・書かず・根拠にしない
-- 離脱した文書（`UpdatePlan.departed`）と、ID 未付与・重複で除外した文書は、[確定 Index 対象リスト]に無いので
+- 離脱した文書と、ID 未付与・重複で除外した文書は、[確定 Index 対象リスト]に無いので
   候補に入らない
 
 検査（`validate_candidate`。DES-005 §4）:
@@ -96,6 +96,7 @@ from pathlib import Path
 
 import dlid_index
 import state_store
+from document_reading import Problem, read_text
 from change_set import ChangeSet, ConfirmedDocument
 from markdown_reader import read_document
 from reference_check import ReferenceCheckResult
@@ -185,7 +186,7 @@ def _load_previous(root: Path, toc_key: str) -> dict | None:
                     None,
                     str(exc.path) if exc.path else None,
                     "version",
-                    f"前の[確定 ToC]を読めない（{exc.kind}）: {exc}",
+                    f"前の[確定 ToC]を読めない（{exc.kind}）: {exc.reason}",
                 )
             ],
         ) from exc
@@ -195,11 +196,10 @@ def _read_current(root: Path, toc_key: str, confirmed: Sequence[ConfirmedDocumen
     current = {}
     problems: list[CandidateProblem] = []
     for item in confirmed:
-        try:
-            text = (root / item.path).read_bytes().decode("utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
+        text = read_text(root, item.path)
+        if isinstance(text, Problem):
             problems.append(
-                CandidateProblem(item.doc_link_id, item.path, None, f"読めない: {exc}")
+                CandidateProblem(item.doc_link_id, item.path, None, text.reason)
             )
             continue
         current[item.doc_link_id] = (item.path, read_document(text), text)
@@ -503,7 +503,7 @@ def publish_candidate(
                     None,
                     str(exc.path) if exc.path else None,
                     None,
-                    f"公開に失敗した（{exc.kind}）: {exc}",
+                    f"公開に失敗した（{exc.kind}）: {exc.reason}",
                 )
             ],
         ) from exc

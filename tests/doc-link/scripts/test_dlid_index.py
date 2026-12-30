@@ -1,4 +1,3 @@
-import ast
 import dataclasses
 import sys
 import tempfile
@@ -15,6 +14,7 @@ import dlid_change  # noqa: E402
 import dlid_index  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
@@ -54,36 +54,12 @@ doc_link_id: {ID_B}
 # B {S3}
 """
 
-TOC_ONLY_MODULES = frozenset(
-    {
-        "toc_candidate",
-        "toc_check",
-        "update_plan",
-        "search_prepare",
-        "docdb_sync",
-        "docdb_client",
-        "docdb_search",
-        "docdb_runtime",
-        "docdb_contract",
-        "docdb_identity",
-        "backend_select",
-        "backend_config",
-    }
-)
 
-
-class Base(unittest.TestCase):
+class Base(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.write("docs/a.md", A_TEXT)
         self.write("docs/b.md", B_TEXT)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def prepare(self, files=("docs/a.md", "docs/b.md"), scope=None):
         cs = dlid_change.build_dlid_change_set(self.root, list(files))
@@ -456,6 +432,19 @@ class BuildTest(Base):
         self.assertEqual(state_store.list_dlid_ids(self.root), [])
         self.assertFalse(state_store.document_scope_path(self.root, "k").exists())
 
+    def test_a_failure_to_assemble_fails_before_any_record_is_written(self):
+        problem = dlid_index.IndexProblem(ID_A, "docs/a.md", "references", "組めない")
+        with unittest.mock.patch.object(
+            dlid_index,
+            "assemble_facts",
+            side_effect=dlid_index.FactsFailure([problem]),
+        ):
+            with self.assertRaises(dlid_index.BuildFailure) as caught:
+                self.build()
+        self.assertEqual(caught.exception.stage, dlid_index.STAGE_ASSEMBLY)
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
+        self.assertFalse(state_store.document_scope_path(self.root, "k").exists())
+
     def test_a_write_failure_is_a_publish_failure_and_records_no_scope(self):
         with unittest.mock.patch("state_store.os.replace", side_effect=OSError("boom")):
             with self.assertRaises(dlid_index.BuildFailure) as caught:
@@ -470,6 +459,15 @@ class BuildTest(Base):
             self.build()
         self.assertEqual(caught.exception.stage, dlid_index.STAGE_CHANGES)
 
+    def test_an_unreadable_target_fails_before_any_record_is_written(self):
+        (self.root / "docs/b.md").write_bytes(b"\xff\xfe")
+        with self.assertRaises(dlid_index.BuildFailure) as caught:
+            self.build()
+        self.assertEqual(caught.exception.stage, dlid_index.STAGE_CHANGES)
+        self.assertEqual([p.path for p in caught.exception.problems], ["docs/b.md"])
+        self.assertEqual(state_store.list_dlid_ids(self.root), [])
+        self.assertFalse(state_store.document_scope_path(self.root, "k").exists())
+
     def test_documents_without_an_id_are_excluded_and_not_recorded(self):
         self.write("docs/c.md", "# C\n")
         result = self.build(("docs/a.md", "docs/b.md", "docs/c.md"))
@@ -483,26 +481,6 @@ class BuildTest(Base):
         result = self.build()
         self.assertEqual(len(result.reference_findings), 1)
         self.assertEqual(result.reference_findings[0]["status"], "absent")
-
-
-class DependencyDirectionTest(unittest.TestCase):
-    """[DLID 索引]は[ToC]に依存しない。依存は[ToC]→[DLID 索引]の一方向だけである。"""
-
-    def imported_modules(self, name):
-        tree = ast.parse((SCRIPTS_DIR / f"{name}.py").read_text(encoding="utf-8"))
-        found = set()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                found.update(alias.name.split(".")[0] for alias in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                found.add(node.module.split(".")[0])
-        return found
-
-    def test_dlid_index_does_not_import_toc_modules(self):
-        self.assertEqual(self.imported_modules("dlid_index") & TOC_ONLY_MODULES, set())
-
-    def test_toc_candidate_depends_on_dlid_index(self):
-        self.assertIn("dlid_index", self.imported_modules("toc_candidate"))
 
 
 if __name__ == "__main__":

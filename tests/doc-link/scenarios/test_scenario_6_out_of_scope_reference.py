@@ -149,10 +149,10 @@ class OutOfScopeReferenceScenarioTest(ScenarioBase):
 
     def test_scenario_6_rerun_with_unchanged_scan_keeps_the_toc(self):
         self.build_ok(KEY, PATHS)
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         result = self.build_ok(KEY, PATHS)
         self.assertFalse(result["published"])
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
 
 if __name__ == "__main__":

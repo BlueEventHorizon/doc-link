@@ -91,6 +91,9 @@ class SkillMdTest(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, section)
 
+    def test_passes_the_switch_notice_to_the_user_as_it_is(self):
+        self.assertIn("その `notice` を、そのまま利用者へ伝える", self.body)
+
     def test_does_not_say_that_the_skill_switches_to_toc_by_itself(self):
         self.assertNotIn("doc-db を使えず切り替えた", self.body)
         self.assertNotIn(

@@ -22,15 +22,14 @@ from pathlib import Path
 
 import state_store
 from change_set import (
-    FAILURE_STATE_UNREADABLE,
     Baseline,
     ChangeFailure,
     ChangeSet,
-    Problem,
     ReferenceValue,
     SectionValue,
     compare_documents,
 )
+from document_reading import FAILURE_STATE_UNREADABLE, Problem, state_problem
 
 
 def _references(record: dict) -> tuple[ReferenceValue, ...]:
@@ -62,13 +61,7 @@ def dlid_baseline(
         except state_store.StateStoreError as exc:
             if exc.kind == state_store.KIND_MISSING:
                 continue
-            problems.append(
-                Problem(
-                    str(exc.path) if exc.path else doc_id,
-                    f"[DLID 索引]の記録を読めない: {exc}",
-                    exc.kind,
-                )
-            )
+            problems.append(state_problem(exc, doc_id, "[DLID 索引]の記録を読めない"))
             continue
         if record["indexed_hash"] is None:
             continue

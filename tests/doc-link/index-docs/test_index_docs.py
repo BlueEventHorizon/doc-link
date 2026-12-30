@@ -6,7 +6,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -17,12 +16,12 @@ SKILL_SCRIPTS_DIR = (
 )
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
-import backend_select  # noqa: E402
 import dlid_index  # noqa: E402
 import index_docs  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, force_toc_backend, run_json, submit_args  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_candidate  # noqa: E402
@@ -70,40 +69,13 @@ FIXED = {
 }
 
 
-def submit_args(doc_id, values=None):
-    values = values or FIXED
-    args = ["--doc-id", doc_id, f"--purpose={values['purpose']}"]
-    for name in ("summary", "applicable_tasks", "keywords"):
-        for item in values[name]:
-            args.append(f"--{name.replace('_', '-')}={item}")
-    return args
-
-
-def _force_toc_backend(testcase):
-    """既存の検査が、実機の doc-db へ接続・起動しないよう、基盤判定を[ToC]の強制スイッチに固定する。"""
-    patcher = mock.patch.object(
-        backend_select,
-        "decide",
-        return_value=backend_select.Decision(backend_select.BACKEND_TOC, forced=True),
-    )
-    patcher.start()
-    testcase.addCleanup(patcher.stop)
-
-
-class Base(unittest.TestCase):
+class Base(ProjectTestCase):
     def setUp(self):
-        _force_toc_backend(self)
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        force_toc_backend(self)
+        super().setUp()
         self.write("docs/a.md", A_TEXT)
         self.write("docs/b.md", B_TEXT)
         self.write("docs/c.md", C_TEXT)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def read(self, path):
         return (self.root / path).read_bytes().decode("utf-8")
@@ -117,29 +89,13 @@ class Base(unittest.TestCase):
         text = text.replace(str(self.root), "<root>")
         return re.sub(r"BUILD-[0-9a-f]+", "<build>", text)
 
-    def docs_snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted((self.root / "docs").rglob("*"))
-            if p.is_file()
-        }
-
-    def state_snapshot(self):
-        base = self.root / ".doc-link"
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(base.rglob("*"))
-            if p.is_file()
-        }
-
     def toc_bytes(self, key):
         return state_store.confirmed_toc_path(self.root, key).read_bytes()
 
     def run_main(self, command, *args):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = index_docs.main([command, "--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(
+            index_docs.main, [command, "--project-root", str(self.root), *args]
+        )
 
     def advance(self, key, paths, *extra):
         return self.run_main("advance", "--key", key, "--paths", *paths, *extra)
@@ -153,7 +109,7 @@ class Base(unittest.TestCase):
             *paths,
             "--build-id",
             build_id,
-            *submit_args(doc_id, values),
+            *submit_args(doc_id, values or FIXED),
         )
 
     def build(self, key, paths, values=None):
@@ -262,7 +218,7 @@ class FirstBuildTest(Base):
                         *option,
                         "--build-id",
                         build_id,
-                        *submit_args(document["doc_link_id"], None),
+                        *submit_args(document["doc_link_id"], FIXED),
                     )
                     self.assertEqual(scode, 0, sresult)
         self.assertEqual(result["action"], "done")
@@ -321,7 +277,7 @@ class FirstBuildTest(Base):
         self.assertEqual(info["keywords"], ["--backend", "-x", "k3", "k4", "k5"])
 
     def test_fixed_values_confirm_the_toc(self):
-        before = self.docs_snapshot()
+        before = self.snapshot("docs")
         code, result = self.build("k", ALL)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "done")
@@ -340,7 +296,7 @@ class FirstBuildTest(Base):
         self.assertEqual(info["purpose"], FIXED["purpose"])
         self.assertEqual(info["tasks"], FIXED["applicable_tasks"])
         # AC-030: [Index 対象文書]はバイト単位で変わらない
-        self.assertEqual(self.docs_snapshot(), before)
+        self.assertEqual(self.snapshot("docs"), before)
         # 作業状態は削除される
         self.assertEqual(
             list((self.root / ".temp" / "doc-link" / "index-docs").glob("BUILD-*")),
@@ -407,20 +363,24 @@ doc_link_id: {ID_A}
         self.assertEqual(result["reference_check"], {"summary": {"duplicate": 1}})
 
     def test_no_target_is_rejected_without_building(self):
+        before = self.snapshot()
         for args in (("advance",), ("advance", "--all")):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 1)
                 self.assertIn("--dirs .", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
 
 
 class KeyOnlyTest(Base):
     """`--key` だけの実行は、記録された[文書スコープ]を使う。記録が無いキーは拒否する。"""
 
     def test_a_key_alone_without_a_record_is_rejected_without_building(self):
+        before = self.snapshot()
         code, result = self.run_main("advance", "--key", "k")
         self.assertEqual(code, 1)
         self.assertIn("記録されていない", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
 
     def test_a_key_alone_builds_with_the_recorded_scope(self):
         self.build("k", ["docs/a.md", "docs/b.md"])
@@ -437,24 +397,24 @@ class KeyOnlyTest(Base):
 class IdempotenceTest(Base):
     def test_rerun_does_not_rewrite_toc_or_document_info(self):
         self.build("k", ALL)
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         code, result = self.advance("k", ALL)
         self.assertEqual(code, 0)
         self.assertEqual(result["action"], "done")
         self.assertFalse(result["published"])
         self.assertEqual(result["generated_count"], 0)
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
     def test_rerun_after_a_second_does_not_rewrite_toc(self):
         self.build("k", ALL)
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         with mock.patch.object(
             dlid_index, "utc_now", return_value="2099-01-01T00:00:00+00:00"
         ):
             code, result = self.advance("k", ALL)
         self.assertEqual(code, 0)
         self.assertFalse(result["published"])
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
     def test_only_changed_document_is_a_generation_target(self):
         self.build("k", ALL)
@@ -465,7 +425,7 @@ class IdempotenceTest(Base):
         ids = [d["doc_link_id"] for b in result["batches"] for d in b["documents"]]
         self.assertEqual(ids, [ID_B])
 
-    def test_reference_only_change_does_not_generate(self):
+    def test_rewriting_only_the_recorded_hash_does_not_generate(self):
         self.build("k", ALL)
         self.write("docs/a.md", A_TEXT.replace(RECORD, "d" * RECORD_LENGTH))
         # title の記録語だけの書き換えは[内容ハッシュ]に影響しない
@@ -723,10 +683,10 @@ class PathMoveRecordTest(Base):
         self.assertEqual(self.documents_of(result)[ID_C]["kinds"], [])
 
     def test_no_record_is_written_without_a_move(self):
-        self.build("k", ALL)
+        self.assertEqual(self.build("k", ALL)[0], 0)
         self.assertFalse(self.moves_file().exists())
         self.edit_b()
-        self.build("k", ALL)
+        self.assertEqual(self.build("k", ALL)[0], 0)
         self.assertFalse(self.moves_file().exists())
 
     def test_the_record_is_kept_when_the_build_fails_and_used_by_the_next_one(self):
@@ -765,8 +725,10 @@ class PathMoveRecordTest(Base):
         self.build("other", ALL)
         self.move_c()
         self.edit_b()
-        self.advance("k", self.MOVED)
-        self.advance("other", self.MOVED)
+        self.assertFalse(self.moves_file("k").exists())
+        for key in ("k", "other"):
+            code, result = self.advance(key, self.MOVED)
+            self.assertEqual((code, result["action"]), (0, "invoke_toc_updater"))
         self.assertTrue(self.moves_file("k").is_file())
         self.assertFalse(self.moves_file("other").exists())
 
@@ -904,7 +866,7 @@ class OldVersionKeptTest(Base):
             self.skipTest("root は権限で読めなくならない")
         self.build("k", ALL)
         toc_before = self.toc_bytes("k")
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         self.write("docs/locked/d.md", C_TEXT.replace(ID_C, "DLID-mnpqrstvwxyz"))
         locked = self.root / "docs" / "locked"
         locked.chmod(0o000)
@@ -914,7 +876,7 @@ class OldVersionKeptTest(Base):
         self.assertEqual(result["stage"], "target_scope")
         self.assertEqual(result["problems"][0]["path"], "docs/locked")
         self.assertEqual(self.toc_bytes("k"), toc_before)
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
     def test_corrupt_confirmed_toc_stops_the_build(self):
         self.build("k", ALL)
@@ -979,27 +941,26 @@ class MultipleKeysTest(Base):
             state_fixtures.load_document(self.root, ID_B)["content_hash"],
         )
         # two の再構築は、内容が同じなので版を変えず、何も書き換えない
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         code, result = self.advance("two", ["docs/b.md", "docs/c.md"])
         self.assertEqual(code, 0)
         self.assertEqual(result["action"], "done")
         self.assertEqual((result["version"], result["published"]), (1, False))
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
     def test_rebuilding_keys_that_share_a_document_writes_nothing(self):
-        # 検査の時点は文書ごとの値である。共有する文書の時点が、別のキーの構築で変わっていても、
-        # 内容が同じ再構築は何も書き換えない
+        # 共有する文書の記録を、先に別のキーの構築が書き換えていても、内容が同じ再構築は何も書き換えない
         keys = {"one": ["docs/a.md", "docs/b.md"], "two": ["docs/b.md", "docs/c.md"]}
         for key, paths in keys.items():
             self.build(key, paths)
         self.write("docs/b.md", B_TEXT + "\nmore\n")
         self.build("one", keys["one"])
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         for key, paths in (*keys.items(), *keys.items()):
             code, result = self.build(key, paths)
             self.assertEqual(code, 0, result)
             self.assertFalse(result["published"], key)
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
 
 class ScopeRecordTest(Base):
@@ -1046,6 +1007,15 @@ class ScopeRecordTest(Base):
         code, _ = self.build("one", ["docs/a.md", "docs/b.md"])
         self.assertEqual(code, 0)
         self.assertEqual(record.stat().st_mtime_ns, 1_000_000_000)
+
+    def test_a_build_that_changes_no_version_still_records(self):
+        self.build("one", ["docs/a.md", "docs/b.md"])
+        record = state_store.document_scope_path(self.root, "one")
+        expected = record.read_bytes()
+        record.unlink()
+        code, result = self.build("one", ["docs/a.md", "docs/b.md"])
+        self.assertEqual((code, result["published"]), (0, False), result)
+        self.assertEqual(record.read_bytes(), expected)
 
     def test_a_reference_into_another_recorded_key_is_found(self):
         # a.md は b.md を参照する。b.md は、別のキー two の文書スコープにある
@@ -1105,28 +1075,30 @@ class PremiseTest(Base):
     def test_unknown_build_id_is_rejected(self):
         code, result = self.advance("k", ALL, "--build-id", "BUILD-00000000")
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("識別値に対応する構築が無い", "".join(result["errors"]))
         self.assertFalse((self.root / ".doc-link").exists())
 
     def test_malformed_build_id_is_rejected(self):
         code, result = self.advance("k", ALL, "--build-id", "../../x")
         self.assertEqual(code, 1)
+        self.assertIn("識別値の形式が正しくない", "".join(result["errors"]))
 
     def test_build_id_for_another_key_or_spec_is_rejected(self):
         build_id = self.advance("k", ALL)[1]["build_id"]
-        code, _ = self.advance("other", ALL, "--build-id", build_id)
-        self.assertEqual(code, 1)
-        code, _ = self.advance("k", ["docs/a.md", "docs/b.md"], "--build-id", build_id)
-        self.assertEqual(code, 1)
-        code, _ = self.submit("other", ALL, build_id, ID_A)
-        self.assertEqual(code, 1)
+        for code, result in (
+            self.advance("other", ALL, "--build-id", build_id),
+            self.advance("k", ["docs/a.md", "docs/b.md"], "--build-id", build_id),
+            self.submit("other", ALL, build_id, ID_A),
+        ):
+            self.assertEqual(code, 1)
+            self.assertIn("対象指定が合わない", "".join(result["errors"]))
         self.assertFalse((self.root / ".doc-link").exists())
 
     def test_submit_for_document_outside_the_request_is_rejected(self):
         build_id = self.advance("k", ALL)[1]["build_id"]
         code, result = self.submit("k", ALL, build_id, "DLID-zzzzzzzzzzzz")
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("依頼に含まれない文書の結果", "".join(result["errors"]))
         self.assertFalse((self.root / ".doc-link").exists())
 
     def test_submit_twice_is_rejected_and_does_not_overwrite(self):
@@ -1134,28 +1106,29 @@ class PremiseTest(Base):
         self.assertEqual(self.submit("k", ALL, build_id, ID_A)[0], 0)
         info = state_fixtures.load_document(self.root, ID_A)
         other = {**FIXED, "purpose": "別の目的"}
-        code, _ = self.submit("k", ALL, build_id, ID_A, other)
+        code, result = self.submit("k", ALL, build_id, ID_A, other)
         self.assertEqual(code, 1)
+        self.assertIn("生成対象でない文書の結果", "".join(result["errors"]))
         self.assertEqual(state_fixtures.load_document(self.root, ID_A), info)
 
     def test_submit_without_advance_is_rejected(self):
-        code, _ = self.submit("k", ALL, "BUILD-12345678", ID_A)
+        code, result = self.submit("k", ALL, "BUILD-12345678", ID_A)
         self.assertEqual(code, 1)
+        self.assertIn("識別値に対応する構築が無い", "".join(result["errors"]))
 
     def test_conflicting_target_arguments_are_rejected_with_exit_1(self):
-        before = self.docs_snapshot()
-        for args in (
-            ("--paths", "docs/a.md"),
-            ("--key", "all", "--paths", "docs/a.md"),
-            ("--key", "k"),
-            ("--key", "k", "--all", "--paths", "docs/a.md"),
+        before = self.snapshot()
+        for args, reason in (
+            (("--paths", "docs/a.md"), "--key が必要"),
+            (("--key", "all", "--paths", "docs/a.md"), "予約語"),
+            (("--key", "k"), "記録されていない"),
+            (("--key", "k", "--all", "--paths", "docs/a.md"), "廃止した"),
         ):
             with self.subTest(args=args):
                 code, result = self.run_main("advance", *args)
                 self.assertEqual(code, 1)
-                self.assertTrue(result["errors"])
-        self.assertEqual(self.docs_snapshot(), before)
-        self.assertFalse((self.root / ".doc-link").exists())
+                self.assertIn(reason, "".join(result["errors"]))
+                self.assertEqual(self.snapshot(), before)
 
     def test_unknown_argument_exits_2(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -1287,7 +1260,7 @@ class EntryScriptWithUvTest(Base):
             "advance", "--project-root", str(self.root), "--paths", "docs/a.md"
         )
         self.assertEqual(completed.returncode, 1)
-        self.assertTrue(json.loads(completed.stdout)["errors"])
+        self.assertIn("--key が必要", "".join(json.loads(completed.stdout)["errors"]))
 
     def test_failure_exits_3(self):
         (self.root / "docs" / "b.md").write_bytes(b"\xff\xfe\x00bad\n")

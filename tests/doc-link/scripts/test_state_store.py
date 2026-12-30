@@ -355,6 +355,10 @@ class ReadFailureTest(StoreTestCase):
         with self.assertRaises(state_store.StateStoreError) as ctx:
             state_store.load_dlid_record(self.root, "ABCDEFGH1234")
         self.assertEqual(ctx.exception.kind, "corrupt")
+        # 理由はパスを含まず、例外の文はパスを 1 回だけ持つ
+        self.assertEqual(ctx.exception.path, path)
+        self.assertNotIn(str(path), ctx.exception.reason)
+        self.assertEqual(str(ctx.exception).count(str(path)), 1)
 
     def test_corrupt_utf8(self):
         state_store.save_toc_document(self.root, SKILL, make_toc_info())

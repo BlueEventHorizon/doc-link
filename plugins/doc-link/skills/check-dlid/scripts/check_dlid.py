@@ -60,7 +60,8 @@
   がその文書へ書き込めない（書き込み失敗として報告される）ことを分かるようにする。分類は増やさない
 - 重複には、`embed_plan` が持つ原本の候補（`candidates`）を添える。原本は決めない。確定は `embed-dlid` で
   利用者が行う
-- 文書・管理状態を読めないときは、既定値で代替せず、`PlanFailure` の `kind` を保ってエラーにする
+- 文書・管理状態を読めないときは、既定値で代替せず、読めなかった対象と原因を `errors` に自然文で返して
+  エラーにする
 - 明細ファイルを書けないときは、件数だけを返さず、エラーにする
 
 ## 終了コード
@@ -210,7 +211,7 @@ def execute(args: argparse.Namespace) -> int:
         result, detail = detect(root, list(expansion.files))
     except embed_plan.PlanFailure as exc:
         return script_output.emit_error(
-            [f"{problem.path}: {problem.reason}" for problem in exc.problems]
+            [problem.describe() for problem in exc.problems]
         )
     result["target_spec"] = spec.to_dict()
     result["problems"] = [problem.to_dict() for problem in expansion.problems]

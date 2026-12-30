@@ -57,6 +57,7 @@ from pathlib import Path
 
 import scope_registry
 import state_store
+from document_reading import Problem, read_text
 from change_set import (
     ChangeFailure,
     ChangeSet,
@@ -129,7 +130,7 @@ def _outside_section_owners(
                     None,
                     str(exc.path) if exc.path else None,
                     "references",
-                    f"[DLID 索引]の記録を読めない（{exc.kind}）: {exc}",
+                    f"[DLID 索引]の記録を読めない（{exc.kind}）: {exc.reason}",
                 )
             ]
         ) from exc
@@ -520,11 +521,10 @@ def build(
     texts = {}
     problems: list[IndexProblem] = []
     for item in confirmed:
-        try:
-            text = (root / item.path).read_bytes().decode("utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
+        text = read_text(root, item.path)
+        if isinstance(text, Problem):
             problems.append(
-                IndexProblem(item.doc_link_id, item.path, None, f"読めない: {exc}")
+                IndexProblem(item.doc_link_id, item.path, None, text.reason)
             )
             continue
         texts[item.doc_link_id] = (item.path, read_document(text), text)

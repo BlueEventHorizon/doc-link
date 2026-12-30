@@ -3,13 +3,15 @@
 import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[3] / "plugins" / "doc-link" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 
 import scope_registry  # noqa: E402
 import state_store  # noqa: E402
@@ -18,17 +20,7 @@ import target_spec  # noqa: E402
 SKILL = "test-skill"
 
 
-class RegistryBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text="# T\n"):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class RegistryBase(ProjectTestCase):
     def record(self, key, paths=(), dirs=(), exclude=()):
         spec = target_spec.TargetSpec(
             key=key, paths=tuple(paths), dirs=tuple(dirs), exclude=tuple(exclude)
@@ -178,9 +170,9 @@ class ResolveTest(RegistryBase):
         self.assertEqual(scope.warnings, [])
 
     def test_the_union_of_the_target_and_all_recorded_scopes(self):
-        self.write("docs/specs/a.md")
-        self.write("docs/rules/r.md")
-        self.write("docs/other/o.md")
+        self.write("docs/specs/a.md", "# T\n")
+        self.write("docs/rules/r.md", "# T\n")
+        self.write("docs/other/o.md", "# T\n")
         self.record("specs", dirs=["docs/specs"])
         self.record("rules", dirs=["docs/rules"])
         scope = scope_registry.resolve(self.root, ["docs/specs/a.md"])
@@ -189,16 +181,16 @@ class ResolveTest(RegistryBase):
         self.assertNotIn("docs/other/o.md", scope.files)
 
     def test_the_target_comes_first_and_is_not_repeated_in_outside(self):
-        self.write("z.md")
-        self.write("docs/a.md")
+        self.write("z.md", "# T\n")
+        self.write("docs/a.md", "# T\n")
         self.record("k", dirs=["docs"], paths=["z.md"])
         scope = scope_registry.resolve(self.root, ["z.md"])
         self.assertEqual(scope.files, ["z.md", "docs/a.md"])
         self.assertEqual(scope.outside, ["docs/a.md"])
 
     def test_a_key_narrows_the_read_scope_to_its_record(self):
-        self.write("docs/specs/a.md")
-        self.write("docs/rules/r.md")
+        self.write("docs/specs/a.md", "# T\n")
+        self.write("docs/rules/r.md", "# T\n")
         self.record("specs", dirs=["docs/specs"])
         self.record("rules", dirs=["docs/rules"])
         scope = scope_registry.resolve(self.root, key="rules", require_scope=True)
@@ -220,15 +212,15 @@ class ResolveTest(RegistryBase):
         self.assertEqual(caught.exception.kind, state_store.KIND_MISSING)
 
     def test_exclusions_of_a_record_apply(self):
-        self.write("docs/a.md")
-        self.write("docs/old/b.md")
+        self.write("docs/a.md", "# T\n")
+        self.write("docs/old/b.md", "# T\n")
         self.record("k", dirs=["docs"], exclude=["docs/old"])
         scope = scope_registry.resolve(self.root)
         self.assertEqual(scope.files, ["docs/a.md"])
 
     def test_fixed_exclusions_apply_to_a_recorded_scope(self):
-        self.write("docs/a.md")
-        self.write("docs/node_modules/x.md")
+        self.write("docs/a.md", "# T\n")
+        self.write("docs/node_modules/x.md", "# T\n")
         self.record("k", dirs=["docs"])
         scope = scope_registry.resolve(self.root)
         self.assertEqual(scope.files, ["docs/a.md"])
@@ -245,6 +237,7 @@ class ResolveTest(RegistryBase):
         with self.assertRaises(scope_registry.ScopeRegistryError) as caught:
             scope_registry.resolve(self.root)
         self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
+        self.assertIn("index-docs", "".join(caught.exception.errors))
 
     def test_a_record_the_target_rules_reject_fails_as_corrupt(self):
         self.record("k", dirs=["docs"])
@@ -256,6 +249,7 @@ class ResolveTest(RegistryBase):
             scope_registry.resolve(self.root)
         self.assertEqual(caught.exception.kind, state_store.KIND_CORRUPT)
         self.assertIn("'k'", "".join(caught.exception.errors))
+        self.assertIn("index-docs", "".join(caught.exception.errors))
 
     def test_an_invalid_symlinks_setting_fails(self):
         self.write(".doc-link/config.json", '{"symlinks": "maybe"}')
@@ -266,7 +260,7 @@ class ResolveTest(RegistryBase):
         hasattr(os, "geteuid") and os.geteuid() == 0, "root は権限で読めなくならない"
     )
     def test_an_unreadable_directory_becomes_a_warning(self):
-        self.write("locked/a.md")
+        self.write("locked/a.md", "# T\n")
         self.record("k", dirs=["locked"])
         locked = self.root / "locked"
         locked.chmod(0)
@@ -301,7 +295,7 @@ class ParseNamespaceTest(RegistryBase):
         self.assertFalse(scope_registry.is_key_only(ns()))
 
     def test_a_key_alone_uses_the_recorded_spec(self):
-        self.write("docs/a.md")
+        self.write("docs/a.md", "# T\n")
         self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])
         spec = self.parse("--key", "specs")
         self.assertEqual(spec.key, "specs")
@@ -313,7 +307,7 @@ class ParseNamespaceTest(RegistryBase):
         return scope_registry.parse_writer_namespace(self.namespace(*argv), self.root)
 
     def test_a_writer_with_a_key_alone_uses_the_recorded_spec(self):
-        self.write("docs/a.md")
+        self.write("docs/a.md", "# T\n")
         self.record("specs", paths=["docs/a.md"], dirs=["docs"], exclude=["x"])
         spec = self.parse_writer("--key", "specs")
         self.assertEqual(spec.key, "specs")
@@ -324,7 +318,7 @@ class ParseNamespaceTest(RegistryBase):
     def test_a_writer_with_another_target_uses_the_given_one_to_replace_the_record(
         self,
     ):
-        self.write("docs/a.md")
+        self.write("docs/a.md", "# T\n")
         self.record("specs", dirs=["docs"])
         spec = self.parse_writer("--key", "specs", "--dirs", "other")
         self.assertEqual(spec.dirs, ("other",))
@@ -379,8 +373,10 @@ class ParseNamespaceTest(RegistryBase):
     def test_an_explicit_target_with_a_corrupt_record_fails(self):
         self.record("specs", dirs=["docs"])
         self.record_path("specs").write_bytes(b"{broken")
-        with self.assertRaises(target_spec.TargetSpecError):
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
             self.parse("--key", "specs", "--dirs", "docs")
+        self.assertIn("specs.json", "".join(caught.exception.errors))
+        self.assertIn("index-docs", "".join(caught.exception.errors))
 
     def parse_all_scopes(self, *argv):
         return scope_registry.parse_namespace(
@@ -388,8 +384,8 @@ class ParseNamespaceTest(RegistryBase):
         )
 
     def test_without_a_key_every_recorded_scope_is_used(self):
-        self.write("docs/a.md")
-        self.write("rules/r.md")
+        self.write("docs/a.md", "# T\n")
+        self.write("rules/r.md", "# T\n")
         self.record("specs", dirs=["docs"])
         self.record("rules", dirs=["rules"])
         spec = self.parse_all_scopes()
@@ -402,9 +398,9 @@ class ParseNamespaceTest(RegistryBase):
         self.assertEqual(len(spec.to_dict()["scopes"]), 2)
 
     def test_an_exclude_of_one_scope_does_not_remove_documents_of_another(self):
-        self.write("docs/a.md")
-        self.write("docs/plan/p.md")
-        self.write("rules/plan/r.md")
+        self.write("docs/a.md", "# T\n")
+        self.write("docs/plan/p.md", "# T\n")
+        self.write("rules/plan/r.md", "# T\n")
         self.record("specs", dirs=["docs"], exclude=["plan"])
         self.record("rules", dirs=["rules"])
         spec = self.parse_all_scopes()
@@ -414,7 +410,7 @@ class ParseNamespaceTest(RegistryBase):
         )
 
     def test_a_document_in_two_scopes_is_counted_once(self):
-        self.write("docs/a.md")
+        self.write("docs/a.md", "# T\n")
         self.record("specs", dirs=["docs"])
         self.record("wide", dirs=["docs"], paths=["docs/a.md"])
         spec = self.parse_all_scopes()
@@ -428,8 +424,10 @@ class ParseNamespaceTest(RegistryBase):
     def test_without_a_key_a_corrupt_record_fails(self):
         self.record("specs", dirs=["docs"])
         self.record_path("specs").write_bytes(b"{broken")
-        with self.assertRaises(target_spec.TargetSpecError):
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
             self.parse_all_scopes()
+        self.assertIn("specs.json", "".join(caught.exception.errors))
+        self.assertIn("index-docs", "".join(caught.exception.errors))
 
     def test_the_removed_and_keyless_target_forms_are_still_rejected(self):
         self.record("specs", dirs=["docs"])
@@ -457,8 +455,10 @@ class ParseNamespaceTest(RegistryBase):
     def test_a_corrupt_record_fails(self):
         self.record("specs", dirs=["docs"])
         self.record_path("specs").write_bytes(b"{broken")
-        with self.assertRaises(target_spec.TargetSpecError):
+        with self.assertRaises(target_spec.TargetSpecError) as caught:
             self.parse("--key", "specs")
+        self.assertIn("specs.json", "".join(caught.exception.errors))
+        self.assertIn("index-docs", "".join(caught.exception.errors))
 
     def test_the_removed_forms_are_still_rejected(self):
         self.record("specs", dirs=["docs"])
@@ -497,7 +497,7 @@ class ParseNamespaceTest(RegistryBase):
 
 class SymlinkTest(RegistryBase):
     def link(self):
-        self.write("real/a.md")
+        self.write("real/a.md", "# T\n")
         (self.root / "docs").mkdir()
         os.symlink(self.root / "real", self.root / "docs" / "linked")
 
@@ -515,7 +515,7 @@ class SymlinkTest(RegistryBase):
 
 class DedupeTest(RegistryBase):
     def test_the_same_entity_is_kept_once_with_the_target_path_first(self):
-        self.write("real/a.md")
+        self.write("real/a.md", "# T\n")
         (self.root / "docs").mkdir()
         os.symlink(self.root / "real", self.root / "docs" / "linked")
         self.write(".doc-link/config.json", '{"symlinks": "follow"}')

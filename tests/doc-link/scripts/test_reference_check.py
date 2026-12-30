@@ -1,14 +1,15 @@
 import os
 import stat
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from project_support import ProjectTestCase  # noqa: E402
 import reference_check as rc  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
 from references import extract_references  # noqa: E402
@@ -32,16 +33,10 @@ def source_doc(dest, title_id=ID_DOC, fragment=""):
     )
 
 
-class CheckBase(unittest.TestCase):
+class CheckBase(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name).resolve()
-
-    def write(self, rel, text):
-        path = self.root / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        super().setUp()
+        self.root = self.root.resolve()
 
     def target_files(self):
         """[Index 対象リスト]に当たるもの: 固定の除外の名前のディレクトリの外にある Markdown すべて。"""

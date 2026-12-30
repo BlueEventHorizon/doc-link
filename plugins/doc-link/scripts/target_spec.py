@@ -162,13 +162,6 @@ class Expansion:
     problems: list[Problem] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
-    def to_dict(self) -> dict:
-        return {
-            "files": list(self.files),
-            "problems": [problem.to_dict() for problem in self.problems],
-            "warnings": list(self.warnings),
-        }
-
 
 def load_follow_symlinks(root: str | Path) -> bool:
     """設定（`.doc-link/config.json` の `symlinks`）が `follow` か。読めない・値が不正なときは `TargetSpecError`。
@@ -315,7 +308,6 @@ def parse_target_arguments(
         has_paths_or_dirs=any(
             value is not None for value in (paths, paths_json, dirs, dirs_json)
         ),
-        has_exclude=exclude is not None or exclude_json is not None,
         has_non_file_spec=any(
             value is not None
             for value in (paths, paths_json, dirs, dirs_json, exclude, exclude_json)
@@ -395,7 +387,6 @@ def _check_combination(
     has_target_spec: bool,
     has_paths_file: bool,
     has_paths_or_dirs: bool,
-    has_exclude: bool,
     has_non_file_spec: bool,
 ) -> list[str]:
     errors = []

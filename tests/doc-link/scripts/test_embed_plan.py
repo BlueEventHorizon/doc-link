@@ -1,5 +1,4 @@
 import sys
-import tempfile
 import shutil
 import unittest
 from pathlib import Path
@@ -8,8 +7,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import embed_plan  # noqa: E402
+import document_reading  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 from dlid import (  # noqa: E402
@@ -30,17 +31,7 @@ def fixed_issuer():
     return lambda: next(values)
 
 
-class PlanTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class PlanTestBase(ProjectTestCase):
     def record(self, key, doc_id, path, section_ids=()):
         # 配列のフィールドには最小の 1 件を入れる（sections は走査しない[セクション ID]）。
         reference = {
@@ -97,13 +88,6 @@ class PlanTestBase(unittest.TestCase):
             "last_checks": [{"doc_link_id": doc_id, "result": "unprocessed"}],
         }
         state_fixtures.save_confirmed_toc(self.root, "embed-dlid", toc)
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
 
 
 class MissingIdsTest(PlanTestBase):
@@ -447,6 +431,7 @@ class UniqueIssuanceTest(PlanTestBase):
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md"], issue=issue)
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_ISSUANCE)
+        self.assertNotIn("None", str(caught.exception))
         self.assertEqual(len(issue.calls), MAX_ISSUE_ATTEMPTS)
         self.assertEqual(MAX_ISSUE_ATTEMPTS, 100)
 
@@ -459,7 +444,9 @@ class UniqueIssuanceTest(PlanTestBase):
     def test_an_unreadable_target_document_still_fails(self):
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["missing.md"], issue=fixed_issuer())
-        self.assertEqual(caught.exception.kind, embed_plan.FAILURE_DOCUMENT_UNREADABLE)
+        self.assertEqual(
+            caught.exception.kind, document_reading.FAILURE_DOCUMENT_UNREADABLE
+        )
 
 
 class FailureTest(PlanTestBase):
@@ -469,8 +456,10 @@ class FailureTest(PlanTestBase):
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md", "bad.md", "gone.md"])
         failure = caught.exception
-        self.assertEqual(failure.kind, embed_plan.FAILURE_DOCUMENT_UNREADABLE)
+        self.assertEqual(failure.kind, document_reading.FAILURE_DOCUMENT_UNREADABLE)
         self.assertEqual([p.path for p in failure.problems], ["bad.md", "gone.md"])
+        self.assertTrue(failure.problems[0].describe().startswith("bad.md: "))
+        self.assertEqual(failure.problems[1].describe().count("gone.md"), 1)
 
     def test_corrupt_state_fails_with_kind_kept(self):
         self.write("a.md", "# T\n")
@@ -479,7 +468,9 @@ class FailureTest(PlanTestBase):
         (documents / "k.json").write_text("{not json", encoding="utf-8")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
             embed_plan.build_plan(self.root, ["a.md"])
-        self.assertEqual(caught.exception.kind, embed_plan.FAILURE_STATE_UNREADABLE)
+        self.assertEqual(
+            caught.exception.kind, document_reading.FAILURE_STATE_UNREADABLE
+        )
         self.assertEqual(
             caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
         )

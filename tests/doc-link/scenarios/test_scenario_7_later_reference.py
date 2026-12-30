@@ -144,7 +144,7 @@ class LaterReferenceScenarioTest(ScenarioBase):
         self.write_reference()
         self.build_ok(KEY, PATHS)
         documents_before = self.snapshot("docs")
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         code, embedded = self.embed(KEY, PATHS)
         self.assertEqual(code, 0, embedded)
         self.assertEqual(
@@ -153,7 +153,7 @@ class LaterReferenceScenarioTest(ScenarioBase):
         )
         self.assertEqual(self.snapshot("docs"), documents_before)
         # DLID 付与操作は管理状態を書き換えない
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
 
 if __name__ == "__main__":

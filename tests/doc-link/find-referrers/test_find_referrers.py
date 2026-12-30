@@ -1,11 +1,7 @@
 """`find_referrers`（参照している箇所の照会の入口 script）のテスト。FR-031・AC-058。"""
 
-import contextlib
-import io
-import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,6 +15,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 import find_referrers as entry  # noqa: E402
 import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, read_detail, run_json  # noqa: E402
 
 TARGET = "dl-7q2gkh"
 OTHER = "dl-8r3hmj"
@@ -68,41 +67,18 @@ doc_link_id: {DOC_A}
 """
 
 
-class FindTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class FindTestBase(ProjectTestCase):
     def run_main(self, *args):
         """（終了コード、標準出力の JSON、明細の JSON または None）を返す。"""
         if "--key" not in args:
-            # 対象の指定が無い実行は拒否される。既定ではプロジェクト全体を明示する
+            # `--key` を省くと、記録された[文書スコープ]を使う。既定では、記録に頼らずプロジェクト全体を明示する
             args = (*args, "--key", "k", "--dirs", ".")
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = entry.main(["--project-root", str(self.root), *args])
-        result = json.loads(out.getvalue())
-        detail = None
-        if "detail_path" in result:
-            detail = json.loads(Path(result["detail_path"]).read_text("utf-8"))
-        return code, result, detail
+        code, result = run_json(entry.main, ["--project-root", str(self.root), *args])
+        return code, result, read_detail(result)
 
     def sites(self, detail, dlid):
         (entry_,) = [item for item in detail["referrers"] if item["dlid"] == dlid]
         return entry_["sites"]
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
-        }
 
 
 class SitesTest(FindTestBase):
@@ -236,7 +212,7 @@ class KeyOnlyTest(FindTestBase):
         )
 
     def test_key_only_scans_the_recorded_scope(self):
-        before = self.snapshot()
+        before = self.saved_files()
         code, result, detail = self.run_main("--dlids", TARGET, "--key", "specs")
         self.assertEqual(code, 0)
         self.assertEqual(
@@ -244,7 +220,7 @@ class KeyOnlyTest(FindTestBase):
         )
         self.assertEqual(detail["scanned_documents"], ["docs/specs/in.md"])
         self.assertEqual(result["scope"]["target"]["dirs"], ["docs/specs"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_without_a_key_scans_every_recorded_scope(self):
         scope_registry.record(
@@ -253,11 +229,10 @@ class KeyOnlyTest(FindTestBase):
             target_spec.TargetSpec(key="other", dirs=("docs/other",)),
         )
         # 補助関数 run_main は、`--key` が無いと既定の指定を足すので、入口を直接呼ぶ
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = entry.main(["--project-root", str(self.root), "--dlids", TARGET])
-        result = json.loads(out.getvalue())
-        detail = json.loads(Path(result["detail_path"]).read_text("utf-8"))
+        code, result = run_json(
+            entry.main, ["--project-root", str(self.root), "--dlids", TARGET]
+        )
+        detail = read_detail(result)
         self.assertEqual(code, 0)
         self.assertEqual(
             sorted(site["path"] for site in self.sites(detail, TARGET)),
@@ -266,37 +241,56 @@ class KeyOnlyTest(FindTestBase):
         self.assertIsNone(result["scope"]["target"]["key"])
 
     def test_a_target_different_from_the_record_is_rejected(self):
+        before = self.saved_files()
         code, result, _detail = self.run_main(
             "--dlids", TARGET, "--key", "specs", "--dirs", "docs/other"
         )
         self.assertEqual(code, 1)
         self.assertIn("記録された文書スコープ", "".join(result["errors"]))
         self.assertNotIn("detail_path", result)
+        self.assertEqual(self.saved_files(), before)
 
     def test_a_key_without_a_record_fails_with_the_guidance(self):
+        before = self.saved_files()
         code, result, _detail = self.run_main("--dlids", TARGET, "--key", "no-such-key")
         self.assertEqual(code, 1)
         self.assertIn("index-dlid", "".join(result["errors"]))
         self.assertNotIn("detail_path", result)
+        self.assertEqual(self.saved_files(), before)
 
 
 class RejectTest(FindTestBase):
     def test_no_dlids_is_rejected(self):
+        before = self.saved_files()
         code, result, _detail = self.run_main()
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("DLID", "".join(result["errors"]))
+        self.assertNotIn("detail_path", result)
+        self.assertEqual(self.saved_files(), before)
 
     def test_values_that_are_not_dlids_are_rejected(self):
+        before = self.saved_files()
         for value in ("dl-ABCDEF", "DLID-short", "req-005"):
             with self.subTest(value=value):
                 code, result, _detail = self.run_main("--dlids", TARGET, value)
                 self.assertEqual(code, 1)
                 self.assertIn(repr(value), result["errors"][0])
+                self.assertNotIn("detail_path", result)
+        self.assertEqual(self.saved_files(), before)
 
     def test_an_unacceptable_target_is_rejected(self):
-        code, result, _detail = self.run_main("--dlids", TARGET, "--key", "specs")
-        self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        before = self.saved_files()
+        for args, reason in (
+            (("--key", "all", "--dirs", "."), "予約語"),
+            (("--key", "specs", "--exclude", "a.md"), "--exclude 系だけ"),
+            (("--key", "specs", "--all"), "廃止した"),
+        ):
+            with self.subTest(args=args):
+                code, result, _detail = self.run_main("--dlids", TARGET, *args)
+                self.assertEqual(code, 1)
+                self.assertIn(reason, "".join(result["errors"]))
+                self.assertNotIn("detail_path", result)
+        self.assertEqual(self.saved_files(), before)
 
     def test_the_detail_file_that_cannot_be_written_is_a_failure(self):
         self.write("a.md", "本文\n")
@@ -310,10 +304,10 @@ class WritesNothingTest(FindTestBase):
     def test_documents_and_state_are_unchanged(self):
         self.write("docs/a.md", REFERRING)
         self.write(".doc-link/toc/specs.json", "{}\n")
-        before = self.snapshot()
+        before = self.saved_files()
         code, _result, _detail = self.run_main("--dlids", TARGET)
         self.assertEqual(code, 0)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
         written = [
             str(p.relative_to(self.root))
             for p in self.root.rglob("*")

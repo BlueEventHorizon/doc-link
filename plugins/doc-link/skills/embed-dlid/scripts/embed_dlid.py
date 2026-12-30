@@ -29,10 +29,12 @@ script は確認せず、AI が JSON を組み立てない。
   原本の指定を求める重複が残るとき、何も書き込まず、終了コード 3 で返す
 
 `--project-root` はプロジェクトルート（既定は現在のディレクトリ）。対象指定のパスは、ここからの相対パスである。
-対象の指定が無い実行（引数なしを含む）と、廃止した `--all` は、文書を読み書きせずに拒否する（終了コード 1）。
+`--key` だけの実行は、記録された[文書スコープ]を対象指定として使う。そのキーの記録が無い・受理できないときと、
+引数なしの実行・`--key` の無い対象指定・廃止した `--all` は、文書を読み書きせずに拒否する（終了コード 1）。
 書き込むのは、対象指定が示す文書から除外を引いたものだけである。読むのは、その対象と、記録された[文書スコープ]を
-展開した文書（読む範囲。`scope_registry`）で、ID の衝突の照合と、付与で壊れるリンクの警告に使う。読む範囲の文書は
-書き込まない。`apply` が成功して完了したときは、`--key` と対象指定を[文書スコープ]として記録する（`plan` は記録しない）。
+展開した文書（読む範囲。`scope_registry`）で、ID の衝突の照合に使う。読む範囲の文書は書き込まない。
+書き込みによってリンクが合わなくなったかは調べない（付与の後に `check-links` が調べる）。
+`apply` が成功して完了したときは、`--key` と対象指定を[文書スコープ]として記録する（`plan` は記録しない）。
 読む範囲を確定できないとき（記録が読めない・壊れている）は、何も読み書きせずに拒否する（終了コード 1）。
 
 `apply` の各実行は `開始` から始まる。失敗した実行の再実行（E-07）は、新しい実行として文書を読み直し、
@@ -74,7 +76,6 @@ import backend_config  # noqa: E402
 import dlid_writer  # noqa: E402
 import embed_plan  # noqa: E402
 import embed_state_machine as sm  # noqa: E402
-import link_anchor  # noqa: E402
 import scope_registry  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
@@ -252,51 +253,6 @@ def _failure_to_dict(failure: dlid_writer.DocumentFailure) -> dict:
     }
 
 
-def _read_texts(root: Path, paths: list[str]) -> dict[str, str]:
-    """文書を読む。読めない文書は含めない。"""
-    texts = {}
-    for path in paths:
-        try:
-            texts[path] = (root / path).read_bytes().decode("utf-8")
-        except (OSError, UnicodeDecodeError):
-            continue
-    return texts
-
-
-def _broken_link_warnings(
-    root: Path, before: dict[str, str], sources: list[str]
-) -> list[str]:
-    """付与で見出しのアンカーが変わり、元の見出しに届かなくなったリンクの警告を返す。何も書き込まない（要件 FR-002）。
-
-    `before` は付与前の文書の内容。付与の後の内容は、文書から読み直す。リンクを直すのは[プロジェクト管理 AI]なので、
-    ここでは件数だけを返す。リンクの一覧は `check-links` を使い、旧形式の再発行で失ったアンカーとの対応は書き込み差分で確かめる。
-    """
-    after = _read_texts(root, list(before))
-    changed = {
-        path: anchors
-        for path, text in before.items()
-        if path in after and (anchors := link_anchor.anchor_changes(text, after[path]))
-    }
-    if not changed:
-        return []
-    scan = link_anchor.find_broken_links(root, changed, sources)
-    warnings = []
-    if scan.links:
-        documents = len({link.source_path for link in scan.links})
-        warnings.append(
-            "[セクション ID]の付与または再発行で、アンカーが変わり、解決しなくなったリンクまたは別の見出しを指すようになったリンクがある"
-            f"（{len(scan.links)} 件、{documents} 文書）。読む範囲（対象の文書と、記録された文書スコープの文書）の外の文書は読まないので数えていない。"
-            "同じ対象指定で `check-links` を実行し、別の見出しに解決して一覧に出ないリンクや現在のアンカーが不明なリンクは書き込み差分を確認して、"
-            "[プロジェクト管理 AI]がリンクを直す。読む範囲の外の文書からのリンクは、その文書を対象に含めて検査する"
-        )
-    if scan.unreadable:
-        warnings.append(
-            f"リンクを調べるために読めなかった文書がある（{len(scan.unreadable)} 件）。"
-            "アンカーが変わったことによるリンクの破損を、検査できていない"
-        )
-    return warnings
-
-
 def _emit(payload: dict, code: int) -> int:
     """結果・エラーの JSON を `script_output` の形式で出し、指定の終了コードを返す。
 
@@ -360,7 +316,7 @@ def execute(args: argparse.Namespace) -> int:
         return _emit(
             _fail_run(
                 run,
-                [f"{problem.path}: {problem.reason}" for problem in exc.problems],
+                [problem.describe() for problem in exc.problems],
             ),
             script_output.EXIT_ERROR,
         )
@@ -410,18 +366,7 @@ def execute(args: argparse.Namespace) -> int:
             EXIT_AWAITING_ORIGIN,
         )
 
-    section_documents = sorted(
-        {item.path for item in plan.items if item.kind == KIND_SECTION}
-    )
-    texts_before = _read_texts(root, section_documents)
     result = dlid_writer.apply_plan(root, plan)
-    common = {
-        **common,
-        "warnings": [
-            *common["warnings"],
-            *_broken_link_warnings(root, texts_before, read_scope.files),
-        ],
-    }
     written_counts = _counts(
         [item.kind for item in result.written],
         sum(1 for item in result.written if item.replaced is not None),

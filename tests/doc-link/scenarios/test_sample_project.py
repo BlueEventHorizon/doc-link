@@ -13,7 +13,9 @@ import sys
 import unittest
 from pathlib import Path
 
-from scenario_support import ScenarioBase, with_detail  # noqa: F401  (sys.path の設定を兼ねる)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from scenario_support import ScenarioBase  # noqa: E402  sys.path の設定を兼ねる
 
 import check_dlid  # noqa: E402
 import check_dlid_index  # noqa: E402
@@ -463,12 +465,18 @@ class KeylessChecksTest(SampleProjectBase):
 
     def test_a_moved_document_is_found_by_the_reference_check(self):
         self.record_scopes()
-        design = self.root / "docs/specs/design"
-        (design / "sub").mkdir()
-        (design / "des-core.md").rename(design / "sub" / "des-core.md")
+        requirement = self.root / "docs/specs/requirement"
+        (requirement / "sub").mkdir()
+        (requirement / "req-core.md").rename(requirement / "sub" / "req-core.md")
         code, result = self.run_script(check_links)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["summary"]["checked_documents"], 17)
+        moved = [f for f in result["findings"] if f["category"] == "path_mismatch"]
+        self.assertIn("docs/edge/e11-references.md", {f["source_path"] for f in moved})
+        self.assertEqual(
+            {f["current_path"] for f in moved},
+            {"docs/specs/requirement/sub/req-core.md"},
+        )
 
     def test_find_referrers_over_all_scopes(self):
         self.record_scopes()
@@ -527,6 +535,8 @@ class ResolveAndIssueTest(SampleProjectBase):
         issued = result["dlids"]
         self.assertEqual(len(set(issued)), 20)
         self.assertTrue(all(markdown_reader.is_dlid(d) for d in issued))
+        used = b"".join(before.values()).decode("utf-8")
+        self.assertEqual([d for d in issued if d in used], [])
         self.assertEqual(self.snapshot("docs"), before)  # 書き込まない
 
 

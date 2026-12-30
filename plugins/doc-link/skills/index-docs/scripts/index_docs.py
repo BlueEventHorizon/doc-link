@@ -56,7 +56,7 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 - `submit --build-id ID --doc-id DOC_ID [--title T] [--purpose P] [--summary S]... [--applicable-tasks A]...
   [--keywords K]...`: `toc-updater` の生成結果を、1 文書分ずつ差し込む。これが、生成結果を検証器
   （`ai_output_validator.validate_generated_fields`）と[文書情報]の保存（`update_plan.store_generated`）へ渡す
-  唯一の入力である。AI を介さずに固定値を差し込むテストも、`toc-updater` の結果の受け取り（TASK-014）も、この入力を使う。
+  唯一の入力である。AI を介さずに固定値を差し込むテストも、`toc-updater` の結果の受け取り（`deliver`）も、この入力を使う。
   値は引数のまま変形されず届く（改行・引用符・非 ASCII を含んでよい）。値が `-` で始まるときは、`--summary=-値` の
   形で渡す。H1 の見出しからタイトルを取れる文書は、`--title` を省いてよい（タイトルは見出しを優先する）
 - `request --build-id ID --doc-id DOC_ID [--doc-id DOC_ID]...`: `toc-updater` が、受け取った識別値（構築 ID と
@@ -201,6 +201,7 @@ import detail_file  # noqa: E402
 import dlid_index  # noqa: E402
 import docdb_contract  # noqa: E402
 import docdb_sync  # noqa: E402
+import document_reading  # noqa: E402
 import scope_registry  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
@@ -604,7 +605,7 @@ def _prepare(
     try:
         changes = toc_change.build_change_set(root, toc_key, expansion.files)
     except cs.ChangeFailure as exc:
-        if exc.kind == cs.FAILURE_DOCUMENT_UNREADABLE:
+        if exc.kind == document_reading.FAILURE_DOCUMENT_UNREADABLE:
             raise BuildFailed(STAGE_IDS, _change_problems(exc)) from exc
         session.apply(bsm.EVENT_CONFIRM_IDS, bsm.BuildFacts(frontmatter_read=True))
         raise BuildFailed(STAGE_CHANGES, _change_problems(exc)) from exc
@@ -1144,7 +1145,7 @@ def _store_generated(root, build_id: str, target, generated: dict):
 
     検証に通らないときは、その文書の失敗を残して `BuildFailed` を送出する。
     """
-    single = update_plan.UpdatePlan(documents=(target,), departed=())
+    single = update_plan.UpdatePlan(documents=(target,))
     (outcome,) = update_plan.store_generated(
         root, SKILL, single, {target.doc_link_id: generated}
     )

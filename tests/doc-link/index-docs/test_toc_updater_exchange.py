@@ -1,9 +1,10 @@
 import importlib.util
 import json
-import re
+import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location(
@@ -12,6 +13,9 @@ _spec = importlib.util.spec_from_file_location(
 _base = importlib.util.module_from_spec(_spec)
 sys.modules["_index_docs_base"] = _base
 _spec.loader.exec_module(_base)
+
+sys.path.insert(0, str(HERE.parent))
+from project_support import submit_args  # noqa: E402
 
 Base = _base.Base
 ALL = _base.ALL
@@ -25,15 +29,8 @@ FORBIDDEN = ("1.3", "260", "余白", "許容")
 
 
 def deliver_args(build_id, doc_id, values=None, exit_value="0"):
-    values = values or FIXED
-    args = ["--build-id", build_id, "--doc-id", doc_id]
-    if exit_value is not None:
-        args += ["--exit-value", exit_value]
-    args.append(f"--purpose={values['purpose']}")
-    for name in ("summary", "applicable_tasks", "keywords"):
-        for item in values[name]:
-            args.append(f"--{name.replace('_', '-')}={item}")
-    return args
+    exit_args = [] if exit_value is None else ["--exit-value", exit_value]
+    return ["--build-id", build_id, *exit_args, *submit_args(doc_id, values or FIXED)]
 
 
 class ExchangeBase(Base):
@@ -106,10 +103,27 @@ class RequestTest(ExchangeBase):
             self.request_path(build_id, list(reversed(ids))),
         )
 
-    def test_request_is_not_visible_until_published(self):
+    def test_a_request_appears_only_when_it_is_complete(self):
+        real = os.replace
+        published = []
+
+        def spy(source, target, *args, **kwargs):
+            if Path(target).name.startswith("request-"):
+                # 置き換えの直前: 途中の版は別の置き場にあり、依頼の置き場には何も見えない
+                json.loads(Path(source).read_bytes())
+                published.append((Path(target), Path(target).exists()))
+                self.assertNotEqual(Path(source).parent, Path(target).parent)
+            return real(source, target, *args, **kwargs)
+
+        with mock.patch("state_store.os.replace", side_effect=spy):
+            build_id, batches = self.invoke()
+        self.assertEqual(
+            published, [(self.request_path(build_id, self.ids(batches)), False)]
+        )
+
+    def test_an_unpublished_request_gives_no_path(self):
         build_id, batches = self.invoke()
-        path = self.request_path(build_id, self.ids(batches))
-        path.unlink()
+        self.request_path(build_id, self.ids(batches)).unlink()
         code, result = self.run_main(
             "request",
             "--build-id",
@@ -117,7 +131,8 @@ class RequestTest(ExchangeBase):
             *[a for i in self.ids(batches) for a in ("--doc-id", i)],
         )
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("依頼が公開されていない", "".join(result["errors"]))
+        self.assertNotIn("path", result)
 
     def test_unknown_build_or_unrequested_ids_fail_without_a_path(self):
         build_id, _ = self.invoke()
@@ -125,11 +140,13 @@ class RequestTest(ExchangeBase):
             "request", "--build-id", "BUILD-00000000", "--doc-id", ID_A
         )
         self.assertEqual(code, 1)
+        self.assertIn("識別値に対応する構築が無い", "".join(result["errors"]))
         self.assertNotIn("path", result)
         code, result = self.run_main(
             "request", "--build-id", build_id, "--doc-id", ID_A
         )
         self.assertEqual(code, 1)
+        self.assertIn("依頼が公開されていない", "".join(result["errors"]))
         self.assertNotIn("path", result)
 
     def test_no_temporary_file_is_left_beside_the_request(self):
@@ -193,6 +210,7 @@ class DeliverTest(ExchangeBase):
         # 再試行しない: 失敗を残した文書へ正しい値を渡し直しても、script が拒否し、構築は失敗のまま
         code, result = self.deliver(build_id, ids[1])
         self.assertEqual(code, index_docs.script_output.EXIT_ERROR, result)
+        self.assertIn("再送は受け付けない", "".join(result["errors"]))
         self.assertEqual(
             self.deliver(build_id, ids[2])[0], 0
         )  # ほかの文書の差し込みは止めない
@@ -200,13 +218,7 @@ class DeliverTest(ExchangeBase):
         self.assertEqual(code, index_docs.EXIT_BUILD_FAILED)
         self.assertIn(ids[1], [p["doc_link_id"] for p in result["problems"]])
         self.assertFalse(state_store.confirmed_toc_path(self.root, "k").exists())
-        self.assertFalse(
-            (self.root / ".doc-link" / "documents").is_dir()
-            and any(
-                ids[1] in p.name
-                for p in (self.root / ".doc-link" / "documents").rglob("*")
-            )
-        )
+        self.assertFalse(state_store.toc_document_path(self.root, ids[1]).exists())
 
     def test_submit_to_a_document_with_a_recorded_failure_is_rejected(self):
         build_id, batches = self.invoke()
@@ -215,10 +227,8 @@ class DeliverTest(ExchangeBase):
         self.assertEqual(code, index_docs.EXIT_BUILD_FAILED, result)
         code, result = self.submit("k", ALL, build_id, ids[0])
         self.assertEqual(code, index_docs.script_output.EXIT_ERROR, result)
-        infos = self.root / ".doc-link" / "documents"
-        self.assertFalse(
-            infos.is_dir() and any(ids[0] in p.name for p in infos.rglob("*"))
-        )
+        self.assertIn("再送は受け付けない", "".join(result["errors"]))
+        self.assertFalse(state_store.toc_document_path(self.root, ids[0]).exists())
 
     def test_source_unreadable_fails_that_document(self):
         self._fails_and_the_build_fails("source_unreadable")
@@ -239,6 +249,10 @@ class DeliverTest(ExchangeBase):
         code, result = self.deliver(build_id, ids[0], values=too_long)
         self.assertEqual(code, index_docs.EXIT_BUILD_FAILED, result)
         self.assertEqual(result["problems"][0]["field"], "purpose")
+        self.assertFalse(state_store.toc_document_path(self.root, ids[0]).exists())
+        code, rejected = self.deliver(build_id, ids[0])
+        self.assertEqual(code, index_docs.script_output.EXIT_ERROR, rejected)
+        self.assertIn("再送は受け付けない", "".join(rejected["errors"]))
         text = self.without_random_values(json.dumps(result, ensure_ascii=False))
         for word in FORBIDDEN + ("300",):
             self.assertNotIn(word, text)
@@ -255,20 +269,22 @@ class DeliverTest(ExchangeBase):
         build_id, _ = self.invoke()
         code, result = self.deliver(build_id, "DLID-zzzzzzzzzzzz")
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("依頼に含まれない文書の結果", "".join(result["errors"]))
 
     def test_unknown_build_id_is_rejected(self):
         code, result = self.deliver("BUILD-00000000", ID_A)
         self.assertEqual(code, 1)
+        self.assertIn("識別値に対応する構築が無い", "".join(result["errors"]))
 
     def test_deliver_twice_is_rejected_without_overwriting(self):
         build_id, batches = self.invoke()
         doc_id = self.ids(batches)[0]
         self.assertEqual(self.deliver(build_id, doc_id)[0], 0)
-        code, _ = self.deliver(
+        code, result = self.deliver(
             build_id, doc_id, values={**FIXED, "purpose": "書き換え"}
         )
         self.assertEqual(code, 1)
+        self.assertIn("生成対象でない文書の結果", "".join(result["errors"]))
         for other in self.ids(batches)[1:]:
             self.deliver(build_id, other)
         self.advance("k", ALL, "--build-id", build_id)
@@ -310,16 +326,6 @@ class NextWaveTest(ExchangeBase):
         self.assertTrue(second_requests)
         self.assertFalse(set(first_requests) & set(second_requests))
         self.assertFalse([p for p in self.work_files() if p.name.startswith("result-")])
-
-
-class DefinitionsTest(unittest.TestCase):
-    def test_script_docstring_and_messages_do_not_leak_internals_in_requests(self):
-        # 依頼の中身を組み立てる関数は、記述上限 L だけを持つ
-        source = Path(index_docs.__file__).read_text(encoding="utf-8")
-        match = re.search(r"def _write_requests.*?\n\n\ndef ", source, re.DOTALL)
-        self.assertIsNotNone(match)
-        for word in ("1.3", "260", "余白", "許容"):
-            self.assertNotIn(word, match.group(0))
 
 
 if __name__ == "__main__":

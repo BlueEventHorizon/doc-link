@@ -5,9 +5,7 @@
 
 import contextlib
 import io
-import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -25,6 +23,7 @@ import docdb_runtime  # noqa: E402
 import index_docs  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json, submit_args  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import toc_check  # noqa: E402
@@ -34,7 +33,6 @@ from test_index_docs import (  # noqa: E402
     FIXED,
     ID_A,
     ID_B,
-    submit_args,
 )
 
 ALL = ["docs/a.md", "docs/b.md"]
@@ -78,19 +76,12 @@ def docdb_decision(client):
     )
 
 
-class Base(unittest.TestCase):
+class Base(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.write("docs/a.md", A_TEXT)
         self.write("docs/b.md", B_TEXT)
         self.decisions = []
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def decide_with(self, decision):
         def decide(root, startup=None):
@@ -102,10 +93,9 @@ class Base(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def run_main(self, command, *args):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = index_docs.main([command, "--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(
+            index_docs.main, [command, "--project-root", str(self.root), *args]
+        )
 
     def advance(self, *extra, paths=ALL):
         return self.run_main("advance", "--key", "k", "--paths", *paths, *extra)
@@ -123,20 +113,13 @@ class Base(unittest.TestCase):
                     *ALL,
                     "--build-id",
                     build_id,
-                    *submit_args(document["doc_link_id"]),
+                    *submit_args(document["doc_link_id"], FIXED),
                 )
                 self.assertEqual(code, 0, stored)
         return self.advance("--build-id", build_id)
 
     def info(self, doc_id):
         return state_fixtures.load_document(self.root, doc_id)
-
-    def state_files(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted((self.root / ".doc-link").rglob("*"))
-            if p.is_file()
-        }
 
 
 class DocdbBuildTest(Base):
@@ -183,10 +166,10 @@ class DocdbBuildTest(Base):
         client = FakeDocDb()
         self.decide_with(docdb_decision(client))
         self.advance()
-        before = self.state_files()
+        before = self.snapshot(".doc-link")
         _, result = self.advance()
         self.assertFalse(result["published"])
-        self.assertEqual(self.state_files(), before)
+        self.assertEqual(self.snapshot(".doc-link"), before)
         self.assertEqual(len(client.synced), 2)
 
     def test_a_moved_and_a_deleted_document_are_reflected_in_the_next_list(self):
@@ -308,6 +291,10 @@ class DocdbFailureDuringBuildTest(Base):
         self.assertEqual(result["action"], "docdb_failed")
         self.assertEqual(self.info(ID_A)["purpose"], "")
         self.assertEqual(self.info(ID_B)["purpose"], "")
+        # 機械取得の[確定 ToC]は止まる前に確定している。もう一度止まっても、何も書かない
+        before = self.saved_files()
+        self.assertEqual(self.advance()[1]["action"], "docdb_failed")
+        self.assertEqual(self.saved_files(), before)
 
     def test_choosing_toc_after_a_stop_builds_as_toc_with_the_notice_and_the_count(
         self,
@@ -366,7 +353,7 @@ class DocdbFailureDuringBuildTest(Base):
         self.assertTrue(result["toc_published"])
         self.assertEqual(result["backend"], "doc-db")
         self.assertIsNone(result["backend_switch"])
-        self.assertTrue(result["errors"])
+        self.assertIn("local_path を解決できません", "".join(result["errors"]))
         self.assertNotIn("options", result)
         self.assertTrue(state_store.confirmed_toc_path(self.root, "k").exists())
         self.assertNotIn("build_id", result)
@@ -430,20 +417,16 @@ class SettingTest(Base):
     def test_an_invalid_setting_stops_the_build_without_writing_anything(self):
         # AC-048
         self.config('{"backend": "doc-db"}')
+        before = self.snapshot()
         with mock.patch.object(
             docdb_runtime, "ensure_available", side_effect=AssertionError("接続しない")
         ):
             code, result = self.advance()
         self.assertEqual(code, 1)
         self.assertIn(".doc-link/config.json", result["errors"][0])
-        self.assertFalse(state_store.confirmed_toc_path(self.root, "k").exists())
-        self.assertEqual(
-            sorted(p.name for p in (self.root / ".doc-link").rglob("*") if p.is_file()),
-            ["config.json"],
-        )
+        self.assertEqual(self.snapshot(), before)
 
     def test_there_is_no_per_call_override_of_the_forced_switch(self):
-        code = None
         with self.assertRaises(SystemExit) as raised:
             with contextlib.redirect_stderr(io.StringIO()):
                 index_docs.main(
@@ -482,6 +465,7 @@ class StartupPermissionTest(Base):
 
     def test_without_an_answer_it_asks_and_writes_nothing(self):
         self.use_real_decide(self.required())
+        before = self.snapshot()
         code, result = self.advance()
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "confirm_docdb_startup")
@@ -490,7 +474,7 @@ class StartupPermissionTest(Base):
             ["--docdb-startup start", "--docdb-startup toc"],
         )
         self.assertEqual(self.allowed, [False])
-        self.assertFalse((self.root / ".doc-link").exists())
+        self.assertEqual(self.snapshot(), before)
 
     def test_the_permission_starts_and_the_build_uses_doc_db(self):
         client = FakeDocDb()
@@ -514,12 +498,13 @@ class StartupPermissionTest(Base):
                 "10 秒以内に接続できなかった",
             )
         )
+        before = self.snapshot()
         code, result = self.advance("--docdb-startup", "start")
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_startup_failed")
         self.assertEqual(result["cause"], "reconnect_failed")
         self.assertNotIn("backend_switch", result)
-        self.assertFalse((self.root / ".doc-link").exists())
+        self.assertEqual(self.snapshot(), before)
 
     def test_declining_builds_as_toc_with_the_notice(self):
         self.use_real_decide(self.required())

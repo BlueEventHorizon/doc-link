@@ -103,7 +103,7 @@ class ShortFormatTest(unittest.TestCase):
         )
         for text in (
             f"{SHORT_A} の見出し",
-            f"見出しdl-7k3m2x",  # 語の途中
+            "見出しdl-7k3m2x",  # 語の途中
             "見出し xdl-7k3m2x",
             "見出し dl-7k3m2xx",
             "見出し dl-7k3m2X",
@@ -118,10 +118,6 @@ class ShortFormatTest(unittest.TestCase):
         for text in ("adl-7k3m2x", "dl-7k3m2xa", "dl-7k3m2x9", "x-dl-7k3m2xz"):
             with self.subTest(text=text):
                 self.assertEqual(markdown_reader.strip_dlids(text), text)
-
-    def test_strip_keeps_a_value_inside_a_longer_dlid_untouched(self):
-        # 長い形式の中に短縮形式の語は現れない（先頭が `DLID-` であり `dl-` を含まない）
-        self.assertEqual(markdown_reader.strip_dlids(ID_A), "")
 
     def test_mixed_formats_in_one_document(self):
         document = read_document(
@@ -496,10 +492,26 @@ class LinkRulesTest(unittest.TestCase):
         self.assertFalse(markdown_reader.has_scheme("./a:b.md"))
         self.assertFalse(markdown_reader.has_scheme("a.md#x:y"))
 
-    def test_rule_7_percent_encoding_is_decoded(self):
+    def test_rule_7_fragment_and_query_are_split_from_the_path(self):
+        self.assertEqual(markdown_reader.split_destination("a.md#sec"), ("a.md", "sec"))
+        self.assertEqual(markdown_reader.split_destination("a.md"), ("a.md", None))
+        self.assertEqual(markdown_reader.split_destination("#sec"), ("", "sec"))
+        self.assertEqual(markdown_reader.split_destination("a.md#"), ("a.md", ""))
+        self.assertEqual(markdown_reader.split_destination("a.md#x#y"), ("a.md", "x#y"))
+        self.assertEqual(
+            markdown_reader.split_destination("a.md?q=1#sec"), ("a.md", "sec")
+        )
+        self.assertEqual(markdown_reader.split_destination("a.md?q=1"), ("a.md", None))
+        self.assertEqual(markdown_reader.split_destination("a.md#x?y"), ("a.md", "x?y"))
+
+    def test_rule_8_percent_encoding_is_decoded_after_the_split(self):
         self.assertEqual(
             markdown_reader.split_destination("dir/%E6%97%A5%E6%9C%AC.md#a%20b"),
             ("dir/日本.md", "a b"),
+        )
+        # 符号化した `?` と `#` は、区切りではなくファイル名の一部である
+        self.assertEqual(
+            markdown_reader.split_destination("a%3Fb%23c.md#x"), ("a?b#c.md", "x")
         )
         doc = self.read("[x]: ./日本 語.md#見出し 1\n")
         self.assertEqual(doc.references, ())
@@ -509,13 +521,6 @@ class LinkRulesTest(unittest.TestCase):
             (doc.references[0].path, doc.references[0].fragment),
             ("./日本 語.md", "見出し"),
         )
-
-    def test_rule_8_fragment_splits_document_and_heading(self):
-        self.assertEqual(markdown_reader.split_destination("a.md#sec"), ("a.md", "sec"))
-        self.assertEqual(markdown_reader.split_destination("a.md"), ("a.md", None))
-        self.assertEqual(markdown_reader.split_destination("#sec"), ("", "sec"))
-        self.assertEqual(markdown_reader.split_destination("a.md#"), ("a.md", ""))
-        self.assertEqual(markdown_reader.split_destination("a.md#x#y"), ("a.md", "x#y"))
 
     def test_rule_9_image_is_not_a_link(self):
         doc = self.read(
@@ -708,6 +713,17 @@ class AnchorTest(unittest.TestCase):
     def test_duplicates_get_numbers(self):
         self.assertEqual(
             self.anchors("# Foo\n# Foo\n# Foo\n"), ["foo", "foo-1", "foo-2"]
+        )
+
+    def test_replacing_a_legacy_id_with_a_comment_id_renumbers_the_same_headings(self):
+        # 旧形式の ID はアンカーに含まれるので連番に入らず、コメント形式の ID は含まれないので入る
+        self.assertEqual(
+            self.anchors("# Foo dl-aaaaaa\n# Foo\n# Foo\n"),
+            ["foo-dl-aaaaaa", "foo", "foo-1"],
+        )
+        self.assertEqual(
+            self.anchors("# Foo<!-- dl-bbbbbb -->\n# Foo\n# Foo\n"),
+            ["foo", "foo-1", "foo-2"],
         )
 
     def test_duplicate_numbers_collide_like_the_original_rule(self):

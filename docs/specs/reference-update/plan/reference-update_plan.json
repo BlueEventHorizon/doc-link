@@ -95,7 +95,7 @@
       "task_id": "TASK-004",
       "title": "DLID 付与操作から、合わなくなったリンクの警告を除く",
       "priority": 96,
-      "status": "pending",
+      "status": "completed",
       "design_section_ids": [
         "dl-s934ks",
         "dl-0mwcsy"

@@ -254,7 +254,7 @@ def check_toc(
             return TocCheck(status=STATUS_NOT_BUILT, toc_key=key)
         return _undeterminable(
             key,
-            [Cause(str(exc.path) if exc.path else key, str(exc), exc.kind)],
+            [Cause(str(exc.path) if exc.path else key, exc.reason, exc.kind)],
         )
 
     if spec is not None:

@@ -134,6 +134,62 @@ class ContentTest(Base):
         self.assertEqual(document["sections"], [])
         self.assertIsNone(document["direct_mentions"][0]["section_id"])
 
+    def test_reference_uses_and_uncounted_mentions_have_their_place(self):
+        self.write(
+            "docs/c.md",
+            f"""---
+doc_link_id: {DOC_B}
+---
+
+[前文][r] [前文][r]
+
+## 節<!-- {SEC_1} -->
+
+[{OTHER} の節][r]、[x](a.md "{SEC_11}")
+
+### 子
+
+`{OTHER}` と {OTHER}
+
+```
+{OTHER}
+```
+
+[r]: a.md "{MENTIONED}"
+""",
+        )
+        _code, result, detail = self.run_main("--documents", "docs/c.md")
+        (document,) = detail["documents"]
+        self.assertEqual(
+            document["reference_uses"],
+            [
+                {"dlid": MENTIONED, "line": 5, "section_id": DOC_B},
+                {"dlid": MENTIONED, "line": 9, "section_id": SEC_1},
+            ],
+        )
+        self.assertEqual(
+            document["uncounted_mentions"],
+            [
+                {"dlid": OTHER, "line": 9, "section_id": SEC_1, "reason": "link"},
+                {"dlid": SEC_11, "line": 9, "section_id": SEC_1, "reason": "link"},
+                {
+                    "dlid": OTHER,
+                    "line": 13,
+                    "section_id": None,
+                    "reason": "inline_code",
+                },
+                {"dlid": OTHER, "line": 16, "section_id": None, "reason": "code_block"},
+            ],
+        )
+        self.assertEqual(
+            document["direct_mentions"],
+            [{"dlid": OTHER, "line": 13, "section_id": None}],
+        )
+        summary = result["summary"]
+        self.assertEqual(
+            (summary["reference_uses"], summary["uncounted_mentions"]), (2, 4)
+        )
+
 
 class BoundaryTest(Base):
     def examine(self, text):

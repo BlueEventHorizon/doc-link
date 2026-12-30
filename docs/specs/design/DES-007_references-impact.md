@@ -141,7 +141,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 
 ## 6. 節と直書きの照会<!-- dl-gbgdcr -->
 
-`list-sections` は、指定された文書の、すべての節と[直書き]を返す（要件 [FR-034][req-005-fr-034]）。
+`list-sections` は、指定された文書の、すべての節、[直書き]、本文で使われた[正式な参照]、[直書き]として数えなかった[DLID]を返す（要件 [FR-034][req-005-fr-034]）。
 
 文書の指定と読むもの
 
@@ -167,14 +167,33 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 行は、インライン要素の開始行に、その位置より前の改行の数を足して求める。同じ行に同じ[DLID]が複数あるときは、1 件にまとめる。
 - [直書き]を含む節は、§5 の「箇所を含む節」と同じ部品で求める。
 
+本文で使われた[正式な参照]の取り出し
+
+- 取り出し・行の求め方・同じ行のまとめ方は、§5 の「箇所の取り出し」と同じ部品で行う。渡された[DLID]で絞らず、すべてを返す。
+
+[直書き]として数えなかった[DLID]の取り出し
+
+- [直書き]の取り出しと同じ走査で、除いた範囲の中から、同じ書式の[DLID]を探す。範囲ごとに、理由を付ける。
+  - `inline_code`: インラインコード
+  - `code_block`: コードブロック。言語名などを書く、開始行の記載も含める
+  - `link`: リンクか画像。autolink を含む
+- 範囲が重なるとき（リンクの中のインラインコードなど）は、外側の範囲の理由とする。内側だけを直しても、[直書き]にならないためである。
+- リンクが §5 の条件に合うときは、その参照先と同じ[DLID]を除く。リンクの条件の判定は、§5 と同じ部品で行う。画像は、定義を使っていても[正式な参照]にならないので、除かない。
+- 見出しの末尾の[セクション ID]・frontmatter・[リンク定義]は、除いた範囲に当たらないので、返らない。
+- 行と、含む節の求め方は、[直書き]と同じである。同じ行に、同じ[DLID]で同じ理由のものが複数あるときは、1 件にまとめる。
+
 結果
 
-- 明細ファイルは、文書ごとに、パス・[文書 ID]・指定された値・節の配列・[直書き]の配列を持つ。文書は指定された順、節と[直書き]は出現の順に並べる。
+- 明細ファイルは、文書ごとに、パス・[文書 ID]・指定された値と、次の配列を持つ。文書は指定された順、配列の要素は出現の順に並べる。
+  - `sections`: 節
+  - `direct_mentions`: [直書き]
+  - `reference_uses`: 本文で使われた[正式な参照]
+  - `uncounted_mentions`: [直書き]として数えなかった[DLID]。理由（`reason`）を持つ
 - 明細ファイルは `.temp/doc-link/list-sections/detail-<時刻>-<乱数>.json` に置く。呼び出しごとに名前が変わるので、前の結果を置き換えない。書き方は §4 と同じである。読み終えた明細ファイルは、呼び出し元が削除する。
-- 標準出力は、文書・節・[直書き]の件数、調べられなかった文書の件数と理由ごとの内訳、警告、明細ファイルのパスとする。調べられなかった文書の一覧は、明細ファイルに書く。
+- 標準出力は、文書と、上の 4 つの配列の件数、調べられなかった文書の件数と理由ごとの内訳、警告、明細ファイルのパスとする。調べられなかった文書の一覧は、明細ファイルに書く。
 - [Index 対象文書]と管理状態を書き換えない。
 
-[des-010]: DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "46bd048990aa DLID-7e90gq3sdncc"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "fded56ab6492 DLID-h9bg56gdypm5"
 [des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact- "bb62009fb334 DLID-1nny3y551m4v"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "e5346f721074 DLID-7d2f9n4a3vry"
@@ -196,7 +215,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [req-002-sec-6-1-3]: ../requirement/REQ-002_document-id.md#613-固定の除外- "a0abd63c5d0d DLID-ag3rwsh3paj1"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "78b2340bc473 DLID-dfsegbf7p2q9"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
-[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
+[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "1830bc65c402 dl-467bn4"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
 [dl-a3srrf]: DES-018_markdown_files_detail_design.md#3-一覧の作り方 "3815a6c949f3 dl-a3srrf"
 [dl-byjhpk]: DES-018_markdown_files_detail_design.md#42-節の照会 "34ca29f88470 dl-byjhpk"

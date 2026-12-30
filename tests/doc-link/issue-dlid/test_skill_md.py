@@ -78,6 +78,19 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("まとめて 1 回で受け取る", self.body)
         self.assertIn("DLID を手で採番しない", self.body)
 
+    def test_the_flow_after_writing_rewrites_before_the_index_is_built(self):
+        (line,) = [line for line in self.body.splitlines() if "いつもの流れ" in line]
+        order = [
+            line.index(words)
+            for words in (
+                "`check-links`",
+                "`update-links`",
+                "返された参照の確認",
+                "`index-dlid`",
+            )
+        ]
+        self.assertEqual(order, sorted(order))
+
     def test_does_not_ask_the_user(self):
         self.assertNotIn("AskUserQuestion", self.body)
         self.assertNotIn("$ARGUMENTS", self.body)

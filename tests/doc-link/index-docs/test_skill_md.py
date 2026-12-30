@@ -112,6 +112,37 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("人間の利用者へ伝える", self.body)
         self.assertIn("再構築が要りうる", self.body)
 
+    def test_the_steps_before_the_build_are_rewrite_then_returned_references(self):
+        steps = self.body[self.body.index("### 0. ") : self.body.index("### 1. ")]
+        lines = [line for line in steps.splitlines() if line[:3] in ("3. ", "4. ")]
+        rewrite, returned = lines
+        self.assertLess(steps.index("2. `check-links`"), steps.index(rewrite))
+        self.assertIn("`update-links` を起動する", rewrite)
+        self.assertIn("利用者には確認しない", rewrite)
+        self.assertIn("書き直した件数", rewrite)
+        for words in (
+            "承認された分だけを直す",
+            "では、直さずに",
+            "先に重複を直す",
+        ):
+            self.assertIn(words, returned)
+
+    def test_document_errors_and_what_could_not_be_read_are_reported(self):
+        for item, fields in (
+            ("duplicate_definitions", ("`source_path`", "`line`", "`label`")),
+            ("unverified_links", ("`source_path`", "`line`", "`reason`")),
+            ("unsearched_documents", ("`path`", "`reason`")),
+            ("unreadable_scopes", ("`key`", "`reason`")),
+        ):
+            with self.subTest(item=item):
+                (line,) = [
+                    line
+                    for line in self.body.splitlines()
+                    if line.startswith(f"  - `{item}`")
+                ]
+                for field in fields:
+                    self.assertIn(field, line)
+
 
 if __name__ == "__main__":
     unittest.main()

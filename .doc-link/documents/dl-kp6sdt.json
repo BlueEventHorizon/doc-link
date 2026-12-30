@@ -13,7 +13,20 @@
         "scope": "docs/specs/reference-update/requirement"
       },
       "kind": "section",
-      "position": 27,
+      "position": 17,
+      "recorded_path": "#確かめるために読む文書",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-wkx0ry"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 28,
       "recorded_path": "#書き直す参照",
       "source_section_id": null,
       "target_doc_id": "dl-kp6sdt",
@@ -26,11 +39,37 @@
         "scope": "docs/specs/reference-update/requirement"
       },
       "kind": "section",
-      "position": 28,
+      "position": 29,
       "recorded_path": "#書き直さずに返す参照",
       "source_section_id": null,
       "target_doc_id": "dl-kp6sdt",
       "target_section_id": "dl-ra4hnc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 30,
+      "recorded_path": "#基本の考え方",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-fxv0k4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 36,
+      "recorded_path": "#読む-markdown-の範囲",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-k8ayw5"
     },
     {
       "check": {
@@ -65,24 +104,11 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 18,
+      "position": 19,
       "recorded_path": "../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-kp2w32mbpdb8"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 19,
-      "recorded_path": "../../requirement/REQ-001_overview.md#31-システム全体フロー-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-veg2nsjk8zw1",
-      "target_section_id": "DLID-5e8mpztyp4me"
     },
     {
       "check": {
@@ -104,7 +130,20 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 29,
+      "position": 20,
+      "recorded_path": "../../requirement/REQ-001_overview.md#31-システム全体フロー-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-5e8mpztyp4me"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 31,
       "recorded_path": "../../requirement/REQ-001_overview.md#52-初期段階では対象に含めないもの-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
@@ -117,7 +156,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 30,
+      "position": 32,
       "recorded_path": "../../requirement/REQ-001_overview.md#53-責務境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
@@ -130,7 +169,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 31,
+      "position": 33,
       "recorded_path": "../../requirement/REQ-001_overview.md#172-toc確定を妨げない検出事項-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
@@ -221,7 +260,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 24,
+      "position": 25,
       "recorded_path": "../../requirement/REQ-002_document-id.md#92-dlid-付与操作-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -234,7 +273,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 25,
+      "position": 26,
       "recorded_path": "../../requirement/REQ-002_document-id.md#619-文書スコープの記録と読む範囲-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -260,7 +299,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 43,
+      "position": 46,
       "recorded_path": "../../requirement/REQ-002_document-id.md#ac-030-構築検索によるindex-対象文書の不変-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -325,7 +364,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 26,
+      "position": 27,
       "recorded_path": "../../requirement/REQ-003_toc.md#73-参照エントリ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -338,7 +377,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 32,
+      "position": 34,
       "recorded_path": "../../requirement/REQ-003_toc.md#7-tocの情報要件-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -351,7 +390,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 35,
+      "position": 38,
       "recorded_path": "../../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -364,7 +403,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 38,
+      "position": 41,
       "recorded_path": "../../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -377,7 +416,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 39,
+      "position": 42,
       "recorded_path": "../../requirement/REQ-003_toc.md#112-情報取得toc更新処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -390,7 +429,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 40,
+      "position": 43,
       "recorded_path": "../../requirement/REQ-003_toc.md#ac-017-tocの再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -403,7 +442,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 42,
+      "position": 45,
       "recorded_path": "../../requirement/REQ-003_toc.md#1123-参照関係と処理状態の再構成-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -429,7 +468,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 17,
+      "position": 18,
       "recorded_path": "../../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -442,7 +481,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 20,
+      "position": 21,
       "recorded_path": "../../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -455,7 +494,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 21,
+      "position": 22,
       "recorded_path": "../../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -468,7 +507,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 22,
+      "position": 23,
       "recorded_path": "../../requirement/REQ-005_references.md#fr-015-変更報告の管理-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -481,7 +520,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 23,
+      "position": 24,
       "recorded_path": "../../requirement/REQ-005_references.md#fr-016-不整合検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -494,7 +533,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 33,
+      "position": 35,
       "recorded_path": "../../requirement/REQ-005_references.md#ac-055-付与で変わったアンカーを指すリンクの検出-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -507,7 +546,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 34,
+      "position": 37,
       "recorded_path": "../../requirement/REQ-005_references.md#ac-004-参照パス修正情報の通知-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -520,24 +559,11 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 36,
+      "position": 39,
       "recorded_path": "../../requirement/REQ-005_references.md#ac-008-index-対象から外れた文書への参照-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-3tk5yc6qm05w"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 37,
-      "recorded_path": "../../requirement/REQ-005_references.md#131-セクション参照-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-5p5ms6a74w73"
     },
     {
       "check": {
@@ -559,7 +585,20 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 41,
+      "position": 40,
+      "recorded_path": "../../requirement/REQ-005_references.md#131-セクション参照-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-5p5ms6a74w73"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 44,
       "recorded_path": "../../requirement/REQ-005_references.md#ac-033-書き直しの確認-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",

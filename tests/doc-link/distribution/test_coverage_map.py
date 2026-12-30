@@ -15,6 +15,7 @@
 - 項目が挙げるテストのファイルは、必ず `<ファイル>::<クラス>::<テスト名>` の形で書く
 - 「対応なし」の項目は、AC の下かどうかによらず、`KNOWN_GAPS` と一致する。抜けが埋まったとき、または増えたときに、記録と
   この一覧を同時に直す（抜けは利用者へ報告する）
+- 参照の書き直しの要件（REQ-008）の受け入れ条件が、入れ子の項目を含めて、同じ文・同じ順で 1 項目ずつ載っている
 """
 
 import ast
@@ -33,6 +34,10 @@ from markdown_reader import read_document  # noqa: E402
 COVERAGE_MAP = Path(__file__).resolve().parent / "coverage_map.md"
 DESIGN = PROJECT_ROOT / "docs" / "specs" / "design" / "DES-009_verification.md"
 REQUIREMENTS_DIR = PROJECT_ROOT / "docs" / "specs" / "requirement"
+REFERENCE_UPDATE = (
+    PROJECT_ROOT / "docs/specs/reference-update/requirement/REQ-008_reference-update.md"
+)
+REFERENCE_UPDATE_SECTION = "REQ-008 受け入れ条件"
 MANUAL_DIR = TESTS_ROOT / "manual"
 
 NO_COUNTERPART = "対応なし"
@@ -239,6 +244,22 @@ class CoverageMapTest(unittest.TestCase):
         self.assertEqual(
             sorted(found.group(1) for found in items if found), sorted(expected)
         )
+
+    def test_every_condition_of_the_reference_update_has_its_own_item(self):
+        text = REFERENCE_UPDATE.read_text(encoding="utf-8")
+        _before, _mark, conditions = text.partition("\n## 受け入れ条件")
+        # 入れ子の項目をまとめる行（「…次を満たすこと」）は、項目として数えない
+        expected = [
+            displayed(line.strip().removeprefix("- "))
+            for line in conditions.splitlines()
+            if line.lstrip().startswith("- ") and not line.endswith("次を満たすこと")
+        ]
+        self.assertGreaterEqual(len(expected), 30)
+        written = [
+            item.removeprefix("- ").split(" → ")[0]
+            for item in self.sections[REFERENCE_UPDATE_SECTION]["items"]
+        ]
+        self.assertEqual(written, expected)
 
     def test_every_test_file_is_written_with_its_class_and_test(self):
         for section in self.sections.values():

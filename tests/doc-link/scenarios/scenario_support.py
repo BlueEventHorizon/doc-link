@@ -180,11 +180,15 @@ class ScenarioBase(ProjectTestCase):
         """`--key` だけで、記録された[文書スコープ]を使って検査する。"""
         return self.run_script(check_toc, "--key", key)
 
-    def check_impact(self, key, paths):
-        return self.run_script(check_impact, "--key", key, "--paths", *paths)
+    # `paths` を省くと、`--key` だけで、記録された[文書スコープ]を使う
 
-    def check_links(self, key, paths):
-        return self.run_script(check_links, "--key", key, "--paths", *paths)
+    def check_impact(self, key, paths=()):
+        target = ("--paths", *paths) if paths else ()
+        return self.run_script(check_impact, "--key", key, *target)
+
+    def check_links(self, key, paths=()):
+        target = ("--paths", *paths) if paths else ()
+        return self.run_script(check_links, "--key", key, *target)
 
     def resolve(self, *dlids):
         return self.run_script(resolve_dlid, *dlids)
@@ -240,7 +244,7 @@ class ScenarioBase(ProjectTestCase):
         self.assertEqual(result["action"], "done", result)
         return result
 
-    def impact_documents(self, key, paths):
+    def impact_documents(self, key, paths=()):
         """`check-impact` が返した（参照先の[DLID]、title の記録、現在ハッシュ）の並び。"""
         code, result = self.check_impact(key, paths)
         self.assertEqual(code, 0, result)

@@ -148,7 +148,7 @@
 
 - [ToC]の構築・再構築が[Index 対象文書]を変更しない → `scripts/test_toc_change.py::NoWriteTest::test_build_does_not_change_documents_or_state`、`scripts/test_toc_candidate.py::AssembleTest::test_assembly_does_not_write`、`scenarios/test_scenario_7_later_reference.py::LaterReferenceScenarioTest::test_scenario_7_embedding_after_index_keeps_every_document_unchanged`
 - 文書検索が[Index 対象文書]を変更しない → `query-docs/test_query_docs.py::ExchangeTest::test_state_and_documents_are_unchanged`
-- [Index 対象文書]への書き込みを DLID 付与操作だけが行う → `check-dlid/test_check_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`check-toc/test_check_toc.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`check-impact/test_check_impact.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`resolve-dlid/test_resolve_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`check-links/test_check_links.py::CategoriesTest::test_writes_nothing`
+- [Index 対象文書]への書き込みを、DLID 付与操作と参照の書き直しだけが行う（[文書へ書き込めるもの][dl-232bzy]） → `check-dlid/test_check_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`check-toc/test_check_toc.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`check-impact/test_check_impact.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`resolve-dlid/test_resolve_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`、`check-links/test_check_links.py::CategoriesTest::test_writes_nothing`
 - 参照の書き直しは、対象の文書のリンク定義の title・パス・フラグメントだけを書き、ほかの文書と管理状態を変えない（[DES-016 §6.1][dl-ysh20a]） → `update-links/test_update_links.py::TargetTest::test_nothing_but_the_target_documents_and_the_detail_changes`、`update-links/test_update_links.py::WriteTest::test_the_other_bytes_are_the_same_for_every_newline_and_the_mark`、`update-links/test_update_links.py::TargetTest::test_a_new_key_is_not_recorded`
 
 ## FR-003／011／012 変更検出
@@ -300,7 +300,7 @@
 
 - 個数を省略したときは 1 つ、指定したときはその個数の、互いに異なる[DLID]が返る。0 以下の個数は拒否される → `issue-dlid/test_issue_dlid.py::CountTest::test_one_by_default`、`issue-dlid/test_issue_dlid.py::CountTest::test_the_requested_number_of_distinct_values`、`issue-dlid/test_issue_dlid.py::CountTest::test_zero_negative_and_non_integers_are_rejected_by_argparse`
 - 設定の形式で返る（未指定は短形式）。設定が不正なときは何も返さずに失敗する → `issue-dlid/test_issue_dlid.py::FormatTest::test_short_without_a_setting`、`issue-dlid/test_issue_dlid.py::FormatTest::test_long_when_the_setting_says_so`、`issue-dlid/test_issue_dlid.py::FormatTest::test_an_unacceptable_setting_fails_and_returns_no_value`
-- [文書スコープ]の記録が無くても、壊れていても、求められた個数を返す。記録しない（[DLID の発行][dl-e6fkwz]） → `issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_without_records`、`issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_with_a_broken_record`、`issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_the_requested_number_is_returned_without_records`
+- [文書スコープ]の記録が無くても、壊れていても、求められた個数を返す。記録しない（[DLID の発行][dl-e6fkwz]） → `issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_without_records`、`issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_with_a_broken_record`、`issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_the_requested_number_is_returned_without_a_usable_record`
 - プロジェクトルートの下の Markdown の[DLID]と、同じ発行で採用した値と一致しない。どの[文書スコープ]にも無い文書・除外に当たる文書・リンクの先の文書も照合する。固定の除外の配下と、[確定 ToC]などの管理状態は照合しない（[DLID の発行][dl-e6fkwz]） → `issue-dlid/test_issue_dlid.py::CollisionTest::test_values_in_the_documents_are_not_returned`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_a_document_in_no_recorded_scope_is_collated`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_an_excluded_document_is_collated`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_the_target_of_a_link_is_collated`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_fixed_exclusions_are_not_collated`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_the_state_is_not_collated`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_values_adopted_in_the_same_call_are_not_returned_again`、`scripts/test_dlid.py::UniqueIssuerTest::test_skips_values_in_documents_and_already_adopted`、`scripts/test_dlid.py::UniqueIssuerTest::test_an_entity_outside_the_root_is_collated_only_when_told_so`
 - `--key` と対象の指定は、書式の誤りだけを拒否し、受理した値で結果が変わらない。対象を展開しない（[発行の手順][dl-s934ks]） → `issue-dlid/test_issue_dlid.py::ArgumentTest::test_the_target_does_not_change_the_result`、`issue-dlid/test_issue_dlid.py::ArgumentTest::test_the_target_is_not_expanded`、`issue-dlid/test_issue_dlid.py::ArgumentTest::test_a_target_without_a_key_is_rejected`、`issue-dlid/test_issue_dlid.py::ArgumentTest::test_an_empty_key_and_the_reserved_key_are_rejected`、`issue-dlid/test_issue_dlid.py::ArgumentTest::test_malformed_targets_are_rejected`、`scripts/test_target_spec.py::KeyErrorsTest::test_only_an_empty_key_and_the_reserved_key_are_errors`
 - 引き直しが続いて発行できないとき、1 つも返さずに失敗する → `issue-dlid/test_issue_dlid.py::CollisionTest::test_failure_after_the_attempt_limit_returns_no_value`、`scripts/test_dlid.py::UniqueIssuerTest::test_raises_after_the_attempt_limit`
@@ -574,6 +574,70 @@
 - 未処理の再開 → `scenarios/test_scenario_4_failure.py::GenerationFailureScenarioTest::test_scenario_4_rerun_after_failure_resumes_without_regenerating_stored_info`、`index-docs/test_index_docs.py::WaveTest::test_more_than_ten_batches_are_issued_in_waves`
 - [情報生成 AI]の入力に `H` が無い → `index-docs/test_index_docs.py::FirstBuildTest::test_request_does_not_contain_internal_limit_factor_or_margin`、`scripts/test_ai_output_validator.py::NonDisclosureTest::test_reasons_do_not_contain_internal_limit_factor_or_margin`、`scripts/test_update_plan.py::PlanTest::test_plan_exposes_only_limits_not_internal_bound`、`toc-updater/test_agent_md.py::AgentMdTest::test_does_not_contain_internal_limit_factor_or_margin`
 
+## REQ-008 受け入れ条件
+
+[参照の書き直しの受け入れ条件][dl-qt4kf9]の項目を、同じ文・同じ順で、入れ子の項目も 1 行ずつ載せる。`update-links` の振る舞いは、入口 script を実行するテストを挙げる。
+
+### 参照の書き直しと検査
+
+- 書き直す参照の 3 つが、それぞれ書き直されること。書き直した参照のうち、理由とともに返さなかったものを、参照の検査が一致と判定すること → `update-links/test_update_links.py::AgreementTest::test_the_guided_count_is_what_is_written_and_every_one_matches_after`、`update-links/test_update_links.py::WriteTest::test_a_title_is_written_and_recorded`、`update-links/test_update_links.py::WriteTest::test_a_path_and_a_fragment_are_written_and_recorded`、`scenarios/test_reference_update_flow.py::ReferenceUpdateFlowTest::test_the_introduction_writes_every_title`
+- 書き直さずに返す参照の各項目が、書き直されず（パスだけを直すと定めたものは、パスのほかは変わらず）、理由と、分かった候補とともに返ること → `update-links/test_update_links.py::ReturnedTest::test_same_name_headings`、`update-links/test_update_links.py::ReturnedTest::test_a_label_that_names_another_dlid`、`update-links/test_update_links.py::ReturnedTest::test_a_title_that_is_not_a_dlid`、`update-links/test_update_links.py::ReturnedTest::test_inline_links`、`update-links/test_update_links.py::ReturnedTest::test_a_dlid_that_is_not_found_with_a_warning_about_unreadable_documents`、`update-links/test_update_links.py::ReturnedTest::test_a_duplicate_is_returned_wherever_it_is_and_even_when_the_link_fits`、`update-links/test_update_links.py::ReturnedTest::test_a_fragment_that_is_not_determined`、`update-links/test_update_links.py::AgreementTest::test_a_reference_with_only_the_path_fixed_is_a_fragment_mismatch`、`update-links/test_update_links.py::SymlinkTest::test_several_paths_in_the_scopes_are_returned_as_candidates`、`update-links/test_update_links.py::SeveralSourcePathsTest::test_a_relative_path_that_depends_on_the_path_is_returned`、`update-links/test_update_links.py::SeveralSourcePathsTest::test_a_definition_that_reaches_different_documents_is_returned`、`update-links/test_update_links.py::ReturnedTest::test_a_definition_without_a_title_whose_target_is_duplicated`、`update-links/test_update_links.py::ReturnedTest::test_a_definition_whose_section_is_not_determined`、`update-links/test_update_links.py::ReturnedTest::test_a_place_that_is_not_determined_in_the_text`
+- 同じ文書の中を指す title の無いリンク定義に、title が書かれること。パスが空のものは、空のままであること。自分のファイル名を書いたものと、title とフラグメントが同じになること → `update-links/test_update_links.py::SameDocumentAndFragmentTest::test_both_forms_get_the_same_title_and_an_empty_path_stays_empty`、`update-links/test_update_links.py::SameDocumentAndFragmentTest::test_an_empty_path_with_an_old_fragment_stays_empty`
+- title が[セクション ID]で、フラグメントの無い[正式な参照]に、見出しのアンカーが加わること。明示アンカーを指すものは、見出しのアンカーへ直ること → `update-links/test_update_links.py::SameDocumentAndFragmentTest::test_a_section_reference_gets_the_anchor_of_its_heading`
+- title が[文書 ID]で、フラグメントがその文書の見出しのアンカーに解決する[正式な参照]が、一致となり、変わらないこと → `update-links/test_update_links.py::SameDocumentAndFragmentTest::test_a_document_reference_to_a_heading_matches_and_is_not_changed`
+- 参照先の[DLID]が 2 か所以上にある[正式な参照]が、書き直されず、重複している箇所とともに返ること。重複している箇所が同じ文書・同じディレクトリ・離れたディレクトリのどれにあっても、パスとフラグメントが合っていても合わなくても、同じであること → `update-links/test_update_links.py::ReturnedTest::test_a_duplicate_is_returned_wherever_it_is_and_even_when_the_link_fits`
+- [Index 対象リスト]の外にある文書を指す title の無いリンク定義に、title が書かれること。`--exclude` に当たる文書を指すものも同じであること → `update-links/test_update_links.py::RangeTest::test_a_target_outside_the_list_or_excluded_gets_the_title`
+- [Index 対象リスト]の外へ移動した文書を指す[正式な参照]のパスが、現在のパスへ直ること。同じ参照の結果が、[ToC 識別キー]を渡した検査と渡さない検査で変わらないこと → `update-links/test_update_links.py::RangeTest::test_a_document_moved_out_of_the_list_is_followed`、`check-links/test_check_links.py::SearchRangeTest::test_the_result_is_the_same_with_and_without_a_key`
+- title に[DLID]が無く、[文書 ID]のある文書を指さないリンク（[文書 ID]の無い Markdown、存在しないファイル、HTML ファイルを指すもの）が、参照の検査で検出されず、書き直しで変わらず、返りもしないこと。その参照先が対象に入っているかどうかで、結果が変わらないこと → `update-links/test_update_links.py::RangeTest::test_links_to_what_has_no_document_id_are_left_alone`
+- 固定の除外の名前のディレクトリの配下の文書が、参照先としても読まれないこと → `update-links/test_update_links.py::RangeTest::test_documents_below_a_fixed_exclusion_are_not_read`、`scripts/test_link_check.py::RangeTest::test_a_document_moved_into_a_fixed_exclusion_is_not_found`
+
+### `symlinks` の設定が `skip` でも `follow` でも満たすこと
+
+- 読む Markdown の範囲に入るシンボリックリンクを指す参照のパスが変わらず、title が書かれた後の検査で一致になること → `update-links/test_update_links.py::SymlinkTest::test_a_reference_to_a_link_keeps_its_path_and_matches_after_the_title`、`update-links/test_update_links.py::SymlinkTest::test_a_link_to_the_outside_is_a_target_only_when_followed`
+- プロジェクト内で、文書の体系の外にある文書を指すシンボリックリンクを、体系の中で移動すると、それを指していた[正式な参照]のパスが、移動した後のシンボリックリンクのパスへ直ること。実体のパスが書かれないこと → `update-links/test_update_links.py::SymlinkTest::test_a_moved_link_is_followed_by_its_own_path`
+- 文書の体系の中の複数のパスで届く文書は、パスの不一致が直されず、候補のパスとともに返ること → `update-links/test_update_links.py::SymlinkTest::test_several_paths_in_the_scopes_are_returned_as_candidates`
+
+### 参照先と参照元のパス、書き込みの範囲
+
+- `symlinks` の設定が `skip` のとき、プロジェクトルートの外の実体を指すシンボリックリンクを指すリンクは、title に[DLID]が無ければ検出されず、[正式な参照]なら見つからないものとして返ること。どちらも書き直されないこと → `update-links/test_update_links.py::SymlinkTest::test_a_link_to_the_outside_is_a_target_only_when_followed`
+- 参照先に届くパスが、文書の体系の外の 1 つだけのとき、パスの不一致がそのパスへ直ること → `update-links/test_update_links.py::SymlinkTest::test_the_only_path_is_written_even_outside_the_scopes`
+- 大文字小文字だけが違うパスが、1 回目で実際の名前へ直ること → `update-links/test_update_links.py::RangeTest::test_a_case_only_difference_is_fixed_in_the_first_run`
+- 既にある title、本文、見出し、表示文字列、ラベル、インラインリンクが変わらないこと → `update-links/test_update_links.py::RangeTest::test_only_the_three_values_change`、`update-links/test_link_writer.py::VerifyTest::test_headings_frontmatter_and_inline_links_must_be_the_same`
+- パスやフラグメントを直した参照の、title に記録した古い[内容ハッシュ]が変わらず、変更影響の検査で引き続き検出されること（[DLID 索引]に記録のある文書を指す参照に限る） → `scenarios/test_reference_update_flow.py::ReferenceUpdateFlowTest::test_a_move_and_a_rename_are_followed_and_the_old_hashes_are_still_found`
+- リンク先のパスの文書を読めない[正式な参照]でも、title の[DLID]を持つ文書が別のパスに 1 つだけ見つかれば、パスが直ること → `update-links/test_update_links.py::RangeTest::test_the_path_is_fixed_even_when_the_linked_document_cannot_be_read`
+- 参照元の文書に複数のパスで届くとき、同じ参照の結果が、どの[ToC 識別キー]で起動しても同じであること。参照元のどれかのパスから届いているリンクが変わらないこと → `update-links/test_update_links.py::SeveralSourcePathsTest::test_a_link_that_reaches_from_one_of_the_paths_keeps_its_path`、`update-links/test_update_links.py::SeveralSourcePathsTest::test_a_case_only_difference_is_fixed_from_the_path_that_reaches`、`update-links/test_update_links.py::SeveralSourcePathsTest::test_a_relative_path_that_depends_on_the_path_is_returned`、`update-links/test_update_links.py::SeveralSourcePathsTest::test_a_definition_that_reaches_different_documents_is_returned`
+- 改行が CRLF の文書と、CRLF と LF が混在する文書で、書き直した箇所以外が 1 バイトも変わらないこと → `update-links/test_update_links.py::WriteTest::test_the_other_bytes_are_the_same_for_every_newline_and_the_mark`
+- 許した箇所以外に差分が出る書き込みが、取り消されて報告されること。ほかの文書への書き込みは残ること → `update-links/test_update_links.py::WriteFailureTest::test_a_write_that_does_not_pass_the_check_is_reverted`
+- 続けて 2 回実行したとき、2 回目に何も書かれないこと → `update-links/test_update_links.py::WriteTest::test_the_second_run_writes_nothing`、`scenarios/test_reference_update_flow.py::ReferenceUpdateFlowTest::test_the_introduction_writes_every_title`
+- [Index 対象リスト]の外の文書が書き換えられないこと。管理状態と[文書スコープ]の記録が変わらないこと → `update-links/test_update_links.py::TargetTest::test_nothing_but_the_target_documents_and_the_detail_changes`、`update-links/test_update_links.py::TargetTest::test_a_new_key_is_not_recorded`
+- 対象の指定が無い実行、記録と違う対象の指定、記録の無いキーだけの実行が、何も書かずに失敗すること → `update-links/test_update_links.py::TargetTest::test_no_key_is_rejected_even_when_scopes_are_recorded`、`update-links/test_update_links.py::TargetTest::test_a_target_different_from_the_record_is_rejected`、`update-links/test_update_links.py::TargetTest::test_a_key_without_a_record_is_rejected`
+- 参照の検査と DLID 付与操作が、これまでどおりリンクを書き換えないこと → `check-links/test_check_links.py::CategoriesTest::test_writes_nothing`、`embed-dlid/test_embed_dlid.py::AnchorAndLinkTest::test_new_ids_keep_the_anchors_and_the_link_lines`、`embed-dlid/test_embed_dlid.py::AnchorAndLinkTest::test_a_legacy_reissue_that_changes_the_anchor_does_not_warn_about_links`
+
+### [DLID]の発行
+
+- どの[文書スコープ]にも無い文書と、`--exclude` に当たる文書にある[DLID]が、発行されないこと。[ToC 識別キー]や[Index 対象指定]を渡しても同じであること → `issue-dlid/test_issue_dlid.py::CollisionTest::test_a_document_in_no_recorded_scope_is_collated`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_an_excluded_document_is_collated`、`issue-dlid/test_issue_dlid.py::ArgumentTest::test_the_target_does_not_change_the_result`、`embed-dlid/test_embed_dlid.py::CollationTest::test_a_document_in_no_recorded_scope_is_collated`、`embed-dlid/test_embed_dlid.py::CollationTest::test_an_excluded_document_is_collated_and_not_written`
+- [文書スコープ]の記録が無いとき、または壊れているとき、書き込まない発行が、求められた個数を返すこと → `issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_the_requested_number_is_returned_without_a_usable_record`、`issue-dlid/test_issue_dlid.py::ScopeRecordTest::test_with_a_broken_record`
+- 読めない文書とディレクトリがあっても発行が続き、照合から外したことが警告されること → `issue-dlid/test_issue_dlid.py::CollisionTest::test_an_unreadable_document_is_reported_without_stopping`、`issue-dlid/test_issue_dlid.py::CollisionTest::test_an_unreadable_directory_is_reported_without_stopping`、`embed-dlid/test_embed_dlid.py::CollationTest::test_what_cannot_be_read_is_a_warning`
+
+### DLID 付与操作
+
+- 見出しのアンカーが変わっても、リンクについての警告を返さないこと → `embed-dlid/test_embed_dlid.py::AnchorAndLinkTest::test_a_legacy_reissue_that_changes_the_anchor_does_not_warn_about_links`、`embed-dlid/test_embed_dlid.py::CollationTest::test_links_in_a_recorded_scope_are_neither_warned_about_nor_rewritten`
+- 対象の指定を渡したとき、[文書スコープ]の記録が壊れていても完了すること。[ToC 識別キー]だけを渡し、その記録が壊れているときは、何も書かずに失敗すること → `embed-dlid/test_embed_dlid.py::CollationTest::test_a_target_is_embedded_even_when_a_record_is_broken`、`embed-dlid/test_embed_dlid.py::CollationTest::test_a_broken_record_of_the_same_key_is_replaced_with_a_warning`、`embed-dlid/test_embed_dlid.py::CollationTest::test_a_key_alone_with_a_broken_record_writes_nothing`
+
+### 節と[直書き]の照会
+
+- どの[文書スコープ]にも無い文書と、`--exclude` に当たる文書を、名指しで調べられること。[文書スコープ]の記録が無くても、壊れていても同じであること → `list-sections/test_list_sections.py::ScopeRecordTest::test_with_a_record_that_excludes_the_document`、`list-sections/test_list_sections.py::ScopeRecordTest::test_without_a_record`、`list-sections/test_list_sections.py::ScopeRecordTest::test_with_a_broken_record`
+- シンボリックリンクを名指ししたとき、そのパスで返ること → `list-sections/test_list_sections.py::LinkTest::test_a_link_is_returned_with_its_own_path`
+- 実際の名前と大文字小文字だけ違うパスを名指ししたとき、どの環境でも、見つからないこととして、実際のパスとともに返ること → `list-sections/test_list_sections.py::RequestTest::test_a_path_that_differs_only_by_case_is_not_found`、`scripts/test_markdown_files.py::MatchNameTest::test_an_exact_name_is_distinguished_from_its_case_variants`
+- 同じ実体を複数のパスや[文書 ID]で名指ししたとき、1 件にまとまり、最初に名指しされたパスで返ること → `list-sections/test_list_sections.py::LinkTest::test_the_same_entity_is_returned_once_with_the_first_path`
+- プロジェクトの外の文書、固定の除外の配下の文書、Markdown でないファイルが、読まれずに、理由とともに返ること。設定が `skip` のときの、プロジェクトの外の実体を指すシンボリックリンクも同じであること → `list-sections/test_list_sections.py::RequestTest::test_reasons_are_distinguished_and_the_rest_is_returned`、`list-sections/test_list_sections.py::RequestTest::test_only_the_named_markdown_is_read`、`list-sections/test_list_sections.py::LinkTest::test_a_link_to_the_outside_is_read_only_when_followed`
+
+## REQ-008 検査から書き直しまでの流れ
+
+- 付与、検査、書き直し、[DLID 索引]の構築、変更影響の検査を順に通すと、書き直しの後の検出が 0 件になる。文書の移動と見出しの改名の後も同じで、書き直しは、ほかの文書の変更影響候補を増やさない（[検査から書き直しまでの流れ][dl-7p4qpk]） → `scenarios/test_reference_update_flow.py::ReferenceUpdateFlowTest::test_the_introduction_writes_every_title`、`scenarios/test_reference_update_flow.py::ReferenceUpdateFlowTest::test_a_move_and_a_rename_are_followed_and_the_old_hashes_are_still_found`
+- `index-dlid`・`index-docs`・`check-links`・`issue-dlid`・`migrate` の SKILL の手順と案内が、書き直しの起動、返された参照の確認、索引の構築の順である（[DES-016 §8][dl-4qr3xc]） → `index-dlid/test_skill_md.py::SkillMdTest::test_the_steps_before_the_build_are_rewrite_then_returned_references`、`index-docs/test_skill_md.py::SkillMdTest::test_the_steps_before_the_build_are_rewrite_then_returned_references`、`check-links/test_skill_md.py::SkillMdTest::test_the_handling_is_rewrite_then_returned_references_then_index`、`issue-dlid/test_skill_md.py::SkillMdTest::test_the_flow_after_writing_rewrites_before_the_index_is_built`、`migrate/test_skill_md.py::SkillMdTest::test_the_flow_after_applying_rewrites_before_the_index_is_built`
+- 索引の構築の SKILL が、文書の誤りと読めなかったものを、位置と原因とともに報告する（[検査から書き直しまでの流れ][dl-7p4qpk]） → `index-dlid/test_skill_md.py::SkillMdTest::test_document_errors_and_what_could_not_be_read_are_reported`、`index-docs/test_skill_md.py::SkillMdTest::test_document_errors_and_what_could_not_be_read_are_reported`
+
 ## 状態テストの規範（設計書の「テストの規範」）
 
 - P-01 → `scripts/test_build_state_machine.py::PublicationTableTest::test_p01_unbuilt_to_published`
@@ -678,6 +742,9 @@
 [DLID-481cwc8365a3]: ../../../docs/specs/requirement/REQ-004_search.md#fr-006-文書検索-
 [DLID-5xay6r1be1c5]: ../../../docs/specs/requirement/REQ-006_backend-switch.md#fr-020-強制スイッチ-
 [DLID-mkcvqte59nvc]: ../../../docs/specs/requirement/REQ-002_document-id.md#92-dlid-付与操作-
+[dl-qt4kf9]: ../../../docs/specs/reference-update/requirement/REQ-008_reference-update.md#受け入れ条件
+[dl-7p4qpk]: ../../../docs/specs/reference-update/requirement/REQ-008_reference-update.md#検査から書き直しまでの流れ
+[dl-232bzy]: ../../../docs/specs/reference-update/requirement/REQ-008_reference-update.md#文書へ書き込めるもの
 [dl-e6fkwz]: ../../../docs/specs/reference-update/requirement/REQ-008_reference-update.md#dlid-の発行
 [dl-0mwcsy]: ../../../docs/specs/reference-update/design/DES-018_markdown_files_detail_design.md#5-skill-の案内
 [dl-s934ks]: ../../../docs/specs/reference-update/design/DES-018_markdown_files_detail_design.md#41-dlid-の発行

@@ -1,6 +1,6 @@
 """`update_links`（update-links の入口 script）のテスト。
 
-クラスは、DES-016 §3.1、§6、§7.1、§7.2、§10「判定と検査の一致」の順に並べる。
+クラスは、DES-016 §3.1、§6、§7.1、§7.2、§10「判定と検査の一致」、REQ-008 の受け入れ条件の順に並べる。
 """
 
 import contextlib
@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -29,7 +30,11 @@ import scope_registry  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
 import update_links  # noqa: E402
-from content_hash import document_content_hash, title_value  # noqa: E402
+from content_hash import (  # noqa: E402
+    document_content_hash,
+    section_content_hashes,
+    title_value,
+)
 
 DOC_M = "dl-00000m"
 DOC_A = "dl-00000a"
@@ -85,6 +90,12 @@ class UpdateLinksTestCase(ProjectTestCase):
                 key=key, **{name: tuple(value) for name, value in spec.items()}
             ),
         )
+
+    def link(self, path, target):
+        """`path` に、`target`（ルート相対か絶対のパス）を指すシンボリックリンクを置く。"""
+        location = self.root / path
+        location.parent.mkdir(parents=True, exist_ok=True)
+        location.symlink_to(self.root / target)
 
     def times(self):
         return {
@@ -633,6 +644,448 @@ class AgreementTest(UpdateLinksTestCase):
         self.assertEqual(
             [finding["category"] for finding in detail["findings"]],
             ["fragment_mismatch"],
+        )
+        self.assertEqual(
+            self.read(), doc(DOC_M, f'[p]: ../new/c.md#無い "{HASH} {DOC_C}"\n')
+        )
+
+
+class ReturnedTest(UpdateLinksTestCase):
+    """書かずに返す参照（REQ-008「書き直さずに返す参照」）。文書は変わらず、理由と、分かった候補が返る。"""
+
+    def assert_returned(self, body, reason, **candidates):
+        """`body` の 1 行目の参照だけが返る。"""
+        self.main(body)
+        code, stdout, detail = self.run_update()
+        self.assertEqual(code, 0)
+        self.assertEqual(self.read(), doc(DOC_M, body))
+        self.assertEqual(stdout["summary"]["rewritten"], 0)
+        (item,) = detail["returned"]
+        self.assertEqual(
+            (item["source_path"], item["line"], item["reason"]), ("src/m.md", 4, reason)
+        )
+        self.assertEqual({name: item.get(name) for name in candidates}, candidates)
+        return stdout
+
+    def test_same_name_headings(self):
+        self.write("docs/b.md", doc(DOC_C, section(SEC_1[:-1] + "9") + section(SEC_2)))
+        self.assert_returned(
+            "[r]: ../docs/b.md#節\n",
+            "same_name_headings",
+            candidate_headings=[{"line": 5, "anchor": "節-1", "section_id": SEC_2}],
+        )
+
+    def test_a_label_that_names_another_dlid(self):
+        self.assert_returned(
+            f"[{DOC_C}]: ../docs/a.md\n",
+            "label_mismatch",
+            label=DOC_C,
+            suggested_title=A_TITLE,
+        )
+
+    def test_a_title_that_is_not_a_dlid(self):
+        for title in ("説明", ""):
+            with self.subTest(title=title):
+                self.assert_returned(
+                    f'[r]: ../docs/a.md "{title}"\n',
+                    "title_without_dlid",
+                    suggested_title=A_TITLE,
+                )
+
+    def test_inline_links(self):
+        self.assert_returned(
+            "[i](../docs/a.md)\n", "inline_link", suggested_title=A_TITLE
+        )
+        self.assert_returned(f'[i](../docs/a.md "{HASH} {DOC_A}")\n', "inline_link")
+
+    def test_a_dlid_that_is_not_found_with_a_warning_about_unreadable_documents(self):
+        body = f'[r]: ../docs/a.md "{HASH} {GONE}"\n'
+        self.assertEqual(self.assert_returned(body, "target_not_found")["warnings"], [])
+        self.write("far/bad.md", b"\xff\xfe\x00")
+        stdout = self.assert_returned(body, "target_not_found")
+        self.assertEqual(stdout["summary"]["unsearched_documents"], 1)
+        self.assertTrue(any("unsearched_documents" in w for w in stdout["warnings"]))
+
+    def test_a_duplicate_is_returned_wherever_it_is_and_even_when_the_link_fits(self):
+        twice = doc(DOC_A, section(SEC_1) + "\n" + section(SEC_1))
+        other = doc(DOC_C, section(SEC_1))
+        for path, text, places in (
+            ("docs/a.md", twice, ["docs/a.md", "docs/a.md"]),
+            ("docs/b.md", other, ["docs/a.md", "docs/b.md"]),
+            ("far/away/b.md", other, ["docs/a.md", "far/away/b.md"]),
+        ):
+            self.write("docs/a.md", A)
+            self.write(path, text)
+            for target in ("../docs/a.md#節", "../docs/a.md#古い", "../old/a.md#節"):
+                with self.subTest(path=path, target=target):
+                    self.assert_returned(
+                        f'[r]: {target} "{HASH} {SEC_1}"\n', "target_duplicated"
+                    )
+                    _code, _stdout, detail = self.run_update()
+                    self.assertEqual(
+                        [
+                            place["path"]
+                            for place in detail["returned"][0]["duplicate_locations"]
+                        ],
+                        places,
+                    )
+            if path != "docs/a.md":
+                (self.root / path).unlink()
+
+    def test_a_definition_without_a_title_whose_target_is_duplicated(self):
+        self.write("docs/b.md", A)
+        self.assert_returned(
+            "[r]: ../docs/a.md\n",
+            "target_duplicated",
+            duplicate_locations=[
+                {"path": path, "kind": "document", "line": None}
+                for path in ("docs/a.md", "docs/b.md")
+            ],
+        )
+
+    def test_a_fragment_that_is_not_determined(self):
+        self.assert_returned(
+            f'[r]: ../docs/a.md#無い "{HASH} {DOC_A}"\n', "anchor_undetermined"
+        )
+        self.write("docs/b.md", doc(DOC_C, f"# <!-- {SEC_2} -->\n"))
+        self.assert_returned(
+            f'[r]: ../docs/b.md#古い "{HASH} {SEC_2}"\n', "anchor_undetermined"
+        )
+
+    def test_a_definition_whose_section_is_not_determined(self):
+        self.write("docs/b.md", doc(DOC_C, "# 番号なし\n"))
+        self.assert_returned("[r]: ../docs/a.md#無い\n", "fragment_unresolved")
+        self.assert_returned("[r]: ../docs/b.md#番号なし\n", "heading_without_dlid")
+
+    def test_a_place_that_is_not_determined_in_the_text(self):
+        self.write("new/c.md", doc(DOC_C, section(SEC_2)))
+        self.assert_returned(
+            f'[r]: ../docs/c.md&#35;節 "{HASH} {SEC_2}"\n',
+            "position_unknown",
+            current_path="new/c.md",
+        )
+
+    # 複数のパスで届くために返すものは、`SymlinkTest` と `SeveralSourcePathsTest` が確かめる
+
+
+class SameDocumentAndFragmentTest(UpdateLinksTestCase):
+    """同じ文書の中を指すリンク定義と、フラグメントの形。"""
+
+    def test_both_forms_get_the_same_title_and_an_empty_path_stays_empty(self):
+        body = section(SEC_2) + "\n[r]: #節\n[s]: m.md#節\n[t]: m.md\n"
+        self.main(body)
+        text = doc(DOC_M, body)
+        title = f"{title_value(section_content_hashes(text)[0])} {SEC_2}"
+        whole = f"{title_value(document_content_hash(text))} {DOC_M}"
+        code, stdout, detail = self.run_update()
+        self.assertEqual((code, stdout["summary"]["returned"]), (0, 0))
+        self.assertEqual(
+            self.read(),
+            text.replace("[r]: #節", f'[r]: #節 "{title}"')
+            .replace("[s]: m.md#節", f'[s]: m.md#節 "{title}"')
+            .replace("[t]: m.md", f'[t]: m.md "{whole}"'),
+        )
+        self.assertEqual(
+            [item["target_after"] for item in detail["rewritten"]],
+            ["#節", "m.md#節", "m.md"],
+        )
+        checked, _detail = self.run_check()
+        self.assertEqual(checked["summary"]["findings"], 0)
+        self.assertEqual(checked["summary"]["matched_references"], 3)
+
+    def test_an_empty_path_with_an_old_fragment_stays_empty(self):
+        body = section(SEC_2) + f'\n[r]: #古い "{HASH} {SEC_2}"\n'
+        self.main(body)
+        self.run_update()
+        self.assertEqual(self.read(), doc(DOC_M, body.replace("#古い", "#節")))
+
+    def test_a_section_reference_gets_the_anchor_of_its_heading(self):
+        self.write("docs/a.md", A + '\n<a id="manual"></a>\n')
+        for fragment in ("", "#manual"):
+            with self.subTest(fragment=fragment):
+                self.main(f'[r]: ../docs/a.md{fragment} "{HASH} {SEC_1}"\n')
+                _code, stdout, _detail = self.run_update()
+                self.assertEqual(stdout["summary"]["rewritten"], 1)
+                self.assertEqual(
+                    self.read(), doc(DOC_M, f'[r]: ../docs/a.md#節 "{HASH} {SEC_1}"\n')
+                )
+
+    def test_a_document_reference_to_a_heading_matches_and_is_not_changed(self):
+        body = f'[r]: ../docs/a.md#節 "{HASH} {DOC_A}"\n'
+        self.main(body)
+        checked, _detail = self.run_check()
+        self.assertEqual(checked["summary"]["matched_references"], 1)
+        _code, stdout, _detail = self.run_update()
+        self.assertEqual(
+            (stdout["summary"]["rewritten"], stdout["summary"]["returned"]), (0, 0)
+        )
+        self.assertEqual(self.read(), doc(DOC_M, body))
+
+
+class RangeTest(UpdateLinksTestCase):
+    """参照先を探す範囲。今回の対象と `--exclude` に依らない。"""
+
+    def test_a_target_outside_the_list_or_excluded_gets_the_title(self):
+        for args in (
+            SRC,
+            ("--key", "k", "--dirs", ".", "--exclude", "docs"),
+        ):
+            with self.subTest(args=args):
+                self.main("[r]: ../docs/a.md\n")
+                _code, stdout, _detail = self.run_update(*args)
+                self.assertEqual(stdout["summary"]["rewritten"], 1)
+                self.assertEqual(
+                    self.read(), doc(DOC_M, f'[r]: ../docs/a.md "{A_TITLE}"\n')
+                )
+                self.assertEqual(self.read("docs/a.md"), A)
+
+    def test_a_document_moved_out_of_the_list_is_followed(self):
+        self.record(dirs=["src", "docs"])
+        self.write("far/away/c.md", doc(DOC_C))
+        self.main(f'[p]: ../docs/c.md "{HASH} {DOC_C}"\n')
+        _stdout, keyed = self.run_check("--key", "k")
+        _code, stdout = run_json(check_links.main, ["--project-root", str(self.root)])
+        self.assertEqual(
+            [f["current_path"] for f in keyed["findings"]], ["far/away/c.md"]
+        )
+        self.assertEqual(read_detail(stdout)["findings"], keyed["findings"])
+        self.run_update("--key", "k")
+        self.assertEqual(
+            self.read(), doc(DOC_M, f'[p]: ../far/away/c.md "{HASH} {DOC_C}"\n')
+        )
+
+    def test_links_to_what_has_no_document_id_are_left_alone(self):
+        self.write("docs/plain.md", "# P\n")
+        self.write("docs/x.html", "<p>")
+        targets = ("../docs/plain.md", "../docs/none.md", "../docs/x.html")
+        body = "".join(f"[i{n}]({target})\n" for n, target in enumerate(targets))
+        body += "\n" + "".join(f"[d{n}]: {t}\n" for n, t in enumerate(targets))
+        self.main(body)
+        for args in (SRC, ("--key", "k", "--dirs", ".")):
+            with self.subTest(args=args):
+                checked, _detail = self.run_check(*args)
+                self.assertEqual(checked["summary"]["findings"], 0)
+                self.assertEqual(checked["summary"]["unverified_links"], 0)
+                code, stdout, _detail = self.run_update(*args)
+                self.assertEqual(code, 0)
+                for name in ("rewritten", "returned", "unverified_links"):
+                    self.assertEqual(stdout["summary"][name], 0, name)
+                self.assertEqual(self.read(), doc(DOC_M, body))
+
+    def test_documents_below_a_fixed_exclusion_are_not_read(self):
+        self.write("build/c.md", doc(DOC_C))
+        body = f'[r]: ../build/c.md\n[p]: ../build/c.md "{HASH} {DOC_C}"\n'
+        self.main(body)
+        _code, stdout, detail = self.run_update()
+        self.assertEqual(self.read(), doc(DOC_M, body))
+        self.assertEqual(
+            [(item["label"], item["reason"]) for item in detail["returned"]],
+            [("p", "target_not_found")],
+        )
+        self.assertEqual(stdout["scope"]["searched_documents"], 2)
+
+    def test_the_path_is_fixed_even_when_the_linked_document_cannot_be_read(self):
+        self.write("docs/c.md", b"\xff\xfe\x00")
+        self.write("new/c.md", doc(DOC_C))
+        self.main(f'[p]: ../docs/c.md "{HASH} {DOC_C}"\n')
+        code, _stdout, _detail = self.run_update()
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            self.read(), doc(DOC_M, f'[p]: ../new/c.md "{HASH} {DOC_C}"\n')
+        )
+
+    def test_a_case_only_difference_is_fixed_in_the_first_run(self):
+        self.main(f'[r]: ../Docs/A.md\n[p]: ../Docs/A.md#節 "{HASH} {SEC_1}"\n')
+        self.run_update()
+        self.assertEqual(
+            self.read(),
+            doc(
+                DOC_M,
+                f'[r]: ../docs/a.md "{A_TITLE}"\n'
+                f'[p]: ../docs/a.md#節 "{HASH} {SEC_1}"\n',
+            ),
+        )
+        self.assertEqual(self.run_check()[0]["summary"]["findings"], 0)
+        self.assertEqual(self.run_update()[1]["summary"]["rewritten"], 0)
+
+    def test_only_the_three_values_change(self):
+        self.write("new/c.md", doc(DOC_C, section(SEC_2)))
+        body = (
+            "# ../docs/c.md#古い\n\n"
+            '本文 ../docs/c.md [../docs/c.md][../docs/c.md] <a id="古い"></a>\n'
+            '[表示](../docs/a.md "説明") `[r]: ../docs/a.md`\n\n'
+            f'[../docs/c.md]: ../docs/c.md#古い "{HASH} {SEC_2}"\n'
+            '[既]: ../docs/a.md "既にある title"\n'
+            "[新]: ../docs/a.md\n"
+        )
+        self.main(body)
+        self.run_update()
+        self.assertEqual(
+            self.read(),
+            doc(
+                DOC_M,
+                body.replace("]: ../docs/c.md#古い", "]: ../new/c.md#節").replace(
+                    "[新]: ../docs/a.md", f'[新]: ../docs/a.md "{A_TITLE}"'
+                ),
+            ),
+        )
+
+
+class SymlinkTest(UpdateLinksTestCase):
+    """シンボリックリンクを通る参照先。断りがなければ、`symlinks` の設定のどちらでも同じになる。"""
+
+    SETTINGS = ("skip", "follow")
+
+    def setUp(self):
+        super().setUp()
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        self.outside = Path(outside.name)
+
+    def setting(self, value):
+        self.write(".doc-link/config.json", json.dumps({"symlinks": value}))
+
+    def each_setting(self, body):
+        """設定ごとに、`body` を置き直してから、（設定、書き直しの結果）を返す。"""
+        for value in self.SETTINGS:
+            self.setting(value)
+            self.main(body)
+            with self.subTest(setting=value):
+                yield value, self.run_update("--key", "k")
+
+    def test_a_reference_to_a_link_keeps_its_path_and_matches_after_the_title(self):
+        self.record(dirs=["src"])
+        self.link("links/file.md", "docs/a.md")
+        self.link("links/dir", "docs")
+        self.link("docs/loop", "docs")
+        targets = ("links/file.md", "links/dir/a.md", "docs/loop/loop/a.md")
+        body = "".join(f"[r{n}]: ../{t}\n" for n, t in enumerate(targets))
+        for _setting, (code, _stdout, _detail) in self.each_setting(body):
+            self.assertEqual(code, 0)
+            self.assertEqual(
+                self.read(), doc(DOC_M, body.replace(".md\n", f'.md "{A_TITLE}"\n'))
+            )
+            checked, _detail = self.run_check("--key", "k")
+            self.assertEqual(checked["summary"]["findings"], 0)
+            self.assertEqual(checked["summary"]["matched_references"], 3)
+
+    def test_a_link_to_the_outside_is_a_target_only_when_followed(self):
+        self.record(dirs=["src"])
+        text = doc(DOC_C)
+        (self.outside / "c.md").write_text(text, encoding="utf-8")
+        self.link("links/c.md", self.outside / "c.md")
+        title = f"{title_value(document_content_hash(text))} {DOC_C}"
+        formal = f'[p]: ../links/c.md "{HASH} {DOC_C}"\n'
+        for setting, (code, stdout, detail) in self.each_setting(
+            f"[r]: ../links/c.md\n{formal}"
+        ):
+            self.assertEqual(code, 0)
+            checked, found = self.run_check("--key", "k")
+            if setting == "follow":
+                self.assertEqual(
+                    self.read(), doc(DOC_M, f'[r]: ../links/c.md "{title}"\n{formal}')
+                )
+                self.assertEqual(stdout["summary"]["returned"], 0)
+                self.assertEqual(checked["summary"]["matched_references"], 2)
+            else:
+                self.assertEqual(
+                    self.read(), doc(DOC_M, f"[r]: ../links/c.md\n{formal}")
+                )
+                self.assertEqual(
+                    [(item["label"], item["reason"]) for item in detail["returned"]],
+                    [("p", "target_not_found")],
+                )
+                self.assertEqual(
+                    [(f["line"], f["category"]) for f in found["findings"]],
+                    [(5, "absent")],
+                )
+
+    def test_a_moved_link_is_followed_by_its_own_path(self):
+        self.record(dirs=["src"])
+        self.write("shared/c.md", doc(DOC_C))
+        self.link("src/new/c.md", "shared/c.md")
+        for _setting, _result in self.each_setting(f'[p]: old/c.md "{HASH} {DOC_C}"\n'):
+            self.assertEqual(
+                self.read(), doc(DOC_M, f'[p]: new/c.md "{HASH} {DOC_C}"\n')
+            )
+
+    def test_several_paths_in_the_scopes_are_returned_as_candidates(self):
+        self.record(dirs=["src"])
+        self.write("shared/c.md", doc(DOC_C))
+        self.link("src/x.md", "shared/c.md")
+        self.link("src/y.md", "shared/c.md")
+        body = f'[p]: old/c.md "{HASH} {DOC_C}"\n'
+        for _setting, (_code, _stdout, detail) in self.each_setting(body):
+            self.assertEqual(self.read(), doc(DOC_M, body))
+            (item,) = detail["returned"]
+            self.assertEqual(item["reason"], "path_ambiguous")
+            self.assertEqual(
+                item["candidate_paths"], ["shared/c.md", "src/x.md", "src/y.md"]
+            )
+
+    def test_the_only_path_is_written_even_outside_the_scopes(self):
+        self.record(dirs=["src"])
+        self.write("shared/c.md", doc(DOC_C))
+        self.main(f'[p]: old/c.md "{HASH} {DOC_C}"\n')
+        self.run_update("--key", "k")
+        self.assertEqual(
+            self.read(), doc(DOC_M, f'[p]: ../shared/c.md "{HASH} {DOC_C}"\n')
+        )
+
+
+class SeveralSourcePathsTest(UpdateLinksTestCase):
+    """参照元の文書に、階層の違う複数のパスで届くとき。どのキーで起動しても、同じ結果になる。"""
+
+    def setUp(self):
+        super().setUp()
+        self.write(".doc-link/config.json", '{"symlinks": "follow"}')
+        self.write("new/c.md", doc(DOC_C))
+        self.write("src/m.md", "")
+        self.link("deep/er/m.md", "src/m.md")
+        self.record("real", dirs=["src"])
+        self.record("linked", dirs=["deep"])
+
+    def under_both_keys(self, body):
+        """同じ `body` から始めた 2 つの起動の、書いた後の文書と、参照元のパスを除いた明細。"""
+        results = []
+        for key, path in (("real", "src/m.md"), ("linked", "deep/er/m.md")):
+            self.main(body)
+            code, _stdout, detail = self.run_update("--key", key)
+            self.assertEqual(code, 0)
+            for item in (*detail["rewritten"], *detail["returned"]):
+                self.assertEqual(item.pop("source_path"), path)
+            results.append((self.read(), detail["rewritten"], detail["returned"]))
+        self.assertEqual(results[0], results[1])
+        return results[0]
+
+    def test_a_link_that_reaches_from_one_of_the_paths_keeps_its_path(self):
+        formal = f'[s]: ../../docs/a.md "{HASH} {DOC_A}"\n'
+        text, rewritten, returned = self.under_both_keys(f"[r]: ../docs/a.md\n{formal}")
+        self.assertEqual(text, doc(DOC_M, f'[r]: ../docs/a.md "{A_TITLE}"\n{formal}'))
+        self.assertEqual((len(rewritten), returned), (1, []))
+
+    def test_a_case_only_difference_is_fixed_from_the_path_that_reaches(self):
+        text, _rewritten, returned = self.under_both_keys(
+            f'[r]: ../Docs/a.md "{HASH} {DOC_A}"\n'
+        )
+        self.assertEqual(text, doc(DOC_M, f'[r]: ../docs/a.md "{HASH} {DOC_A}"\n'))
+        self.assertEqual(returned, [])
+
+    def test_a_relative_path_that_depends_on_the_path_is_returned(self):
+        body = f'[p]: ../old/c.md "{HASH} {DOC_C}"\n'
+        text, _rewritten, (item,) = self.under_both_keys(body)
+        self.assertEqual(text, doc(DOC_M, body))
+        self.assertEqual(
+            (item["reason"], item["current_path"]), ("path_ambiguous", "new/c.md")
+        )
+
+    def test_a_definition_that_reaches_different_documents_is_returned(self):
+        self.write("deep/docs/a.md", doc("dl-00000d"))
+        text, _rewritten, (item,) = self.under_both_keys("[r]: ../docs/a.md\n")
+        self.assertEqual(text, doc(DOC_M, "[r]: ../docs/a.md\n"))
+        self.assertEqual(
+            (item["reason"], item["candidate_paths"]),
+            ("path_ambiguous", ["deep/docs/a.md", "docs/a.md"]),
         )
 
 

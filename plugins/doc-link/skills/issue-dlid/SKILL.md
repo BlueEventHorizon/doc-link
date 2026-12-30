@@ -35,5 +35,5 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/issue_dlid.py" --project-root "${CL
 
 - 文書 ID は frontmatter の `doc_link_id` に書く。セクション ID は見出しと同じ行でテキストの直後に、区切り空白を置かず、ID だけを持つ HTML コメントで書く（例: `## 見出し<!-- dl-3n8q2v -->`。空白を置くと GitHub のアンカーが変わる）。ATX 見出しに閉じ `#` があればその前、Setext 見出しではテキストの最終行に書く
 - 1 つの値は、1 か所にだけ書く。使わなかった値は捨ててよい。別の機会に取っておかない
-- 書いた後は、いつもの流れ（`check-dlid` → 必要なら `embed-dlid` → `check-links` → `index-dlid`、ToC も更新するなら `index-docs`）で DLID 索引に入れる
+- 書いた後は、いつもの流れ（`check-dlid` → 必要なら `embed-dlid` → `check-links` → 書き直しで直せる参照があれば `update-links` → 返された参照の確認 → `index-dlid`、ToC も更新するなら `index-docs`）で DLID 索引に入れる。返された参照は、一覧を利用者に示し、承認された分だけを直す
 - 発行した値は記録されないので、発行してから書くまでの間に、別の発行や別のブランチで同じ値が出ることは防げない

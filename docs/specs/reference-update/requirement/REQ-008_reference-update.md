@@ -326,7 +326,7 @@ title に記録した[内容ハッシュ]が古いことは、返す対象に含
 [dl-v0c7cz]: ../../requirement/REQ-002_document-id.md#ac-057-書き込まないdlidの発行- "e6aa37eaf9e1 dl-v0c7cz"
 [dl-75zdfp]: ../../requirement/REQ-002_document-id.md#ac-060-文書スコープの記録と読む範囲- "4f41f215553c dl-75zdfp"
 [dl-467bn4]: ../../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2b0283afa083 dl-467bn4"
-[dl-wkx0ry]: #確かめるために読む文書
+[dl-wkx0ry]: #確かめるために読む文書 "df6ecbbed123 dl-wkx0ry"
 [DLID-zacf5tmy6x4x]: ../../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
 [DLID-kp2w32mbpdb8]: ../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "c329804990f1 DLID-kp2w32mbpdb8"
 [DLID-5e8mpztyp4me]: ../../requirement/REQ-001_overview.md#31-システム全体フロー- "21691ed3738d DLID-5e8mpztyp4me"
@@ -339,13 +339,13 @@ title に記録した[内容ハッシュ]が古いことは、返す対象に含
 [DLID-r2n99ygsnvcd]: ../../requirement/REQ-003_toc.md#73-参照エントリ- "4c5dc4434b18 DLID-r2n99ygsnvcd"
 [dl-3wzrxg]: #書き直す参照 "71a982507c82 dl-3wzrxg"
 [dl-ra4hnc]: #書き直さずに返す参照 "898f4538c764 dl-ra4hnc"
-[dl-fxv0k4]: #基本の考え方
+[dl-fxv0k4]: #基本の考え方 "776bd6b22d53 dl-fxv0k4"
 [DLID-as804n622psf]: ../../requirement/REQ-001_overview.md#52-初期段階では対象に含めないもの- "56d7776e0fa9 DLID-as804n622psf"
 [DLID-1eq5zz8q9cnd]: ../../requirement/REQ-001_overview.md#53-責務境界- "8c730d1b25d0 DLID-1eq5zz8q9cnd"
 [DLID-qjvks8663ycf]: ../../requirement/REQ-001_overview.md#172-toc確定を妨げない検出事項- "adf9fe6a9a5c DLID-qjvks8663ycf"
 [DLID-3x56epwte9qn]: ../../requirement/REQ-003_toc.md#7-tocの情報要件- "efd0cd84215b DLID-3x56epwte9qn"
 [dl-ggdf9h]: ../../requirement/REQ-005_references.md#ac-055-付与で変わったアンカーを指すリンクの検出- "b654313f9e6b dl-ggdf9h"
-[dl-k8ayw5]: #読む-markdown-の範囲
+[dl-k8ayw5]: #読む-markdown-の範囲 "4e81cc2ee0c7 dl-k8ayw5"
 [DLID-2ykdnkzzfvr2]: ../../requirement/REQ-005_references.md#ac-004-参照パス修正情報の通知- "2726373c4a84 DLID-2ykdnkzzfvr2"
 [DLID-3mhrvbx44c87]: ../../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "0c6fcfa58b88 DLID-3mhrvbx44c87"
 [DLID-3tk5yc6qm05w]: ../../requirement/REQ-005_references.md#ac-008-index-対象から外れた文書への参照- "c3ae4bf306ea DLID-3tk5yc6qm05w"

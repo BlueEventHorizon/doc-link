@@ -209,9 +209,12 @@ class ScopeRecordTest(IssueTestBase):
         )
         self.assertIssued()
 
-    def test_the_requested_number_is_returned_without_records(self):
-        code, result = self.run_main("--count", "3")
-        self.assertEqual((code, len(result["dlids"])), (0, 3))
+    def test_the_requested_number_is_returned_without_a_usable_record(self):
+        for name in ("無い", "壊れている"):
+            with self.subTest(record=name):
+                code, result = self.run_main("--count", "3")
+                self.assertEqual((code, len(result["dlids"])), (0, 3))
+            self.write(".doc-link/scopes/specs.json", "{")
 
 
 class CollisionTest(IssueTestBase):

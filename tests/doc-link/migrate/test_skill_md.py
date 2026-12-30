@@ -86,6 +86,19 @@ class SkillMdTest(unittest.TestCase):
             with self.subTest(step=name):
                 self.assertIn(f"`{name}`", self.body)
 
+    def test_the_flow_after_applying_rewrites_before_the_index_is_built(self):
+        after = self.body[self.body.index("`dlid-comments` を適用したときは") :]
+        order = [
+            after.index(words)
+            for words in (
+                "`check-links`",
+                "`update-links`",
+                "返された参照",
+                "`index-dlid`",
+            )
+        ]
+        self.assertEqual(order, sorted(order))
+
     def test_arguments_are_only_steps_and_target_spec(self):
         self.assertNotIn("$ARGUMENTS", self.body)
 

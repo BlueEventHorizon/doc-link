@@ -14,10 +14,10 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 初回と再開を区別しない。今どの段階かは、前の呼び出しの自己申告ではなく、毎回、現物と管理状態（`.doc-link/`）から
 判定し直す。段階の前提は `build_state_machine`（`BuildSession`）のガードで検査し、許可されない遷移を拒否する。
 対象の指定は `target_spec`、ID 確認と変更集合は `change_set`、更新計画と[文書情報]の保存は `update_plan`、
-生成結果の検証は `update_plan` が使う `ai_output_validator`、参照の検査は `reference_check`、候補の組み立て・検査・
+生成結果の検証は `update_plan` が使う `ai_output_validator`、参照の検査は `dlid_index`、候補の組み立て・検査・
 一括公開は `toc_candidate`、管理状態の書き込みは `state_store` を使う。このファイルは段階の処理を再実装せず、
-順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。参照の検査が参照先を探す
-範囲（読む範囲）は `scope_registry` が確定し、構築を確定したときに `--key` と対象指定を[文書スコープ]として記録する。
+順に呼んで結果をつなぐだけである。[Index 対象文書]は書き換えない。[DLID]を発行・保存しない。構築を確定したときに、
+`--key` と対象指定を[文書スコープ]として記録する（`scope_registry`）。
 
 ## 検索基盤（DES-011、REQ-006）
 
@@ -56,7 +56,7 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 - `submit --build-id ID --doc-id DOC_ID [--title T] [--purpose P] [--summary S]... [--applicable-tasks A]...
   [--keywords K]...`: `toc-updater` の生成結果を、1 文書分ずつ差し込む。これが、生成結果を検証器
   （`ai_output_validator.validate_generated_fields`）と[文書情報]の保存（`update_plan.store_generated`）へ渡す
-  唯一の入力である。AI を介さずに固定値を差し込むテストも、`toc-updater` の結果の受け取り（TASK-014）も、この入力を使う。
+  唯一の入力である。AI を介さずに固定値を差し込むテストも、`toc-updater` の結果の受け取り（`deliver`）も、この入力を使う。
   値は引数のまま変形されず届く（改行・引用符・非 ASCII を含んでよい）。値が `-` で始まるときは、`--summary=-値` の
   形で渡す。H1 の見出しからタイトルを取れる文書は、`--title` を省いてよい（タイトルは見出しを優先する）
 - `request --build-id ID --doc-id DOC_ID [--doc-id DOC_ID]...`: `toc-updater` が、受け取った識別値（構築 ID と
@@ -81,9 +81,10 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
   フィールドは、`build_id` の作業状態に記録する
 - `done`: [確定 ToC]を一括して公開した。判断に要る項目と件数だけを返し、全件の明細は明細ファイルへ書く（D-059）。
   確定結果（`version`・`published`）、変更の種別ごとの件数（`change_summary`）、生成した文書の件数（`generated_count`）、
-  参照検査結果の分類ごとの件数（`reference_check.summary`）、除外した文書の件数（`excluded_counts`: `missing`・
-  `duplicate`）、問題と警告（`problems`・`warnings`）、明細ファイルの絶対パス（`detail_path`）を返す。一致以外の
-  参照の検出事項と、除外した文書の一覧は、件数に比例して大きくなるので、標準出力に載せず、明細ファイルへ書く。
+  参照の検査の件数（`reference_check`。一致と[正式な参照]の種別ごとの `summary` と、`unverified_links`・
+  `duplicate_definitions`・`unsearched_documents`・`unreadable_scopes`）、除外した文書の件数（`excluded_counts`: `missing`・
+  `duplicate`）、問題と警告（`problems`・`warnings`）、明細ファイルの絶対パス（`detail_path`）を返す。参照の
+  検査の全件と、除外した文書の一覧は、件数に比例して大きくなるので、標準出力に載せず、明細ファイルへ書く。
   同じ入力の再実行は、[確定 ToC]・[文書情報]を書き換えず（`published` が偽）、
   生成対象を出さない。`change_summary` は、文書（`documents`: `new`・`content_changed`・`references_changed`・
   `path_changed`・`departed`・`unchanged`）とセクション（`sections`: `added`・`deleted`・`moved`・`heading_changed`・
@@ -115,7 +116,9 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
 `done` の前に、script が全件の明細を `.temp/doc-link/index-docs/detail-<符号化した[ToC 識別キー]>.json` へ書く
 （D-059）。内容は、`toc_key`・`version`・`generated_documents`（生成した文書の[文書 ID]の一覧）・`change_set`
 （`first_build`・`confirmed_documents`・`excluded`・`documents`・`sections`。文書・セクションごとの変更前後の値を
-含む）・`reference_findings`（一致以外の参照の検出事項。参照元のパス・行・[DLID]の順）である。書き込みは共通モジュール
+含む）・`reference_findings`（[正式な参照]の検出事項。1 件の項目は、参照の検査（`check-links`）の `findings` と同じ）・
+`unverified_links`・`duplicate_definitions`・`unsearched_documents`・`unreadable_scopes`（参照の検査の明細ファイルの、
+同じ名前の項目と同じ）である。書き込みは共通モジュール
 `detail_file` を使う。[ToC 識別キー]ごとに 1 つで、同じキーの次の構築が置き換える。構築が終わっても削除しない（呼び出し元が
 読むため）。一時ファイルへ書き終えてから 1 回の置き換えで公開する。呼び出し元は、明細が要るときだけ、`detail_path`
 のファイルを読む。
@@ -168,9 +171,8 @@ SKILL と `toc-updater` は、この script を 1 本だけ呼ぶ。script は�
   または検証に通らなかった）。Agent の完了の後に呼ぶ前提なので、待たず失敗にする
 - 対象文書の依頼の分け方: 生成対象を、ディレクトリごとにまとめて 3 文書ずつに分け、ディレクトリ名の昇順に並べ、
   先頭の 10 件を 1 回の依頼にする
-- 検査の時点: [文書情報]・[確定 ToC]には記録しない。参照検査の結果と最終検査状態が前回と同じなら、保存内容も同じなので、
-  再実行で不要な差分を作らない（NFR-003）。参照検査を実行した時点は、明細ファイルの検出事項の `scope` が持つ
-- `reference_check` の `findings`: 一致（`match`）以外の参照の検査結果。件数は `summary` に分類ごとに持つ
+- 検査の時点: [文書情報]・[確定 ToC]には記録しない。参照の検査の結果が前回と同じなら、保存内容も同じなので、
+  再実行で不要な差分を作らない（NFR-003）。明細ファイルにも載せない
 - 依頼の置き場と名前: `<構築 ID>.exchange/request-<符号化した、昇順に並べて "+" でつないだ[文書 ID]>.json`。
   `toc-updater` が受け取る[文書 ID]の並びの順に依らず、同じ組は同じファイルに当たる。結果は
   `result-<符号化した[文書 ID]>.json`。作業状態の `*.json` と分けて、サブディレクトリに置く
@@ -201,6 +203,7 @@ import detail_file  # noqa: E402
 import dlid_index  # noqa: E402
 import docdb_contract  # noqa: E402
 import docdb_sync  # noqa: E402
+import document_reading  # noqa: E402
 import scope_registry  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
@@ -409,9 +412,9 @@ def _write_detail(
     version: int,
     changes: cs.ChangeSet,
     generated: list[str],
-    reference_findings: list[dict],
+    reference_detail: dict,
 ) -> str:
-    """完了結果の全件（変更集合・生成した文書の一覧・一致以外の参照の検出事項）を明細ファイルへ書き、
+    """完了結果の全件（変更集合・生成した文書の一覧・参照の検査の全件）を明細ファイルへ書き、
     その絶対パスを返す。
 
     [確定 ToC]を公開する前に呼ぶ。書けないときは、公開せずに構築の失敗（`result_detail`）にする。
@@ -421,7 +424,7 @@ def _write_detail(
         "version": version,
         "generated_documents": list(generated),
         "change_set": changes.to_dict(),
-        "reference_findings": reference_findings,
+        **reference_detail,
     }
     try:
         return detail_file.write_detail(root, SKILL, toc_key, detail)
@@ -604,7 +607,7 @@ def _prepare(
     try:
         changes = toc_change.build_change_set(root, toc_key, expansion.files)
     except cs.ChangeFailure as exc:
-        if exc.kind == cs.FAILURE_DOCUMENT_UNREADABLE:
+        if exc.kind == document_reading.FAILURE_DOCUMENT_UNREADABLE:
             raise BuildFailed(STAGE_IDS, _change_problems(exc)) from exc
         session.apply(bsm.EVENT_CONFIRM_IDS, bsm.BuildFacts(frontmatter_read=True))
         raise BuildFailed(STAGE_CHANGES, _change_problems(exc)) from exc
@@ -824,9 +827,7 @@ def _finish(
     """
     session.apply(bsm.EVENT_ACQUIRE_INFO, bsm.BuildFacts(info_acquired=True))
     try:
-        results, scope_warnings = dlid_index.check_references(
-            root, expansion.files, changes.confirmed_documents
-        )
+        check = dlid_index.check_references(root, changes.confirmed_documents)
     except dlid_index.ReferenceFailure as exc:
         raise BuildFailed(STAGE_REFERENCES, list(exc.problems)) from exc
     session.apply(
@@ -834,7 +835,7 @@ def _finish(
     )
 
     try:
-        candidate = toc_candidate.assemble_candidate(root, toc_key, changes, results)
+        candidate = toc_candidate.assemble_candidate(root, toc_key, changes, check)
         toc_candidate.validate_candidate(
             root, candidate, changes.confirmed_documents, require_ai_fields
         )
@@ -849,9 +850,9 @@ def _finish(
     reported = changes.with_first_old_paths(
         _first_old_paths(_read_moves(root, toc_key))
     )
-    reference_summary, reference_findings = dlid_index.reference_report(results)
+    reference_check, reference_detail = dlid_index.reference_report(check)
     detail_path = _write_detail(
-        root, toc_key, candidate["version"], reported, generated, reference_findings
+        root, toc_key, candidate["version"], reported, generated, reference_detail
     )
     try:
         written = toc_candidate.publish_candidate(
@@ -874,7 +875,7 @@ def _finish(
         "generated_count": len(generated),
         "change_summary": reported.summary(),
         "detail_path": detail_path,
-        "reference_check": {"summary": reference_summary},
+        "reference_check": reference_check,
         "excluded_counts": {
             reason: sum(1 for item in changes.excluded if item.reason == reason)
             for reason in (cs.REASON_MISSING, cs.REASON_DUPLICATE)
@@ -882,7 +883,7 @@ def _finish(
         "problems": [problem.to_dict() for problem in expansion.problems],
         "warnings": [
             *expansion.warnings,
-            *scope_warnings,
+            *check.warnings,
             *scope.warnings,
         ],
         "scope_changed": scope.changed,
@@ -1144,7 +1145,7 @@ def _store_generated(root, build_id: str, target, generated: dict):
 
     検証に通らないときは、その文書の失敗を残して `BuildFailed` を送出する。
     """
-    single = update_plan.UpdatePlan(documents=(target,), departed=())
+    single = update_plan.UpdatePlan(documents=(target,))
     (outcome,) = update_plan.store_generated(
         root, SKILL, single, {target.doc_link_id: generated}
     )

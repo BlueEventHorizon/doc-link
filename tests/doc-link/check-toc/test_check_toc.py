@@ -4,7 +4,6 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,50 +16,23 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 import check_toc  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
-import change_set  # noqa: E402
 import scope_registry  # noqa: E402
-import toc_change  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json, with_detail  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
-import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
-WHEN = "2026-11-13T00:00:00+00:00"
 A_TEXT = f"---\ndoc_link_id: {ID_A}\n---\n# A DLID-00000000s001\n\nbody\n"
 B_TEXT = f"---\ndoc_link_id: {ID_B}\n---\n# B DLID-00000000s002\n"
 
 
-def with_detail(stdout: dict) -> dict:
-    """標準出力の JSON に、明細ファイル（`detail_path`）の全件を重ねて返す。同じ名前の項目は標準出力を優先する。
-
-    標準出力は件数までで、明細は作業ファイルにある（要件 D-061）。内容の検査は、両方を合わせた形で行う。
-    標準出力に明細が載っていないことは、標準出力だけを読むテストで確かめる。
-    """
-    path = stdout.get("detail_path")
-    if path is None:
-        return stdout
-    detail = json.loads(Path(path).read_bytes().decode("utf-8"))
-    return {**detail, **stdout}
-
-
-class CheckTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class CheckTestBase(ProjectTestCase):
     def build(self, key=KEY, paths=("a.md", "b.md")):
         """[文書情報]と[確定 ToC]を、index-docs が確定した状態として保存する。"""
         self.write("a.md", A_TEXT)
@@ -83,43 +55,12 @@ class CheckTestBase(unittest.TestCase):
                 },
             )
         spec = TargetSpec(key=key, paths=tuple(paths))
-        cs = toc_change.build_change_set(self.root, key, list(paths))
-        results = {
-            item.doc_link_id: check_document(
-                self.root,
-                item.path,
-                checked_at=WHEN,
-                scanner=DirectoryScanner(
-                    self.root, [doc.path for doc in cs.confirmed_documents]
-                ),
-            )
-            for item in cs.confirmed_documents
-        }
-        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        state_fixtures.publish_toc(self.root, key, paths)
         scope_registry.record(self.root, "test", spec)
-
-    def snapshot(self):
-        """対象文書と管理状態（`.temp/` の作業ファイルを除く、すべてのファイル）の内容。"""
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
-        }
-
-    def work_files(self):
-        """`.temp/` の下に書かれた作業ファイルの、ルートからの相対パス。"""
-        return sorted(
-            str(p.relative_to(self.root))
-            for p in self.root.rglob("*")
-            if p.is_file() and ".temp" in p.relative_to(self.root).parts
-        )
 
     def run_stdout(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_toc.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(check_toc.main, ["--project-root", str(self.root), *args])
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON に明細ファイルの全件を重ねたもの）を返す。"""
@@ -186,6 +127,22 @@ class StatusTest(CheckTestBase):
         )
         self.assertEqual([d["doc_link_id"] for d in detail["documents"]], [ID_A])
 
+    def test_stdout_size_does_not_grow_with_the_number_of_documents(self):
+        self.build()
+        paths = ["a.md", "b.md"]
+        sizes = []
+        for total in (1, 200):
+            for index in range(len(paths) - 2, total):
+                path = f"new{index}.md"
+                self.write(path, f"---\ndoc_link_id: dl-n{index:05d}\n---\n# N\n")
+                paths.append(path)
+            scope_registry.record(self.root, "test", TargetSpec(key=KEY, dirs=(".",)))
+            code, stdout = self.run_stdout("--key", KEY)
+            self.assertEqual(code, 0)
+            self.assertEqual(stdout["counts"]["new"], total)
+            sizes.append(len(json.dumps(stdout, ensure_ascii=False)))
+        self.assertLess(abs(sizes[1] - sizes[0]), 40)
+
     def test_detail_file_is_written_even_when_nothing_is_found(self):
         self.build()
         code, stdout = self.run_stdout(*self.ARGS)
@@ -206,16 +163,19 @@ class StatusTest(CheckTestBase):
     def test_a_spec_different_from_the_recorded_scope_is_rejected(self):
         # [文書スコープ]が対象範囲の唯一の定義である。検査が別の範囲を使うことはできない
         self.build()
-        self.write("c.md", f"---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
+        self.write("c.md", "---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
+        before = self.saved_files()
         code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md", "c.md")
         self.assertEqual(code, 1)
         self.assertIn("記録された文書スコープ", "".join(result["errors"]))
         self.assertNotIn("status", result)
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
     def test_a_widened_scope_shows_the_new_document(self):
         # 範囲を変えるのは、書き込む操作が記録する指定である。変えたあとの検査が、新しい範囲を使う
         self.build()
-        self.write("c.md", f"---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
+        self.write("c.md", "---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n")
         scope_registry.record(
             self.root,
             "index-docs",
@@ -227,15 +187,22 @@ class StatusTest(CheckTestBase):
         self.assertEqual(result["target_spec_source"], "recorded")
         self.assertEqual(result["scale"]["new"], 1)
 
-    def test_no_target_is_rejected(self):
+    def test_the_removed_all_is_rejected(self):
+        before = self.saved_files()
         code, result = self.run_main("--all")
         self.assertEqual(code, 1)
+        self.assertIn("廃止した", "".join(result["errors"]))
         self.assertIn("--dirs .", "".join(result["errors"]))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
     def test_the_reserved_key_all_is_rejected(self):
+        before = self.saved_files()
         code, result = self.run_main("--key", "all")
         self.assertEqual(code, 1)
         self.assertIn("予約語", "".join(result["errors"]))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
     def test_without_a_key_every_toc_is_checked_per_key(self):
         self.build("k", paths=("a.md", "b.md"))
@@ -292,9 +259,11 @@ class StatusTest(CheckTestBase):
 
     def test_without_a_key_nothing_but_work_files_is_written(self):
         self.build("k")
-        before = self.snapshot()
-        self.run_stdout()
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        code, result = self.run_stdout()
+        self.assertEqual((code, result["status"]), (0, "up_to_date"))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [".temp/doc-link/check-toc/detail-k.json"])
 
     def test_a_different_scope_with_the_same_members_needs_no_rebuild(self):
         # [ToC]は対象指定を持たない。所属する文書が変わらなければ、記録された範囲が違っても再構築は要らない
@@ -354,9 +323,12 @@ class StatusTest(CheckTestBase):
     def test_key_only_without_a_recorded_scope_fails_with_the_guidance(self):
         self.build()
         (self.root / ".doc-link" / "scopes" / f"{KEY}.json").unlink()
+        before = self.saved_files()
         code, result = self.run_main("--key", KEY)
         self.assertEqual(code, 1)
         self.assertIn("index-dlid", "".join(result["errors"]))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
 
 class ReadOnlyTest(CheckTestBase):
@@ -364,13 +336,15 @@ class ReadOnlyTest(CheckTestBase):
         self.build()
         self.write("a.md", A_TEXT + "more\n")
         self.write(".doc-link/note.txt", "state")
-        before = self.snapshot()
-        self.run_main("--key", KEY, "--paths", "a.md", "b.md")
-        self.run_main("--key", "unbuilt", "--paths", "a.md")
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md")
+        self.assertEqual((code, result["status"]), (0, "rebuild_needed"))
+        code, result = self.run_main("--key", "unbuilt", "--paths", "a.md")
+        self.assertEqual((code, result["status"]), (0, "not_built"))
+        self.assertEqual(self.saved_files(), before)
         # 書くのは、明細の作業ファイルだけである（[ToC 識別キー]ごとに 1 つ）
         self.assertEqual(
-            [name for name in self.work_files() if "check-toc" in name],
+            self.work_files(),
             [
                 f".temp/doc-link/check-toc/detail-{KEY}.json",
                 ".temp/doc-link/check-toc/detail-unbuilt.json",
@@ -381,35 +355,46 @@ class ReadOnlyTest(CheckTestBase):
 class FailureTest(CheckTestBase):
     def test_conflicting_target_arguments_exit_1(self):
         self.write("a.md", A_TEXT)
-        before = self.snapshot()
-        for args in (
-            ("--paths", "a.md"),
-            ("--key", "all", "--paths", "a.md"),
-            ("--key", KEY),
-            ("--key", KEY, "--all", "--paths", "a.md"),
+        before = self.saved_files()
+        for args, reason in (
+            (("--paths", "a.md"), "--key が必要"),
+            (("--key", "all", "--paths", "a.md"), "予約語"),
+            (("--key", KEY), "記録されていない"),
+            (("--key", KEY, "--all", "--paths", "a.md"), "廃止した"),
         ):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 1)
-                self.assertTrue(result["errors"])
-        self.assertEqual(self.snapshot(), before)
+                self.assertIn(reason, "".join(result["errors"]))
+                self.assertEqual(self.work_files(), [])
+        self.assertEqual(self.saved_files(), before)
 
     def test_undeterminable_is_an_error_not_a_result(self):
         self.build()
         (self.root / "b.md").write_bytes(b"\xff\xfe\x00bad\n")
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md")
         self.assertEqual(code, 1)
         self.assertNotIn("status", result)
         self.assertTrue(any("b.md" in line for line in result["errors"]), result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_broken_confirmed_toc_is_an_error(self):
         self.build()
         state_store.confirmed_toc_path(self.root, KEY).write_bytes(b"{broken")
         code, result = self.run_main("--key", KEY, "--paths", "a.md", "b.md")
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("鮮度を判定できない", "".join(result["errors"]))
+
+    def test_an_unwritable_detail_file_exits_1(self):
+        self.build()
+        self.write(".temp/doc-link/check-toc", "not a directory")
+        for args in (("--key", KEY), ()):
+            with self.subTest(args=args):
+                code, result = self.run_stdout(*args)
+                self.assertEqual(code, 1)
+                self.assertIn("明細ファイルを書けない", "".join(result["errors"]))
+                self.assertNotIn("status", result)
 
     def test_unknown_argument_exits_2(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -439,7 +424,7 @@ class EntryScriptWithUvTest(CheckTestBase):
     def test_exits_0_with_json_when_rebuild_is_needed(self):
         self.build()
         self.write("a.md", A_TEXT + "more\n")
-        before = self.snapshot()
+        before = self.saved_files()
         completed = self.uv_run(
             "--project-root",
             str(self.root),
@@ -454,12 +439,12 @@ class EntryScriptWithUvTest(CheckTestBase):
         self.assertEqual(result["status"], "rebuild_needed")
         self.assertNotIn("documents", result)
         self.assertTrue(Path(result["detail_path"]).is_file())
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_rejected_target_exits_1(self):
         completed = self.uv_run("--project-root", str(self.root), "--paths", "a.md")
         self.assertEqual(completed.returncode, 1)
-        self.assertTrue(json.loads(completed.stdout)["errors"])
+        self.assertIn("--key が必要", "".join(json.loads(completed.stdout)["errors"]))
 
     def test_invalid_argument_exits_2(self):
         self.assertEqual(self.uv_run("--unknown").returncode, 2)

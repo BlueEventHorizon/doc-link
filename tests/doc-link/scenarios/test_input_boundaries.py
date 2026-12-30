@@ -5,14 +5,13 @@
 対象指定を受け取る入口を足したときは、`ENTRIES` に足す。
 """
 
-import contextlib
 import importlib
-import io
-import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json  # noqa: E402
 
 PLUGIN = Path(__file__).resolve().parents[3] / "plugins" / "doc-link"
 for _directory in [PLUGIN / "scripts", *sorted((PLUGIN / "skills").glob("*/scripts"))]:
@@ -35,31 +34,19 @@ ENTRIES = (
 )
 
 
-class InputBoundaryTest(unittest.TestCase):
+class InputBoundaryTest(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         (self.root / "docs").mkdir()
         (self.root / "docs" / "a.md").write_text("# A\n", encoding="utf-8")
         (self.root / "not_utf8.json").write_bytes(b'["\xff"]')
         (self.root / "deep.json").write_text("[" * 10000, encoding="utf-8")
 
-    def snapshot(self):
-        return {
-            str(path.relative_to(self.root)): path.read_bytes()
-            for path in sorted(self.root.rglob("*"))
-            if path.is_file()
-        }
-
     def run_entry(self, name, before, after, *target):
         module = importlib.import_module(name)
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = module.main(
-                [*before, "--project-root", str(self.root), *target, *after]
-            )
-        return code, json.loads(out.getvalue())
+        return run_json(
+            module.main, [*before, "--project-root", str(self.root), *target, *after]
+        )
 
     def assertRejectedByEveryEntry(self, *target):
         before_state = self.snapshot()

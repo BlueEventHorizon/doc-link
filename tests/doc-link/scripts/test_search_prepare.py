@@ -8,18 +8,15 @@ from unittest import mock
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
-import change_set  # noqa: E402
 import scope_registry  # noqa: E402
-import toc_change  # noqa: E402
 import search_prepare as sp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
-import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
@@ -30,7 +27,6 @@ SEC_B = "DLID-00000000s002"
 SEC_A1 = "DLID-00000000s011"
 SEC_A2 = "DLID-00000000s012"
 SEC_A3 = "DLID-00000000s013"
-WHEN = "2026-11-13T00:00:00+00:00"
 A_TEXT = f"---\ndoc_link_id: {ID_A}\n---\n# A {SEC_A}\n\nbody\n"
 B_TEXT = f"---\ndoc_link_id: {ID_B}\n---\n# B {SEC_B}\n"
 # 前方一致の検査に使う、複数のセクションを持つ文書 A
@@ -59,31 +55,19 @@ def as_text(value):
     return json.dumps(value, ensure_ascii=False)
 
 
-class SearchTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class SearchTestBase(ProjectTestCase):
     def build(
         self,
-        key=KEY,
         a_text=A_TEXT,
         paths=("a.md", "b.md"),
-        titles=(TITLE_A, TITLE_B),
         spec=None,
     ):
         """[文書情報]と[確定 ToC]を保存し、[文書スコープ]を記録する（index-docs が確定した状態）。"""
         self.write("a.md", a_text)
         self.write("b.md", B_TEXT)
         for path, doc_id, title in (
-            ("a.md", ID_A, titles[0]),
-            ("b.md", ID_B, titles[1]),
+            ("a.md", ID_A, TITLE_A),
+            ("b.md", ID_B, TITLE_B),
         ):
             state_fixtures.save_document(
                 self.root,
@@ -102,29 +86,9 @@ class SearchTestBase(unittest.TestCase):
                 },
             )
         if spec is None:
-            spec = TargetSpec(key=key, paths=tuple(paths))
-        cs = toc_change.build_change_set(self.root, key, list(paths))
-        results = {
-            item.doc_link_id: check_document(
-                self.root,
-                item.path,
-                checked_at=WHEN,
-                scanner=DirectoryScanner(
-                    self.root, [doc.path for doc in cs.confirmed_documents]
-                ),
-            )
-            for item in cs.confirmed_documents
-        }
-        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+            spec = TargetSpec(key=KEY, paths=tuple(paths))
+        state_fixtures.publish_toc(self.root, KEY, paths)
         scope_registry.record(self.root, "test", spec)
-
-    def snapshot(self, include_temp=False):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-            and (include_temp or p.relative_to(self.root).parts[0] != ".temp")
-        }
 
     def work_dir(self):
         return self.root / ".temp" / "doc-link" / "query-docs"
@@ -137,9 +101,9 @@ class SearchTestBase(unittest.TestCase):
         self.build(**build_options)
         return sp.prepare(self.root, KEY, None, TASK)
 
-    def fix_multi(self, **build_options):
+    def fix_multi(self):
         """文書 1 件ずつの担当（担当は 2 本）に分けて固定する。"""
-        self.build(**build_options)
+        self.build()
         with mock.patch.object(sp, "MIN_DOCUMENTS_PER_WORKER", 1):
             return sp.prepare(self.root, KEY, None, TASK)
 
@@ -537,8 +501,12 @@ class BodyTermsTest(SearchTestBase):
         self.assertEqual(item["body_terms_nowhere"], [])
 
     def test_a_recorded_path_outside_the_project_is_not_read(self):
-        self.assertIsNone(sp._read_body(self.root, "../outside.md"))
-        self.assertIsNone(sp._read_body(self.root, str(self.root / "a.md")))
+        # どちらも、プロジェクトの外を読むなら読めてしまう文書である
+        root = self.root / "project"
+        root.mkdir()
+        self.write("outside.md", "外の文書")
+        self.assertIsNone(sp._read_body(root, "../outside.md"))
+        self.assertIsNone(sp._read_body(root, str(self.root / "outside.md")))
 
 
 class NextItemTest(SearchTestBase):
@@ -1284,13 +1252,13 @@ class PrepareTest(SearchTestBase):
     def test_whitespace_only_task_is_rejected_as_empty(self):
         # 空白だけのタスクも空として拒否し、検索前検査へ進まない（Issue #42）
         self.build()
-        before = self.snapshot()
+        before = self.saved_files()
         for task in (" ", "　", " \t\n "):
             with self.subTest(task=task):
                 with self.assertRaises(sp.SearchError) as caught:
                     sp.prepare(self.root, KEY, None, task)
                 self.assertEqual(caught.exception.errors, ["検索のタスクが空である"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
         self.assertEqual(self.work_files(), [])
 
     def test_task_with_surrounding_whitespace_is_kept_as_is(self):
@@ -1303,7 +1271,7 @@ class PrepareTest(SearchTestBase):
     def test_stale_search_is_marked_possibly_stale_and_does_not_update_state(self):
         self.build()
         self.write("a.md", A_TEXT + "more\n")
-        before = self.snapshot()
+        before = self.saved_files()
         payload = sp.prepare(self.root, KEY, None, TASK, sp.CHOICE_EXISTING)
         self.assertEqual(payload["freshness"], sp.FRESHNESS_POSSIBLY_STALE)
         self.assertIn("反映していない可能性", payload["freshness_notice"])
@@ -1317,7 +1285,7 @@ class PrepareTest(SearchTestBase):
         result = sp.collect(self.root, sid)
         self.assertEqual(result["freshness"], sp.FRESHNESS_POSSIBLY_STALE)
         self.assertIn("反映していない可能性", result["freshness_notice"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
 
 class ConfirmRebuildDetailTest(SearchTestBase):

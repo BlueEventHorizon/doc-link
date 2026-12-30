@@ -1,8 +1,6 @@
 """`dlid_index_check`（[DLID 索引]の鮮度の判定）の試験。入口 script の試験は tests/doc-link/check-dlid-index/ にある。"""
 
-import ast
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -16,25 +14,21 @@ import dlid_index_check  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
+
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
 A_TEXT = f"---\ndoc_link_id: {ID_A}\n---\n# A DLID-00000000s001\n\nbody\n"
 B_TEXT = f"---\ndoc_link_id: {ID_B}\n---\n# B DLID-00000000s002\n"
 
 
-class Base(unittest.TestCase):
+class Base(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.write("docs/a.md", A_TEXT)
         self.write("docs/b.md", B_TEXT)
         self.spec = target_spec.TargetSpec(key="k", dirs=("docs",))
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def index(self):
         expansion = target_spec.expand(self.spec, self.root)
@@ -69,11 +63,12 @@ class StatusTest(Base):
         self.assertEqual(result.status, dlid_index_check.STATUS_UPDATE_NEEDED)
         self.assertEqual(result.counts["path_changed"], 1)
 
-    def test_a_section_change_alone_needs_an_update(self):
+    def test_a_renamed_heading_is_counted_as_a_section_change(self):
         self.index()
         self.write("docs/b.md", B_TEXT.replace("# B", "# B2"))
         result = self.check()
         self.assertEqual(result.status, dlid_index_check.STATUS_UPDATE_NEEDED)
+        self.assertEqual(result.counts["content_changed"], 1)
         self.assertEqual(result.counts["sections"], 1)
 
     def test_a_departed_document_is_not_counted(self):
@@ -130,42 +125,9 @@ class WritesNothingTest(Base):
     def test_state_and_documents_are_unchanged(self):
         self.index()
         self.write("docs/b.md", B_TEXT + "\nx\n")
-        before = {
-            str(p): p.read_bytes() for p in sorted(self.root.rglob("*")) if p.is_file()
-        }
-        self.check()
-        after = {
-            str(p): p.read_bytes() for p in sorted(self.root.rglob("*")) if p.is_file()
-        }
-        self.assertEqual(before, after)
-
-
-class DependencyDirectionTest(unittest.TestCase):
-    def test_does_not_import_toc_modules(self):
-        tree = ast.parse(
-            (SCRIPTS_DIR / "dlid_index_check.py").read_text(encoding="utf-8")
-        )
-        imported = set()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                imported.update(a.name.split(".")[0] for a in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                imported.add(node.module.split(".")[0])
-        self.assertEqual(
-            imported
-            & {
-                "toc_candidate",
-                "toc_check",
-                "update_plan",
-                "search_prepare",
-                "docdb_sync",
-            },
-            set(),
-        )
-        self.assertNotIn(
-            "load_confirmed_toc",
-            (SCRIPTS_DIR / "dlid_index_check.py").read_text(encoding="utf-8"),
-        )
+        before = self.snapshot()
+        self.assertEqual(self.check().status, "update_needed")
+        self.assertEqual(self.snapshot(), before)
 
 
 if __name__ == "__main__":

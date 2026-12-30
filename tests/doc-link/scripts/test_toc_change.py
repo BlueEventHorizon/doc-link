@@ -1,5 +1,4 @@
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -7,9 +6,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 import change_set  # noqa: E402
+import document_reading  # noqa: E402
 import toc_change  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 from content_hash import RECORD_LENGTH, document_content_hash, section_content_hashes  # noqa: E402
@@ -31,17 +32,7 @@ def doc(doc_id, *lines):
     return head + "\n".join(lines) + "\n"
 
 
-class ChangeSetTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class ChangeSetTestBase(ProjectTestCase):
     def commit(self, files, key=KEY):
         """現在の文書から[確定 ToC]と[文書情報]を、docstring の対応どおりに保存する。"""
         documents, sections, references = [], [], []
@@ -128,13 +119,6 @@ class ChangeSetTestBase(unittest.TestCase):
 
     def section_kinds(self, result):
         return {s.section_id: s.kinds for s in result.sections}
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
 
 
 class DocumentChangeTest(ChangeSetTestBase):
@@ -308,7 +292,9 @@ class FirstBuildAndFailureTest(ChangeSetTestBase):
         path.write_bytes(b"{broken")
         with self.assertRaises(change_set.ChangeFailure) as caught:
             self.build(["a.md"])
-        self.assertEqual(caught.exception.kind, change_set.FAILURE_STATE_UNREADABLE)
+        self.assertEqual(
+            caught.exception.kind, document_reading.FAILURE_STATE_UNREADABLE
+        )
         self.assertEqual(
             caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
         )
@@ -319,7 +305,9 @@ class FirstBuildAndFailureTest(ChangeSetTestBase):
         state_store.dlid_record_path(self.root, ID_A).unlink()
         with self.assertRaises(change_set.ChangeFailure) as caught:
             self.build(["a.md"])
-        self.assertEqual(caught.exception.kind, change_set.FAILURE_STATE_UNREADABLE)
+        self.assertEqual(
+            caught.exception.kind, document_reading.FAILURE_STATE_UNREADABLE
+        )
         # [確定 ToC]が無い（未構築）こととは区別して、壊れているとして返す
         self.assertEqual(
             caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
@@ -334,7 +322,9 @@ class FirstBuildAndFailureTest(ChangeSetTestBase):
         (self.root / "bad.md").write_bytes(b"\xff\xfe\x00bad")
         with self.assertRaises(change_set.ChangeFailure) as caught:
             self.build(["a.md", "gone.md", "bad.md"])
-        self.assertEqual(caught.exception.kind, change_set.FAILURE_DOCUMENT_UNREADABLE)
+        self.assertEqual(
+            caught.exception.kind, document_reading.FAILURE_DOCUMENT_UNREADABLE
+        )
         self.assertEqual(
             [p.path for p in caught.exception.problems], ["gone.md", "bad.md"]
         )

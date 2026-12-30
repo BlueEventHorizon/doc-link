@@ -1,5 +1,4 @@
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -39,6 +38,21 @@ class LinksOfTest(unittest.TestCase):
     def test_a_same_document_link_has_an_empty_path(self):
         self.assertEqual(self.links("[a](#f)\n"), [("inline", "", "f", "", 0)])
 
+    def test_a_link_inside_a_label_or_an_image_description_adds_no_other_link(self):
+        # 定義の行が無いものとして読むと、元の文書に無いインラインリンク `x.md` が現れる書き方
+        for text in (
+            "[a [b][r] c](x.md)\n\n[r]: y.md\n",
+            "![d [b](x.md) c][r]\n\n[r]: y.md\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(
+                    self.links(text), [("definition", "y.md", None, "", 2)]
+                )
+
+    def test_a_use_of_a_label_defined_twice_is_not_an_inline_link(self):
+        text = "[a][r]\n\n[r]: y.md\n[r]: z.md\n"
+        self.assertEqual(self.links(text), [("definition", "y.md", None, "", 2)])
+
     def test_percent_encoding_is_decoded(self):
         self.assertEqual(
             self.links("[a](x%20y.md#%E6%97%A5)\n"), [("inline", "x y.md", "日", "", 0)]
@@ -60,7 +74,7 @@ class ResolveLinkTest(unittest.TestCase):
 
 class LocateFragmentTest(unittest.TestCase):
     def locate(self, text, fragment):
-        return link_anchor.locate_fragment(text, read_document(text), fragment)
+        return link_anchor.locate_fragment(read_document(text), fragment)
 
     def test_current_anchor_resolves_to_the_heading(self):
         kind, index = self.locate(AFTER, "example-dl-cccccc")
@@ -92,130 +106,6 @@ class LocateFragmentTest(unittest.TestCase):
         text = "# Foo dl-aaaaaa\n\n# Foo\n"
         kind, index = self.locate(text, "foo")
         self.assertEqual((kind, index), (link_anchor.LOCATED_HEADING, 1))
-
-
-class AnchorChangesTest(unittest.TestCase):
-    def test_headings_that_got_a_section_id(self):
-        self.assertEqual(
-            link_anchor.anchor_changes(BEFORE, AFTER),
-            {"a": "a-dl-bbbbbb", "example": "example-dl-cccccc"},
-        )
-
-    def test_headings_that_already_had_a_section_id_are_not_changes(self):
-        old = "# A dl-bbbbbb\n\n## Example\n"
-        new = "# A dl-bbbbbb\n\n## Example dl-cccccc\n"
-        self.assertEqual(
-            link_anchor.anchor_changes(old, new), {"example": "example-dl-cccccc"}
-        )
-
-    def test_reissued_legacy_id_changes_the_anchor(self):
-        old = "# Foo dl-aaaaaa\n# Foo\n# Foo\n"
-        new = "# Foo<!-- dl-bbbbbb -->\n# Foo\n# Foo\n"
-        self.assertEqual(
-            link_anchor.anchor_changes(old, new),
-            {"foo-dl-aaaaaa": "foo", "foo": "foo-1", "foo-1": "foo-2"},
-        )
-
-    def test_nothing_written_is_no_change(self):
-        self.assertEqual(link_anchor.anchor_changes(BEFORE, BEFORE), {})
-
-    def test_duplicate_headings_use_the_numbered_anchor_of_the_old_document(self):
-        old = "# Foo\n# Foo\n"
-        new = "# Foo dl-aaaaaa\n# Foo dl-bbbbbb\n"
-        self.assertEqual(
-            link_anchor.anchor_changes(old, new),
-            {"foo": "foo-dl-aaaaaa", "foo-1": "foo-dl-bbbbbb"},
-        )
-
-    def test_a_different_number_of_headings_is_treated_as_no_change(self):
-        self.assertEqual(
-            link_anchor.anchor_changes("# A\n", "# A dl-aaaaaa\n# B dl-bbbbbb\n"),
-            {},
-        )
-
-
-class FindBrokenLinksTest(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
-    def scan(self, sources, changed=None):
-        if changed is None:
-            changed = {"docs/a.md": link_anchor.anchor_changes(BEFORE, AFTER)}
-        return link_anchor.find_broken_links(self.root, changed, sources)
-
-    def test_a_link_from_another_document_is_found_with_the_current_anchor(self):
-        self.write("docs/a.md", AFTER)
-        self.write("docs/b.md", "# B\n\n[x](a.md#example)\n")
-        scan = self.scan(["docs/a.md", "docs/b.md"])
-        self.assertEqual(
-            scan.links,
-            (
-                link_anchor.BrokenLink(
-                    "docs/b.md", 3, "a.md#example", "example-dl-cccccc"
-                ),
-            ),
-        )
-
-    def test_a_link_inside_the_changed_document_is_found(self):
-        self.write("docs/a.md", AFTER + "\n[self](#example)\n")
-        scan = self.scan(["docs/a.md"])
-        self.assertEqual([link.target for link in scan.links], ["#example"])
-
-    def test_a_link_to_a_reissued_legacy_id_is_found(self):
-        before = "# Foo dl-aaaaaa\n"
-        after = "# Foo<!-- dl-bbbbbb -->\n"
-        self.write("docs/a.md", after + "\n[self](#foo-dl-aaaaaa)\n")
-        scan = self.scan(
-            ["docs/a.md"], {"docs/a.md": link_anchor.anchor_changes(before, after)}
-        )
-        self.assertEqual(scan.links[0].current_anchor, "foo")
-
-    def test_a_reference_definition_is_found(self):
-        self.write("docs/a.md", AFTER)
-        self.write("docs/b.md", "[x][r]\n\n[r]: a.md#example\n")
-        scan = self.scan(["docs/b.md"])
-        self.assertEqual([link.line for link in scan.links], [3])
-
-    def test_a_link_that_still_resolves_is_not_found(self):
-        self.write("docs/a.md", AFTER)
-        self.write("docs/b.md", "[x](a.md#example-dl-cccccc) [y](a.md)\n")
-        self.assertEqual(self.scan(["docs/b.md"]).links, ())
-
-    def test_a_link_to_another_document_is_not_found(self):
-        self.write("docs/a.md", AFTER)
-        self.write("docs/c.md", "## Example\n")
-        self.write("docs/b.md", "[x](c.md#example)\n")
-        self.assertEqual(self.scan(["docs/b.md"]).links, ())
-
-    def test_an_external_link_is_not_found(self):
-        self.write("docs/a.md", AFTER)
-        self.write("docs/b.md", "[x](https://example.com/a.md#example)\n")
-        self.assertEqual(self.scan(["docs/b.md"]).links, ())
-
-    def test_a_fragment_of_a_heading_that_did_not_change_is_not_found(self):
-        self.write("docs/a.md", AFTER)
-        self.write("docs/b.md", "[x](a.md#nothing)\n")
-        self.assertEqual(self.scan(["docs/b.md"]).links, ())
-
-    def test_an_unreadable_source_is_reported(self):
-        self.write("docs/a.md", AFTER)
-        scan = self.scan(["docs/a.md", "docs/missing.md"])
-        self.assertEqual(scan.unreadable, ("docs/missing.md",))
-
-    def test_nothing_is_written(self):
-        self.write("docs/a.md", AFTER)
-        self.write("docs/b.md", "[x](a.md#example)\n")
-        before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
-        self.scan(["docs/a.md", "docs/b.md"])
-        after = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
-        self.assertEqual(before, after)
 
 
 if __name__ == "__main__":

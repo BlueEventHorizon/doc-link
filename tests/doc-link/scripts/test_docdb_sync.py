@@ -8,23 +8,18 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
-import change_set  # noqa: E402
-import toc_change  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_sync as sync  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import file_contents  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
-import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
-from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
-WHEN = "2026-11-13T00:00:00+00:00"
 TEXTS = {
     "a.md": f"---\ndoc_link_id: {ID_A}\n---\n# A DLID-00000000s001\n\nbody\n",
     "b.md": f"---\ndoc_link_id: {ID_B}\n---\n# B DLID-00000000s002\n",
@@ -85,20 +80,7 @@ class Base(unittest.TestCase):
                     "content_hash": document_content_hash(TEXTS[path]),
                 },
             )
-        spec = TargetSpec(key=KEY, paths=tuple(paths))
-        cs = toc_change.build_change_set(self.root, KEY, list(paths))
-        results = {
-            item.doc_link_id: check_document(
-                self.root,
-                item.path,
-                checked_at=WHEN,
-                scanner=DirectoryScanner(
-                    self.root, [doc.path for doc in cs.confirmed_documents]
-                ),
-            )
-            for item in cs.confirmed_documents
-        }
-        toc_candidate.build_and_publish(self.root, "test", KEY, cs, results)
+        state_fixtures.publish_toc(self.root, KEY, paths)
 
     def run_sync(self, client, **kwargs):
         return sync.run_sync(
@@ -370,20 +352,24 @@ class RunSyncTest(Base):
         self.assertEqual(data["missing_count"], 1)
         self.assertEqual(data["missing_paths"], ["b.md"])
 
-    def test_sync_does_not_write_state(self):
+    def test_sync_writes_nothing(self):
         self.build()
-        before = {
-            str(p): p.read_bytes()
-            for p in sorted((self.root / ".doc-link").rglob("*"))
-            if p.is_file()
-        }
-        self.run_sync(FakeClient([{"status": "done"}]))
-        after = {
-            str(p): p.read_bytes()
-            for p in sorted((self.root / ".doc-link").rglob("*"))
-            if p.is_file()
-        }
-        self.assertEqual(before, after)
+
+        before = file_contents(self.root)
+        no_response = docdb_client.TransportError("x", "TransportError（OSError）")
+        cases = (
+            (FakeClient([{"status": "done"}]), sync.STATUS_SYNCED),
+            (
+                FakeClient([{"status": "failed", "code": "EMBEDDING_FAILED"}]),
+                sync.STATUS_STOP,
+            ),
+            (FakeClient([], start=no_response), sync.STATUS_STOP),
+            (FakeClient([{"status": "weird"}]), sync.STATUS_FAILED),
+        )
+        for client, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(self.run_sync(client).status, expected)
+                self.assertEqual(file_contents(self.root), before)
 
 
 if __name__ == "__main__":

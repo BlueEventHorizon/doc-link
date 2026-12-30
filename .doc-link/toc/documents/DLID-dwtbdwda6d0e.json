@@ -1,37 +1,39 @@
 {
-  "applied_hash": "09e09ca1b5437f4b368067dcbcaf754013ed8f68dee580610e57c9f8e602b81e",
-  "content_hash": "09e09ca1b5437f4b368067dcbcaf754013ed8f68dee580610e57c9f8e602b81e",
+  "applied_hash": "ec9a895c744fef614434f1dd0e14a1c9ac4747c90793a91f8e964f1685b7895c",
+  "content_hash": "ec9a895c744fef614434f1dd0e14a1c9ac4747c90793a91f8e964f1685b7895c",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
     "検索基盤",
     "doc-db",
+    "ToC",
     "基盤判定",
     "強制スイッチ",
     "config-backend",
     "--docdb-startup",
-    "sync_documents",
-    "docdb_failed",
+    "同期",
     "rerank",
-    ".doc-link/config.json"
+    "失敗の分類"
   ],
-  "purpose": "検索基盤を doc-db と ToC で切り替える要件 REQ-006 を実現する設計を定める。基盤判定、設定ファイル、doc-db の起動・同期・検索結果の対応づけ、失敗の報告と通知を扱う。",
+  "purpose": "検索基盤を doc-db と ToC で切り替える要件 REQ-006 を実現する設計を定める。基盤判定、doc-db の起動・同期・検索、失敗の分類と報告、設定の読み書きを扱う。",
   "summary": [
-    "基盤判定は index-docs と query-docs の入口で行い、.doc-link/config.json の強制スイッチ、doc-db への接続可否、利用者の回答から検索基盤を決める",
-    "接続は MCP の initialize で判定し、接続できなければ利用者の許可(--docdb-startup)を得て doc-db を起動し、未導入なら通知なく ToC で続ける",
-    "doc-db の失敗は未導入・応答なし・起動の失敗・OpenAI の失敗・障害に分類し、勝手に ToC へ切り替えず止まって報告する",
-    "設定ファイルの読み書きは SKILL config-backend で行い、backend・dlid_format・symlinks の 3 項目を扱う",
-    "doc-db では KEY にリポジトリの識別と ToC 識別キー、series にワークツリーを使い、確定 ToC の文書一覧を毎回検索前に同期する",
-    "doc-db の構築は AI 生成フィールドを作らず機械取得後に同期し、検索は rerank を指定して結果を文書 ID とセクションへ対応づける",
-    "失敗の報告(docdb_failed)と ToC で続ける通知の文は script が組み立て、doc-db が返した文は書き換えずに添える",
-    "検査・解決の SKILL は基盤によらず変更せず、DES-001 から DES-010 の基盤に依存する記述との関係と、未決事項・未確認を示す"
+    "検索基盤によらず変わらない処理と、基盤に依存する処理の境界。doc-db は DLID・ToC 識別キー・参照関係を知らない外部の主体である",
+    "基盤判定。設定ファイル .doc-link/config.json の backend・dlid_format・symlinks と、不正な値の扱い",
+    "doc-db への接続と起動。initialize による接続の確認、--docdb-startup による利用者の許可、起動の失敗の扱い",
+    "doc-db の失敗の分類（未導入・応答なし・起動の失敗・OpenAI の失敗・障害）と、再試行、契約を満たさない doc-db の当面の扱い",
+    "SKILL config-backend による設定の読み書き。引数、書き込みの範囲、終了コード",
+    "管理状態の扱いと、doc-db での KEY・series・パスの識別。同期の一覧の作成と完了の判定",
+    "構築（index-docs）と検索（query-docs）の手順。検索前検査、doc-db の検索、rerank の失敗の扱い、結果の対応づけと結果の契約",
+    "失敗の報告（docdb_failed）と ToC で続けるときの通知。doc-db が返した文の取り出しと報告への添え方",
+    "検査・解決の SKILL の扱い、導入・起動・OpenAI の認証情報、既存の設計との関係",
+    "未決事項、実機で確認済みの事項、未確認の事項"
   ],
   "tasks": [
-    "検索基盤の判定や強制スイッチの設定の実装・変更",
-    "config-backend SKILL と .doc-link/config.json の読み書きの実装",
-    "doc-db への接続・起動・同期・検索の実装",
-    "doc-db の失敗の分類、報告、通知の文の設計・実装",
-    "index-docs と query-docs の doc-db 利用時の手順の確認",
-    "doc-db の検索結果を文書 ID とセクションへ対応づける処理の実装"
+    "doc-db と ToC の検索基盤の切り替えを実装・修正する",
+    "基盤判定と doc-db の接続・起動の処理を実装する",
+    "doc-db の失敗の分類、利用者への報告と通知を実装する",
+    "index-docs の doc-db 同期の処理を変更する",
+    "query-docs の doc-db 検索と結果の対応づけを実装する",
+    "config-backend と設定ファイルの項目を追加・変更する"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

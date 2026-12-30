@@ -75,4 +75,9 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/migrate.py" --project-root "${CLAUD
 - 終了コードが 0 のときは、`steps` のステップごとに `status`（`migrated`・`applied`・`not_needed`）を報告する
 - 終了コードが 0 以外のときは、標準出力の `errors` をそのまま利用者へ報告して終える。試行の後に対象や文書が変わったとき（トークンの不一致）は、何も書かれていない。手順 1 からやり直す。それより前のステップを適用済みのときは、`errors` に示される
 
-`dlid-comments` を適用したときは、文書が変わっているので、`check-dlid`・`check-links` で検査し、`index-dlid`（ToC も更新するなら `index-docs`）で索引を更新するよう、利用者へ案内する。
+`dlid-comments` を適用したときは、文書が変わっているので、次を順に行うよう、利用者へ案内する。
+
+1. `check-dlid`・`check-links` で検査する
+2. 書き直しで直せる参照があれば、`update-links` で書き直す
+3. 返された参照を確認し、承認された分だけを直す
+4. `index-dlid`（ToC も更新するなら `index-docs`）で索引を更新する

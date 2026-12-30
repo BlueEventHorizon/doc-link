@@ -1,9 +1,9 @@
 import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
@@ -13,12 +13,11 @@ import scope_registry  # noqa: E402
 import toc_change  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
-import toc_candidate  # noqa: E402
 import toc_check  # noqa: E402
 from content_hash import RECORD_LENGTH, document_content_hash  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 
 KEY = "main"
@@ -30,7 +29,6 @@ S2 = "DLID-00000000s002"
 S3 = "DLID-00000000s003"
 RECORD = "c" * RECORD_LENGTH
 RECORD2 = "d" * RECORD_LENGTH
-WHEN = "2026-11-13T00:00:00+00:00"
 FILES = ["docs/a.md", "docs/b.md"]
 SPEC = TargetSpec(key=KEY, paths=tuple(FILES))
 
@@ -67,18 +65,11 @@ doc_link_id: {ID_C}
 """
 
 
-class Base(unittest.TestCase):
+class Base(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.write("docs/a.md", a_text())
         self.write("docs/b.md", B_TEXT)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def save_info(self, path, doc_id):
         text = (self.root / path).read_text(encoding="utf-8")
@@ -107,27 +98,8 @@ class Base(unittest.TestCase):
                 if line.startswith("doc_link_id:")
             )
             self.save_info(path, doc_id)
-        cs = toc_change.build_change_set(self.root, key, files)
-        results = {
-            item.doc_link_id: check_document(
-                self.root,
-                item.path,
-                checked_at=WHEN,
-                scanner=DirectoryScanner(
-                    self.root, [doc.path for doc in cs.confirmed_documents]
-                ),
-            )
-            for item in cs.confirmed_documents
-        }
-        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        state_fixtures.publish_toc(self.root, key, files)
         scope_registry.record(self.root, "test", spec)
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
 
     def kinds(self, result):
         return {d.doc_link_id: set(d.kinds) for d in result.documents}
@@ -442,6 +414,41 @@ class DirectoryDisappearedTest(Base):
         )
         self.assertEqual(result.scale.departed, 2)
 
+    def test_a_departed_document_is_not_looked_for_outside_the_target(self):
+        # 読む側がどの表記のパスを使っても見落とさないよう、ルートを実体のパスにそろえる
+        self.root = self.root.resolve()
+        spec = TargetSpec(key=KEY, dirs=("docs",))
+        self.build(spec=spec)
+        # 離脱した文書は、対象の外へ移っている
+        self.write("elsewhere/a.md", (self.root / "docs/a.md").read_text("utf-8"))
+        (self.root / "docs/a.md").unlink()
+        outside = str(self.root / "elsewhere")
+        seen = []
+        read_bytes = Path.read_bytes
+
+        def reading(path):
+            seen.append(str(path))
+            return read_bytes(path)
+
+        def listing(real):
+            def spy(path="."):
+                seen.append(os.fspath(path))
+                return real(path)
+
+            return spy
+
+        with (
+            mock.patch.object(Path, "read_bytes", reading),
+            mock.patch("os.scandir", listing(os.scandir)),
+            mock.patch("os.listdir", listing(os.listdir)),
+        ):
+            result = toc_check.check_toc(self.root, KEY)
+        self.assertEqual(self.kinds(result)[ID_A], {change_set.CHANGE_DEPARTED})
+        # 対象の文書と[文書スコープ]のディレクトリは、読んで列挙している
+        self.assertIn(str(self.root / "docs" / "b.md"), seen)
+        self.assertIn(str(self.root / "docs"), seen)
+        self.assertEqual([path for path in seen if path.startswith(outside)], [])
+
 
 class UndeterminableTest(Base):
     def assert_undeterminable(self, result, kind=None):
@@ -539,20 +546,26 @@ class ReadOnlyTest(Base):
         self.write(".doc-link/note.txt", "state")
         spec = TargetSpec(key=KEY, paths=(*FILES, "docs/c.md"))
         before = self.snapshot()
-        for given in (None, spec):
-            toc_check.check_toc(self.root, KEY, given)
-            toc_check.check_toc(self.root, "unbuilt", None)
-        self.assertEqual(self.snapshot(), before)
+        for key, given, status in (
+            (KEY, None, toc_check.STATUS_REBUILD_NEEDED),
+            (KEY, spec, toc_check.STATUS_REBUILD_NEEDED),
+            ("unbuilt", None, toc_check.STATUS_NOT_BUILT),
+        ):
+            with self.subTest(key=key, given=given):
+                result = toc_check.check_toc(self.root, key, given)
+                self.assertEqual(result.status, status)
+                self.assertEqual(self.snapshot(), before)
 
     def test_no_state_directory_is_created(self):
-        toc_check.check_toc(self.root, KEY)
+        result = toc_check.check_toc(self.root, KEY)
+        self.assertEqual(result.status, toc_check.STATUS_NOT_BUILT)
         self.assertFalse((self.root / ".doc-link").exists())
 
 
 class AiFieldsTest(Base):
     """[AI 生成フィールド]が要る文書の件数（`ai_needed`・`ai_unfilled`。DES-011 §9）。"""
 
-    def unfill(self, path, doc_id):
+    def unfill(self, doc_id):
         info = state_fixtures.load_document(self.root, doc_id)
         info.update(
             {
@@ -576,7 +589,7 @@ class AiFieldsTest(Base):
 
     def test_unfilled_documents_are_counted_even_when_the_toc_is_up_to_date(self):
         self.build()
-        self.unfill("docs/a.md", ID_A)
+        self.unfill(ID_A)
         result = toc_check.check_toc(self.root, KEY)
         self.assertEqual(result.status, toc_check.STATUS_UP_TO_DATE)
         self.assertEqual((result.ai_needed, result.ai_unfilled), (1, 1))
@@ -603,6 +616,13 @@ class AiFieldsTest(Base):
         self.assertEqual(
             (result.status, result.ai_needed, result.ai_unfilled),
             ("not_built", None, None),
+        )
+        self.build()
+        state_store.dlid_record_path(self.root, ID_A).write_bytes(b"{broken")
+        result = toc_check.check_toc(self.root, KEY)
+        self.assertEqual(
+            (result.status, result.ai_needed, result.ai_unfilled),
+            ("undeterminable", None, None),
         )
 
 

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-zvepba87h7zk",
-  "indexed_hash": "5f82b7e8a91ae7f1bbe88a605cb116f7d6c41dc6afeac80e67b4f4eba2dcdbd1",
+  "indexed_hash": "d180b153476e12b9c700fe3da7c6e7868d54904d35af801ac5c878f931d0281d",
   "last_check": {
     "result": "success"
   },
@@ -148,11 +148,63 @@
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-017_markdown_files_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 11,
+      "recorded_path": "DES-017_markdown_files_design.md",
+      "source_section_id": null,
+      "target_doc_id": "dl-6z9093",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "document",
+      "position": 12,
+      "recorded_path": "DES-018_markdown_files_detail_design.md",
+      "source_section_id": null,
+      "target_doc_id": "dl-2b404c",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-015_reference_update_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "document",
+      "position": 13,
+      "recorded_path": "../reference-update/design/DES-015_reference_update_design.md",
+      "source_section_id": null,
+      "target_doc_id": "dl-rvbz5p",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "document",
+      "position": 14,
+      "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md",
+      "source_section_id": null,
+      "target_doc_id": "dl-xvkxzt",
+      "target_section_id": null
     }
   ],
   "sections": [
     {
-      "content_hash": "395f48d458ffea77d58274f1b728f078a6a435e984c600f83effcc975a75b6ac",
+      "content_hash": "fff4853e10ed9f44c8c46349723966378343f6383a6214f6aa53579a0e00ad4d",
       "heading": "doc-link 設計書の構成",
       "position": 0,
       "section_id": "DLID-2f3q114x45q6"

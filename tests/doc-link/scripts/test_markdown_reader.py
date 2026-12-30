@@ -103,7 +103,7 @@ class ShortFormatTest(unittest.TestCase):
         )
         for text in (
             f"{SHORT_A} の見出し",
-            f"見出しdl-7k3m2x",  # 語の途中
+            "見出しdl-7k3m2x",  # 語の途中
             "見出し xdl-7k3m2x",
             "見出し dl-7k3m2xx",
             "見出し dl-7k3m2X",
@@ -118,10 +118,6 @@ class ShortFormatTest(unittest.TestCase):
         for text in ("adl-7k3m2x", "dl-7k3m2xa", "dl-7k3m2x9", "x-dl-7k3m2xz"):
             with self.subTest(text=text):
                 self.assertEqual(markdown_reader.strip_dlids(text), text)
-
-    def test_strip_keeps_a_value_inside_a_longer_dlid_untouched(self):
-        # 長い形式の中に短縮形式の語は現れない（先頭が `DLID-` であり `dl-` を含まない）
-        self.assertEqual(markdown_reader.strip_dlids(ID_A), "")
 
     def test_mixed_formats_in_one_document(self):
         document = read_document(
@@ -496,10 +492,26 @@ class LinkRulesTest(unittest.TestCase):
         self.assertFalse(markdown_reader.has_scheme("./a:b.md"))
         self.assertFalse(markdown_reader.has_scheme("a.md#x:y"))
 
-    def test_rule_7_percent_encoding_is_decoded(self):
+    def test_rule_7_fragment_and_query_are_split_from_the_path(self):
+        self.assertEqual(markdown_reader.split_destination("a.md#sec"), ("a.md", "sec"))
+        self.assertEqual(markdown_reader.split_destination("a.md"), ("a.md", None))
+        self.assertEqual(markdown_reader.split_destination("#sec"), ("", "sec"))
+        self.assertEqual(markdown_reader.split_destination("a.md#"), ("a.md", ""))
+        self.assertEqual(markdown_reader.split_destination("a.md#x#y"), ("a.md", "x#y"))
+        self.assertEqual(
+            markdown_reader.split_destination("a.md?q=1#sec"), ("a.md", "sec")
+        )
+        self.assertEqual(markdown_reader.split_destination("a.md?q=1"), ("a.md", None))
+        self.assertEqual(markdown_reader.split_destination("a.md#x?y"), ("a.md", "x?y"))
+
+    def test_rule_8_percent_encoding_is_decoded_after_the_split(self):
         self.assertEqual(
             markdown_reader.split_destination("dir/%E6%97%A5%E6%9C%AC.md#a%20b"),
             ("dir/日本.md", "a b"),
+        )
+        # 符号化した `?` と `#` は、区切りではなくファイル名の一部である
+        self.assertEqual(
+            markdown_reader.split_destination("a%3Fb%23c.md#x"), ("a?b#c.md", "x")
         )
         doc = self.read("[x]: ./日本 語.md#見出し 1\n")
         self.assertEqual(doc.references, ())
@@ -509,13 +521,6 @@ class LinkRulesTest(unittest.TestCase):
             (doc.references[0].path, doc.references[0].fragment),
             ("./日本 語.md", "見出し"),
         )
-
-    def test_rule_8_fragment_splits_document_and_heading(self):
-        self.assertEqual(markdown_reader.split_destination("a.md#sec"), ("a.md", "sec"))
-        self.assertEqual(markdown_reader.split_destination("a.md"), ("a.md", None))
-        self.assertEqual(markdown_reader.split_destination("#sec"), ("", "sec"))
-        self.assertEqual(markdown_reader.split_destination("a.md#"), ("a.md", ""))
-        self.assertEqual(markdown_reader.split_destination("a.md#x#y"), ("a.md", "x#y"))
 
     def test_rule_9_image_is_not_a_link(self):
         doc = self.read(
@@ -710,6 +715,17 @@ class AnchorTest(unittest.TestCase):
             self.anchors("# Foo\n# Foo\n# Foo\n"), ["foo", "foo-1", "foo-2"]
         )
 
+    def test_replacing_a_legacy_id_with_a_comment_id_renumbers_the_same_headings(self):
+        # 旧形式の ID はアンカーに含まれるので連番に入らず、コメント形式の ID は含まれないので入る
+        self.assertEqual(
+            self.anchors("# Foo dl-aaaaaa\n# Foo\n# Foo\n"),
+            ["foo-dl-aaaaaa", "foo", "foo-1"],
+        )
+        self.assertEqual(
+            self.anchors("# Foo<!-- dl-bbbbbb -->\n# Foo\n# Foo\n"),
+            ["foo", "foo-1", "foo-2"],
+        )
+
     def test_duplicate_numbers_collide_like_the_original_rule(self):
         self.assertEqual(
             self.anchors("# Foo\n# Foo\n# Foo-1\n# Foo 1\n"),
@@ -765,22 +781,92 @@ class AnchorBeforeIdTest(unittest.TestCase):
         )
 
 
-class ReadWithoutDefinitionsTest(unittest.TestCase):
-    def test_only_inline_links_remain_and_lines_are_kept(self):
+class DefinitionUseTest(unittest.TestCase):
+    def test_links_tell_whether_they_use_a_definition(self):
         text = (
             "---\ntitle: t\n---\n"
-            '[a][r] [b](x.md "t")\n'
+            '[a][r] [b](x.md "t") [r][] [r] <https://example.com>\n'
             "\n"
             '[r]:\n  y.md\n  "u"\n'
-            "最後の行\n"
+        )
+        self.assertEqual(
+            [(link.href, link.uses_definition) for link in read_document(text).links],
+            [
+                ("y.md", True),
+                ("x.md", False),
+                ("y.md", True),
+                ("y.md", True),
+                ("https://example.com", False),
+            ],
+        )
+
+    def test_an_inline_link_equal_to_the_definition_does_not_use_it(self):
+        text = '[a](y.md "u") [b][r]\n\n[r]: y.md "u"\n'
+        self.assertEqual(
+            [link.uses_definition for link in read_document(text).links], [False, True]
+        )
+
+
+class DuplicateDefinitionTest(unittest.TestCase):
+    def test_later_definitions_are_returned_with_the_original_label(self):
+        text = (
+            "---\ntitle: t\n---\n"
+            f"[Ref {SHORT_A}]: a.md\n"
+            f"> [ref  {SHORT_A}]: b.md\n"
+            "\n"
+            f"- [REF {SHORT_A}]: c.md\n"
+            "[other]: d.md\n"
         )
         document = read_document(text)
-        self.assertEqual(len(document.links), 2)
-        rest = markdown_reader.read_without_definitions(document)
-        self.assertEqual([(link.href, link.line) for link in rest.links], [("x.md", 3)])
-        self.assertEqual(rest.references, ())
-        self.assertEqual(len(rest.lines), len(document.lines))
-        self.assertEqual(rest.lines[-1], "最後の行\n")
+        self.assertEqual(
+            [(d.label, d.line) for d in document.duplicate_definitions],
+            [(f"ref  {SHORT_A}", 4), (f"REF {SHORT_A}", 6)],
+        )
+        self.assertEqual(
+            [reference.href for reference in document.references], ["a.md", "d.md"]
+        )
+
+    def test_a_definition_in_a_code_block_is_not_a_duplicate(self):
+        text = "[r]: a.md\n\n```\n[r]: b.md\n```\n"
+        self.assertEqual(read_document(text).duplicate_definitions, ())
+
+
+class AnchorBaseTest(unittest.TestCase):
+    def bases(self, text):
+        return [
+            (h.anchor, h.anchor_base, h.anchor_before_id, h.anchor_base_before_id)
+            for h in read_document(text).headings
+        ]
+
+    def test_a_heading_that_ends_with_a_number_is_not_the_same_name(self):
+        self.assertEqual(
+            self.bases("# 手順-1\n\n# 手順\n\n# 手順\n"),
+            [
+                ("手順-1", "手順-1", "手順-1", "手順-1"),
+                ("手順", "手順", "手順", "手順"),
+                ("手順-2", "手順", "手順-2", "手順"),
+            ],
+        )
+
+    def test_the_base_before_the_section_id_is_kept_apart(self):
+        self.assertEqual(
+            self.bases(f"# A {SHORT_A}\n\n# A <!-- {SHORT_B} -->\n"),
+            [
+                (f"a-{SHORT_A}", f"a-{SHORT_A}", "a", "a"),
+                ("a-", "a-", "a-1", "a"),
+            ],
+        )
+
+
+class ExplicitAnchorTest(unittest.TestCase):
+    def test_id_and_name_of_a_elements_outside_code(self):
+        text = (
+            '<a id="block"></a>\n\n文 <a name="inline"></a> <span id="other"></span>\n\n'
+            '```\n<a id="code"></a>\n```\n'
+        )
+        self.assertEqual(
+            read_document(text).explicit_anchors, frozenset({"block", "inline"})
+        )
 
 
 class ReadDirectMentionsTest(unittest.TestCase):

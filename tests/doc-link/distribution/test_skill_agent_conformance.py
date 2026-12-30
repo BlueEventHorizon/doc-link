@@ -80,6 +80,15 @@ class SkillMdConformanceTest(unittest.TestCase):
                 self.assertEqual(fields.get("name"), path.parent.name)
                 self.assertRegex(fields.get("description", ""), JAPANESE)
 
+    def test_an_unquoted_frontmatter_value_is_plain_text_in_yaml(self):
+        # 引用符の無い値の「: 」と「 #」は、YAML では対応とコメントになり、frontmatter を読めないか、値が切れる
+        for path in skill_md_files():
+            lines, _ = split_frontmatter(path.read_text(encoding="utf-8"))
+            for name, value in frontmatter_fields(lines).items():
+                if not value.startswith('"'):
+                    with self.subTest(skill=relative(path), name=name):
+                        self.assertNotRegex(value, r":\s| #")
+
     def test_argument_hint_is_a_quoted_text_with_accepted_options(self):
         # 角括弧で始まる値は、引用符が無いと YAML の配列と読まれる
         shared = (PLUGIN_SCRIPTS / "target_spec.py").read_text(encoding="utf-8")

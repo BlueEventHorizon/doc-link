@@ -13,9 +13,12 @@ SKILL_SCRIPTS_DIR = (
     PROJECT_ROOT / "plugins" / "doc-link" / "skills" / "check-links" / "scripts"
 )
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json, with_detail  # noqa: E402
 
 import check_links  # noqa: E402
 import scope_registry  # noqa: E402
+import state_fixtures  # noqa: E402
 import target_spec  # noqa: E402
 from content_hash import (  # noqa: E402
     RECORD_LENGTH,
@@ -61,52 +64,31 @@ no id target [n](../ref/plain.md) and missing target [m](../ref/none.md).
 """
 
 
-def with_detail(stdout: dict) -> dict:
-    """標準出力の JSON に、明細ファイル（`detail_path`）の全件を重ねて返す。同じ名前の項目は標準出力を優先する。
+def record_document(root, doc_id, path, content_hash):
+    """[DLID 索引]に、文書の記録（パスと[内容ハッシュ]）を保存する。"""
+    state_fixtures.save_document(
+        root,
+        "test",
+        {
+            "doc_link_id": doc_id,
+            "path": path,
+            "title": "t",
+            "purpose": "p",
+            "summary": [],
+            "tasks": [],
+            "keywords": [],
+            "content_hash": content_hash,
+            "applied_hash": content_hash,
+            "sections": [],
+            "references": [],
+        },
+    )
 
-    標準出力は件数までで、明細は作業ファイルにある（要件 D-061）。内容の検査は、両方を合わせた形で行う。
-    標準出力に明細が載っていないことは、標準出力だけを読むテストで確かめる。
-    """
-    path = stdout.get("detail_path")
-    if path is None:
-        return stdout
-    detail = json.loads(Path(path).read_bytes().decode("utf-8"))
-    return {**detail, **stdout}
 
-
-class CheckLinksTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
-    def snapshot(self):
-        """対象文書と管理状態（`.temp/` の作業ファイルを除く、すべてのファイル）の内容。"""
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
-        }
-
-    def work_files(self):
-        """`.temp/` の下に書かれた作業ファイルの、ルートからの相対パス。"""
-        return sorted(
-            str(p.relative_to(self.root))
-            for p in self.root.rglob("*")
-            if p.is_file() and ".temp" in p.relative_to(self.root).parts
-        )
-
+class CheckLinksTestBase(ProjectTestCase):
     def run_stdout(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_links.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(check_links.main, ["--project-root", str(self.root), *args])
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON に明細ファイルの全件を重ねたもの）を返す。"""
@@ -124,17 +106,8 @@ class CategoriesTest(CheckLinksTestBase):
     def setUp(self):
         super().setUp()
         self.make_fixture()
-        self.before = self.snapshot()
-        # 参照先のディレクトリも対象に含める（対象外の文書は読まれない）
-        self.code, self.result = self.run_main(
-            "--key",
-            "k",
-            "--paths",
-            "src/main.md",
-            "ref/a.md",
-            "ref/sub/b.md",
-            "ref/plain.md",
-        )
+        self.before = self.saved_files()
+        self.code, self.result = self.run_main("--key", "k", "--paths", "src/main.md")
         self.by_category = {}
         for finding in self.result["findings"]:
             self.by_category.setdefault(finding["category"], []).append(finding)
@@ -188,10 +161,14 @@ class CategoriesTest(CheckLinksTestBase):
 
     def test_links_without_dlid_in_definition_and_inline_forms(self):
         found = self.by_category["link_without_dlid"]
-        self.assertEqual(sorted(f["kind"] for f in found), ["definition", "inline"])
-        for finding in found:
-            self.assertEqual(finding["resolved_path"], "ref/a.md")
-            self.assertEqual(finding["target_doc_link_id"], DOC_A)
+        self.assertCountEqual(
+            [(f["kind"], f["resolved_path"], f["target_doc_link_id"]) for f in found],
+            [
+                ("definition", "ref/a.md", DOC_A),
+                ("inline", "ref/a.md", DOC_A),
+                ("inline", "src/main.md", DOC_MAIN),  # 同じ文書の中を指すリンク
+            ],
+        )
 
     def test_inline_link_with_dlid_title(self):
         finding = self.one("inline_link_with_dlid")
@@ -201,48 +178,162 @@ class CategoriesTest(CheckLinksTestBase):
 
     def test_excluded_links_are_not_reported(self):
         targets = {f["target"] for f in self.by_category["link_without_dlid"]}
-        self.assertEqual(targets, {"../ref/a.md"})
+        self.assertEqual(targets, {"../ref/a.md", "#main-dlid-6666666666ff"})
         for finding in self.result["findings"]:
             self.assertNotIn("example.com", finding["target"])
             self.assertNotIn("plain.md", finding["target"])
 
     def test_scope(self):
         scope = self.result["scope"]
-        self.assertIn("ref", self.result["directories"])
-        self.assertEqual(scope["directory_count"], len(self.result["directories"]))
-        self.assertNotIn("directories", scope)
-        self.assertTrue(scope["checked_at"])
+        self.assertEqual(scope["target"]["paths"], ["src/main.md"])
+        self.assertEqual(scope["searched_documents"], 4)  # 対象の外の文書も読む
+        self.assertRegex(
+            scope["checked_at"],
+            r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$",
+        )
 
     def test_writes_nothing(self):
-        self.assertEqual(self.snapshot(), self.before)
+        self.assertEqual(self.code, 0)
+        self.assertEqual(self.saved_files(), self.before)
 
 
-class GuidanceConfirmationTest(unittest.TestCase):
-    """D-057・AC-033: 書き直す対象の検出事項が 1 つでもあれば、書き直す前の確認を案内する。"""
+class GuidanceTest(CheckLinksTestBase):
+    """検出後の案内（DES-016 §8）。表の行ごとに、出るときと、当たらないときに出ないことを確かめる。"""
 
-    def confirm_lines(self, categories):
-        findings = [{"category": category} for category in categories]
-        return [
-            line
-            for line in check_links._guidance(findings)
-            if "利用者" in line and "確認" in line and "承認" in line
-        ]
+    PLANNED = "書き直しで直せるリンク定義"
+    RETURNED = "書かずに返す参照"
+    DUPLICATED = "参照先の DLID が重複している"
+    OVERSIGHT = "参照先を見落とした可能性"
+    UNVERIFIED = "検査できなかったリンク"
 
-    def test_link_without_dlid_alone_asks_for_confirmation(self):
-        self.assertEqual(len(self.confirm_lines(["link_without_dlid"])), 1)
+    ARGS = ("--key", "k", "--paths", "src/m.md")
 
-    def test_inline_link_with_dlid_alone_asks_for_confirmation(self):
-        self.assertEqual(len(self.confirm_lines(["inline_link_with_dlid"])), 1)
+    def setUp(self):
+        super().setUp()
+        self.write("ref/a.md", REF_A)
 
-    def test_path_mismatch_alone_asks_for_confirmation(self):
-        self.assertEqual(len(self.confirm_lines(["path_mismatch"])), 1)
+    def guidance(self, body, *args):
+        """本文が `body` の文書を検査したときの案内。行の名前から文への対応で返す。"""
+        self.write("src/m.md", f"# M\n\n{body}\n")
+        before = self.saved_files()
+        code, stdout = self.run_stdout(*(args or self.ARGS))
+        self.assertEqual(code, 0)
+        self.assertEqual(self.saved_files(), before)
+        found = {
+            name: line
+            for line in stdout["guidance"]
+            for name in (
+                self.PLANNED,
+                self.RETURNED,
+                self.DUPLICATED,
+                self.OVERSIGHT,
+                self.UNVERIFIED,
+            )
+            if name in line
+        }
+        self.assertEqual(len(found), len(stdout["guidance"]))
+        return found
 
-    def test_confirmation_is_given_once_for_mixed_findings(self):
-        categories = ["link_without_dlid", "path_mismatch", "absent"]
-        self.assertEqual(len(self.confirm_lines(categories)), 1)
+    def assert_words(self, line, *words):
+        for word in words:
+            self.assertIn(word, line)
+
+    def test_what_can_be_rewritten_is_left_to_update_links_without_asking(self):
+        for body in (
+            "[t]: ../ref/a.md",
+            f'[f]: ../ref/a.md#old "{HASH} {SEC_A2}"',
+            f'[p]: ../old/a.md "{HASH} {DOC_A}"',
+        ):
+            with self.subTest(body=body):
+                found = self.guidance(body)
+                self.assertEqual(list(found), [self.PLANNED])
+                self.assert_words(
+                    found[self.PLANNED],
+                    "1 件",
+                    "`update-links`",
+                    "利用者には確認しない",
+                    "報告に含める",
+                )
+
+    def test_returned_references_are_fixed_only_after_the_approval(self):
+        for body in (
+            f'[i](../ref/a.md "{HASH} {DOC_A}")',
+            '[u]: ../ref/a.md "説明"',
+            f'[n]: ../ref/a.md "{HASH} {DOC_GONE}"',
+        ):
+            with self.subTest(body=body):
+                found = self.guidance(body)
+                self.assertEqual(list(found), [self.RETURNED])
+                self.assert_words(
+                    found[self.RETURNED],
+                    "1 件",
+                    "参照元を読んで",
+                    "文書・行・書く値",
+                    "承認された分だけ",
+                    "利用者に確認できない文脈",
+                )
+
+    def test_a_reference_with_only_the_path_to_fix_is_in_both(self):
+        self.write("ref/c.md", REF_C)
+        found = self.guidance(f'[p]: ../old/c.md#none "{HASH} {DOC_C}"')
+        self.assertEqual(list(found), [self.PLANNED, self.RETURNED])
+
+    def test_a_duplicate_is_fixed_before_the_references(self):
+        self.write("ref/b.md", REF_A)
+        found = self.guidance("[t]: ../ref/a.md")
+        self.assertEqual(list(found), [self.RETURNED, self.DUPLICATED])
+        self.assert_words(
+            found[self.DUPLICATED],
+            "原本",
+            "利用者に示し",
+            "`issue-dlid`",
+            "検査し直す",
+            "その後に見直す",
+        )
+
+    def test_an_oversight_is_warned_only_with_a_reference_that_is_not_found(self):
+        gone = f'[n]: ../ref/a.md "{HASH} {DOC_GONE}"'
+        self.assertNotIn(self.OVERSIGHT, self.guidance(gone))
+        self.write("ref/bad.md", b"\xff\xfe\x00")
+        self.assert_words(self.guidance(gone)[self.OVERSIGHT], "参照を消さない")
+        self.assertNotIn(self.OVERSIGHT, self.guidance("[t]: ../ref/a.md"))
+
+    def test_an_unreadable_target_alone_has_its_guidance(self):
+        self.write("ref/bad.md", b"\xff\xfe\x00")
+        found = self.guidance("[b]: ../ref/bad.md")
+        self.assertEqual(list(found), [self.UNVERIFIED])
+        self.assert_words(found[self.UNVERIFIED], "1 件", "検査し直す")
 
     def test_no_findings_gives_no_guidance(self):
-        self.assertEqual(check_links._guidance([]), [])
+        self.assertEqual(self.guidance(f'[t]: ../ref/a.md "{HASH} {DOC_A}"'), {})
+
+    def test_the_target_to_pass_depends_on_how_the_check_was_run(self):
+        body = "[t]: ../ref/a.md"
+        unrecorded = self.guidance(body)[self.PLANNED]
+        self.assert_words(unrecorded, "`k`", "同じ対象の指定で")
+        scope_registry.record(
+            self.root, "test", target_spec.TargetSpec(key="k", paths=("src/m.md",))
+        )
+        for args in (("--key", "k"), self.ARGS):
+            recorded = self.guidance(body, *args)[self.PLANNED]
+            self.assert_words(recorded, "`k`")
+            self.assertNotIn("同じ対象の指定", recorded)
+        self.write("src/m.md", f"# M\n\n{body}\n")
+        _code, stdout = self.run_stdout()
+        self.assert_words(stdout["guidance"][0], "[ToC 識別キー]ごとに", "`--key`")
+        self.assertEqual(
+            [scope["key"] for scope in stdout["scope"]["target"]["scopes"]], ["k"]
+        )
+
+    def test_the_guidance_does_not_fix_the_format_of_the_dlid(self):
+        # 短縮形式（`dl-` ＋ 6 文字）も発行される。書式を `DLID-` に固定した案内にしない
+        self.write("ref/b.md", REF_A)
+        self.write("ref/c.md", REF_C)
+        found = self.guidance(
+            f'[t]: ../ref/a.md\n[c]: ../ref/c.md\n[n]: ../ref/c.md "{DOC_GONE}"'
+        )
+        self.assertEqual(len(found), 3)
+        self.assertFalse(any("DLID-" in line for line in found.values()))
 
 
 DOC_C = "DLID-3333333333cc"
@@ -315,6 +406,12 @@ class SuggestedTitleTest(CheckLinksTestBase):
         self.assertNotEqual(found["../ref/a.md"]["suggested_title"], before)
         self.assertFalse((self.root / ".doc-link").exists())
 
+    def test_a_record_with_another_hash_does_not_change_the_value(self):
+        record_document(self.root, DOC_A, "ref/a.md", "0" * 64)
+        found, _ = self.findings_of("# M\n\n[r]: ../ref/a.md\n")
+        expected = f"{title_value(document_content_hash(REF_A))} {DOC_A}"
+        self.assertEqual(found["../ref/a.md"]["suggested_title"], expected)
+
     def test_writing_the_value_makes_the_reference_formal_and_matched(self):
         found, _ = self.findings_of("# M\n\n[r]: ../ref/a.md\n")
         title = found["../ref/a.md"]["suggested_title"]
@@ -358,6 +455,39 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
         self.assertEqual(found[0]["current_anchor"], self.BETA_NOW)
         self.assertNotIn("suggested_title_unavailable_reason", found[0])
 
+    def test_a_formal_reference_to_the_anchor_before_the_section_id_gets_the_current_anchor(
+        self,
+    ):
+        title = f"{title_value(section_content_hashes(REF_A)[1])} {SEC_A2}"
+        self.write("src/m.md", f'# M\n\n[r]: ../ref/a.md#beta "{title}"\n')
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [
+                (f["category"], f["dlid"], f["fragment"], f["current_anchor"])
+                for f in result["findings"]
+            ],
+            [("fragment_mismatch", SEC_A2, "beta", self.BETA_NOW)],
+        )
+
+    def test_a_formal_reference_in_the_same_document_to_the_old_anchor_gets_the_current_one(
+        self,
+    ):
+        text = (
+            f"---\ndoc_link_id: {DOC_MAIN}\n---\n# M {SEC_MAIN}\n\n## Sub {SEC_GONE}\n"
+        )
+        title = f"{title_value(section_content_hashes(text)[1])} {SEC_GONE}"
+        self.write("src/m.md", text + f'\n[r]: #sub "{title}"\n')
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [
+                (f["category"], f["dlid"], f["current_anchor"])
+                for f in result["findings"]
+            ],
+            [("fragment_mismatch", SEC_GONE, "sub-dlid-4444444444dd")],
+        )
+
     def test_the_value_for_the_title_is_the_section_value(self):
         found, _ = self.findings_of(
             "# M\n\n[r]: ../ref/a.md#beta\n", "link_without_dlid"
@@ -393,66 +523,93 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
 
+    @staticmethod
+    def with_id(body):
+        return f"---\ndoc_link_id: {DOC_MAIN}\n---\n{body}"
+
     def test_a_link_to_the_anchor_before_the_section_id_in_the_same_document(self):
-        text = f"# M DLID-4444444444dd\n\n## Sub DLID-5555555555ee\n\n[s](#sub)\n"
-        found, _ = self.findings_of(text, "self_fragment_unresolved")
-        self.assertEqual(len(found), 1)
-        finding = found[0]
+        text = self.with_id(
+            "# M DLID-4444444444dd\n\n## Sub DLID-6666666666ff\n\n[s](#sub)\n"
+        )
+        (finding,), _ = self.findings_of(text, "link_without_dlid")
         self.assertEqual(finding["target"], "#sub")
-        self.assertEqual(finding["current_anchor"], "sub-dlid-5555555555ee")
+        self.assertEqual(finding["current_anchor"], "sub-dlid-6666666666ff")
         self.assertEqual(finding["kind"], "inline")
-        self.assertEqual(finding["line"], 5)
+        self.assertEqual(finding["line"], 8)
         self.assertEqual(finding["source_path"], "src/m.md")
-        self.assertNotIn("suggested_title", finding)
+        self.assertEqual(finding["resolved_path"], "src/m.md")
+        self.assertEqual(
+            finding["suggested_title"],
+            f"{title_value(section_content_hashes(text)[1])} DLID-6666666666ff",
+        )
 
     def test_a_link_to_the_original_anchor_of_a_spaced_comment_id_gets_the_current_anchor(
         self,
     ):
         # Issue #53: 直前に空白のあるコメントは、GitHub のアンカーの末尾に `-` を付ける
-        text = "# M <!-- dl-aaaaaa -->\n\n## 概要 <!-- dl-bbbbbb -->\n\n[s](#概要) [t](#概要-)\n"
-        found, _ = self.findings_of(text, "self_fragment_unresolved")
-        self.assertEqual([f["target"] for f in found], ["#概要"])
-        self.assertEqual(found[0]["current_anchor"], "概要-")
+        text = self.with_id(
+            "# M <!-- dl-aaaaaa -->\n\n## 概要 <!-- dl-bbbbbb -->\n\n"
+            "[s](#概要) [t](#概要-)\n"
+        )
+        found, _ = self.findings_of(text, "link_without_dlid")
+        self.assertEqual(
+            [(f["target"], f.get("current_anchor")) for f in found],
+            [("#概要", "概要-"), ("#概要-", None)],
+        )
 
-    def test_a_link_to_the_anchor_of_a_glued_comment_id_is_not_a_finding(self):
-        text = "# M<!-- dl-aaaaaa -->\n\n## 概要<!-- dl-bbbbbb -->\n\n[s](#概要)\n"
-        found, result = self.findings_of(text, "self_fragment_unresolved")
-        self.assertEqual(found, [])
-        self.assertEqual(result["findings"], [])
+    def test_a_link_to_the_anchor_of_a_glued_comment_id_has_no_current_anchor(self):
+        text = self.with_id(
+            "# M<!-- dl-aaaaaa -->\n\n## 概要<!-- dl-bbbbbb -->\n\n[s](#概要)\n"
+        )
+        (finding,), _ = self.findings_of(text, "link_without_dlid")
+        self.assertNotIn("current_anchor", finding)
+        self.assertIn("dl-bbbbbb", finding["suggested_title"])
 
     def test_a_same_document_definition_is_detected(self):
-        text = "# M DLID-4444444444dd\n\n[s][r]\n\n[r]: #m\n"
-        found, _ = self.findings_of(text, "self_fragment_unresolved")
-        self.assertEqual(len(found), 1)
-        self.assertEqual(found[0]["kind"], "definition")
-        self.assertEqual(found[0]["current_anchor"], "m-dlid-4444444444dd")
+        text = self.with_id("# M DLID-4444444444dd\n\n[s][r]\n\n[r]: #m\n")
+        (finding,), _ = self.findings_of(text, "link_without_dlid")
+        self.assertEqual(finding["kind"], "definition")
+        self.assertEqual(finding["current_anchor"], "m-dlid-4444444444dd")
 
     def test_a_same_document_fragment_that_matches_nothing_has_no_current_anchor(self):
-        found, _ = self.findings_of(
-            "# M\n\n[s](#nowhere)\n", "self_fragment_unresolved"
+        (finding,), _ = self.findings_of(
+            self.with_id("# M\n\n[s](#nowhere)\n"), "link_without_dlid"
         )
-        self.assertEqual(len(found), 1)
-        self.assertNotIn("current_anchor", found[0])
+        self.assertNotIn("current_anchor", finding)
+        self.assertEqual(
+            finding["suggested_title_unavailable_reason"], "fragment_unresolved"
+        )
 
-    def test_a_same_document_fragment_that_resolves_is_not_a_finding(self):
-        text = '# M DLID-4444444444dd\n\n<a id="x"></a>\n\n[a](#m-dlid-4444444444dd) [b](#x)\n'
-        found, result = self.findings_of(text, "self_fragment_unresolved")
-        self.assertEqual(found, [])
+    def test_a_same_document_link_that_resolves_is_detected_with_the_value(self):
+        text = self.with_id(
+            '# M DLID-4444444444dd\n\n<a id="x"></a>\n\n'
+            "[a](#m-dlid-4444444444dd) [b](#x) [c]() [d](#)\n"
+        )
+        found, _ = self.findings_of(text, "link_without_dlid")
+        self.assertEqual(
+            [f["suggested_title"].split()[1] for f in found],
+            ["DLID-4444444444dd", DOC_MAIN, DOC_MAIN, DOC_MAIN],
+        )
+
+    def test_a_heading_without_a_section_id_has_the_reason(self):
+        (finding,), _ = self.findings_of(
+            self.with_id("# M\n\n## Sub\n\n[s](#sub)\n"), "link_without_dlid"
+        )
+        self.assertEqual(
+            finding["suggested_title_unavailable_reason"], "heading_without_dlid"
+        )
+
+    def test_a_same_document_link_in_a_document_without_an_id_is_not_a_finding(self):
+        # [文書 ID]が無いので、title に書く値が無い
+        _, result = self.findings_of(
+            "# M DLID-4444444444dd\n\n[a](#m) [b](#nowhere) [c]() [d](#)\n",
+            "link_without_dlid",
+        )
         self.assertEqual(result["findings"], [])
 
-    def test_a_heading_without_a_section_id_keeps_resolving(self):
-        found, _ = self.findings_of(
-            "# M\n\n## Sub\n\n[s](#sub)\n", "self_fragment_unresolved"
-        )
-        self.assertEqual(found, [])
-
-    def test_a_same_document_link_without_a_fragment_is_not_a_finding(self):
-        found, _ = self.findings_of("# M\n\n[s]() [t](#)\n", "self_fragment_unresolved")
-        self.assertEqual(found, [])
-
     def test_a_same_document_link_with_a_dlid_title_is_not_in_this_category(self):
-        text = '# M\n\n[s](#sub "0123456789ab DLID-5555555555ee")\n'
-        found, result = self.findings_of(text, "self_fragment_unresolved")
+        text = self.with_id('# M\n\n[s](#sub "0123456789ab DLID-5555555555ee")\n')
+        found, result = self.findings_of(text, "link_without_dlid")
         self.assertEqual(found, [])
         self.assertEqual(
             [f["category"] for f in result["findings"]], ["inline_link_with_dlid"]
@@ -460,40 +617,10 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
 
     def test_the_documents_are_not_written(self):
         self.write("src/m.md", "# M DLID-4444444444dd\n\n[s](#m)\n")
-        before = self.snapshot()
+        before = self.saved_files()
         code, _ = self.run_main("--key", "k", "--paths", "src/m.md")
         self.assertEqual(code, 0)
-        self.assertEqual(self.snapshot(), before)
-
-
-class AnchorGuidanceTest(unittest.TestCase):
-    def lines(self, findings):
-        return check_links._guidance(findings)
-
-    def test_current_anchor_in_a_finding_adds_the_anchor_guidance(self):
-        lines = self.lines([{"category": "link_without_dlid", "current_anchor": "x"}])
-        self.assertTrue(any("current_anchor" in line for line in lines))
-
-    def test_a_self_fragment_finding_asks_for_confirmation_and_gives_the_anchor_guidance(
-        self,
-    ):
-        lines = self.lines([{"category": "self_fragment_unresolved"}])
-        self.assertTrue(any("承認された分だけ" in line for line in lines))
-        self.assertTrue(any("self_fragment_unresolved" in line for line in lines))
-
-    def test_findings_without_an_anchor_do_not_add_the_anchor_guidance(self):
-        lines = self.lines([{"category": "link_without_dlid"}])
-        self.assertFalse(any("self_fragment_unresolved" in line for line in lines))
-
-    def test_the_guidance_does_not_fix_the_format_of_the_dlid(self):
-        # 短縮形式（`dl-` ＋ 6 文字）も発行される。書式を `DLID-` に固定した案内にしない
-        lines = self.lines(
-            [
-                {"category": "link_without_dlid", "current_anchor": "x"},
-                {"category": "self_fragment_unresolved"},
-            ]
-        )
-        self.assertFalse(any("DLID-" in line for line in lines))
+        self.assertEqual(self.saved_files(), before)
 
 
 class RecordWordTest(CheckLinksTestBase):
@@ -556,8 +683,8 @@ class NonReferenceLinksTest(CheckLinksTestBase):
         self.assertEqual(finding["target"], "../ref/a.md")
 
 
-class RecordedScopeTest(CheckLinksTestBase):
-    """参照先を探す範囲は、対象と記録された[文書スコープ]である（AC-060）。"""
+class SearchRangeTest(CheckLinksTestBase):
+    """参照先は、対象と記録された[文書スコープ]に依らず、プロジェクトルートの下の Markdown の全体から探す。"""
 
     MAIN_ONLY = f'# M\n\n[ok]: ../ref/a.md "{DOC_A}"\n'
 
@@ -575,39 +702,81 @@ class RecordedScopeTest(CheckLinksTestBase):
             ),
         )
 
-    def categories(self, result):
-        return [finding["category"] for finding in result["findings"]]
-
-    def test_a_reference_into_an_unrecorded_range_is_absent(self):
-        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+    def assert_matches(self, *args):
+        code, result = self.run_main(*args)
         self.assertEqual(code, 0)
-        self.assertEqual(self.categories(result), ["absent"])
-        self.assertEqual(result["summary"]["matched_references"], 0)
+        self.assertEqual(result["findings"], [])
+        self.assertEqual(result["summary"]["matched_references"], 1)
+        return result
+
+    def test_a_reference_into_an_unrecorded_range_matches(self):
+        self.assert_matches("--key", "k", "--paths", "src/main.md")
 
     def test_a_reference_into_another_recorded_key_matches(self):
         self.record("ref", dirs=["ref"])
-        before = self.snapshot()
-        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
-        self.assertEqual(code, 0)
-        self.assertEqual(self.categories(result), [])
-        self.assertEqual(result["summary"]["matched_references"], 1)
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        self.assert_matches("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(self.saved_files(), before)
 
-    def test_the_documents_of_the_recorded_range_are_not_checked_as_sources(self):
+    def test_a_reference_into_an_excluded_document_matches(self):
+        self.assert_matches("--key", "k", "--dirs", ".", "--exclude", "ref")
+
+    def test_the_result_is_the_same_with_and_without_a_key(self):
+        self.write("src/main.md", self.MAIN_ONLY + f'[no]: ../old/a.md "{SEC_A1}"\n')
+        self.record("k", dirs=["src"])
+        self.record("ref", dirs=["ref"])
+        _, keyed = self.run_main("--key", "k")
+        _, keyless = self.run_main()
+        self.assertEqual(len(keyed["findings"]), 1)
+        self.assertEqual(keyless["findings"], keyed["findings"])
+        self.assertEqual(
+            keyless["scope"]["searched_documents"], keyed["scope"]["searched_documents"]
+        )
+
+    def test_the_documents_outside_the_target_are_not_checked_as_sources(self):
         self.write("ref/b.md", f'# B\n\n[x]: ../nowhere/z.md "{DOC_GONE}"\n')
         self.record("ref", dirs=["ref"])
-        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
-        self.assertEqual(code, 0)
-        self.assertEqual(self.categories(result), [])
+        result = self.assert_matches("--key", "k", "--paths", "src/main.md")
         self.assertNotIn("ref/b.md", json.dumps(result, ensure_ascii=False))
 
-    def test_a_corrupt_record_fails_before_the_check(self):
+    def test_a_corrupt_record_of_another_key_is_reported_and_the_check_completes(self):
         self.record("ref", dirs=["ref"])
         (self.root / ".doc-link" / "scopes" / "ref.json").write_text("{")
+        result = self.assert_matches("--key", "k", "--paths", "src/main.md")
+        self.assertEqual([s["key"] for s in result["unreadable_scopes"]], ["ref"])
+        self.assertIn("scopes/ref.json", result["unreadable_scopes"][0]["reason"])
+        self.assertEqual(result["summary"]["unreadable_scopes"], 1)
+        self.assertTrue(any("unreadable_scopes" in w for w in result["warnings"]))
+
+    def test_a_corrupt_record_used_as_the_target_fails_before_the_check(self):
+        self.record("ref", dirs=["ref"])
+        (self.root / ".doc-link" / "scopes" / "ref.json").write_text("{")
+        for args in ((), ("--key", "ref")):
+            with self.subTest(args=args):
+                code, result = self.run_stdout(*args)
+                self.assertEqual(code, 1)
+                errors = "".join(result["errors"])
+                self.assertIn("scopes/ref.json", errors)
+                self.assertIn("index-dlid", errors)  # 記録の方法を案内する
+                self.assertEqual(self.work_files(), [])
+
+    def test_the_symlinks_setting_is_used_and_an_invalid_one_fails(self):
+        with tempfile.TemporaryDirectory() as outside:
+            Path(outside, "o.md").write_text(REF_B, encoding="utf-8")
+            (self.root / "out").symlink_to(outside)
+            self.write("src/main.md", f'# M\n\n[o]: ../out/o.md "{DOC_B}"\n')
+            for setting, matched in (("skip", 0), ("follow", 1)):
+                with self.subTest(setting=setting):
+                    self.write(
+                        ".doc-link/config.json", json.dumps({"symlinks": setting})
+                    )
+                    code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+                    self.assertEqual(code, 0, result)
+                    self.assertEqual(result["summary"]["matched_references"], matched)
+        self.write(".doc-link/config.json", json.dumps({"symlinks": "other"}))
         code, result = self.run_stdout("--key", "k", "--paths", "src/main.md")
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
-        self.assertEqual(self.work_files(), [])
+        self.assertIn("symlinks", "".join(result["errors"]))
 
 
 class KeyOnlyTest(CheckLinksTestBase):
@@ -624,42 +793,57 @@ class KeyOnlyTest(CheckLinksTestBase):
 
     def test_key_only_checks_the_recorded_scope_like_the_explicit_target(self):
         code, explicit = self.run_main("--key", "k", "--paths", "src/main.md")
-        before = self.snapshot()
+        before = self.saved_files()
         code_only, result = self.run_main("--key", "k")
         self.assertEqual(code_only, code)
         self.assertEqual(result["summary"], explicit["summary"])
         self.assertEqual(result["findings"], explicit["findings"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_the_used_target_is_shown_in_the_result(self):
         _, result = self.run_main("--key", "k")
         self.assertEqual(result["scope"]["target"]["paths"], ["src/main.md"])
 
     def test_without_a_key_every_recorded_scope_is_checked(self):
-        _, only = self.run_main("--key", "k")
-        before = self.snapshot()
+        self.write("src/other.md", f'# O\n\n[x]: ../gone/x.md "{HASH} {DOC_GONE}"\n')
+        scope_registry.record(
+            self.root,
+            "test",
+            target_spec.TargetSpec(key="k2", paths=("src/other.md",)),
+        )
+        found = [
+            finding
+            for key in ("k", "k2")
+            for finding in self.run_main("--key", key)[1]["findings"]
+        ]
+        self.assertEqual(
+            {finding["source_path"] for finding in found},
+            {"src/main.md", "src/other.md"},
+        )
+        before = self.saved_files()
         code, result = self.run_main()
         self.assertEqual(code, 0)
-        self.assertEqual(result["findings"], only["findings"])
+        self.assertCountEqual(result["findings"], found)
+        self.assertEqual(result["summary"]["checked_documents"], 2)
         self.assertIsNone(result["scope"]["target"]["key"])
-        self.assertEqual(len(result["scope"]["target"]["scopes"]), 1)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(len(result["scope"]["target"]["scopes"]), 2)
+        self.assertEqual(self.saved_files(), before)
 
     def test_a_target_different_from_the_record_is_rejected(self):
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_stdout("--key", "k", "--paths", "ref/a.md")
         self.assertEqual(code, 1)
         self.assertIn("記録された文書スコープ", "".join(result["errors"]))
         self.assertNotIn("findings", result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_a_key_without_a_record_fails_with_the_guidance_and_writes_nothing(self):
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_stdout("--key", "no-such-key")
         self.assertEqual(code, 1)
         self.assertIn("index-dlid", "".join(result["errors"]))
         self.assertNotIn("findings", result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
         self.assertEqual(self.work_files(), [])
 
 
@@ -667,37 +851,45 @@ class CleanTest(CheckLinksTestBase):
     def test_no_findings_returns_empty_guidance(self):
         self.write("ref/a.md", REF_A)
         self.write("src/m.md", f'# M\n\n[x]: ../ref/a.md "{HASH} {DOC_A}"\n')
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_main("--key", "k", "--paths", "src/m.md", "ref/a.md")
         self.assertEqual(code, 0)
         self.assertEqual(result["findings"], [])
         self.assertEqual(result["guidance"], [])
         self.assertEqual(result["summary"]["matched_references"], 1)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
-    def test_directory_target_and_all_mode(self):
+    def test_directory_targets_and_the_whole_project(self):
         self.make_fixture()
-        for args in (
-            ("--key", "k", "--dirs", "src"),
-            ("--key", "k", "--dirs", "."),
+        for args, checked in (
+            (("--key", "k", "--dirs", "src"), 1),
+            (("--key", "k", "--dirs", "."), 4),
         ):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 0)
+                self.assertEqual(result["summary"]["checked_documents"], checked)
                 self.assertTrue(result["findings"])
 
-    def test_no_target_is_rejected(self):
+    def test_the_removed_all_is_rejected(self):
         self.make_fixture()
+        before = self.saved_files()
         code, result = self.run_main("--all")
         self.assertEqual(code, 1)
+        self.assertIn("廃止した", "".join(result["errors"]))
         self.assertIn("--dirs .", "".join(result["errors"]))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
     def test_no_key_and_no_target_without_a_recorded_scope_is_rejected(self):
         # `--key` も対象も無い実行は、記録されたすべての文書スコープを使う。記録が無ければ読まずに失敗する
         self.make_fixture()
+        before = self.saved_files()
         code, result = self.run_main()
         self.assertEqual(code, 1)
         self.assertIn("1 つも記録されていない", "".join(result["errors"]))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
     def test_missing_target_is_reported_and_processing_continues(self):
         self.write("ref/a.md", REF_A)
@@ -749,19 +941,19 @@ class UnreadableTest(CheckLinksTestBase):
 class RejectedArgumentsTest(CheckLinksTestBase):
     def test_conflicting_target_arguments_are_rejected_with_exit_1(self):
         self.write("a.md", "# T\n")
-        before = self.snapshot()
-        for args in (
-            ("--paths", "a.md"),
-            ("--key", "all", "--paths", "a.md"),
-            ("--key", "k"),
-            ("--key", "k", "--all", "--paths", "a.md"),
+        before = self.saved_files()
+        for args, reason in (
+            (("--paths", "a.md"), "--key が必要"),
+            (("--key", "all", "--paths", "a.md"), "予約語"),
+            (("--key", "k"), "記録されていない"),
+            (("--key", "k", "--all", "--paths", "a.md"), "廃止した"),
         ):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 1)
-                self.assertIsInstance(result["errors"], list)
-                self.assertTrue(result["errors"])
-        self.assertEqual(self.snapshot(), before)
+                self.assertIn(reason, "".join(result["errors"]))
+                self.assertEqual(self.work_files(), [])
+        self.assertEqual(self.saved_files(), before)
 
     def test_unknown_argument_exits_2(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -790,7 +982,7 @@ class EntryScriptWithUvTest(CheckLinksTestBase):
 
     def test_exits_0_with_json_and_writes_nothing(self):
         self.make_fixture()
-        before = self.snapshot()
+        before = self.saved_files()
         completed = self.uv_run(
             "--project-root", str(self.root), "--key", "k", "--paths", "src/main.md"
         )
@@ -799,12 +991,12 @@ class EntryScriptWithUvTest(CheckLinksTestBase):
         self.assertNotIn("findings", result)
         self.assertGreater(result["summary"]["findings"], 0)
         self.assertTrue(Path(result["detail_path"]).is_file())
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_rejected_target_exits_1(self):
         completed = self.uv_run("--project-root", str(self.root), "--paths", "a.md")
         self.assertEqual(completed.returncode, 1)
-        self.assertTrue(json.loads(completed.stdout)["errors"])
+        self.assertIn("--key が必要", "".join(json.loads(completed.stdout)["errors"]))
 
     def test_invalid_argument_exits_2(self):
         completed = self.uv_run("--unknown")
@@ -826,32 +1018,34 @@ class DetailFileTest(CheckLinksTestBase):
             {"summary", "scope", "problems", "warnings", "guidance", "detail_path"},
         )
         self.assertEqual(
-            set(stdout["scope"]), {"target", "directory_count", "checked_at"}
+            set(stdout["scope"]), {"target", "searched_documents", "checked_at"}
+        )
+        counted = {
+            "findings",
+            "unverified_links",
+            "duplicate_definitions",
+            "unsearched_documents",
+            "unreadable_scopes",
+            "unreadable_documents",
+            "documents_without_id",
+        }
+        self.assertEqual(
+            set(stdout["summary"]),
+            {"checked_documents", "matched_references", "findings_by_category"}
+            | counted,
         )
         path = Path(stdout["detail_path"])
         self.assertTrue(path.is_absolute())
         self.assertEqual(path, self.detail_file("k"))
         detail = json.loads(path.read_bytes().decode("utf-8"))
-        self.assertEqual(
-            set(detail),
-            {
-                "findings",
-                "unverified_links",
-                "unreadable_documents",
-                "directories",
-                "documents_without_id",
-            },
-        )
+        self.assertEqual(set(detail), counted)
         summary = stdout["summary"]
         self.assertEqual(summary["findings"], len(detail["findings"]))
         self.assertEqual(
             sum(summary["findings_by_category"].values()), len(detail["findings"])
         )
-        self.assertEqual(summary["unverified_links"], len(detail["unverified_links"]))
-        self.assertEqual(
-            summary["unreadable_documents"], len(detail["unreadable_documents"])
-        )
-        self.assertEqual(stdout["scope"]["directory_count"], len(detail["directories"]))
+        for name in counted:
+            self.assertEqual(summary[name], len(detail[name]), name)
 
     def test_stdout_size_does_not_grow_with_the_number_of_findings(self):
         def stdout_size(key, count):
@@ -865,9 +1059,12 @@ class DetailFileTest(CheckLinksTestBase):
             )
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                check_links.main(
+                code = check_links.main(
                     ["--project-root", str(self.root), "--key", key, "--paths", path]
                 )
+            self.assertEqual(code, 0)
+            summary = json.loads(out.getvalue())["summary"]
+            self.assertEqual(summary["findings"], count)
             return len(out.getvalue())
 
         self.assertLess(abs(stdout_size("many", 300) - stdout_size("few", 1)), 20)
@@ -883,9 +1080,11 @@ class DetailFileTest(CheckLinksTestBase):
 
     def test_only_the_detail_file_is_written(self):
         self.make_fixture()
-        before = self.snapshot()
-        self.run_main("--key", "k", "--paths", "src/main.md")
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        code, result = self.run_main("--key", "k", "--paths", "src/main.md")
+        self.assertEqual(code, 0)
+        self.assertTrue(result["findings"])
+        self.assertEqual(self.saved_files(), before)
         self.assertEqual(
             self.work_files(), [".temp/doc-link/check-links/detail-k.json"]
         )
@@ -899,7 +1098,7 @@ class DetailFileTest(CheckLinksTestBase):
 
 
 class MovedTargetTest(CheckLinksTestBase):
-    """D-062: リンク先のディレクトリに無い参照先を、今回の対象文書の中から探す。"""
+    """移動した参照先を、対象の文書の外からも探す。"""
 
     SOURCE = f"""---
 doc_link_id: {DOC_MAIN}
@@ -936,13 +1135,12 @@ doc_link_id: {DOC_MAIN}
         found, _ = self.findings("archive/a.md", "src/main.md")
         self.assertEqual(found[DOC_A]["current_path"], "archive/a.md")
 
-    def test_target_moved_outside_the_targets_stays_absent(self):
+    def test_target_moved_outside_the_targets_is_found(self):
         self.write("src/main.md", self.SOURCE)
         self.write("archive/a.md", REF_A)
         found, _ = self.findings("src/main.md")
-        self.assertEqual(found[DOC_A]["category"], "absent")
-        self.assertEqual(found[DOC_A]["absent_reason"], "directory_missing")
-        self.assertNotIn("archive", str(found[DOC_A]))
+        self.assertEqual(found[DOC_A]["category"], "path_mismatch")
+        self.assertEqual(found[DOC_A]["current_path"], "archive/a.md")
 
     def test_target_found_in_several_documents_is_a_duplicate(self):
         self.write("src/main.md", self.SOURCE)
@@ -971,13 +1169,40 @@ doc_link_id: {DOC_MAIN}
         self.assertEqual(found[SEC_A2]["category"], "missing_section")
 
     def test_managed_state_is_not_used(self):
-        # 管理状態に移動先の記録があっても、対象文書の現物に無ければ、移動先を示さない
+        # [DLID 索引]の記録のパスに現物が無ければ、記録を移動先として示さない
         self.write("src/main.md", self.SOURCE)
-        self.write(".doc-link/documents/x.json", "{}")
-        before = self.snapshot()
+        record_document(self.root, DOC_A, "archive/a.md", document_content_hash(REF_A))
+        before = self.saved_files()
         found, _ = self.findings("src/main.md")
         self.assertEqual(found[DOC_A]["category"], "absent")
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(found[DOC_A]["absent_reason"], "directory_missing")
+        self.assertNotIn("archive", str(found[DOC_A]))
+        self.assertEqual(self.saved_files(), before)
+
+
+class DocumentErrorTest(CheckLinksTestBase):
+    """文書の誤りと読めなかったものは、検出事項でなく、件数の警告と明細になる。"""
+
+    def test_duplicate_definitions_and_unsearched_documents_are_warned(self):
+        self.write("ref/a.md", REF_A)
+        self.write("ref/bad.md", b"\xff\xfe\x00")
+        self.write(
+            "src/m.md",
+            f"---\ndoc_link_id: {DOC_MAIN}\n---\n"
+            f'[Ref]: ../ref/a.md "{DOC_A}"\n[ref]: ../ref/gone.md "{DOC_GONE}"\n',
+        )
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["findings"], [])
+        self.assertEqual(
+            result["duplicate_definitions"],
+            [{"source_path": "src/m.md", "line": 5, "label": "ref"}],
+        )
+        self.assertEqual(
+            [found["path"] for found in result["unsearched_documents"]], ["ref/bad.md"]
+        )
+        for name in ("duplicate_definitions", "unsearched_documents"):
+            self.assertTrue(any(name in w and "1 件" in w for w in result["warnings"]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,190 @@
+{
+  "doc_link_id": "dl-kp6sdt",
+  "indexed_hash": "9a118e1e2d5680aa3f6b623b89d4a0714ec3b016b51dcaafa9f242b3aa03bcce",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_path": "#書き直す参照",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-3wzrxg"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "#書き直さずに返す参照",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-ra4hnc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../../requirement/REQ-001_overview.md#4-用語-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-kp2w32mbpdb8"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 9,
+      "recorded_path": "../../requirement/REQ-001_overview.md#参照の検査から書き直しまでの流れ",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "dl-7p4qpk"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 1,
+      "recorded_path": "../../requirement/REQ-002_document-id.md#6110-確かめるために読む文書",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-wkx0ry"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 7,
+      "recorded_path": "../../requirement/REQ-002_document-id.md#6111-プロジェクトルートの下の-markdown",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-k8ayw5"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "../../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "DLID-zacf5tmy6x4x"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 6,
+      "recorded_path": "../../requirement/REQ-005_references.md#基本の考え方",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-fxv0k4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 8,
+      "recorded_path": "../../requirement/REQ-005_references.md#title-の内容ハッシュの意味",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-xa4rds"
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "07bf680fd90d7cb6eb8c06b10bd240c91a13d4e1a797452aa2aafaa725179fcd",
+      "heading": "書き直さずに返す参照",
+      "position": 4,
+      "section_id": "dl-ra4hnc"
+    },
+    {
+      "content_hash": "36d4e1c75919f930ed1e301749ac8e3e0ac35649789bb4e037996ffabd52443c",
+      "heading": "概要",
+      "position": 1,
+      "section_id": "dl-bte29s"
+    },
+    {
+      "content_hash": "50b32f334a62365165ab27b7515f3adf1aa9a1d7c729fda61d4fe9707049ee50",
+      "heading": "REQ-008 参照の書き直し",
+      "position": 0,
+      "section_id": "dl-4s61ph"
+    },
+    {
+      "content_hash": "6623b3a176669714cfaef04b85032cfc539e78f952314886fb3143ec4b9dbea9",
+      "heading": "起動と対象",
+      "position": 2,
+      "section_id": "dl-m1va8c"
+    },
+    {
+      "content_hash": "918dc0137eff4aca3dd46074d2d4717ccad19868ceb0a853f984b9e441200e23",
+      "heading": "エラーケース",
+      "position": 6,
+      "section_id": "dl-83jpv9"
+    },
+    {
+      "content_hash": "a6ef3f0456a33980fe3fcf6fc6cd1f1fdcbbaeb5d82fecd142492886fa35c70a",
+      "heading": "書き込みの検証と結果",
+      "position": 5,
+      "section_id": "dl-95zd74"
+    },
+    {
+      "content_hash": "c366b169366ad55980a2e5dcc9eba87ffe6402af4058fed8f7bc26cdfbac85ad",
+      "heading": "書き直す参照",
+      "position": 3,
+      "section_id": "dl-3wzrxg"
+    },
+    {
+      "content_hash": "c63ec324c3ab12ceb503b42ca1f9e47fd42a62d6896ef85e30821bf43a47a8de",
+      "heading": "受け入れ条件",
+      "position": 7,
+      "section_id": "dl-qt4kf9"
+    }
+  ]
+}

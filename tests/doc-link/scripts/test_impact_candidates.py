@@ -1,5 +1,4 @@
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,9 +9,11 @@ import dlid_index  # noqa: E402
 import dlid_index_check  # noqa: E402
 import impact_candidates  # noqa: E402
 import state_store  # noqa: E402
-import target_spec  # noqa: E402
 from content_hash import RECORD_LENGTH, title_value  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
 
 KEY = "k"
 ID_A = "DLID-0123456789ab"
@@ -42,17 +43,10 @@ def b_text(intro="intro", part="part"):
     return f"---\ndoc_link_id: {ID_B}\n---\n# B1 {S_B1}\n\n{intro}\n\n# B2 {S_B2}\n\n{part}\n"
 
 
-class ImpactTestBase(unittest.TestCase):
+class ImpactTestBase(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.members = {}
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def build(self, files, key=KEY):
         """`files` は {パス: (文書 ID, 本文)}。[DLID 索引]を index-dlid が確定した状態にする（[ToC]は作らない）。"""
@@ -93,13 +87,6 @@ class ImpactTestBase(unittest.TestCase):
             for d in result.changed_documents
             for r in d.referrers
         ]
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
 
 
 class ComparisonTest(ImpactTestBase):

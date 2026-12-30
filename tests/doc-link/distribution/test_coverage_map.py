@@ -5,11 +5,17 @@
 - 設計書の「要件から設計・受け入れ検証への対応」の表の全行が、`coverage_map.md` に同じ要件の欄の見出し（`## `）で
   載っている。行ごとに、表が挙げる受け入れ条件（AC）がその見出しの下に `### AC-NNN` で載っている
 - 要件定義書の AC がすべて、表のどこかの行に載っている（表の抜けを検出する）
-- 対応の各項目（`- ` で始まる行）は、対応するテスト・手動確認の参照を持つか、「対応なし」と書かれている
+- 要件の AC の見出し（`### AC-NNN`）は、項目を 1 つ以上持つ
+- 対応の各項目（見出しの下の、`- ` で始まる行）は、対応するテスト・手動確認の参照を持つか、「対応なし」と書かれている
 - `<ファイル>::<クラス>::<テスト名>` の参照は、実在するテストを指す。手動確認の文書の参照は、`manual/` の
-  実在するファイルを指す
-- 「対応なし」の AC は `KNOWN_GAPS` と一致する。抜けが埋まったとき、または増えたときに、記録と
+  実在するファイルを指すリンクである
+- 設計書の「テストの規範」が挙げる遷移表の行のそれぞれと、「横断シナリオ」の番号・名前が、1 項目ずつ載っている
+- 項目（`- ` で始まる行）は、ほかの文書と決定の ID を、リンクにせずに書かない。リンクの定義は、過不足なく書かれ、
+  手動確認の文書を除き、ラベルの[セクション ID]を持つ見出しの、今のアンカーを指す
+- 項目が挙げるテストのファイルは、必ず `<ファイル>::<クラス>::<テスト名>` の形で書く
+- 「対応なし」の項目は、AC の下かどうかによらず、`KNOWN_GAPS` と一致する。抜けが埋まったとき、または増えたときに、記録と
   この一覧を同時に直す（抜けは利用者へ報告する）
+- 参照の書き直しの要件（REQ-008）の受け入れ条件が、入れ子の項目を含めて、同じ文・同じ順で 1 項目ずつ載っている
 """
 
 import ast
@@ -22,17 +28,35 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from distribution_support import PROJECT_ROOT, TESTS_ROOT  # noqa: E402
 
+sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+from markdown_reader import read_document  # noqa: E402
+
 COVERAGE_MAP = Path(__file__).resolve().parent / "coverage_map.md"
 DESIGN = PROJECT_ROOT / "docs" / "specs" / "design" / "DES-009_verification.md"
 REQUIREMENTS_DIR = PROJECT_ROOT / "docs" / "specs" / "requirement"
+REFERENCE_UPDATE = (
+    PROJECT_ROOT / "docs/specs/reference-update/requirement/REQ-008_reference-update.md"
+)
+REFERENCE_UPDATE_SECTION = "REQ-008 受け入れ条件"
 MANUAL_DIR = TESTS_ROOT / "manual"
 
 NO_COUNTERPART = "対応なし"
-# 対応なしと記録した AC。記録を直したときは、この一覧も同じ変更で直す
-KNOWN_GAPS: set[str] = set()
+# 対応なしと記録した項目の文（「→」より前）。記録を直したときは、この一覧も同じ変更で直す
+KNOWN_GAPS = {"[DLID 索引]の構築で、表に無いイベントを拒否すること"}
 
 TEST_REFERENCE = re.compile(r"`([\w./-]+\.py)::(\w+)::(\w+)`")
-MANUAL_REFERENCE = re.compile(r"`([\w-]+_manual\.md)`")
+MANUAL_REFERENCE = re.compile(r"\[([\w-]+_manual\.md)\]\[([\w-]+)\]")
+TRANSITION_RANGE = re.compile(r"([A-Z])-(\d+)〜\1-(\d+)")
+TRANSITION_ITEM = re.compile(r"^- ([A-Z]-\d+) →")
+TEST_FILE = re.compile(r"`[^`]*\w\.py[^`]*`")
+SCENARIO_IN_DESIGN = re.compile(r"^(\d+)\. ([^：]+)：", re.M)
+SCENARIO_IN_MAP = re.compile(r"^- (\d+) (.+?) →")
+STATE_SECTION = "状態テストの規範（設計書の「テストの規範」）"
+SCENARIO_SECTION = "横断シナリオ（設計書の「横断シナリオ」）"
+# 日本語の文字に続く ID も見つけるため、語の境界は ASCII の文字だけで決める
+DOCUMENT_MENTION = re.compile(
+    r"\b(?:(?:REQ|DES|ADR)-\d{3}|D-\d{3})\b|設計書の|要件定義書の", re.ASCII
+)
 AC_RUN = re.compile(r"AC-([\d／〜]+)")
 
 
@@ -53,6 +77,13 @@ def design_rows():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         rows.append((cells[0], expand_acceptance_criteria(cells[2])))
     return rows
+
+
+def design_section(start, end):
+    """設計書の、見出し `start` から、`end`（無ければ文書の終わり）までの本文。"""
+    text = DESIGN.read_text(encoding="utf-8")
+    begin = text.index(start)
+    return text[begin : text.index(end, begin) if end else len(text)]
 
 
 def expand_acceptance_criteria(cell):
@@ -96,6 +127,14 @@ def parse_map():
             if subsection is not None:
                 sections[current]["acs"][subsection].append(line)
     return sections
+
+
+def link_definitions(text):
+    """大文字にそろえたラベルごとの、リンクの定義（title の有無を問わない）。"""
+    return {
+        definition.label.upper(): definition
+        for definition in read_document(text).references
+    }
 
 
 def test_methods():
@@ -142,6 +181,12 @@ class CoverageMapTest(unittest.TestCase):
             {ac for ac in requirement_acceptance_criteria() if ac not in in_map}, set()
         )
 
+    def test_every_acceptance_criterion_in_the_map_has_an_item(self):
+        for requirement, section in self.sections.items():
+            for heading, items in section["acs"].items():
+                with self.subTest(requirement=requirement, heading=heading):
+                    self.assertTrue(items)
+
     def test_every_item_has_a_counterpart_or_says_there_is_none(self):
         for requirement, section in self.sections.items():
             for item in section["items"]:
@@ -163,20 +208,104 @@ class CoverageMapTest(unittest.TestCase):
                 self.assertIn(test_name, methods[path][class_name])
 
     def test_every_manual_reference_points_at_an_existing_document(self):
-        references = MANUAL_REFERENCE.findall(COVERAGE_MAP.read_text(encoding="utf-8"))
+        text = COVERAGE_MAP.read_text(encoding="utf-8")
+        references = MANUAL_REFERENCE.findall(text)
         self.assertTrue(references)
-        for name in references:
+        self.assertEqual(
+            len(re.findall(r"\w_manual\.md\b", re.sub(r"^\[.*", "", text, flags=re.M))),
+            len(references),
+            "リンクにしていない手動確認の文書がある",
+        )
+        definitions = link_definitions(text)
+        for name, label in references:
             with self.subTest(manual=name):
-                self.assertTrue((MANUAL_DIR / name).is_file())
+                target = COVERAGE_MAP.parent / definitions[label.upper()].path
+                self.assertEqual(target.resolve(), MANUAL_DIR / name)
+                self.assertTrue(target.is_file())
 
-    def test_acceptance_criteria_without_a_counterpart_match_the_known_gaps(self):
+    def test_items_without_a_counterpart_match_the_known_gaps(self):
         gaps = {
-            ac
+            item.removeprefix("- ").split(" → ")[0]
             for section in self.sections.values()
-            for ac, items in section["acs"].items()
-            if any(NO_COUNTERPART in item for item in items)
+            for item in section["items"]
+            if NO_COUNTERPART in item
         }
         self.assertEqual(gaps, KNOWN_GAPS)
+
+    def test_every_transition_of_the_design_has_its_own_item(self):
+        rules = design_section("## 1. テストの規範", "## 2. ")
+        expected = [
+            f"{table}-{number:02d}"
+            for table, first, last in TRANSITION_RANGE.findall(rules)
+            for number in range(int(first), int(last) + 1)
+        ]
+        self.assertGreaterEqual(len(expected), 34)
+        items = map(TRANSITION_ITEM.match, self.sections[STATE_SECTION]["items"])
+        self.assertEqual(
+            sorted(found.group(1) for found in items if found), sorted(expected)
+        )
+
+    def test_every_condition_of_the_reference_update_has_its_own_item(self):
+        text = REFERENCE_UPDATE.read_text(encoding="utf-8")
+        _before, _mark, conditions = text.partition("\n## 受け入れ条件")
+        # 入れ子の項目をまとめる行（「…次を満たすこと」）は、項目として数えない
+        expected = [
+            displayed(line.strip().removeprefix("- "))
+            for line in conditions.splitlines()
+            if line.lstrip().startswith("- ") and not line.endswith("次を満たすこと")
+        ]
+        self.assertGreaterEqual(len(expected), 20)
+        written = [
+            item.removeprefix("- ").split(" → ")[0]
+            for item in self.sections[REFERENCE_UPDATE_SECTION]["items"]
+        ]
+        self.assertEqual(written, expected)
+
+    def test_every_test_file_is_written_with_its_class_and_test(self):
+        for section in self.sections.values():
+            for item in section["items"]:
+                for mention in TEST_FILE.findall(item):
+                    with self.subTest(mention=mention):
+                        self.assertRegex(mention, TEST_REFERENCE)
+
+    def test_the_scenarios_have_the_numbers_and_names_of_the_design(self):
+        expected = SCENARIO_IN_DESIGN.findall(
+            design_section("## 3. 横断シナリオ", None)
+        )
+        self.assertGreaterEqual(len(expected), 9)
+        written = [
+            SCENARIO_IN_MAP.match(item).groups()
+            for item in self.sections[SCENARIO_SECTION]["items"]
+        ]
+        self.assertEqual(written, expected)
+
+    def test_other_documents_are_mentioned_only_by_links(self):
+        lines = COVERAGE_MAP.read_text(encoding="utf-8").splitlines()
+        for item in (line for line in lines if line.startswith("- ")):
+            text = re.sub(r"`[^`]*`|\[[^\]]+\]\[[^\]]+\]", "", item)
+            with self.subTest(item=item[:60]):
+                self.assertEqual(DOCUMENT_MENTION.findall(text), [])
+
+    def test_every_link_points_at_the_current_anchor_of_its_section(self):
+        text = COVERAGE_MAP.read_text(encoding="utf-8")
+        definitions = link_definitions(text)
+        used = {
+            label.upper()
+            for label in re.findall(r"\]\[([^\]]+)\]", re.sub(r"`[^`]*`", "", text))
+        }
+        self.assertTrue(used)
+        self.assertEqual(set(definitions), used)
+        manual = {label.upper() for _, label in MANUAL_REFERENCE.findall(text)}
+        for label in set(definitions) - manual:
+            with self.subTest(label=label):
+                definition = definitions[label]
+                target = (COVERAGE_MAP.parent / definition.path).read_text("utf-8")
+                anchors = [
+                    heading.anchor
+                    for heading in read_document(target).headings
+                    if (heading.section_id or "").upper() == label
+                ]
+                self.assertEqual(anchors, [definition.fragment])
 
     def test_map_is_not_a_distributed_document(self):
         self.assertNotIn(

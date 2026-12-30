@@ -65,9 +65,31 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("書くのは、呼び出し元", self.body)
         self.assertIn("1 つの値は、1 か所にだけ書く", self.body)
 
+    def test_states_what_it_collates_with_and_that_no_record_is_needed(self):
+        for text in ("\n".join(self.frontmatter), self.body):
+            self.assertIn("プロジェクトルートの下の Markdown", text)
+        self.assertIn("文書スコープの記録は要らない", self.body)
+        self.assertIn("渡しても結果は変わらない", self.body)
+        for needle in ("読む範囲", "先に `embed-dlid`"):
+            with self.subTest(needle=needle):
+                self.assertNotIn(needle, self.text)
+
     def test_asks_for_the_count_at_once_and_never_numbers_by_hand(self):
         self.assertIn("まとめて 1 回で受け取る", self.body)
         self.assertIn("DLID を手で採番しない", self.body)
+
+    def test_the_flow_after_writing_rewrites_before_the_index_is_built(self):
+        (line,) = [line for line in self.body.splitlines() if "いつもの流れ" in line]
+        order = [
+            line.index(words)
+            for words in (
+                "`check-links`",
+                "`update-links`",
+                "返された参照の確認",
+                "`index-dlid`",
+            )
+        ]
+        self.assertEqual(order, sorted(order))
 
     def test_does_not_ask_the_user(self):
         self.assertNotIn("AskUserQuestion", self.body)

@@ -247,7 +247,7 @@ def execute(args: argparse.Namespace) -> int:
     except state_store.StateStoreError as exc:
         target = "" if exc.path is None else f"（対象: {exc.path}）"
         return script_output.emit_error(
-            [f"管理状態を読めない: kind={exc.kind}{target}: {exc}"]
+            [f"管理状態を読めない: kind={exc.kind}{target}: {exc.reason}"]
         )
     return script_output.emit_result(result)
 

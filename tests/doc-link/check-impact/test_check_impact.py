@@ -4,7 +4,6 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -23,9 +22,13 @@ import state_store  # noqa: E402
 from content_hash import title_value  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json, with_detail  # noqa: E402
+
 KEY = "k"
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
+ID_C = "DLID-pqrstvwxyz01"
 S_A = "DLID-00000000s001"
 S_B1 = "DLID-00000000s002"
 S_B2 = "DLID-00000000s003"
@@ -48,30 +51,7 @@ def b_text(intro="intro", part="part"):
     return f"---\ndoc_link_id: {ID_B}\n---\n# B1 {S_B1}\n\n{intro}\n\n# B2 {S_B2}\n\n{part}\n"
 
 
-def with_detail(stdout: dict) -> dict:
-    """標準出力の JSON に、明細ファイル（`detail_path`）の全件を重ねて返す。同じ名前の項目は標準出力を優先する。
-
-    標準出力は件数までで、明細は作業ファイルにある（要件 D-061）。内容の検査は、両方を合わせた形で行う。
-    標準出力に明細が載っていないことは、標準出力だけを読むテストで確かめる。
-    """
-    path = stdout.get("detail_path")
-    if path is None:
-        return stdout
-    detail = json.loads(Path(path).read_bytes().decode("utf-8"))
-    return {**detail, **stdout}
-
-
-class CheckImpactTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class CheckImpactTestBase(ProjectTestCase):
     def build(self, a=None, b=None, extra_paths=()):
         """[DLID 索引]を、index-dlid が確定した状態にする（[ToC]は作らない）。"""
         files = {
@@ -99,28 +79,9 @@ class CheckImpactTestBase(unittest.TestCase):
             },
         )
 
-    def snapshot(self):
-        """対象文書と管理状態（`.temp/` の作業ファイルを除く、すべてのファイル）の内容。"""
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
-        }
-
-    def work_files(self):
-        """`.temp/` の下に書かれた作業ファイルの、ルートからの相対パス。"""
-        return sorted(
-            str(p.relative_to(self.root))
-            for p in self.root.rglob("*")
-            if p.is_file() and ".temp" in p.relative_to(self.root).parts
-        )
-
     def run_stdout(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_impact.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(check_impact.main, ["--project-root", str(self.root), *args])
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON に明細ファイルの全件を重ねたもの）を返す。"""
@@ -161,6 +122,17 @@ class ImpactResultTest(CheckImpactTestBase):
         )
         self.assertEqual(result["scope"]["target"]["key"], KEY)
         self.assertTrue(result["scope"]["checked_at"])
+
+    def test_a_document_outside_the_target_is_not_read(self):
+        self.build()
+        _, expected = self.run_main(*ARGS)
+        # 対象の外の文書は、同じ参照を持っていても数えず、読めなくても失敗しない
+        self.write("outside.md", a_text().replace(ID_A, "DLID-pqrstvwxyz01"))
+        self.root.joinpath("broken.md").write_bytes(b"\xff\xfe")
+        code, result = self.run_main(*ARGS)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["scanned_documents"], ["a.md"])
+        self.assertEqual(result["changed_documents"], expected["changed_documents"])
 
     def test_empty_result_after_the_records_are_rewritten(self):
         self.build()
@@ -214,6 +186,17 @@ class ImpactResultTest(CheckImpactTestBase):
         )
         self.assertEqual(len(detail["changed_documents"]), 1)
         self.assertEqual(len(detail["changed_documents"][0]["referrers"]), 2)
+
+    def test_stdout_size_does_not_grow_with_the_number_of_references(self):
+        sizes = []
+        for count in (1, 200):
+            references = "".join(f'[r{i}]: b.md "{ID_B}"\n' for i in range(count))
+            self.build(a=f"---\ndoc_link_id: {ID_A}\n---\n# A {S_A}\n\n{references}")
+            code, stdout = self.run_stdout(*ARGS)
+            self.assertEqual(code, 0)
+            self.assertEqual(stdout["counts"]["referrers"], count)
+            sizes.append(len(json.dumps(stdout, ensure_ascii=False)))
+        self.assertLess(abs(sizes[1] - sizes[0]), 20)
 
     def test_detail_file_is_written_even_when_nothing_is_found(self):
         self.build()
@@ -335,17 +318,22 @@ class ReadOnlyTest(CheckImpactTestBase):
     def test_documents_and_state_are_unchanged(self):
         self.build()
         self.write(".doc-link/note.txt", "state")
-        before = self.snapshot()
-        self.run_main(*ARGS)
+        before = self.saved_files()
+        code, result = self.run_main(*ARGS)
+        self.assertEqual((code, result["status"]), (0, "up_to_date"))
+        self.assertEqual(self.saved_files(), before)
         self.write("b.md", b_text(intro="changed"))
-        stale = self.snapshot()
-        self.run_main(*ARGS)
-        self.run_main("--key", "unbuilt", "--paths", "a.md")
-        self.assertEqual(self.snapshot(), stale)
+        stale = self.saved_files()
+        code, result = self.run_main(*ARGS)
+        self.assertEqual((code, result["status"]), (0, "update_needed"))
+        # [DLID 索引]は文書ごとの記録なので、別のキーで検査しても a.md は最新である
+        code, result = self.run_main("--key", "unbuilt", "--paths", "a.md")
+        self.assertEqual((code, result["status"]), (0, "up_to_date"))
+        self.assertEqual(self.saved_files(), stale)
         self.assertNotEqual(before, stale)
         # 書くのは、明細の作業ファイルだけである（[ToC 識別キー]ごとに 1 つ）
         self.assertEqual(
-            [name for name in self.work_files() if "check-impact" in name],
+            self.work_files(),
             [
                 f".temp/doc-link/check-impact/detail-{KEY}.json",
                 ".temp/doc-link/check-impact/detail-unbuilt.json",
@@ -373,13 +361,21 @@ class KeyOnlyTest(CheckImpactTestBase):
     def test_without_a_key_runs_on_every_recorded_scope(self):
         self.changed()
         _, only = self.run_main("--key", KEY)
-        before = self.snapshot()
+        # 2 つ目のキーの文書も、a.md を記録なしで参照している
+        self.write(
+            "c.md", f'---\ndoc_link_id: {ID_C}\n---\n# C\n\n[a]: a.md "{ID_A}"\n'
+        )
+        dlid_index.build(
+            self.root, "test", TargetSpec(key="k2", paths=("c.md",)), ["c.md"]
+        )
+        before = self.saved_files()
         code, result = self.run_main()
         self.assertEqual(code, 0)
         self.assertEqual(result["status"], "up_to_date")
-        self.assertEqual(result["counts"], only["counts"])
-        self.assertEqual(self.pairs(result), self.pairs(only))
-        self.assertEqual(self.snapshot(), before)
+        self.assertCountEqual(
+            self.pairs(result), [*self.pairs(only), (ID_A, ID_C, ID_A, None)]
+        )
+        self.assertEqual(self.saved_files(), before)
 
     def test_the_used_target_is_shown_in_the_result(self):
         self.changed()
@@ -390,22 +386,22 @@ class KeyOnlyTest(CheckImpactTestBase):
 
     def test_a_target_different_from_the_record_is_rejected(self):
         self.changed()
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_stdout("--key", KEY, "--paths", "a.md")
         self.assertEqual(code, 1)
         self.assertIn("記録された文書スコープ", "".join(result["errors"]))
         self.assertNotIn("changed_documents", result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_a_key_without_a_record_fails_with_guidance_and_writes_nothing(self):
         self.changed()
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_stdout("--key", "no-such-key")
         self.assertEqual(code, 1)
         self.assertIn("記録されていない", "".join(result["errors"]))
         self.assertIn("index-dlid", "".join(result["errors"]))
         self.assertNotIn("changed_documents", result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_a_corrupt_record_fails_instead_of_being_ignored(self):
         self.changed()
@@ -413,42 +409,48 @@ class KeyOnlyTest(CheckImpactTestBase):
         record.write_bytes(b"{broken")
         code, result = self.run_stdout("--key", KEY)
         self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        self.assertIn("scopes/k.json", "".join(result["errors"]))
+        self.assertIn("index-dlid", "".join(result["errors"]))  # 記録の方法を案内する
 
     def test_nothing_is_written_but_the_detail_file(self):
         self.changed()
-        before = self.snapshot()
-        self.run_main("--key", KEY)
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        code, result = self.run_main("--key", KEY)
+        self.assertEqual((code, result["status"]), (0, "up_to_date"))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(
+            self.work_files(), [f".temp/doc-link/check-impact/detail-{KEY}.json"]
+        )
 
 
 class FailureTest(CheckImpactTestBase):
     def test_conflicting_target_arguments_exit_1(self):
         self.build()
-        before = self.snapshot()
-        for args in (
-            ("--paths", "a.md"),
-            ("--key", "all", "--paths", "a.md"),
-            ("--key", "all"),
-            ("--key", KEY, "--all", "--paths", "a.md"),
+        before = self.saved_files()
+        for args, reason in (
+            (("--paths", "a.md"), "--key が必要"),
+            (("--key", "all", "--paths", "a.md"), "予約語"),
+            (("--key", "all"), "予約語"),
+            (("--key", KEY, "--all", "--paths", "a.md", "b.md"), "廃止した"),
         ):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 1)
-                self.assertTrue(result["errors"])
+                self.assertIn(reason, "".join(result["errors"]))
                 self.assertNotIn("changed_documents", result)
-        self.assertEqual(self.snapshot(), before)
+                self.assertEqual(self.work_files(), [])
+        self.assertEqual(self.saved_files(), before)
 
     def test_undeterminable_is_an_error_without_candidates(self):
         self.build()
         (self.root / "b.md").write_bytes(b"\xff\xfe\x00bad\n")
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_main(*ARGS)
         self.assertEqual(code, 1)
         self.assertNotIn("changed_documents", result)
         self.assertNotIn("status", result)
         self.assertTrue(any("b.md" in line for line in result["errors"]), result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_broken_record_is_an_error(self):
         self.build()
@@ -456,17 +458,25 @@ class FailureTest(CheckImpactTestBase):
         code, result = self.run_main(*ARGS)
         self.assertEqual(code, 1)
         self.assertNotIn("changed_documents", result)
-        self.assertTrue(result["errors"])
+        self.assertIn("鮮度を判定できない", "".join(result["errors"]))
 
     def test_missing_record_is_stale_and_returns_no_candidates(self):
         self.build()
         state_store.dlid_record_path(self.root, ID_A).unlink()
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_main(*ARGS)
         self.assertEqual(code, 0)
         self.assertEqual(result["status"], "update_needed")
         self.assertNotIn("changed_documents", result)
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
+
+    def test_an_unwritable_detail_file_exits_1(self):
+        self.build()
+        self.write(".temp/doc-link/check-impact", "not a directory")
+        code, result = self.run_stdout(*ARGS)
+        self.assertEqual(code, 1)
+        self.assertIn("明細ファイルを書けない", "".join(result["errors"]))
+        self.assertNotIn("status", result)
 
     def test_unknown_argument_exits_2(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -495,7 +505,7 @@ class EntryScriptWithUvTest(CheckImpactTestBase):
 
     def test_exits_0_with_json_when_candidates_exist(self):
         self.build()
-        before = self.snapshot()
+        before = self.saved_files()
         completed = self.uv_run("--project-root", str(self.root), *ARGS)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         result = json.loads(completed.stdout)
@@ -503,12 +513,12 @@ class EntryScriptWithUvTest(CheckImpactTestBase):
         self.assertEqual(result["counts"]["changed_documents"], 1)
         self.assertNotIn("changed_documents", result)
         self.assertTrue(Path(result["detail_path"]).is_file())
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_rejected_target_exits_1(self):
         completed = self.uv_run("--project-root", str(self.root), "--paths", "a.md")
         self.assertEqual(completed.returncode, 1)
-        self.assertTrue(json.loads(completed.stdout)["errors"])
+        self.assertIn("--key が必要", "".join(json.loads(completed.stdout)["errors"]))
 
     def test_invalid_argument_exits_2(self):
         self.assertEqual(self.uv_run("--unknown").returncode, 2)

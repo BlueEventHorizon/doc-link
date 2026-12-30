@@ -4,7 +4,6 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -19,18 +18,14 @@ import query_docs  # noqa: E402
 import worker_io  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
-import backend_select  # noqa: E402
-import change_set  # noqa: E402
 import scope_registry  # noqa: E402
-import toc_change  # noqa: E402
 import search_prepare  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, force_toc_backend, run_json  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
-import toc_candidate  # noqa: E402
 from content_hash import document_content_hash  # noqa: E402
-from reference_check import DirectoryScanner, check_document  # noqa: E402
 from target_spec import TargetSpec  # noqa: E402
 
 KEY = "k"
@@ -38,7 +33,6 @@ ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
 SEC_A = "DLID-00000000s001"
 SEC_B = "DLID-00000000s002"
-WHEN = "2026-11-13T00:00:00+00:00"
 A_TEXT = f"---\ndoc_link_id: {ID_A}\n---\n# A {SEC_A}\n\nbody\n"
 B_TEXT = f"---\ndoc_link_id: {ID_B}\n---\n# B {SEC_B}\n"
 TITLE_A = "title a.md"
@@ -49,28 +43,10 @@ TASK = "検索のタスク"
 TARGET = ("--key", KEY, "--paths", "a.md", "b.md")
 
 
-def _force_toc_backend(testcase):
-    """既存の検査が、実機の doc-db へ接続・起動しないよう、基盤判定を[ToC]の強制スイッチに固定する。"""
-    patcher = mock.patch.object(
-        backend_select,
-        "decide",
-        return_value=backend_select.Decision(backend_select.BACKEND_TOC, forced=True),
-    )
-    patcher.start()
-    testcase.addCleanup(patcher.stop)
-
-
-class QueryTestBase(unittest.TestCase):
+class QueryTestBase(ProjectTestCase):
     def setUp(self):
-        _force_toc_backend(self)
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
+        force_toc_backend(self)
+        super().setUp()
 
     def build(self, key=KEY, paths=("a.md", "b.md")):
         """[文書情報]と[確定 ToC]を、index-docs が確定した状態として保存する。"""
@@ -94,50 +70,26 @@ class QueryTestBase(unittest.TestCase):
                 },
             )
         spec = TargetSpec(key=key, paths=tuple(paths))
-        cs = toc_change.build_change_set(self.root, key, list(paths))
-        results = {
-            item.doc_link_id: check_document(
-                self.root,
-                item.path,
-                checked_at=WHEN,
-                scanner=DirectoryScanner(
-                    self.root, [doc.path for doc in cs.confirmed_documents]
-                ),
-            )
-            for item in cs.confirmed_documents
-        }
-        toc_candidate.build_and_publish(self.root, "test", key, cs, results)
+        state_fixtures.publish_toc(self.root, key, paths)
         scope_registry.record(self.root, "test", spec)
 
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and p.relative_to(self.root).parts[0] != ".temp"
-        }
-
     def run_main(self, *args):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = query_docs.main(
-                [args[0], "--project-root", str(self.root), *args[1:]]
-            )
-        return code, json.loads(out.getvalue())
+        return run_json(
+            query_docs.main, [args[0], "--project-root", str(self.root), *args[1:]]
+        )
 
     def prepare(self, *extra):
         return self.run_main("prepare", "--task", TASK, *TARGET, *extra)
 
     def worker(self, command, worker_id, stdin_text="", start=None, project_dir=None):
         """`query-worker` の入口（worker_io）を、`start`（既定はプロジェクトのルート）を作業ディレクトリとして呼ぶ。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = worker_io.execute(
-                worker_io.build_parser().parse_args([command, worker_id]),
-                io.StringIO(stdin_text),
-                self.root if start is None else start,
-                project_dir,
-            )
-        return code, json.loads(out.getvalue())
+        return run_json(
+            worker_io.execute,
+            worker_io.build_parser().parse_args([command, worker_id]),
+            io.StringIO(stdin_text),
+            self.root if start is None else start,
+            project_dir,
+        )
 
     def answer(self, worker_id, answer):
         """答え（dict）を、標準入力の JSON として `answer` へ渡す。"""
@@ -234,7 +186,7 @@ class PrepareOutcomeTest(QueryTestBase):
     def test_undeterminable_is_a_failure_without_old_version_option(self):
         self.build()
         (self.root / "b.md").write_bytes(b"\xff\xfe\x00bad\n")
-        before = self.snapshot()
+        before = self.saved_files()
         for extra in ((), ("--choice", "existing")):
             with self.subTest(extra=extra):
                 code, result = self.prepare(*extra)
@@ -244,7 +196,7 @@ class PrepareOutcomeTest(QueryTestBase):
                 self.assertTrue(
                     any("b.md" in line for line in result["errors"]), result
                 )
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
 
 class ChoiceTest(QueryTestBase):
@@ -252,7 +204,7 @@ class ChoiceTest(QueryTestBase):
         self.build()
         old_version = state_store.load_confirmed_toc(self.root, KEY)["version"]
         self.write("a.md", A_TEXT + "more\n")
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.prepare("--choice", "existing")
         self.assertEqual(code, 0)
         self.assertEqual(result["action"], "invoke_query_worker")
@@ -265,7 +217,7 @@ class ChoiceTest(QueryTestBase):
         self.assertEqual(found["toc_version"], old_version)
         self.assertEqual(found["freshness"], "possibly_stale")
         self.assertIn("反映していない可能性", found["freshness_notice"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_rebuild_choice_after_rebuild_uses_new_version(self):
         self.build()  # index-docs による再構築の後の状態
@@ -278,6 +230,9 @@ class ChoiceTest(QueryTestBase):
         self.write("a.md", A_TEXT + "more\n")
         code, result = self.prepare("--choice", "rebuild")
         self.assertEqual(code, 1)
+        self.assertIn(
+            "再構築後も[ToC]が現物と一致していない", "".join(result["errors"])
+        )
         self.assertNotIn("search_id", result)
 
     def test_target_file_from_the_confirmation_is_taken_after_the_rebuild(self):
@@ -316,6 +271,9 @@ class ChoiceTest(QueryTestBase):
             confirm["target_file"],
         )
         self.assertEqual(code, 1)
+        self.assertIn(
+            "再構築後も[ToC]が現物と一致していない", "".join(result["errors"])
+        )
         self.assertNotIn("search_id", result)
 
     def test_target_file_with_a_key_is_rejected(self):
@@ -340,12 +298,24 @@ class ChoiceTest(QueryTestBase):
         self.assertEqual(code, 0)
         self.assertEqual(result["action"], "invoke_query_worker")
 
+    def test_neither_a_key_nor_a_target_is_rejected_with_guidance(self):
+        self.build()
+        before = self.snapshot()
+        code, result = self.run_main("prepare", "--task", TASK)
+        self.assertEqual(code, 1)
+        self.assertNotIn("search_id", result)
+        self.assertIn("対象の指定がない", "".join(result["errors"]))
+        self.assertIn("--key", "".join(result["errors"]))
+        self.assertEqual(self.snapshot(), before)
+
     def test_reserved_key_all_is_rejected_without_target_arguments(self):
         self.build()
+        before = self.saved_files()
         code, result = self.run_main("prepare", "--task", TASK, "--key", "all")
         self.assertEqual(code, 1)
         self.assertNotIn("search_id", result)
         self.assertTrue(any("予約語" in error for error in result["errors"]))
+        self.assertEqual(self.saved_files(), before)
 
 
 class ExchangeTest(QueryTestBase):
@@ -402,7 +372,7 @@ class ExchangeTest(QueryTestBase):
         self.assertEqual(code, 0)  # 2 件のうち 1 件だけ答えた
         code, result = self.run_main("collect", "--search-id", sid)
         self.assertEqual(code, 3)
-        self.assertTrue(result["errors"])
+        self.assertIn("答え", "".join(result["errors"]))
         self.assertNotIn("documents", result)
         self.assertEqual(list(self.work_directory().iterdir()), [])
 
@@ -462,10 +432,11 @@ class ExchangeTest(QueryTestBase):
 
     def test_state_and_documents_are_unchanged(self):
         sid, workers = self.start()
-        before = self.snapshot()
+        before = self.saved_files()
         self.work(workers[0], {TITLE_B: [HEAD_B]})
-        self.run_main("collect", "--search-id", sid)
-        self.assertEqual(self.snapshot(), before)
+        code, result = self.run_main("collect", "--search-id", sid)
+        self.assertEqual((code, len(result["documents"])), (0, 1))
+        self.assertEqual(self.saved_files(), before)
 
     def test_unknown_argument_exits_2(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -519,7 +490,7 @@ class EntryScriptWithUvTest(QueryTestBase):
 
     def test_prepare_and_collect_through_uv(self):
         self.build()
-        before = self.snapshot()
+        before = self.saved_files()
         completed = self.uv_run(
             "prepare", "--project-root", str(self.root), "--task", TASK, *TARGET
         )
@@ -556,7 +527,7 @@ class EntryScriptWithUvTest(QueryTestBase):
         self.assertEqual([d["doc_link_id"] for d in documents], [ID_A])
         self.assertEqual(documents[0]["relevance"], "yes")
         self.assertEqual(documents[0]["reason"], answer["reason"])
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_failed_search_exits_3(self):
         self.build()

@@ -19,15 +19,14 @@ from pathlib import Path
 
 import state_store
 from change_set import (
-    FAILURE_STATE_UNREADABLE,
     Baseline,
     ChangeFailure,
     ChangeSet,
-    Problem,
     ReferenceValue,
     SectionValue,
     compare_documents,
 )
+from document_reading import FAILURE_STATE_UNREADABLE, Problem, state_problem
 
 
 def build_change_set(
@@ -43,13 +42,6 @@ def build_change_set(
     )
 
 
-def _state_failure(exc: state_store.StateStoreError) -> ChangeFailure:
-    return ChangeFailure(
-        FAILURE_STATE_UNREADABLE,
-        [Problem(str(exc.path) if exc.path else None, str(exc), exc.kind)],
-    )
-
-
 def _load_toc(root: Path, toc_key: str) -> dict | None:
     """[確定 ToC]を読む。無い（初回構築）ときだけ `None`。読めない・壊れているは失敗にする。"""
     try:
@@ -57,7 +49,7 @@ def _load_toc(root: Path, toc_key: str) -> dict | None:
     except state_store.StateStoreError as exc:
         if exc.kind == state_store.KIND_MISSING:
             return None
-        raise _state_failure(exc) from exc
+        raise ChangeFailure(FAILURE_STATE_UNREADABLE, [state_problem(exc)]) from exc
 
 
 def toc_baseline(
@@ -91,10 +83,8 @@ def _recorded_paths(root: Path, doc_ids: list[str]) -> dict[str, str]:
             paths[doc_id] = state_store.load_dlid_record(root, doc_id)["path"]
         except state_store.StateStoreError as exc:
             problems.append(
-                Problem(
-                    str(exc.path) if exc.path else doc_id,
-                    f"[確定 ToC]の文書の[DLID 索引]の記録を読めない: {exc}",
-                    exc.kind,
+                state_problem(
+                    exc, doc_id, "[確定 ToC]の文書の[DLID 索引]の記録を読めない"
                 )
             )
     if problems:

@@ -184,26 +184,26 @@
     },
     {
       "task_id": "TASK-023",
-      "title": "参照の検査と索引の構築を、プロジェクト全体から参照先を探す 1 つの照合に替える",
+      "title": "参照の検査を、プロジェクト全体から参照先を探す新しい照合に替える",
       "priority": 90,
       "status": "pending",
       "design_section_ids": [
+        "dl-t0d9z9",
         "dl-agap6b",
         "dl-7ent83",
-        "dl-t0d9z9",
         "dl-g07j9y",
-        "dl-0mwcsy",
         "dl-sjbg84",
-        "dl-a3srrf"
+        "dl-a3srrf",
+        "dl-0mwcsy"
       ],
       "depends_on": [
         "TASK-002",
         "TASK-022"
       ],
-      "group_id": null,
-      "build_check": "per_task",
-      "description": "- 着手の前に、リポジトリの Markdown の全体での `links_of`・`extract_uses` の結果、シンボリックリンクの無い文書での検出事項、このリポジトリでの検査の時間を記録する。フラグメントの無い[セクション ID]の[正式な参照]の title の[内容ハッシュ]を移行が更新するテストを足し、今の実装で成功することを確かめる\n- `markdown_reader.py` に、リンクがリンク定義を使うか、同じラベルの 2 つ目以降のリンク定義（ラベルは原文のまま）、連番を除いたアンカーの元の文字列を返させる。`links_of`・`extract_uses`・移行はこの値を使い、`read_without_definitions` を消す。既にある値と、[内容ハッシュ]の計算で除く行は変えない\n- 明示アンカーの取り出しを `reference_check.py` から `markdown_reader.py` へ移し、移行が要る一致の判定を `migrations/dlid_comments.py` の中へ移す。移行の結果は変えない\n- `scripts/link_check.py` を作り、[正式な参照]、title に[DLID]の無いリンク、[DLID]入りの title を持つインラインリンクを、DES-016 §4.2・§4.3 のとおりに照合する。検出事項に判定材料を別の組で添え、文書の誤り・探せなかったもの・読めない記録を失敗にせずに返す。一覧の作成と文書の読み取りは起動ごとに 1 回とし、リンク先の解決は `resolve_link` だけを使う\n- `check_links.py` の照合を消して `link_check.py` に替え、結果を DES-016 §7.3 の項目にする。`self_fragment_unresolved`・`directories`・`directory_count` を、テストと SKILL.md の説明ごと消す。索引の構築へ進む前に、前後の検出事項を比べる\n- `check-links` の SKILL.md を、frontmatter の `description` を含めて、参照先をプロジェクトルートの下の Markdown の全体から探す説明に直し、文書の誤りの報告を書く\n- `dlid_index.py`・`index_dlid.py`・`index_docs.py`・`toc_candidate.py` を `link_check.py` に替え、`reference_findings`・件数・明細・警告・[DLID 記録]に書く値・最終検査状態を DES-016 §7.3 のとおりにする。管理状態の書式、参照元の範囲（[確定 Index 対象リスト]）、参照元を読めないときに構築を止める動作は変えない\n- `reference_check.py` と、`scope_registry.py` の `resolve`・`ReadScope`・範囲のエラーを、テストごと消す。`record` と `parse_namespace` は残す。docstring から「読む範囲」と直った制限を除く\n- 旧い範囲と旧い差し替えを固定するテストを新しい照合に直す。確かめる観点は減らさず、旧い結果の形も受け付ける分岐は作らない。`link_check.py` の単体テストを書き、`test_dependency_direction.py` の一覧と `coverage_map.md` を直す",
-      "acceptance_criteria": "- `tests/doc-link/scripts/migrations/test_dlid_comments.py` が、期待値を変えずに成功する\n- `test_content_hash.py`・`test_find_referrers.py`・`tests/doc-link/check-impact/` のテストが、期待値を変えずに成功する\n- `[x][a](in.md)`・`[x [a]](in.md)`・`![i [y](in.md)][a]` と `[a]: …` のある文書で、元の文書に無いインラインリンクを返さないテストが成功する\n- 同じラベルで宛先と title も同じリンク定義が 2 つある文書で、`find-referrers` が参照している箇所を返すテストが成功する\n- リポジトリの Markdown の全体で、変更の前後の `links_of`・`extract_uses` の結果が同じである。違うものは、上の 2 つのどちらに当たるかを示せる\n- 見出しがもともと `-1` で終わる文書で、連番を除いた文字列が正しいテストが成功する\n- `plugins/` と `tests/` に `read_without_definitions` が残っていない\n- 小文字を含むラベルのリンク定義が 2 つある文書で、2 つ目以降のラベルが原文のまま返るテストが成功する\n- `migrations/dlid_comments.py` と `link_anchor.py` が `reference_check` を import しない\n- フラグメントの無い[セクション ID]の[正式な参照]の title の[内容ハッシュ]を移行が更新するテストが、判定を移す前と後の両方で成功する\n- DES-016 §10 の「参照の検査」の項目のうち、[正式な参照]のパス・フラグメント・重複・シンボリックリンク・大文字小文字・起点・固定の除外・対象の外の参照先に関わるもののそれぞれに単体テストがあり、成功する\n- シンボリックリンクに関わるテストが、`skip` と `follow` の両方にある\n- 同じ参照の結果が、渡した対象の文書の範囲によって変わらないテストが成功する\n- 1 回の照合で、一覧の作成と、各文書の読み取りが 1 回だけであるテストが成功する\n- リンクもリンク定義も無い対象では、一覧を作らないテストが成功する\n- DES-016 §4.3 の[正式な参照]の種別 6 つのそれぞれに、条件と項目を確かめる単体テストがあり、成功する。複数の条件に当たる参照が、表の上の種別になるテストが成功する\n- 一致した[正式な参照]が、検出事項とは別の組で、DES-016 §4.3 の項目とともに返るテストが成功する\n- DES-016 §4.3 の判定材料の表のすべての行のそれぞれに単体テストがあり、成功する\n- [文書 ID]の無い Markdown・存在しないファイル・HTML ファイルを指すリンクが検出されないテストが成功する\n- リンク先を読めないリンクが、検出事項にならず、読めなかったものに、原因とともに載るテストが成功する\n- 実体がプロジェクトルートの外にあるシンボリックリンクを指すリンクが、`skip` では検出されず、`follow` では検出されるテストが成功する\n- 固定の除外の配下を指すリンクが、検出されないテストが成功する\n- 同じ文書の中を指すリンク（パスが空、自分のファイル名）が、フラグメントが解決していても検出されるテストが成功する\n- 見出しがもともと `-1` で終わる文書で、同名の見出しを取り違えないテストが成功する\n- パスの不一致で、直した後のアンカーが返るテストが成功する\n- 起点によって別の文書に届く title の無いリンク定義で、起点ごとの文書のパスが返るテストが成功する\n- 階層の違う 2 つのパスで届く参照元に title の無いリンクだけがあり、片方のパスからだけ[文書 ID]のある文書に届くとき、どちらのパスを対象にしても検出されるテストが成功する\n- URL でないリンクはあるが、[正式な参照]も検出事項も無い対象では、一覧の文書の内容をすべて読まないテストが成功する\n- シンボリックリンクの無い文書で、変えないと定めた検出事項の項目と値が、前後で同じである。変わったものは、REQ-008 のどの記述によるかを報告している\n- `--key` の有無と、どの[ToC 識別キー]かで、同じ参照の結果が変わらないテストが成功する\n- 同じラベルの 2 つ目以降のリンク定義が、検出事項でなく警告と明細になるテストが成功する\n- 壊れた別の[ToC 識別キー]の[文書スコープ]の記録があっても、対象の指定を渡した検査が完了し、`unreadable_scopes` に載るテストが成功する\n- `plugins/` と `tests/` に `self_fragment_unresolved` が残っていない\n- このリポジトリでの検査の時間を、前後で報告している\n- 標準出力と明細の項目が DES-016 §7.3 と一致し、`directories`・`directory_count` を持たないテストが成功する\n- `check-links` の SKILL.md の `description`・種別の表・検出事項の説明に、参照先を探す範囲を今回の対象文書かリンク先のディレクトリに限る説明が無い（`absent_reason` が表すディレクトリの状態の説明は除く）\n- すべてが[確定 Index 対象リスト]に入る文書で、参照の検査と索引の構築が、同じ[正式な参照]の結果と、同じ文書の誤り・探せなかった文書・読めない記録・読めなかった参照先（`unverified_links`）を、件数と明細に返すテストが成功する\n- 旧い版の書式の管理状態から、移行なしで再構築でき、2 回目の構築で記録が変わらないテストが成功する\n- 壊れた別の[ToC 識別キー]の記録があっても、対象の指定を渡した構築が完了するテストが成功する\n- 読めない参照元の文書があるとき、構築が失敗するテストが成功する\n- `reference_findings` の 1 件が、参照の検査の `findings` の同じ参照の 1 件と同じ項目と値を持つテストが成功する\n- `missing_section` の参照が、`summary` では `missing_section`、[DLID 記録]では `absent` になるテストが成功する\n- Markdown でないファイルを指す参照の[DLID 記録]の検査ディレクトリが、リンク先のディレクトリになるテストが成功する\n- 同じ文書から `index-dlid` と `index-docs` が書く[DLID 記録]の値が同じであるテストが成功する\n- `unresolved` の参照を持つ文書の、[DLID 記録]の最終検査状態が成功になるテストが成功する\n- 一致した[正式な参照]とフラグメントの不一致の[DLID 記録]の現在のパスが、リンク先のパスになるテストが成功する\n- `plugins/` と `tests/` に、`reference_check` の import と、`scope_registry.resolve`・`ReadScope` が残っていない\n- `plugins/doc-link/` の script と SKILL.md に「読む範囲」が残っていない\n- `test_reference_check.py` の各テストの観点が、`test_link_check.py` のどのテストにあるか、または新しい仕様で無くなったかを報告している\n- `test_coverage_map.py` が成功する\n- CLAUDE.md の単体テストのコマンドで全テストが成功し、`dprint check` が通る",
+      "group_id": "GROUP-001 (1/2)",
+      "build_check": "skip",
+      "description": "目的: `check-links` が、参照先をプロジェクトルートの下の Markdown の全体から探し、DES-016 §4.2・§4.3・§7.3 のとおりの結果を返すようにする。\n\n範囲の境界:\n\n- 索引の構築（`dlid_index.py`・`index_dlid.py`・`index_docs.py`・`toc_candidate.py`）の切り替えと、`reference_check.py`・`scope_registry.py` の範囲の処理の削除は、同じグループの TASK-026 が行う\n- 索引の構築の側のテストは、このタスクの完了時に失敗していてよい。通すための互換コードを書かない\n- 案内（`guidance`）の書き直しと、判定材料を使う書き直しの判定は、TASK-024 が行う\n\n作るもの・直すもの:\n\n- 解析の部品: `markdown_reader.py` に、リンクがリンク定義を使うか、同じラベルの 2 つ目以降のリンク定義、連番を除いたアンカーの元の文字列、明示アンカーを返させる。`links_of`・`extract_uses`・移行はこれを使い、`read_without_definitions` を消す\n- 移行が要る一致の判定は、`migrations/dlid_comments.py` の中へ移す\n- 照合: `scripts/link_check.py` を作る。検出事項・判定材料・一致・読めなかったものを、分けて返す\n- 検査: `check_links.py` の照合を `link_check.py` に替え、`check-links` の SKILL.md を、frontmatter の `description` を含めて新しい結果に合わせる\n\n注意点:\n\n- 着手の前に、リポジトリの Markdown の全体での `links_of`・`extract_uses` の結果、検査の検出事項と時間を記録し、終わりに比べる\n- 移行の結果と、[内容ハッシュ]の値は変えない\n- リンク先の解決は `resolve_link` だけを使い、同じ規則を 2 か所に書かない",
+      "acceptance_criteria": "- 移行（`migrations/test_dlid_comments.py`）、`test_content_hash.py`、`test_find_referrers.py` のテストが、既にある期待値を変えずに成功する\n- フラグメントの無い[セクション ID]の[正式な参照]の title の[内容ハッシュ]を移行が更新するテストがあり、成功する\n- リンクの表示文字列や画像の説明に別のリンクを含む文書で、元の文書に無いインラインリンクを返さないテストが成功する\n- 同じリンク定義が 2 つある文書で、`find-referrers` が参照している箇所を返すテストが成功する\n- 見出しがもともと `-1` で終わる文書で、連番を除いた文字列と、同名の見出しが正しいテストが成功する\n- 2 つ目以降のリンク定義のラベルが、原文の表記のまま返るテストが成功する\n- `plugins/` に `read_without_definitions` が無く、`migrations/dlid_comments.py` と `link_anchor.py` が `reference_check` を import しない\n- DES-016 §10 の「参照の検査」の項目のそれぞれにテストがあり、成功する。案内に関わる 2 項目（TASK-024）と、索引の構築に関わる 1 項目（TASK-026）を除く\n- DES-016 §4.3 の種別 8 つと、判定材料の表の各行に単体テストがあり、成功する\n- 1 回の照合で、一覧の作成が 1 回だけで、各文書の読み取りも 1 回だけであるテストが成功する\n- リンクもリンク定義も無い対象では一覧を作らず、[正式な参照]も検出事項も無い対象では一覧の文書の内容をすべて読まないテストが成功する\n- 同じ参照の結果が、対象の範囲と[ToC 識別キー]によって変わらないテストが成功する\n- 標準出力と明細の項目が DES-016 §7.3 と一致するテストが成功する。`plugins/doc-link/skills/check-links/` に `self_fragment_unresolved`・`directories`・`directory_count` が残っていない\n- 壊れた別の[ToC 識別キー]の[文書スコープ]の記録があっても、対象の指定を渡した検査が完了し、`unreadable_scopes` に載るテストが成功する\n- リポジトリの Markdown の全体で、`links_of`・`extract_uses` の結果と検査の検出事項が前後で同じである。違うものは、REQ-008 か DES-016 のどの記述によるかを報告している\n- このリポジトリでの検査の時間を、前後で報告している\n- `check-links` の SKILL.md に、参照先を探す範囲を今回の対象文書かリンク先のディレクトリに限る説明が無い（`absent_reason` の説明を除く）\n- `tests/doc-link/check-links/`、`test_link_check.py`、`test_markdown_reader.py`、`test_references.py`、`test_link_anchor.py` が成功し、`dprint check` が通る",
       "required_documents": [
         "DLID-veg2nsjk8zw1",
         "DLID-tq1tc0r4nnpn",
@@ -242,7 +242,43 @@
         "tests/doc-link/check-links/test_skill_md.py",
         "tests/doc-link/scenarios/test_scenario_6_out_of_scope_reference.py",
         "tests/doc-link/scenarios/test_scenario_7_later_reference.py",
-        "tests/doc-link/scenarios/test_sample_project.py",
+        "tests/doc-link/scenarios/test_sample_project.py"
+      ]
+    },
+    {
+      "task_id": "TASK-026",
+      "title": "索引の構築を新しい照合に替え、旧い照合を消す",
+      "priority": 89,
+      "status": "pending",
+      "design_section_ids": [
+        "dl-sjbg84",
+        "dl-t0d9z9",
+        "dl-7ent83",
+        "dl-g07j9y"
+      ],
+      "depends_on": [
+        "TASK-023"
+      ],
+      "group_id": "GROUP-001 (2/2)",
+      "build_check": "on_group_complete",
+      "description": "目的: `index-dlid` と `index-docs` の参照の検査を `link_check.py` に替え、参照の検査と同じ結果を返すようにする。旧い照合を消し、照合を 1 つにする。\n\n範囲の境界:\n\n- 索引の SKILL.md の手順の書き直しは、TASK-025 が行う\n- 管理状態の書式、参照元の範囲（[確定 Index 対象リスト]）、参照元を読めないときに構築を止める動作は変えない\n\n作るもの・直すもの・消すもの:\n\n- 構築: `dlid_index.py`・`index_dlid.py`・`index_docs.py`・`toc_candidate.py` の標準出力・明細・[DLID 記録]に書く値を、DES-016 §7.3 のとおりにする\n- 削除: `reference_check.py` と、`scope_registry.py` の `resolve`・`ReadScope`・範囲のエラーを、テストごと消す。`record`・`parse_namespace`・`read_recorded_scopes` は残す。残る「読む範囲」の説明を直す\n- テスト: 旧い照合を差し替えているテストを新しい照合に直す。確かめる観点は減らさない\n\n注意点:\n\n- 旧い結果の形も受け付ける分岐を作らない\n- `reference_check.py` を消す前に、`test_reference_check.py` の観点が `test_link_check.py` にあるかを 1 つずつ確かめる",
+      "acceptance_criteria": "- すべてが[確定 Index 対象リスト]に入る文書で、参照の検査と索引の構築が、同じ[正式な参照]の結果と、同じ `unverified_links`・`duplicate_definitions`・`unsearched_documents`・`unreadable_scopes` を返すテストが成功する\n- `reference_findings` の 1 件が、参照の検査の同じ参照の 1 件と同じ項目と値を持つテストが成功する\n- DES-016 §7.3 の[DLID 記録]の値（区分、現在のパス、検査ディレクトリ、参照先の種類、最終検査状態）のそれぞれにテストがあり、`missing_section`・`unresolved` の参照と Markdown でないファイルを指す参照を含めて成功する\n- 同じ文書から `index-dlid` と `index-docs` が書く[DLID 記録]の値が同じであるテストが成功する\n- 旧い版の書式の管理状態から、移行なしで再構築でき、2 回目の構築で記録が変わらないテストが成功する\n- 壊れた別の[ToC 識別キー]の記録があっても、対象の指定を渡した構築が完了するテストが成功する\n- 読めない参照元の文書があるとき、構築が失敗するテストが成功する\n- `plugins/` と `tests/` に、`reference_check` の import、`scope_registry.resolve`・`ReadScope`、`self_fragment_unresolved`、`read_without_definitions` が残っていない\n- `plugins/doc-link/` の script と SKILL.md に「読む範囲」が残っていない\n- `test_reference_check.py` の各テストの観点が、`test_link_check.py` のどのテストにあるか、または新しい仕様で無くなったかを報告している\n- `test_coverage_map.py` と `test_dependency_direction.py` が成功する\n- CLAUDE.md の単体テストのコマンドで全テストが成功し、`dprint check` が通る",
+      "required_documents": [
+        "DLID-veg2nsjk8zw1",
+        "DLID-tq1tc0r4nnpn",
+        "DLID-35fhyrzd02he",
+        "DLID-pr3jp4hzb8js",
+        "DLID-ywa6htx8vq09",
+        "DLID-pc44gkb54821",
+        "dl-fnqtx8",
+        "dl-g34k6z",
+        "DLID-59vzewmxghxc",
+        "DLID-r079k4d191ym",
+        "DLID-dgphqw70rkpz",
+        "DLID-xmg0jcmep2h2"
+      ],
+      "required_files": [
+        "docs/specs/reference-update/plan/reference-update_strategy.md",
         "plugins/doc-link/scripts/dlid_index.py",
         "plugins/doc-link/scripts/toc_candidate.py",
         "plugins/doc-link/scripts/change_set.py",
@@ -260,7 +296,13 @@
         "tests/doc-link/scripts/test_dlid_change.py",
         "tests/doc-link/check-toc/test_check_toc.py",
         "tests/doc-link/query-docs/test_query_docs.py",
-        "tests/doc-link/scripts/test_scope_registry.py"
+        "tests/doc-link/scripts/test_scope_registry.py",
+        "plugins/doc-link/scripts/reference_check.py",
+        "plugins/doc-link/scripts/scope_registry.py",
+        "plugins/doc-link/skills/check-links/scripts/check_links.py",
+        "tests/doc-link/scripts/test_reference_check.py",
+        "tests/doc-link/distribution/coverage_map.md",
+        "tests/doc-link/distribution/test_dependency_direction.py"
       ]
     },
     {
@@ -286,7 +328,7 @@
       "depends_on": [
         "TASK-001",
         "TASK-002",
-        "TASK-023"
+        "TASK-026"
       ],
       "group_id": null,
       "build_check": "per_task",

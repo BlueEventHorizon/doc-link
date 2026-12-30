@@ -467,6 +467,14 @@ class LinkTest(Base):
         values = [DOC_A, "docs/a.md", "docs/link.md"]
         self.assertEqual(self.requested(*values), [("alias/link.md", values)])
 
+    def test_a_path_through_a_cycle_is_examined(self):
+        os.symlink(self.root / "docs", self.root / "docs" / "loop")
+        for value in ("skip", "follow"):
+            self.setting(value)
+            path = "docs/loop/loop/a.md"
+            with self.subTest(setting=value):
+                self.assertEqual(self.requested(path), [(path, [path])])
+
     def test_the_same_entity_is_read_once(self):
         self.record_path(DOC_A, "docs/a.md")
         with mock.patch.object(entry, "read_text", side_effect=entry.read_text) as read:

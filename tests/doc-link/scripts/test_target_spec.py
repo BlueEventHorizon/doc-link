@@ -99,6 +99,15 @@ class UnusableNameTest(TreeTestCase):
                     )
 
 
+class KeyErrorsTest(unittest.TestCase):
+    def test_only_an_empty_key_and_the_reserved_key_are_errors(self):
+        for key in (None, "k", "ALL", " "):
+            with self.subTest(key=key):
+                self.assertEqual(target_spec.key_errors(key), [])
+        self.assertIn("空である", target_spec.key_errors("")[0])
+        self.assertIn("予約語", target_spec.key_errors("all")[0])
+
+
 class HasTargetArgumentsTest(unittest.TestCase):
     """対象指定を受け取らなくてもよい操作が、対象指定なしの実行を見分ける。"""
 
@@ -1418,6 +1427,203 @@ class WarningTest(TreeTestCase):
             merged = target_spec._expand_scopes(scopes, str(self.root))
         self.assertEqual(len(merged.warnings), 1)
         self.assertIn("docs/A.md, docs/a.md", merged.warnings[0])
+
+
+class PathMembershipTest(TreeTestCase):
+    """パスが指定の範囲にあるか。シンボリックリンクの無い文書では、`expand` の一覧に入るかと一致する。"""
+
+    def contains(self, path, follow_symlinks=False, **spec):
+        spec = target_spec.TargetSpec(
+            key="k",
+            follow_symlinks=follow_symlinks,
+            **{name: tuple(value) for name, value in spec.items()},
+        )
+        return target_spec.PathMembership(self.root, spec).contains(path)
+
+    def assertMembers(self, spec, inside=(), outside=()):
+        for expected, paths in ((True, inside), (False, outside)):
+            for path in paths:
+                with self.subTest(spec=spec, path=path):
+                    self.assertEqual(self.contains(path, **spec), expected)
+
+    def test_paths_match_exactly(self):
+        self.assertMembers(
+            {"paths": ["docs/a.md"]},
+            ["docs/a.md"],
+            ["a.md", "docs/b.md", "x/docs/a.md", "docs/a.md/b.md"],
+        )
+        # `paths` のワイルドカードの文字は、名前の一部である
+        self.assertMembers({"paths": ["docs/[a].md"]}, ["docs/[a].md"], ["docs/a.md"])
+
+    def test_dirs_match_below_the_path_from_the_root(self):
+        self.assertMembers(
+            {"dirs": ["docs"]},
+            ["docs/a.md", "docs/deep/b.md"],
+            ["a/docs/a.md", "docs2/a.md", "docs.md"],
+        )
+        self.assertMembers(
+            {"dirs": ["docs/deep"]}, ["docs/deep/b.md"], ["docs/a.md", "deep/b.md"]
+        )
+
+    def test_the_root_matches_every_document(self):
+        self.assertMembers({"dirs": ["."]}, ["a.md", "docs/deep/b.md"], ["a.txt"])
+
+    def test_wildcards(self):
+        self.assertMembers(
+            {"dirs": ["docs/*/design"]},
+            ["docs/x/design/a.md"],
+            ["docs/design/a.md", "docs/x/y/design/a.md"],
+        )
+        self.assertMembers(
+            {"dirs": ["draft*"]}, ["a/draft1/b.md", "a/draft.md"], ["a/b.md"]
+        )
+
+    def test_double_star(self):
+        self.assertMembers(
+            {"dirs": ["docs/**/design"]},
+            ["docs/design/a.md", "docs/x/y/design/a.md"],
+            ["design/a.md", "docs/x/a.md"],
+        )
+
+    def test_exclude(self):
+        self.assertMembers(
+            {"paths": ["docs/old/p.md"], "dirs": ["docs"], "exclude": ["old"]},
+            ["docs/a.md", "docs/old.md"],
+            ["docs/old/b.md", "docs/x/old/c.md", "docs/old/p.md"],
+        )
+        self.assertMembers(
+            {"dirs": ["docs"], "exclude": ["docs/old", "docs/**/dr*"]},
+            ["docs/a.md", "docs/x/old/c.md"],
+            ["docs/old/b.md", "docs/x/draft.md", "docs/dr/a.md"],
+        )
+
+    def test_the_fixed_exclusion(self):
+        self.assertMembers(
+            {"paths": ["vendor/p.md"], "dirs": [".", "docs/build", "docs/b*"]},
+            ["a.md", "docs/build.md"],
+            ["vendor/p.md", "docs/build/a.md", "docs/build/x/a.md"],
+        )
+
+    def test_what_is_not_markdown(self):
+        self.assertMembers(
+            {"paths": ["a.txt"], "dirs": ["docs"]}, ["docs/A.MD"], ["a.txt", "docs/b"]
+        )
+
+    def test_a_document_that_does_not_exist_is_judged_by_its_path(self):
+        self.assertFalse((self.root / "docs").exists())
+        self.assertTrue(self.contains("docs/a.md", dirs=["docs"]))
+
+    def test_a_link_is_judged_by_its_own_path(self):
+        self.make("real/a.md", "vendor/v.md")
+        (self.root / "docs").mkdir()
+        (self.root / "docs" / "link.md").symlink_to(self.root / "real" / "a.md")
+        (self.root / "docs" / "dir").symlink_to(self.root / "real")
+        (self.root / "docs" / "fixed").symlink_to(self.root / "vendor")
+        for follow in (False, True):
+            for path in ("docs/link.md", "docs/dir/a.md", "docs/fixed/v.md"):
+                with self.subTest(follow=follow, path=path):
+                    # 実体のパスに当たる除外は、適用しない
+                    self.assertTrue(
+                        self.contains(path, follow, dirs=["docs"], exclude=["real"])
+                    )
+                    self.assertFalse(self.contains(path, follow, dirs=["real"]))
+            self.assertFalse(
+                self.contains("docs/dir/a.md", follow, dirs=["docs"], exclude=["dir"])
+            )
+
+    def test_a_merged_spec_is_not_accepted(self):
+        scope = target_spec.TargetSpec(key="k", dirs=("docs",))
+        with self.assertRaises(ValueError):
+            target_spec.PathMembership(
+                self.root, target_spec.TargetSpec(scopes=(scope,))
+            )
+
+    def test_every_document_agrees_with_the_expansion(self):
+        self.make(
+            "top.md",
+            "docs/a.md",
+            "docs/Up.MD",
+            "docs/note.txt",
+            "docs/[id].md",
+            "docs/design/b.md",
+            "docs/x/design/c.md",
+            "docs/x/y/design/d.md",
+            "docs/old/e.md",
+            "docs/x/old/f.md",
+            "docs/build/g.md",
+            "docs/build.md",
+            "a/docs/h.md",
+            "a/docs/old/i.md",
+            "design/j.md",
+            "vendor/k.md",
+            unicodedata.normalize("NFD", "docs/がぎ/l.md"),
+        )
+        documents = target_spec.walk(
+            target_spec.Tree(str(self.root)), target_spec.PathRules()
+        ).files
+        documents += ["docs/build/g.md", "vendor/k.md", "docs/note.txt"]
+        targets = (
+            {"dirs": ["."]},
+            {"dirs": ["docs"]},
+            {"dirs": ["docs/x", "a"]},
+            {"dirs": ["docs/がぎ"]},
+            {"dirs": ["docs/build", "vendor"]},
+            {"dirs": ["*"]},
+            {"dirs": ["**"]},
+            {"dirs": ["doc*"]},
+            {"dirs": ["docs/*"]},
+            {"dirs": ["docs/**"]},
+            {"dirs": ["docs/**/design"]},
+            {"dirs": ["**/design"]},
+            {"dirs": ["docs/*/design"]},
+            {"dirs": ["docs/**/build"]},
+            {"dirs": ["*.md"]},
+            {"dirs": ["docs/[au]*"]},
+            {"dirs": ["none"]},
+            {"dirs": ["docs/a.md"]},
+            {"paths": ["docs/a.md", "docs/[id].md", "vendor/k.md", "docs/note.txt"]},
+            {"paths": ["docs/old/e.md"], "dirs": ["design"]},
+            # 実際の名前と大文字小文字だけが違う表記
+            {"dirs": ["Docs"]},
+            {"dirs": ["DOCS/X"]},
+            {"dirs": ["Docs/**/design"]},
+            {"dirs": ["docs/**/Design"]},
+            {"paths": ["Docs/A.md", "TOP.md"]},
+            {"paths": ["docs/Old/e.md"], "dirs": ["docs"]},
+        )
+        excludes = (
+            (),
+            ("old",),
+            ("Old",),
+            ("a.md",),
+            ("docs/old",),
+            ("Docs/old",),
+            ("Docs/OLD",),
+            ("docs/**/design",),
+            ("**/old",),
+            ("*.MD",),
+            ("d*",),
+            ("docs/*",),
+            ("docs/x", "[a]"),
+            ("docs/old/e.md",),
+        )
+        seen = set()
+        for target in targets:
+            for exclude in excludes:
+                spec = target_spec.TargetSpec(
+                    key="k",
+                    exclude=exclude,
+                    **{name: tuple(value) for name, value in target.items()},
+                )
+                membership = target_spec.PathMembership(self.root, spec)
+                members = [path for path in documents if membership.contains(path)]
+                with self.subTest(target=target, exclude=exclude):
+                    self.assertEqual(
+                        sorted(members), target_spec.expand(spec, self.root).files
+                    )
+                seen.update(members)
+        # どの文書も、少なくとも 1 つの組み合わせで当たる（固定の除外と Markdown でないものを除く）
+        self.assertEqual(seen, set(documents[:-3]))
 
 
 class PersistenceTest(TreeTestCase):

@@ -3,20 +3,18 @@
 DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP 723 とロックは持たない。書き込みと書き込み後の
 検証・取消しは `dlid_writer` が持つ。この処理は対象文書と管理状態を読むだけである。
 
-使う部品: 文書の解析は `markdown_reader.read_document`、重複の検出と発行は `dlid.find_duplicates`・
-`dlid.issue_dlid`、新規候補の照合は `dlid.UniqueIssuer`、対象文書の読み取りと失敗の 1 件の型は `document_reading`、
-管理状態の読取りは `state_store`。これらを再実装しない。
+使う部品: 文書の解析は `markdown_reader.read_document`、重複の検出は `dlid.find_duplicates`、対象文書の読み取りと
+失敗の 1 件の型は `document_reading`、管理状態の読取りは `state_store`。これらを再実装しない。
 
 ## 入力と出力
 
-`build_plan(project_root, files, origins=None, issue=issue_dlid)` が `EmbedPlan` を返す。
+`build_plan(project_root, files, issue, origins=None)` が `EmbedPlan` を返す。
 
 - `files`: 対象文書のプロジェクトルート相対パス（`target_spec.expand` の `files`）
 - `origins`: 利用者が確定した原本の指定。重複した[DLID]の値から、原本とする箇所（`DlidLocation`。
   `DuplicateReport.locations` の要素そのもの）への対応。無ければ空
-- `issue`: [DLID]を 1 つ発行する関数（形式は呼び出し側が決める）。テストで固定値にできる
-- `read_files`: 発行する値との照合だけに読む文書のパス（読む範囲のうち対象文書の外。`scope_registry.resolve` の `outside`）。
-  書き込まない・重複の検出にも使わない。読めない文書は、照合から外して `EmbedPlan.warnings` に載せる
+- `issue`: [DLID]を 1 つ発行する関数。形式と、既存の[DLID]と照合するかは、呼び出し側が決める。計画を書き込む側は、
+  照合する `dlid.UniqueIssuer` を渡す。既定値を持たないのは、照合しない発行を、気づかずに書き込まないためである
 
 `EmbedPlan.items` が発行計画（書き込む[DLID]と位置）、`EmbedPlan.duplicates` が重複の報告（すべての該当箇所と
 原本の候補）、`EmbedPlan.unresolved` が利用者の原本の指定をまだ受けていない重複である。`unresolved` が
@@ -60,10 +58,9 @@ DES-005 §2.1 の 1〜4 を実装する。入口 script ではないので、PEP
 - 再発行する文書の外に重複の箇所が 1 つ以下しか残らない重複は、残る箇所が原本になるので、原本の指定を求めず
   `DuplicateReport.implied_by_reissue` を真にして、`unresolved` に含めない（`origin` は `None` のまま）。
   2 つ以上残る重複は、利用者の指定を求める。再発行する文書が決まるのは、その[文書 ID]の原本が指定されてからである
-- 発行する値は、計画を作る時点で `issue` で発行し、`dlid.UniqueIssuer` で照合する。候補が、対象文書・
-  `read_files` の文書・同じ計画で採用した値のどれかと同じなら、その候補だけを引き直す（D-076）。`read_files` の
-  外の文書は、照合のためにも読まない。`dlid.MAX_ISSUE_ATTEMPTS` 回続けて衝突したときは `PlanFailure`（`FAILURE_ISSUANCE`）にする。
-  読めない対象文書は失敗である。管理状態の[DLID]とは照合しない（文書に無い[DLID]は、衝突として扱わない）
+- 発行する値は、計画を作る時点で `issue` で発行する。`issue` が、衝突しない値を発行できなかったとき
+  （`dlid.IssuanceExhausted`）は `PlanFailure`（`FAILURE_ISSUANCE`）にする
+- この処理が読む文書は、対象文書だけである。読めない対象文書は失敗である
 - 同じパスの文書が `files` に複数回現れても、別の文書として数える（`dlid.find_duplicates` と同じ）
 - 文書は UTF-8 で厳密に読む。デコードできない・読めない文書は、すべて集めて `PlanFailure` にする
 """
@@ -79,9 +76,7 @@ from dlid import (
     DlidLocation,
     DuplicateDlid,
     IssuanceExhausted,
-    UniqueIssuer,
     find_duplicates,
-    issue_dlid,
 )
 from document_reading import (
     FAILURE_STATE_UNREADABLE,
@@ -145,8 +140,6 @@ class DuplicateReport:
 class EmbedPlan:
     items: tuple[IssueItem, ...]
     duplicates: tuple[DuplicateReport, ...]
-    # 照合から外した文書とその原因（`read_files` の読めなかった文書）
-    warnings: tuple[str, ...] = ()
 
     @property
     def unresolved(self) -> tuple[DuplicateReport, ...]:
@@ -164,14 +157,12 @@ class EmbedPlan:
 def build_plan(
     project_root: str | Path,
     files: Iterable[str],
+    issue: Callable[[], str],
     origins: Mapping[str, DlidLocation] | None = None,
-    issue: Callable[[], str] = issue_dlid,
-    read_files: Iterable[str] = (),
 ) -> EmbedPlan:
     """付与計画を作る。対象文書と管理状態を読むだけで、何も書き込まない。"""
     root = Path(project_root)
     texts = read_texts(root, files, PlanFailure)
-    issuer = UniqueIssuer(root, issue, texts, read_files)
     documents = {index: read_document(text) for index, (_, text) in enumerate(texts)}
 
     duplicates = find_duplicates(texts)
@@ -189,14 +180,12 @@ def build_plan(
                     documents[index],
                     reissue_locations,
                     path in reissue_documents,
-                    issuer,
+                    issue,
                 )
             )
     except IssuanceExhausted as exc:
         raise PlanFailure(FAILURE_ISSUANCE, [Problem(None, str(exc))]) from exc
-    return EmbedPlan(
-        items=tuple(items), duplicates=tuple(reports), warnings=issuer.warnings
-    )
+    return EmbedPlan(items=tuple(items), duplicates=tuple(reports))
 
 
 def _recorded_paths(root: Path) -> dict[str, tuple[str, ...]]:

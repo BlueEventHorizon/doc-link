@@ -12,6 +12,7 @@ import して使う。このモジュールは入口 script ではないので�
 - `expand` で Markdown の一覧へ展開する（存在しない・Markdown でない指定は `problems` に報告して続ける）
 - 1 つの場所を対象にするかと、しない理由は、規則 `PathRules` だけで決める。名指し `locate` と走査 `walk` が使い、
   確かめるために読む文書を決める `markdown_files` も、この 2 つを使う。同じ判断を 2 か所に持たないためである
+- `PathMembership` で、1 つのパスが指定の示す範囲にあるかを、展開せずに決める
 
 対象の範囲（要件 REQ-002 §6.1。`expand` の規則。確かめるために読む文書の範囲は `markdown_files` が定める）
 
@@ -380,6 +381,15 @@ def load_target_file(path: str | Path, root: str | Path) -> TargetSpec:
     )
 
 
+def key_errors(key: str | None) -> list[str]:
+    """`--key` の値を受理できない理由。受理できるときと、渡されていないときは空。"""
+    if key == "":
+        return ["--key が空である"]
+    if key == RESERVED_KEY:
+        return ["--key all は予約語なので指定できない"]
+    return []
+
+
 def _check_combination(
     *,
     key: str | None,
@@ -393,10 +403,7 @@ def _check_combination(
     if all_targets:
         errors.append(f"--all は廃止した。{ALL_MODE_GUIDANCE}")
     if key is not None:
-        if key == "":
-            errors.append("--key が空である")
-        if key == RESERVED_KEY:
-            errors.append("--key all は予約語なので指定できない")
+        errors.extend(key_errors(key))
         if not has_target_spec and not all_targets:
             errors.append(
                 "--key を指定したが対象指定（--paths 系・--paths-file・--dirs 系）がない"
@@ -1223,6 +1230,53 @@ def _with_actual_names(
         dirs=tuple(dict.fromkeys(dirs)),
         exclude=tuple(dict.fromkeys([*spec.exclude, *exclude])),
     ), tuple(respelled)
+
+
+class PathMembership:
+    """1 つの指定の示す範囲に、パスがあるかを決める（DES-016 §4.2 の「文書の体系の中にあるか」）。
+
+    シンボリックリンクの無い文書では、`expand` の一覧に入るかと一致する。`expand` で代えないのは、同じ実体のほかの
+    パスと、`skip` のときのリンクが、一覧に入らないためである。
+
+    - 指定の表記は、`expand` と同じに実際の名前へそろえる。記録は書かれた表記のまま保存されるので、そろえないと、
+      索引に入る文書を範囲の外とする
+    - パスだけで決める。リンクかどうか（`follow_symlinks`）と、実在するかは見ない。リンクの実体のパスに当たる
+      除外は適用しない
+    """
+
+    def __init__(self, root: str | Path, spec: TargetSpec) -> None:
+        if spec.scopes:
+            raise ValueError("合算した指定は受け取らない。指定を 1 つずつ渡す")
+        self._root = os.path.abspath(root)
+        spec, respelled = _with_actual_names(self._root, spec, Expansion())
+        self._paths = frozenset(spec.paths)
+        self._dirs = spec.dirs
+        self._rules = PathRules(spec.exclude, respelled=respelled)
+
+    def contains(self, path: str) -> bool:
+        """`path` は、実際の名前で表した、ルート相対のパス（`expand` や `markdown_files` の一覧と同じ形）。"""
+        parts = path.split("/")
+        named = path in self._paths or any(
+            self._is_below(entry, parts) for entry in self._dirs
+        )
+        return named and is_markdown(path) and not self._is_excluded(parts)
+
+    @staticmethod
+    def _is_below(entry: str, parts: list[str]) -> bool:
+        if _is_pattern(entry):
+            return _matches(entry, parts)
+        above = [] if entry == "." else entry.split("/")
+        return len(parts) > len(above) and parts[: len(above)] == above
+
+    def _is_excluded(self, parts: list[str]) -> bool:
+        """上の階層から順に、リンクでない場所として、対象の展開と同じ規則を当てる。"""
+        for length in range(1, len(parts) + 1):
+            names = tuple(parts[:length])
+            place = Place(os.path.join(self._root, *names), names, names)
+            kind = KIND_FILE if length == len(parts) else KIND_DIR
+            if self._rules.reason(place, kind, is_link=False) is not None:
+                return True
+        return False
 
 
 def _expand_scopes(scopes: tuple[TargetSpec, ...], root: str) -> Expansion:

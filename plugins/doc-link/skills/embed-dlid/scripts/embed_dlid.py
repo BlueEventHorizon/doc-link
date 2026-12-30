@@ -31,11 +31,13 @@ script は確認せず、AI が JSON を組み立てない。
 `--project-root` はプロジェクトルート（既定は現在のディレクトリ）。対象指定のパスは、ここからの相対パスである。
 `--key` だけの実行は、記録された[文書スコープ]を対象指定として使う。そのキーの記録が無い・受理できないときと、
 引数なしの実行・`--key` の無い対象指定・廃止した `--all` は、文書を読み書きせずに拒否する（終了コード 1）。
-書き込むのは、対象指定が示す文書から除外を引いたものだけである。読むのは、その対象と、記録された[文書スコープ]を
-展開した文書（読む範囲。`scope_registry`）で、ID の衝突の照合に使う。読む範囲の文書は書き込まない。
+書き込むのは、対象指定が示す文書から除外を引いたものだけである。発行が要るときは、既存の[DLID]との照合のために、
+プロジェクトルートの下の Markdown（`markdown_files`）を読む。どの[文書スコープ]にも無い文書と、除外した文書を含む。
+読むだけで、書き込まない。読めない文書とディレクトリは、照合から外して `warnings` に載せる。
 書き込みによってリンクが合わなくなったかは調べない（付与の後に `check-links` が調べる）。
 `apply` が成功して完了したときは、`--key` と対象指定を[文書スコープ]として記録する（`plan` は記録しない）。
-読む範囲を確定できないとき（記録が読めない・壊れている）は、何も読み書きせずに拒否する（終了コード 1）。
+対象指定を渡したときは、[文書スコープ]の記録を読まずに付与する。既存の記録を読めなければ、完了した後に警告して、
+渡された指定で置き換える。
 
 `apply` の各実行は `開始` から始まる。失敗した実行の再実行（E-07）は、新しい実行として文書を読み直し、
 書き込み済みの[DLID]を既存の[DLID]として付与計画を作り直す。
@@ -80,7 +82,13 @@ import scope_registry  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
 import target_spec  # noqa: E402
-from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
+from dlid import (  # noqa: E402
+    KIND_DOCUMENT,
+    KIND_SECTION,
+    DlidLocation,
+    UniqueIssuer,
+    issue_dlid,
+)
 from markdown_reader import is_dlid  # noqa: E402
 
 SKILL = "embed-dlid"
@@ -288,28 +296,19 @@ def execute(args: argparse.Namespace) -> int:
 
     expansion = target_spec.expand(spec, root)
     run.apply(sm.EVENT_EXPAND, sm.Facts(scope_expanded=True))
-    try:
-        read_scope = scope_registry.resolve(root, expansion.files)
-    except scope_registry.ScopeRegistryError as exc:
-        run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
-        return _emit(_fail_run(run, exc.errors), script_output.EXIT_ERROR)
-    # 新しく発行する値は、対象文書・読む範囲の文書・同じ発行で採用した値と照合する。読む範囲の外は読まない（D-076）。
-    issue = partial(issue_dlid, config.dlid_format)
+    # 計画を 2 回作るときも、照合する文書の一覧と読み取りが 1 回で済むように、同じものを使う
+    issuer = UniqueIssuer(
+        root, partial(issue_dlid, config.dlid_format), spec.follow_symlinks
+    )
 
     try:
-        plan = embed_plan.build_plan(
-            root,
-            expansion.files,
-            issue=issue,
-            read_files=read_scope.outside,
-        )
+        plan = embed_plan.build_plan(root, expansion.files, issue=issuer)
         if origins:
             plan = embed_plan.build_plan(
                 root,
                 expansion.files,
+                issue=issuer,
                 origins=_resolve_origins(plan, origins),
-                issue=issue,
-                read_files=read_scope.outside,
             )
     except embed_plan.PlanFailure as exc:
         run.apply(sm.EVENT_FAIL, sm.Facts(stage_failed=True))
@@ -334,7 +333,7 @@ def execute(args: argparse.Namespace) -> int:
 
     common = {
         "problems": [problem.to_dict() for problem in expansion.problems],
-        "warnings": [*expansion.warnings, *read_scope.warnings, *plan.warnings],
+        "warnings": [*expansion.warnings, *issuer.warnings],
         "duplicates": [_duplicate_to_dict(report) for report in plan.duplicates],
     }
 

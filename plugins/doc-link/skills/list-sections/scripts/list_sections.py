@@ -9,9 +9,13 @@
 # ///
 """指定された文書の、すべての節と[直書き]を返す（list-sections の入口 script）。
 
-要件 REQ-005 FR-034、設計 DES-007 §6 を実装する。[Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。
-書くのは、結果の明細の作業ファイル（`.temp/doc-link/list-sections/`）だけである。[ToC]は読まない。
-文書の解析と[直書き]の取り出しは `markdown_reader`、[読む範囲]の確定は `scope_registry` を使い、再実装しない。
+要件 REQ-005 FR-034・REQ-008「節と直書きの照会」、設計 DES-018 §4.2・DES-007 §6 を実装する。[Index 対象文書]と
+管理状態（`.doc-link/`）へは書き込まない。書くのは、結果の明細の作業ファイル（`.temp/doc-link/list-sections/`）だけである。
+[ToC]と[文書スコープ]の記録は読まない。文書の解析と[直書き]の取り出しは `markdown_reader`、名指しされたパスを読んでよいかの
+判断は `markdown_files` を使い、再実装しない。
+
+調べるのは、名指しされた、プロジェクトルートの下の Markdown である。索引に入れていない文書と、`--exclude` に当たる文書も
+調べる。名指しされていない文書は読まない。
 
 ## 呼び出し方
 
@@ -32,13 +36,14 @@
 - `summary`: `documents`（調べた文書の数）・`sections`（節の数）・`direct_mentions`（[直書き]の数）・
   `unexamined_documents`（調べられなかった指定の数）・`unexamined_by_reason`（理由ごとの内訳。0 件の理由も持つ）
 - `checked_at`: 時点
-- `warnings`: [読む範囲]を展開したときに読めなかったディレクトリ
 - `detail_path`: 明細ファイルの絶対パス
 
 明細ファイル（呼び出しごとに別のファイル。前の結果を置き換えない）
 
 - `documents`: 指定された順の、文書ごとの結果
-  - `path`・`doc_link_id`（無ければ `null`）・`requested`（この文書を指した値の配列）
+  - `path`・`doc_link_id`（無ければ `null`）・`requested`（この文書を指した値の配列）。同じ実体を指す値は、1 件に
+    まとめる。`path` は、最初に名指しされたパス（[文書 ID]なら、記録されたパス）で、シンボリックリンクを実体の
+    パスに置き換えない
   - `sections`: `section_id`（無ければ `null`）・`heading`（[セクション ID]を除く見出しの文字列）・`level`・
     `start_line`・`end_line`（節の最後の行）・`is_leaf`（子の見出しを持たないか）
   - `direct_mentions`: `dlid`・`line`・`section_id`（その行を含む最も内側の節の[セクション ID]。最初の見出しより
@@ -49,9 +54,10 @@
 
 ## 調べられなかった理由（`reason`）
 
-- `not_found`: 指定されたパスに何も無い
-- `unresolved_id`: [DLID 記録]が無い（[セクション ID]を渡した場合を含む）、または記録されたパスに無い
-- `outside_read_range`: [読む範囲]の文書でない
+- `not_found`: 指定されたパスに何も無い、または実際の名前と大文字小文字だけが違う（`message` に実際のパスを示す）
+- `unresolved_id`: [DLID 記録]が無い（[セクション ID]を渡した場合を含む）、または記録されたパスに、その[文書 ID]の
+  文書が無い
+- `not_project_markdown`: プロジェクトルートの下の Markdown でない（何に当たったかを `message` に示す）
 - `unreadable`: 開けない、または UTF-8 として読めない
 
 ## 終了コード
@@ -59,7 +65,7 @@
 | code | 意味                                                                                                      |
 | ---- | --------------------------------------------------------------------------------------------------------- |
 | 0    | 照会を完了した（調べられなかった文書があっても完了である）                                                |
-| 1    | 区別のないエラー（指定が無い・上限を超えた・[文書スコープ]か[DLID 記録]を使えない・明細ファイルを書けない） |
+| 1    | 区別のないエラー（指定が無い・上限を超えた・設定か[DLID 記録]を使えない・明細ファイルを書けない）         |
 | 2    | 引数を受理できない（`argparse`）                                                                          |
 """
 
@@ -72,12 +78,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
-import scope_registry  # noqa: E402
+import markdown_files  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
 from clock import utc_now  # noqa: E402
+from document_reading import Problem, read_text  # noqa: E402
 from markdown_reader import (  # noqa: E402
     MarkdownDocument,
     is_dlid,
@@ -90,9 +97,38 @@ MAX_DOCUMENTS = 500
 
 NOT_FOUND = "not_found"
 UNRESOLVED_ID = "unresolved_id"
-OUTSIDE_READ_RANGE = "outside_read_range"
+NOT_PROJECT_MARKDOWN = "not_project_markdown"
 UNREADABLE = "unreadable"
-REASONS = (NOT_FOUND, UNRESOLVED_ID, OUTSIDE_READ_RANGE, UNREADABLE)
+REASONS = (NOT_FOUND, UNRESOLVED_ID, NOT_PROJECT_MARKDOWN, UNREADABLE)
+
+#: パスの確認の理由（`markdown_files`）ごとの、結果の理由と、状態の説明
+CHECK_REASONS = {
+    markdown_files.REASON_NOT_FOUND: (NOT_FOUND, "パスに何も無い"),
+    markdown_files.REASON_CASE_MISMATCH: (
+        NOT_FOUND,
+        "実際の名前と、大文字小文字だけが違う",
+    ),
+    markdown_files.REASON_OUTSIDE_ROOT: (
+        NOT_PROJECT_MARKDOWN,
+        "プロジェクトルートの外のパスなので、読まない",
+    ),
+    markdown_files.REASON_FIXED_EXCLUDED: (
+        NOT_PROJECT_MARKDOWN,
+        "固定の除外の名前のディレクトリの配下（リンクの実体を含む）なので、読まない",
+    ),
+    markdown_files.REASON_NOT_MARKDOWN: (
+        NOT_PROJECT_MARKDOWN,
+        "Markdown のファイルでないので、読まない",
+    ),
+    markdown_files.REASON_OUTSIDE_LINK: (
+        NOT_PROJECT_MARKDOWN,
+        "プロジェクトルートの外の実体を指すシンボリックリンクで、設定 `symlinks` が `follow` でないので、読まない",
+    ),
+    markdown_files.REASON_UNREADABLE_DIRECTORY: (
+        UNREADABLE,
+        "途中のディレクトリかリンクの先を読めない",
+    ),
+}
 
 
 class _Unexamined(Exception):
@@ -103,50 +139,49 @@ class _Unexamined(Exception):
         self.reason = reason
 
 
-class _ReadRange:
-    """[読む範囲]の文書。範囲にある文書だけを読み、同じ文書は 1 回だけ読む。"""
+class _Documents:
+    """名指しされた文書。確かめたパスの文書だけを読み、同じ実体は 1 回だけ読む。"""
 
-    def __init__(self, root: Path, files: list[str]) -> None:
-        self.root = root
-        self._by_entity = {os.path.realpath(root / path): path for path in files}
+    def __init__(self, root: Path, follow_outside: bool) -> None:
+        self._root = root
+        self._follow_outside = follow_outside
+        self._real_paths = target_spec.RealPaths(str(root))
         self._cache: dict[str, MarkdownDocument] = {}
 
-    def member(self, path: str) -> str:
-        """`path` と同じ実体を持つ、[読む範囲]の文書のパス。"""
-        found = self._by_entity.get(os.path.realpath(self.root / path))
-        if found is None:
-            raise _Unexamined(
-                OUTSIDE_READ_RANGE,
-                f"記録された文書スコープの文書でないので、読まない: {path}",
-            )
-        return found
+    def confirm(self, path: str) -> None:
+        """プロジェクトルートの下の Markdown であることを確かめる。文書は読まない。"""
+        check = markdown_files.check_path(self._root, path, self._follow_outside)
+        if check.reason is None:
+            return
+        reason, state = CHECK_REASONS[check.reason]
+        message = f"{state}: {path}"
+        if check.actual_paths:
+            message += f"（実際のパス: {', '.join(check.actual_paths)}）"
+        raise _Unexamined(reason, message)
+
+    def entity(self, path: str) -> str:
+        """実体を見分ける値。"""
+        return self._real_paths.path(str(self._root / path))
 
     def read(self, path: str) -> MarkdownDocument:
-        if path not in self._cache:
-            try:
-                text = (self.root / path).read_bytes().decode("utf-8")
-            except (OSError, UnicodeDecodeError) as error:
-                raise _Unexamined(
-                    UNREADABLE, f"文書を読めない: {path}: {error}"
-                ) from error
-            self._cache[path] = read_document(text)
-        return self._cache[path]
+        entity = self.entity(path)
+        if entity not in self._cache:
+            text = read_text(self._root, path)
+            if isinstance(text, Problem):
+                raise _Unexamined(UNREADABLE, f"文書を読めない: {text.describe()}")
+            self._cache[entity] = read_document(text)
+        return self._cache[entity]
 
 
-def _locate_by_path(root: Path, value: str, read_range: _ReadRange) -> str:
+def _locate_by_path(root: Path, value: str, documents: _Documents) -> str:
     if value == "":
         raise _Unexamined(NOT_FOUND, "空のパスが指定されている")
-    try:
-        path = target_spec.normalize_path(str(root), value)
-    except target_spec.TargetSpecError as exc:
-        raise _Unexamined(OUTSIDE_READ_RANGE, "; ".join(exc.errors)) from exc
-    if not os.path.exists(root / path):
-        raise _Unexamined(NOT_FOUND, f"指定されたパスに何も無い: {path}")
-    return read_range.member(path)
+    documents.confirm(value)
+    return target_spec.normalize_path(str(root), value)
 
 
-def _locate_by_id(root: Path, dlid: str, read_range: _ReadRange) -> str:
-    """[DLID 記録]のパスの現物で、[文書 ID]を解決する（規則は resolve-dlid と同じ）。"""
+def _locate_by_id(root: Path, dlid: str, documents: _Documents) -> str:
+    """[DLID 記録]のパスの現物で、[文書 ID]を解決する。"""
     try:
         recorded = state_store.load_dlid_record(root, dlid)["path"]
     except state_store.StateStoreError as exc:
@@ -155,17 +190,19 @@ def _locate_by_id(root: Path, dlid: str, read_range: _ReadRange) -> str:
         raise _Unexamined(
             UNRESOLVED_ID, f"文書 ID の記録が DLID 索引に無い: {dlid}"
         ) from exc
-    if not os.path.exists(root / recorded):
+    try:
+        documents.confirm(recorded)
+    except _Unexamined as exc:
+        reason = UNRESOLVED_ID if exc.reason == NOT_FOUND else exc.reason
         raise _Unexamined(
-            UNRESOLVED_ID, f"記録されたパスに文書が無い: {dlid}（{recorded}）"
-        )
-    path = read_range.member(recorded)
-    if read_range.read(path).frontmatter.doc_link_id != dlid:
+            reason, f"{dlid} の記録されたパスの文書を調べられない: {exc}"
+        ) from exc
+    if documents.read(recorded).frontmatter.doc_link_id != dlid:
         raise _Unexamined(
             UNRESOLVED_ID,
             f"記録されたパスの文書の文書 ID が一致しない: {dlid}（{recorded}）",
         )
-    return path
+    return recorded
 
 
 def _sections_of(document: MarkdownDocument) -> list[dict]:
@@ -203,32 +240,33 @@ def _direct_mentions_of(document: MarkdownDocument) -> list[dict]:
 
 
 def examine(
-    root: Path, values: list[str], files: list[str]
+    root: Path, values: list[str], follow_outside: bool
 ) -> tuple[list[dict], list[dict]]:
     """（文書ごとの結果、調べられなかった指定）を返す。[DLID 記録]を読めないときは `StateStoreError`。"""
-    read_range = _ReadRange(root, files)
-    documents: dict[str, dict] = {}
+    documents = _Documents(root, follow_outside)
+    results: dict[str, dict] = {}
     unexamined: list[dict] = []
     for value in values:
         locate = _locate_by_id if is_dlid(value) else _locate_by_path
         try:
-            path = locate(root, value, read_range)
-            document = read_range.read(path)
+            path = locate(root, value, documents)
+            document = documents.read(path)
         except _Unexamined as exc:
             unexamined.append(
                 {"requested": value, "reason": exc.reason, "message": str(exc)}
             )
             continue
-        if path not in documents:
-            documents[path] = {
+        entity = documents.entity(path)
+        if entity not in results:
+            results[entity] = {
                 "path": path,
                 "doc_link_id": document.frontmatter.doc_link_id,
                 "requested": [],
                 "sections": _sections_of(document),
                 "direct_mentions": _direct_mentions_of(document),
             }
-        documents[path]["requested"].append(value)
-    return list(documents.values()), unexamined
+        results[entity]["requested"].append(value)
+    return list(results.values()), unexamined
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -273,10 +311,10 @@ def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
         values = _requested_values(args)
-        scope = scope_registry.resolve(root, require_scope=True)
+        follow_outside = target_spec.load_follow_symlinks(root)
         checked_at = utc_now()
-        documents, unexamined = examine(root, values, scope.files)
-    except (target_spec.TargetSpecError, scope_registry.ScopeRegistryError) as exc:
+        documents, unexamined = examine(root, values, follow_outside)
+    except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
     except state_store.StateStoreError as exc:
         return script_output.emit_error(
@@ -296,7 +334,6 @@ def execute(args: argparse.Namespace) -> int:
             },
         },
         "checked_at": checked_at,
-        "warnings": scope.warnings,
     }
     detail = {"documents": documents, "unexamined_documents": unexamined}
     return detail_file.emit_with_new_detail(root, SKILL, summary, detail)

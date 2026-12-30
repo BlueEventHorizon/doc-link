@@ -1,4 +1,5 @@
 import inspect
+import os
 import sys
 import tempfile
 import unittest
@@ -35,61 +36,86 @@ class UniqueIssuerTest(unittest.TestCase):
         text = f'---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n\n[x][y]\n\n[y]: a.md "{ID_C}"\n'
         self.assertEqual(dlid.dlids_of(text), {ID_A, ID_B})
 
-    def test_skips_values_in_texts_and_already_adopted(self):
-        issuer = dlid.UniqueIssuer(
-            self.root,
-            self.sequence([ID_A, ID_B, ID_B, ID_C, "DLID-zzzzzzzzzzzz"]),
-            texts=[("t.md", f"# T {ID_A}\n")],
+    def write(self, path, content):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(
+            content if isinstance(content, bytes) else content.encode("utf-8")
         )
+
+    def issuer(self, values, follow_outside=False):
+        return dlid.UniqueIssuer(self.root, self.sequence(values), follow_outside)
+
+    def test_skips_values_in_documents_and_already_adopted(self):
+        self.write("t.md", f"# T {ID_A}\n")
+        issuer = self.issuer([ID_A, ID_B, ID_B, ID_C, "DLID-zzzzzzzzzzzz"])
         self.assertEqual(issuer(), ID_B)
         self.assertEqual(issuer(), ID_C)
         self.assertEqual(issuer(), "DLID-zzzzzzzzzzzz")
+        self.assertEqual(issuer.warnings, ())
 
-    def test_documents_outside_the_texts_are_not_read(self):
-        (self.root / "r.md").write_text(f"# R {ID_B}\n", encoding="utf-8")
-        (self.root / "bad.md").write_bytes(b"\xff\xfe\x00")
-        issuer = dlid.UniqueIssuer(
-            self.root,
-            self.sequence([ID_B]),
-            texts=[("t.md", f"# T {ID_A}\n")],
-        )
-        # 対象（texts）の外の r.md にある ID_B は、照合しない
+    def test_every_markdown_below_the_root_is_collated(self):
+        self.write("docs/a.md", f"---\ndoc_link_id: {ID_A}\n---\n")
+        self.write("other/deep/b.md", f"# B {ID_B}\n")
+        # 固定の除外の配下は、プロジェクトルートの下の Markdown に入らない
+        self.write("vendor/c.md", f"# C {ID_C}\n")
+        self.assertEqual(self.issuer([ID_A, ID_B, ID_C])(), ID_C)
+
+    def test_an_entity_outside_the_root_is_collated_only_when_told_so(self):
+        with tempfile.TemporaryDirectory() as outside:
+            Path(outside, "x.md").write_text(f"# X {ID_A}\n", encoding="utf-8")
+            (self.root / "link").symlink_to(outside)
+            for follow_outside, expected in ((False, ID_A), (True, ID_B)):
+                with self.subTest(follow_outside=follow_outside):
+                    issuer = self.issuer([ID_A, ID_B], follow_outside)
+                    self.assertEqual(issuer(), expected)
+
+    def test_nothing_is_listed_before_the_first_issue_and_the_list_is_made_once(self):
+        self.write("t.md", f"# T {ID_A}\n")
+        real = dlid.markdown_files.list_markdown
+        with mock.patch.object(
+            dlid.markdown_files, "list_markdown", side_effect=real
+        ) as listing:
+            issuer = self.issuer([ID_A, ID_B, ID_C])
+            self.assertEqual(issuer.warnings, ())
+            listing.assert_not_called()
+            self.assertEqual([issuer(), issuer()], [ID_B, ID_C])
+            listing.assert_called_once()
+
+    def test_the_same_entity_is_read_once(self):
+        self.write("docs/a.md", f"# A {ID_A}\n")
+        (self.root / "one").symlink_to(self.root / "docs")
+        (self.root / "two.md").symlink_to(self.root / "docs" / "a.md")
+        with mock.patch.object(dlid, "read_text", side_effect=dlid.read_text) as read:
+            self.assertEqual(self.issuer([ID_A, ID_B])(), ID_B)
+        read.assert_called_once()
+
+    def test_an_unreadable_document_is_collated_out_with_a_warning(self):
+        self.write("bad.md", b"\xff\xfe\x00")
+        self.write("ok.md", f"# T {ID_A}\n")
+        issuer = self.issuer([ID_A, ID_B])
         self.assertEqual(issuer(), ID_B)
+        (warning,) = issuer.warnings
+        self.assertTrue(warning.startswith("bad.md: 照合から外した"), warning)
+        self.assertIn("UTF-8", warning)
 
-    def test_read_files_are_collated_and_read_lazily(self):
-        (self.root / "r.md").write_text(f"# R {ID_B}\n", encoding="utf-8")
-        issuer = dlid.UniqueIssuer(
-            self.root,
-            self.sequence([ID_A, ID_B, ID_C]),
-            texts=[("t.md", f"# T {ID_A}\n")],
-            read_files=["r.md", "t.md"],
-        )
-        # 読む範囲の r.md の ID_B と、対象の ID_A を引き直す。t.md は対象なので、読み直さない
-        self.assertEqual(issuer(), ID_C)
-        self.assertEqual(issuer.warnings, ())
-
-    def test_read_files_are_not_read_before_the_first_issue(self):
-        issuer = dlid.UniqueIssuer(
-            self.root, self.sequence([ID_A]), read_files=["missing.md"]
-        )
-        self.assertEqual(issuer.warnings, ())
-
-    def test_an_unreadable_read_file_is_collated_out_with_a_warning(self):
-        (self.root / "bad.md").write_bytes(b"\xff\xfe\x00")
-        issuer = dlid.UniqueIssuer(
-            self.root, self.sequence([ID_A]), read_files=["bad.md", "gone.md"]
-        )
+    @unittest.skipIf(
+        hasattr(os, "geteuid") and os.geteuid() == 0, "root は権限で読めなくならない"
+    )
+    def test_an_unreadable_directory_is_collated_out_with_its_cause(self):
+        self.write("locked/a.md", f"# A {ID_A}\n")
+        locked = self.root / "locked"
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o755)
+        issuer = self.issuer([ID_A])
         self.assertEqual(issuer(), ID_A)
-        self.assertEqual(len(issuer.warnings), 2)
-        self.assertTrue(issuer.warnings[0].startswith("bad.md:"))
-        self.assertTrue(issuer.warnings[1].startswith("gone.md:"))
+        (warning,) = issuer.warnings
+        self.assertTrue(warning.startswith("locked:"), warning)
+        self.assertIn("Permission denied", warning)
 
     def test_raises_after_the_attempt_limit(self):
-        issuer = dlid.UniqueIssuer(
-            self.root,
-            self.sequence([ID_A] * dlid.MAX_ISSUE_ATTEMPTS),
-            texts=[("t.md", f"# T {ID_A}\n")],
-        )
+        self.write("t.md", f"# T {ID_A}\n")
+        issuer = self.issuer([ID_A] * dlid.MAX_ISSUE_ATTEMPTS)
         with self.assertRaises(dlid.IssuanceExhausted):
             issuer()
 

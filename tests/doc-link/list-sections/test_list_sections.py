@@ -1,8 +1,9 @@
-"""`list_sections`（節と[直書き]の照会の入口 script）のテスト。FR-034・AC-067。"""
+"""`list_sections`（節と[直書き]の照会の入口 script）のテスト。FR-034・AC-067、REQ-008「節と直書きの照会」。"""
 
 import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -14,6 +15,7 @@ sys.path.insert(0, str(PLUGIN / "scripts"))
 
 import dlid_index  # noqa: E402
 import list_sections as entry  # noqa: E402
+import markdown_files  # noqa: E402
 import state_store  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -79,10 +81,6 @@ class Base(ProjectTestCase):
 
 
 class ContentTest(Base):
-    def setUp(self):
-        super().setUp()
-        self.record_scope()
-
     def test_every_heading_is_returned_with_its_range(self):
         code, result, detail = self.run_main("--documents", "docs/a.md")
         self.assertEqual(code, 0)
@@ -138,10 +136,6 @@ class ContentTest(Base):
 
 
 class BoundaryTest(Base):
-    def setUp(self):
-        super().setUp()
-        self.record_scope()
-
     def examine(self, text):
         """（節の[見出し、開始行、終了行、子が無いか]、直書きの[行、節]）を返す。"""
         self.write("docs/x.md", text)
@@ -228,46 +222,25 @@ class BoundaryTest(Base):
             self.reasons(detail),
             {
                 "": "not_found",
-                "docs": "outside_read_range",
-                "docs/dir.md": "outside_read_range",
+                "docs": "not_project_markdown",
+                "docs/dir.md": "not_project_markdown",
                 "docs/broken.md": "not_found",
                 "a\0b": "not_found",
             },
         )
 
-    def test_a_link_to_a_document_is_the_same_document(self):
-        os.symlink(self.root / "docs" / "a.md", self.root / "docs" / "link.md")
-        _code, _result, detail = self.run_main(
-            "--documents", "docs/link.md", "docs/a.md"
-        )
-        self.assertEqual(
-            [(d["path"], d["requested"]) for d in detail["documents"]],
-            [("docs/a.md", ["docs/link.md", "docs/a.md"])],
-        )
-
     def test_a_file_that_cannot_be_opened(self):
         with mock.patch.object(Path, "read_bytes", side_effect=PermissionError("x")):
             documents, unexamined = entry.examine(
-                self.root, ["docs/a.md", "./docs/a.md"], ["docs/a.md"]
+                self.root, ["docs/a.md", "./docs/a.md"], follow_outside=False
             )
         self.assertEqual(documents, [])
         self.assertEqual([u["reason"] for u in unexamined], ["unreadable"] * 2)
-
-    def test_warnings_of_the_read_range_are_returned(self):
-        resolve = entry.scope_registry.resolve
-        with mock.patch.object(entry.scope_registry, "resolve") as patched:
-            patched.side_effect = lambda *a, **k: mock.Mock(
-                files=resolve(*a, **k).files, warnings=["読めない: docs/x"]
-            )
-            code, result, _detail = self.run_main("--documents", "docs/a.md")
-        self.assertEqual(code, 0)
-        self.assertEqual(result["warnings"], ["読めない: docs/x"])
 
 
 class RequestTest(Base):
     def setUp(self):
         super().setUp()
-        self.record_scope()
         self.record_path(DOC_A, "docs/a.md")
 
     def test_an_id_and_a_path_give_the_same_result(self):
@@ -305,22 +278,32 @@ class RequestTest(Base):
             [d["path"] for d in detail["documents"]], ["docs/a.md", "docs/b.md"]
         )
 
+    def messages(self, detail):
+        return {
+            item["requested"]: item["message"]
+            for item in detail["unexamined_documents"]
+        }
+
     def test_reasons_are_distinguished_and_the_rest_is_returned(self):
-        self.write("outside.md", "# x\n")
         self.write("docs/bad.md", b"\xff\xfe")
         self.write("docs/plain.txt", "x")
+        self.write("vendor/v.md", "# v\n")
         self.record_path("dl-dddddd", "docs/gone.md")
         self.record_path("dl-eeeeee", "docs/b.md")
+        self.record_path("dl-gggggg", "vendor/v.md")
+        self.record_path("dl-hhhhhh", "docs/bad.md")
         code, result, detail = self.run_main(
             "--documents",
             "docs/none.md",
             "dl-ffffff",
             "dl-dddddd",
             "dl-eeeeee",
-            "outside.md",
             "../elsewhere.md",
+            "vendor/v.md",
             "docs/plain.txt",
+            "dl-gggggg",
             "docs/bad.md",
+            "dl-hhhhhh",
             "docs/a.md",
         )
         self.assertEqual(code, 0)
@@ -331,34 +314,176 @@ class RequestTest(Base):
                 "dl-ffffff": "unresolved_id",  # 記録が無い
                 "dl-dddddd": "unresolved_id",  # 記録されたパスに無い
                 "dl-eeeeee": "unresolved_id",  # 現物の文書 ID が違う
-                "outside.md": "outside_read_range",
-                "../elsewhere.md": "outside_read_range",
-                "docs/plain.txt": "outside_read_range",
+                "../elsewhere.md": "not_project_markdown",
+                "vendor/v.md": "not_project_markdown",
+                "docs/plain.txt": "not_project_markdown",
+                "dl-gggggg": "not_project_markdown",
                 "docs/bad.md": "unreadable",
+                "dl-hhhhhh": "unreadable",
             },
         )
+        messages = self.messages(detail)
+        for value, words in (
+            ("../elsewhere.md", "プロジェクトルートの外"),
+            ("vendor/v.md", "固定の除外"),
+            ("docs/plain.txt", "Markdown のファイルでない"),
+            ("dl-gggggg", "固定の除外"),
+        ):
+            with self.subTest(value=value):
+                self.assertIn(words, messages[value])
         self.assertEqual([d["path"] for d in detail["documents"]], ["docs/a.md"])
         self.assertEqual(
             result["summary"]["unexamined_by_reason"],
             {
                 "not_found": 1,
                 "unresolved_id": 3,
-                "outside_read_range": 3,
-                "unreadable": 1,
+                "not_project_markdown": 4,
+                "unreadable": 2,
             },
         )
 
-    def test_documents_outside_the_read_range_are_not_read(self):
-        self.write("outside.md", "# x\n")
-        self.write("docs/skip/x.md", "# x\n")
-        self.record_scope(exclude=["docs/skip"])
-        self.record_path("dl-dddddd", "docs/skip/x.md")
-        with mock.patch.object(entry, "read_document") as read:
-            _code, _result, detail = self.run_main(
-                "--documents", "outside.md", "docs/skip/x.md", "dl-dddddd"
+    def test_a_section_id_is_not_a_document_id(self):
+        _code, _result, detail = self.run_main("--documents", SEC_1)
+        self.assertEqual(self.reasons(detail), {SEC_1: "unresolved_id"})
+
+    def test_every_reason_of_the_path_check_has_a_reason_of_the_result(self):
+        checked = {
+            value
+            for name, value in vars(markdown_files).items()
+            if name.startswith("REASON_")
+        }
+        self.assertEqual(set(entry.CHECK_REASONS), checked)
+        for reason, _state in entry.CHECK_REASONS.values():
+            self.assertIn(reason, entry.REASONS)
+
+    def test_a_path_that_differs_only_by_case_is_not_found(self):
+        self.write("docs/Sub/C.md", "# c\n")
+        self.record_path("dl-dddddd", "docs/sub/c.md")
+        _code, _result, detail = self.run_main(
+            "--documents", "Docs/Sub/c.md", "dl-dddddd"
+        )
+        self.assertEqual(detail["documents"], [])
+        self.assertEqual(
+            self.reasons(detail),
+            {"Docs/Sub/c.md": "not_found", "dl-dddddd": "unresolved_id"},
+        )
+        for message in self.messages(detail).values():
+            self.assertIn("docs/Sub/C.md", message)
+
+    @unittest.skipIf(
+        hasattr(os, "geteuid") and os.geteuid() == 0, "root は権限で読めなくならない"
+    )
+    def test_a_document_below_an_unreadable_directory_is_unreadable(self):
+        self.write("docs/locked/c.md", "# c\n")
+        self.record_path("dl-dddddd", "docs/locked/c.md")
+        locked = self.root / "docs" / "locked"
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o755)
+        _code, _result, detail = self.run_main(
+            "--documents", "docs/locked/c.md", "dl-dddddd"
+        )
+        self.assertEqual(set(self.reasons(detail).values()), {"unreadable"})
+
+    def test_only_the_named_markdown_is_read(self):
+        self.write("vendor/v.md", "# v\n")
+        self.write("docs/plain.txt", "x")
+        real = Path.read_bytes
+        read = []
+
+        def spy(path):
+            read.append(path.relative_to(self.root).as_posix())
+            return real(path)
+
+        with mock.patch.object(Path, "read_bytes", spy):
+            code, _result, _detail = self.run_main(
+                "--documents", "docs/a.md", "vendor/v.md", "docs/plain.txt", DOC_A
             )
-        read.assert_not_called()
-        self.assertEqual(set(self.reasons(detail).values()), {"outside_read_range"})
+        self.assertEqual(code, 0)
+        documents = [
+            path for path in read if not path.startswith((".doc-link", ".temp"))
+        ]
+        self.assertEqual(documents, ["docs/a.md"])
+
+
+class ScopeRecordTest(Base):
+    """[文書スコープ]の記録に依らずに調べる。"""
+
+    def assertExamined(self):
+        self.write("other/c.md", "# c\n")  # どの記録にも無い
+        self.write("docs/skip/x.md", "# x\n")  # 除外に当たる
+        self.record_path("dl-dddddd", "other/c.md")
+        self.write("other/c.md", "---\ndoc_link_id: dl-dddddd\n---\n# c\n")
+        code, _result, detail = self.run_main(
+            "--documents", "dl-dddddd", "docs/skip/x.md", "docs/a.md"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(detail["unexamined_documents"], [])
+        self.assertEqual(
+            [document["path"] for document in detail["documents"]],
+            ["other/c.md", "docs/skip/x.md", "docs/a.md"],
+        )
+
+    def test_without_a_record(self):
+        self.assertExamined()
+
+    def test_with_a_record_that_excludes_the_document(self):
+        self.record_scope(exclude=["docs/skip"])
+        self.assertExamined()
+
+    def test_with_a_broken_record(self):
+        self.record_scope()
+        state_store.document_scope_path(self.root, "k").write_text("{")
+        self.assertExamined()
+
+
+class LinkTest(Base):
+    """シンボリックリンクは、名指しされたパスのまま返す。同じ実体は、最初の値の結果にまとめる。"""
+
+    def setUp(self):
+        super().setUp()
+        os.symlink(self.root / "docs" / "a.md", self.root / "docs" / "link.md")
+        os.symlink(self.root / "docs", self.root / "alias")
+
+    def setting(self, value):
+        self.write(".doc-link/config.json", json.dumps({"symlinks": value}))
+
+    def requested(self, *values):
+        _code, _result, detail = self.run_main("--documents", *values)
+        self.assertEqual(detail["unexamined_documents"], [])
+        return [(d["path"], d["requested"]) for d in detail["documents"]]
+
+    def test_a_link_is_returned_with_its_own_path(self):
+        for value in ("skip", "follow"):
+            self.setting(value)
+            for path in ("docs/link.md", "alias/a.md"):
+                with self.subTest(setting=value, path=path):
+                    self.assertEqual(self.requested(path), [(path, [path])])
+
+    def test_the_same_entity_is_returned_once_with_the_first_path(self):
+        self.record_path(DOC_A, "alias/link.md")
+        values = ["docs/link.md", DOC_A, "docs/a.md", "alias/a.md"]
+        self.assertEqual(self.requested(*values), [("docs/link.md", values)])
+        # 文書 ID が最初なら、記録されたパスで返す
+        values = [DOC_A, "docs/a.md", "docs/link.md"]
+        self.assertEqual(self.requested(*values), [("alias/link.md", values)])
+
+    def test_the_same_entity_is_read_once(self):
+        self.record_path(DOC_A, "docs/a.md")
+        with mock.patch.object(entry, "read_text", side_effect=entry.read_text) as read:
+            self.requested("docs/link.md", "docs/a.md", DOC_A)
+        read.assert_called_once()
+
+    def test_a_link_to_the_outside_is_read_only_when_followed(self):
+        with tempfile.TemporaryDirectory() as outside:
+            Path(outside, "x.md").write_text("# x\n", encoding="utf-8")
+            os.symlink(outside, self.root / "out")
+            self.setting("follow")
+            self.assertEqual(self.requested("out/x.md"), [("out/x.md", ["out/x.md"])])
+            self.setting("skip")
+            _code, _result, detail = self.run_main("--documents", "out/x.md")
+        self.assertEqual(self.reasons(detail), {"out/x.md": "not_project_markdown"})
+        (item,) = detail["unexamined_documents"]
+        self.assertIn("symlinks", item["message"])
 
 
 class RejectTest(Base):
@@ -372,7 +497,6 @@ class RejectTest(Base):
         self.assertFalse((self.root / ".temp/doc-link/list-sections").exists())
 
     def test_no_documents(self):
-        self.record_scope()
         self.write("empty.json", "[]")
         self.assertRejected("1 つも指定されていない")
         self.assertRejected(
@@ -382,7 +506,6 @@ class RejectTest(Base):
         )
 
     def test_over_the_limit_examines_nothing(self):
-        self.record_scope()
         values = [f"docs/{i}.md" for i in range(entry.MAX_DOCUMENTS)]
         code, _result, _detail = self.run_main("--documents", *values, values[0])
         self.assertEqual(code, 0)  # 重複は数えない。上限ちょうどは通る
@@ -395,26 +518,19 @@ class RejectTest(Base):
         self.assertIn(f"{entry.MAX_DOCUMENTS} 件まで", result["errors"][0])
         self.assertIn("分けて呼ぶ", result["errors"][0])
 
-    def test_no_recorded_scope(self):
-        self.assertRejected(
-            "文書スコープが 1 つも記録されていない", "--documents", "docs/a.md"
-        )
-
-    def test_a_broken_scope_record(self):
-        self.record_scope()
-        for path in (self.root / ".doc-link" / "scopes").rglob("*.json"):
-            path.write_text("{", encoding="utf-8")
-        self.assertRejected("scopes", "--documents", "docs/a.md")
+    def test_an_unusable_symlinks_setting(self):
+        for text in ('{"symlinks": "maybe"}', "{broken"):
+            with self.subTest(text=text):
+                self.write(".doc-link/config.json", text)
+                self.assertRejected("config.json", "--documents", "docs/a.md")
 
     def test_a_broken_dlid_record(self):
-        self.record_scope()
         self.record_path(DOC_A, "docs/a.md")
         for path in (self.root / ".doc-link" / "documents").rglob("*.json"):
             path.write_text("{", encoding="utf-8")
         self.assertRejected("DLID 索引の記録を読めない", "--documents", DOC_A)
 
     def test_an_unusable_documents_file(self):
-        self.record_scope()
         self.write("object.json", "{}")
         self.assertRejected(
             "--documents-file", "--documents-file", str(self.root / "object.json")
@@ -424,11 +540,9 @@ class RejectTest(Base):
         )
 
     def test_a_joined_option_is_explained(self):
-        self.record_scope()
         self.assertRejected("別々の引数", "--documents", "docs/a.md", "--key specs")
 
     def test_the_detail_file_that_cannot_be_written_is_a_failure(self):
-        self.record_scope()
         self.write(".temp/doc-link/list-sections", "not a directory")
         code, result, _detail = self.run_main("--documents", "docs/a.md")
         self.assertEqual(code, 1)
@@ -438,7 +552,6 @@ class RejectTest(Base):
 class OutputTest(Base):
     def setUp(self):
         super().setUp()
-        self.record_scope()
         self.record_path(DOC_A, "docs/a.md")
 
     def test_each_call_keeps_the_previous_detail_file(self):
@@ -450,9 +563,7 @@ class OutputTest(Base):
 
     def test_stdout_has_only_counts(self):
         _code, result, _detail = self.run_main("--documents", "docs/a.md")
-        self.assertEqual(
-            set(result), {"summary", "checked_at", "warnings", "detail_path"}
-        )
+        self.assertEqual(set(result), {"summary", "checked_at", "detail_path"})
         self.assertNotIn(MENTIONED, json.dumps(result))
 
     def test_documents_and_state_are_unchanged(self):

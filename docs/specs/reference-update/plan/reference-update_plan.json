@@ -129,7 +129,7 @@
       "task_id": "TASK-022",
       "title": "DLID の発行と節の照会を、文書スコープの記録に依らずに動かす",
       "priority": 95,
-      "status": "pending",
+      "status": "completed",
       "design_section_ids": [
         "dl-s934ks",
         "dl-0mwcsy",

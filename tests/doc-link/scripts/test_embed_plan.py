@@ -2,6 +2,7 @@ import sys
 import shutil
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
@@ -18,6 +19,7 @@ from dlid import (  # noqa: E402
     KIND_SECTION,
     MAX_ISSUE_ATTEMPTS,
     DlidLocation,
+    UniqueIssuer,
 )
 
 ID_A = "DLID-0123456789ab"
@@ -32,6 +34,11 @@ def fixed_issuer():
 
 
 class PlanTestBase(ProjectTestCase):
+    def build_plan(self, files, issue=None, **kwargs):
+        return embed_plan.build_plan(
+            self.root, files, issue=issue or fixed_issuer(), **kwargs
+        )
+
     def record(self, key, doc_id, path, section_ids=()):
         # 配列のフィールドには最小の 1 件を入れる（sections は走査しない[セクション ID]）。
         reference = {
@@ -93,7 +100,7 @@ class PlanTestBase(ProjectTestCase):
 class MissingIdsTest(PlanTestBase):
     def test_document_and_headings_without_ids(self):
         self.write("a.md", "# Title\n\n## Sub\n")
-        plan = embed_plan.build_plan(self.root, ["a.md"], issue=fixed_issuer())
+        plan = self.build_plan(["a.md"])
         self.assertEqual(
             [(i.kind, i.reason, i.dlid, i.replaces) for i in plan.items],
             [
@@ -113,7 +120,7 @@ class MissingIdsTest(PlanTestBase):
 
     def test_existing_ids_are_not_issued_again(self):
         self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n\n## U\n")
-        plan = embed_plan.build_plan(self.root, ["a.md"], issue=fixed_issuer())
+        plan = self.build_plan(["a.md"])
         self.assertEqual(
             [(i.kind, i.path) for i in plan.items], [(KIND_SECTION, "a.md")]
         )
@@ -123,7 +130,7 @@ class MissingIdsTest(PlanTestBase):
         self.write("a.md", "---\ntitle: x\n---\n# T\n")
         self.write("b.md", "---\ndoc_link_id: bogus\n---\n# T\n")
         self.write("c.md", "---\ntitle: x\n# T\n")  # 閉じる行が無い
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md", "c.md"])
+        plan = self.build_plan(["a.md", "b.md", "c.md"])
         docs = {i.path: i.position for i in plan.items if i.kind == KIND_DOCUMENT}
         self.assertEqual(
             docs["a.md"], embed_plan.FrontmatterPosition(True, 0, 2, False)
@@ -135,7 +142,7 @@ class MissingIdsTest(PlanTestBase):
 
     def test_positions_are_only_frontmatter_or_heading(self):
         self.write("a.md", '# T\n\n[x][r]\n\n[r]: b.md "title"\n')
-        plan = embed_plan.build_plan(self.root, ["a.md"])
+        plan = self.build_plan(["a.md"])
         for item in plan.items:
             self.assertIsInstance(
                 item.position,
@@ -151,7 +158,7 @@ class DuplicateTest(PlanTestBase):
         text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
         self.write("a.md", text)
         self.write("b.md", text)
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"], issue=fixed_issuer())
+        plan = self.build_plan(["a.md", "b.md"])
         self.assertEqual(len(plan.duplicates), 1)
         report = plan.duplicates[0]
         self.assertEqual(report.dlid, ID_A)
@@ -168,7 +175,7 @@ class DuplicateTest(PlanTestBase):
         self.write("a.md", text)
         self.write("b.md", text)
         self.record("k", ID_A, "b.md")
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        plan = self.build_plan(["a.md", "b.md"])
         report = plan.duplicates[0]
         self.assertEqual(report.recorded_paths, ("b.md",))
         self.assertEqual([c.path for c in report.candidates], ["b.md"])
@@ -178,7 +185,7 @@ class DuplicateTest(PlanTestBase):
     def test_section_id_duplicate_across_and_within_documents(self):
         self.write("a.md", f"# T {ID_B}\n\n## U {ID_C}\n")
         self.write("b.md", f"# T {ID_B}\n\n## U {ID_C}\n\n## V {ID_C}\n")
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        plan = self.build_plan(["a.md", "b.md"])
         found = {
             d.dlid: [(l.path, l.line) for l in d.locations] for d in plan.duplicates
         }
@@ -192,7 +199,7 @@ class DuplicateTest(PlanTestBase):
 
     def test_same_section_id_twice_in_one_document(self):
         self.write("a.md", f"# T {ID_B}\n\n## U {ID_B}\n")
-        plan = embed_plan.build_plan(self.root, ["a.md"])
+        plan = self.build_plan(["a.md"])
         self.assertEqual(
             [(l.path, l.line) for l in plan.duplicates[0].locations],
             [("a.md", 0), ("a.md", 2)],
@@ -200,7 +207,7 @@ class DuplicateTest(PlanTestBase):
 
     def test_document_id_equal_to_section_id_is_duplicate(self):
         self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_A}\n")
-        plan = embed_plan.build_plan(self.root, ["a.md"])
+        plan = self.build_plan(["a.md"])
         self.assertEqual(
             [l.kind for l in plan.duplicates[0].locations],
             [KIND_DOCUMENT, KIND_SECTION],
@@ -210,21 +217,19 @@ class DuplicateTest(PlanTestBase):
         self.write("a.md", f"# T {ID_B}\n")
         self.write("b.md", f"# T {ID_B}\n")
         self.record("k", ID_A, "b.md", section_ids=[ID_B])
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        plan = self.build_plan(["a.md", "b.md"])
         self.assertEqual([c.path for c in plan.duplicates[0].candidates], ["b.md"])
 
     def test_origin_confirmed_reissues_non_origin_document_and_its_sections(self):
         a = f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n\n## U {ID_C}\n"
         self.write("a.md", a)
         self.write("b.md", a + "\n## W\n")
-        first = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        first = self.build_plan(["a.md", "b.md"])
         origins = {
             d.dlid: next(l for l in d.locations if l.path == "a.md")
             for d in first.duplicates
         }
-        plan = embed_plan.build_plan(
-            self.root, ["a.md", "b.md"], origins=origins, issue=fixed_issuer()
-        )
+        plan = self.build_plan(["a.md", "b.md"], origins=origins)
         self.assertTrue(plan.confirmed)
         self.assertTrue(all(i.path == "b.md" for i in plan.items))
         self.assertEqual(
@@ -242,15 +247,12 @@ class DuplicateTest(PlanTestBase):
         copy = f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n\n## U {ID_C}\n"
         self.write("a.md", copy)
         self.write("b.md", copy)
-        before = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        before = self.build_plan(["a.md", "b.md"])
         self.assertEqual(
             sorted(d.dlid for d in before.unresolved), sorted([ID_A, ID_B, ID_C])
         )
-        plan = embed_plan.build_plan(
-            self.root,
-            ["a.md", "b.md"],
-            origins={ID_A: self.location("a.md", KIND_DOCUMENT)},
-            issue=fixed_issuer(),
+        plan = self.build_plan(
+            ["a.md", "b.md"], origins={ID_A: self.location("a.md", KIND_DOCUMENT)}
         )
         self.assertTrue(plan.confirmed)
         self.assertEqual(plan.unresolved, ())
@@ -273,8 +275,7 @@ class DuplicateTest(PlanTestBase):
         self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")
         self.write("b.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")
         self.write("c.md", f"# T {ID_B}\n")
-        plan = embed_plan.build_plan(
-            self.root,
+        plan = self.build_plan(
             ["a.md", "b.md", "c.md"],
             origins={ID_A: self.location("a.md", KIND_DOCUMENT)},
         )
@@ -286,17 +287,14 @@ class DuplicateTest(PlanTestBase):
         self.write("a.md", text)
         self.write("b.md", text)
         origin = self.location("b.md", KIND_DOCUMENT)
-        plan = embed_plan.build_plan(
-            self.root, ["a.md", "b.md"], origins={ID_A: origin}
-        )
+        plan = self.build_plan(["a.md", "b.md"], origins={ID_A: origin})
         docs = [i for i in plan.items if i.kind == KIND_DOCUMENT]
         self.assertEqual([i.path for i in docs], ["a.md"])
         self.assertEqual(plan.duplicates[0].origin, origin)
 
     def test_section_duplicate_in_same_document_reissues_only_non_origin(self):
         self.write("a.md", f"# T {ID_B}\n\n## U {ID_B}\n")
-        plan = embed_plan.build_plan(
-            self.root,
+        plan = self.build_plan(
             ["a.md"],
             origins={ID_B: self.location("a.md", KIND_SECTION, 0, f"T {ID_B}")},
         )
@@ -313,8 +311,7 @@ class DuplicateTest(PlanTestBase):
     def test_partial_origins_leave_the_rest_unresolved(self):
         self.write("a.md", f"# T {ID_B}\n\n## U {ID_C}\n")
         self.write("b.md", f"# T {ID_B}\n\n## U {ID_C}\n")
-        plan = embed_plan.build_plan(
-            self.root,
+        plan = self.build_plan(
             ["a.md", "b.md"],
             origins={ID_B: self.location("a.md", KIND_SECTION, 0, f"T {ID_B}")},
         )
@@ -331,7 +328,7 @@ class DuplicateTest(PlanTestBase):
         ):
             with self.subTest(origins=origins):
                 with self.assertRaises(embed_plan.PlanFailure) as caught:
-                    embed_plan.build_plan(self.root, ["a.md", "b.md"], origins=origins)
+                    self.build_plan(["a.md", "b.md"], origins=origins)
                 self.assertEqual(
                     caught.exception.kind, embed_plan.FAILURE_INVALID_ORIGIN
                 )
@@ -345,105 +342,103 @@ class DuplicateTest(PlanTestBase):
             ID_B: self.location("b.md", KIND_SECTION, 3, f"T {ID_B}"),
         }
         with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["a.md", "b.md"], origins=origins)
+            self.build_plan(["a.md", "b.md"], origins=origins)
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_INVALID_ORIGIN)
 
 
 class UniqueIssuanceTest(PlanTestBase):
-    """発行する値は、既存の[DLID]と衝突させない（D-076）。"""
+    """`UniqueIssuer` を渡した計画は、既存の[DLID]と衝突する値を発行しない（D-076）。"""
 
-    def sequence(self, values):
+    def plan_with(self, files, values):
+        """`values` を順に候補とし、（計画、試した候補、照合から外した警告）を返す。"""
         iterator = iter(values)
         calls = []
 
         def issue():
-            value = next(iterator)
-            calls.append(value)
-            return value
+            calls.append(next(iterator))
+            return calls[-1]
 
-        issue.calls = calls
-        return issue
+        issuer = UniqueIssuer(self.root, issue, follow_outside=False)
+        return self.build_plan(files, issue=issuer), calls, issuer.warnings
+
+    def issued(self, files, values):
+        return [item.dlid for item in self.plan_with(files, values)[0].items]
 
     def test_a_colliding_candidate_is_redrawn_in_the_same_format(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
-        issue = self.sequence(["dl-aaaaaa", "dl-bbbbbb"])
-        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+        plan, calls, _warnings = self.plan_with(["a.md"], ["dl-aaaaaa", "dl-bbbbbb"])
         self.assertEqual([i.dlid for i in plan.items], ["dl-bbbbbb"])
-        self.assertEqual(issue.calls, ["dl-aaaaaa", "dl-bbbbbb"])
+        self.assertEqual(calls, ["dl-aaaaaa", "dl-bbbbbb"])
 
     def test_collision_with_another_target_document(self):
         self.write("a.md", "# T\n")
         self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
-        issue = self.sequence(["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"])
-        plan = embed_plan.build_plan(self.root, ["a.md", "other/b.md"], issue=issue)
-        self.assertEqual([i.dlid for i in plan.items], ["dl-dddddd", "dl-eeeeee"])
-
-    def test_a_document_outside_the_target_is_not_collated(self):
-        self.write("a.md", "# T\n")
-        self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
-        issue = self.sequence(["dl-aaaaaa", "dl-cccccc"])
-        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
-        self.assertEqual([i.dlid for i in plan.items], ["dl-aaaaaa", "dl-cccccc"])
-
-    def test_a_read_file_is_collated_and_not_planned(self):
-        self.write("a.md", "# T\n")
-        self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
-        issue = self.sequence(["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"])
-        plan = embed_plan.build_plan(
-            self.root, ["a.md"], issue=issue, read_files=["other/b.md"]
+        values = ["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"]
+        self.assertEqual(
+            self.issued(["a.md", "other/b.md"], values), ["dl-dddddd", "dl-eeeeee"]
         )
+
+    def test_a_document_outside_the_target_is_collated_and_not_planned(self):
+        self.write("a.md", "# T\n")
+        self.write("other/b.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# B dl-cccccc\n")
+        values = ["dl-aaaaaa", "dl-cccccc", "dl-dddddd", "dl-eeeeee"]
+        plan, _calls, warnings = self.plan_with(["a.md"], values)
         self.assertEqual([i.dlid for i in plan.items], ["dl-dddddd", "dl-eeeeee"])
         self.assertEqual({i.path for i in plan.items}, {"a.md"})
-        self.assertEqual(plan.warnings, ())
+        self.assertEqual(warnings, ())
 
-    def test_an_unreadable_read_file_becomes_a_plan_warning(self):
+    def test_an_unreadable_document_outside_the_target_does_not_stop_the_plan(self):
         self.write("a.md", "# T\n")
-        self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
-        issue = self.sequence(["dl-aaaaaa", "dl-bbbbbb"])
-        plan = embed_plan.build_plan(
-            self.root, ["a.md"], issue=issue, read_files=["bad.md"]
-        )
+        self.write("bad.md", b"\xff\xfe\x00")
+        plan, _calls, warnings = self.plan_with(["a.md"], ["dl-aaaaaa", "dl-bbbbbb"])
         self.assertEqual(len(plan.items), 2)
-        self.assertEqual(len(plan.warnings), 1)
-        self.assertTrue(plan.warnings[0].startswith("bad.md:"))
+        self.assertEqual(len(warnings), 1)
+        self.assertTrue(warnings[0].startswith("bad.md:"))
+
+    def test_the_plan_itself_reads_only_the_target_documents(self):
+        self.write("a.md", "# T\n")
+        self.write("other.md", "# O dl-aaaaaa\n")
+        real = Path.read_bytes
+        read = []
+
+        def spy(path):
+            read.append(path.name)
+            return real(path)
+
+        with mock.patch.object(Path, "read_bytes", spy):
+            plan = self.build_plan(["a.md"], issue=iter(["dl-aaaaaa"] * 2).__next__)
+        self.assertEqual([i.dlid for i in plan.items], ["dl-aaaaaa"] * 2)
+        self.assertEqual(read, ["a.md"])
 
     def test_values_adopted_in_the_same_plan_are_not_issued_again(self):
         self.write("a.md", "# T\n\n## S\n")
-        issue = self.sequence(
-            ["dl-aaaaaa", "dl-aaaaaa", "dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
-        )
-        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+        values = ["dl-aaaaaa", "dl-aaaaaa", "dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
         self.assertEqual(
-            [i.dlid for i in plan.items], ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
+            self.issued(["a.md"], values), ["dl-aaaaaa", "dl-bbbbbb", "dl-cccccc"]
         )
 
     def test_a_long_format_candidate_is_compared_with_long_ids(self):
         self.write("a.md", f"# T {ID_A}\n\n## S\n")
-        issue = self.sequence([ID_A, "DLID-zzzzzzzzzzzy", "DLID-zzzzzzzzzzzx"])
-        plan = embed_plan.build_plan(self.root, ["a.md"], issue=issue)
-        self.assertEqual(
-            [i.dlid for i in plan.items], ["DLID-zzzzzzzzzzzy", "DLID-zzzzzzzzzzzx"]
-        )
+        values = [ID_A, "DLID-zzzzzzzzzzzy", "DLID-zzzzzzzzzzzx"]
+        self.assertEqual(self.issued(["a.md"], values), values[1:])
 
     def test_failure_after_the_attempt_limit_writes_nothing_and_names_the_kind(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
-        issue = self.sequence(["dl-aaaaaa"] * MAX_ISSUE_ATTEMPTS)
+        # 候補はちょうど上限の数だけある。それより多く引くと、StopIteration になる
         with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["a.md"], issue=issue)
+            self.plan_with(["a.md"], ["dl-aaaaaa"] * MAX_ISSUE_ATTEMPTS)
         self.assertEqual(caught.exception.kind, embed_plan.FAILURE_ISSUANCE)
         self.assertNotIn("None", str(caught.exception))
-        self.assertEqual(len(issue.calls), MAX_ISSUE_ATTEMPTS)
         self.assertEqual(MAX_ISSUE_ATTEMPTS, 100)
 
     def test_the_last_attempt_may_succeed(self):
         self.write("a.md", "---\ndoc_link_id: dl-aaaaaa\n---\n# T\n")
         values = ["dl-aaaaaa"] * (MAX_ISSUE_ATTEMPTS - 1) + ["dl-bbbbbb"]
-        plan = embed_plan.build_plan(self.root, ["a.md"], issue=self.sequence(values))
-        self.assertEqual([i.dlid for i in plan.items], ["dl-bbbbbb"])
+        self.assertEqual(self.issued(["a.md"], values), ["dl-bbbbbb"])
 
     def test_an_unreadable_target_document_still_fails(self):
         with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["missing.md"], issue=fixed_issuer())
+            self.build_plan(["missing.md"])
         self.assertEqual(
             caught.exception.kind, document_reading.FAILURE_DOCUMENT_UNREADABLE
         )
@@ -454,7 +449,7 @@ class FailureTest(PlanTestBase):
         self.write("a.md", "# T\n")
         (self.root / "bad.md").write_bytes(b"\xff\xfe\x00bad")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["a.md", "bad.md", "gone.md"])
+            self.build_plan(["a.md", "bad.md", "gone.md"])
         failure = caught.exception
         self.assertEqual(failure.kind, document_reading.FAILURE_DOCUMENT_UNREADABLE)
         self.assertEqual([p.path for p in failure.problems], ["bad.md", "gone.md"])
@@ -467,7 +462,7 @@ class FailureTest(PlanTestBase):
         documents.mkdir(parents=True)
         (documents / "k.json").write_text("{not json", encoding="utf-8")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["a.md"])
+            self.build_plan(["a.md"])
         self.assertEqual(
             caught.exception.kind, document_reading.FAILURE_STATE_UNREADABLE
         )
@@ -477,7 +472,7 @@ class FailureTest(PlanTestBase):
 
     def test_no_state_is_not_a_failure(self):
         self.write("a.md", "# T\n")
-        plan = embed_plan.build_plan(self.root, ["a.md"])
+        plan = self.build_plan(["a.md"])
         self.assertEqual(len(plan.items), 2)
 
     def test_unreadable_document_info_other_than_missing_fails(self):
@@ -488,7 +483,7 @@ class FailureTest(PlanTestBase):
         info = state_store.dlid_record_path(self.root, ID_A)
         info.write_text("{broken", encoding="utf-8")
         with self.assertRaises(embed_plan.PlanFailure) as caught:
-            embed_plan.build_plan(self.root, ["a.md", "b.md"])
+            self.build_plan(["a.md", "b.md"])
         self.assertEqual(
             caught.exception.problems[0].state_kind, state_store.KIND_CORRUPT
         )
@@ -500,13 +495,13 @@ class FailureTest(PlanTestBase):
         self.write("b.md", text)
         self.record("k", ID_A, "a.md")
         shutil.rmtree(self.root / ".doc-link" / "toc")
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        plan = self.build_plan(["a.md", "b.md"])
         self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
         self.assertEqual([c.path for c in plan.duplicates[0].candidates], ["a.md"])
         tocs = self.root / ".doc-link" / "toc"
         tocs.mkdir()
         (tocs / "broken.json").write_text("{not json", encoding="utf-8")
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        plan = self.build_plan(["a.md", "b.md"])
         self.assertEqual(plan.duplicates[0].recorded_paths, ("a.md",))
 
     def test_document_info_without_confirmed_facts_has_no_recorded_path(self):
@@ -527,7 +522,7 @@ class FailureTest(PlanTestBase):
                 "content_hash": "h",
             },
         )
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        plan = self.build_plan(["a.md", "b.md"])
         self.assertEqual(plan.duplicates[0].recorded_paths, ())
         self.assertEqual(plan.duplicates[0].candidates, ())
 
@@ -535,7 +530,7 @@ class FailureTest(PlanTestBase):
         self.write("a.md", f"# T {ID_B}\n")
         self.write("b.md", f"# T {ID_B}\n")
         self.record("k", ID_A, "b.md", section_ids=[ID_B])
-        plan = embed_plan.build_plan(self.root, ["a.md", "b.md"])
+        plan = self.build_plan(["a.md", "b.md"])
         report = next(d for d in plan.duplicates if d.dlid == ID_B)
         self.assertEqual(report.recorded_paths, ("b.md",))
 
@@ -548,9 +543,8 @@ class ReadOnlyTest(PlanTestBase):
         self.write("c.md", "# no id\n")
         self.record("k", ID_A, "a.md", section_ids=[ID_B])
         before = self.snapshot()
-        embed_plan.build_plan(self.root, ["a.md", "b.md", "c.md"])
-        embed_plan.build_plan(
-            self.root,
+        self.build_plan(["a.md", "b.md", "c.md"])
+        self.build_plan(
             ["a.md", "b.md", "c.md"],
             origins={ID_A: DlidLocation("a.md", KIND_DOCUMENT, None, None)},
         )

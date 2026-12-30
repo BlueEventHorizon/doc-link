@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SKILL_SCRIPTS_DIR = (
@@ -15,6 +16,7 @@ SKILL_SCRIPTS_DIR = (
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import check_dlid  # noqa: E402
+import dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -394,6 +396,30 @@ class ReadOnlyTest(CheckTestBase):
         code, result = self.run_main("--key", "k", "--paths", "a.md")
         self.assertEqual((code, result["clean"]), (0, False))
         self.assertFalse((self.root / ".doc-link").exists())
+
+
+class ReadRangeTest(CheckTestBase):
+    def test_a_missing_id_does_not_make_it_read_documents_outside_the_target(self):
+        self.write("a.md", "# T\n")
+        self.write("other/b.md", DOC)
+        self.write("other/bad.md", b"\xff\xfe\x00")
+        real = Path.read_bytes
+        read = set()
+
+        def spy(path):
+            read.add(path.name)
+            return real(path)
+
+        with (
+            mock.patch.object(Path, "read_bytes", spy),
+            mock.patch.object(dlid.markdown_files, "list_markdown") as listed,
+        ):
+            code, stdout = self.run_stdout("--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["counts"]["missing_document_id"], 1)
+        self.assertEqual(stdout["warnings"], [])
+        listed.assert_not_called()
+        self.assertEqual({name for name in read if name.endswith(".md")}, {"a.md"})
 
 
 class FailureTest(CheckTestBase):

@@ -87,7 +87,7 @@ import script_args  # noqa: E402
 import script_output  # noqa: E402
 import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
-from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation  # noqa: E402
+from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
 from markdown_reader import has_unclosed_frontmatter, read_document  # noqa: E402
 
 SKILL = "check-dlid"
@@ -146,7 +146,8 @@ def detect(root: Path, files: list[str]) -> tuple[dict, dict]:
 
     `embed_plan.PlanFailure` は呼び出し側へ伝える。
     """
-    plan = embed_plan.build_plan(root, files)
+    # 検査は、計画の値を書かず、返しもしない。照合しない発行を渡し、対象の外の文書を読まない
+    plan = embed_plan.build_plan(root, files, issue=issue_dlid)
     documents = {
         path: read_document((root / path).read_bytes().decode("utf-8"))
         for path in dict.fromkeys(files)

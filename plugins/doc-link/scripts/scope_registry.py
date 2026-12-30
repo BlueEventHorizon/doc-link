@@ -7,7 +7,7 @@
 
 - 書く範囲は、今回の[Index 対象リスト]だけである。このモジュールは書き込む範囲を広げない
 - 読む範囲は、今回の[Index 対象リスト]と、記録された[文書スコープ]を展開した文書の和集合である。読む範囲の文書は、
-  ID の衝突の照合・リンクの検査での参照先の探索・節と[直書き]の照会に、読むためだけに使う
+  リンクの検査での参照先の探索に、読むためだけに使う
 - 読む範囲は、読むたびに、記録された指定から展開する。展開した一覧は保存しない（文書の追加・削除に追随するため）
 
 ## 記録
@@ -17,6 +17,11 @@
 [文書スコープ]はキーごとの対象範囲の唯一の定義で、[ToC]は別に対象指定を持たない。同じキーの既存の記録と違う
 指定で置き換えるときは、変更前後（`ScopeRecord.changed`）と警告を返す。呼び出す 3 つの入口は、それぞれの結果の
 `scope_changed` と `warnings` に載せ、SKILL.md が、利用者へ伝える手順を持つ。
+
+## 記録されたすべての指定
+
+`read_recorded_scopes` は、記録を 1 件ずつ読み、読めた指定と、読めなかった記録を分けて返す（DES-016 §4.2）。1 件が
+壊れていても、ほかの記録の指定を使えるようにし、すべてを読めたかを、使う側が判断できるようにする。
 
 ## `--key` だけの実行
 
@@ -218,6 +223,46 @@ def _to_spec(root: str, scope: dict, follow: bool) -> target_spec.TargetSpec:
             ),
             state_store.KIND_CORRUPT,
         ) from exc
+
+
+@dataclass(frozen=True)
+class UnreadableScope:
+    """読めなかった[文書スコープ]の記録。`key` は、記録の置き場そのものを読めないとき `None`。"""
+
+    key: str | None
+    reason: str
+
+
+@dataclass(frozen=True)
+class RecordedScopes:
+    """記録されたすべての[文書スコープ]。`unreadable` が空でないとき、`specs` はすべてではない。"""
+
+    specs: tuple[target_spec.TargetSpec, ...] = ()
+    unreadable: tuple[UnreadableScope, ...] = ()
+
+
+def read_recorded_scopes(root: str | Path) -> RecordedScopes:
+    """記録を 1 件ずつ読む。読めない・壊れている・指定を受理できない記録は、失敗にせず `unreadable` に入れる。
+
+    記録が無ければ、どちらも空である。記録の置き場を読めないときと、置き場にキーを表さない名前のファイルがあるときは、
+    どのキーの記録があるかが分からないので、空とせず、`key` が `None` の 1 件を返す。
+
+    設定の `symlinks` は読まない。パスが指定に当たるかを決めるとき（`target_spec.PathMembership`）は、使わないためである。
+    """
+    root = os.path.abspath(root)
+    try:
+        keys = state_store.list_scope_keys(Path(root))
+    except state_store.StateStoreError as exc:
+        return RecordedScopes(unreadable=(UnreadableScope(None, str(exc)),))
+    specs = []
+    unreadable = []
+    for key in keys:
+        try:
+            scope = state_store.load_document_scope(Path(root), key)
+            specs.append(_to_spec(root, scope, follow=False))
+        except (state_store.StateStoreError, ScopeRegistryError) as exc:
+            unreadable.append(UnreadableScope(key, str(exc)))
+    return RecordedScopes(tuple(specs), tuple(unreadable))
 
 
 def is_key_only(namespace) -> bool:

@@ -14,6 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SKILL_SCRIPTS_DIR = (
     PROJECT_ROOT / "plugins" / "doc-link" / "skills" / "index-docs" / "scripts"
 )
+sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import dlid_index  # noqa: E402

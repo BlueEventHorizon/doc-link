@@ -152,13 +152,22 @@ def load(project_root: str | Path) -> BackendConfig:
     return BackendConfig(backend, True, dlid_format, frozenset(data), symlinks)
 
 
+def _newline_of(path: Path) -> str:
+    """設定ファイルの最初の行の改行。ファイルが無い・改行が無いときは `\\n`。"""
+    try:
+        first = path.read_bytes().partition(b"\n")
+    except FileNotFoundError:
+        return "\n"
+    return "\r\n" if first[1] and first[0].endswith(b"\r") else "\n"
+
+
 def save(
     project_root: str | Path,
     backend: str | None = None,
     dlid_format: str | None = None,
     symlinks: str | None = None,
 ) -> SaveResult:
-    """設定を書く。指定した項目だけを変え、ほかのキーは保つ。受理できない設定ファイルは上書きしない。
+    """設定を書く。指定した項目だけを変え、ほかのキーと改行（LF か CRLF）は保つ。受理できない設定ファイルは上書きしない。
 
     指定した値が現在の値と同じなら、書き換えない。`backend` が `auto` か `toc` でない、`dlid_format` または
     `symlinks` が定義外、またはすべてが `None` のときは `ValueError`（何も書かない）。設定ファイルを受理できない、
@@ -212,12 +221,15 @@ def save(
         values[KEY_DLID_FORMAT] = new_format
     if KEY_SYMLINKS in current.keys or new_symlinks != current.symlinks:
         values[KEY_SYMLINKS] = new_symlinks
-    data = (json.dumps(values, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     try:
+        text = json.dumps(values, ensure_ascii=False, indent=2) + "\n"
+        data = text.replace("\n", _newline_of(config_path(project_root))).encode(
+            "utf-8"
+        )
         state_store.write_if_changed(
             Path(project_root), WRITE_SKILL, config_path(project_root), data
         )
-    except state_store.StateStoreError as exc:
+    except (OSError, state_store.StateStoreError) as exc:
         shown = f"{state_store.STATE_DIR_NAME}/{CONFIG_NAME}"
         raise BackendConfigError([f"{shown} を書き込めない: {exc}"]) from exc
     return SaveResult(

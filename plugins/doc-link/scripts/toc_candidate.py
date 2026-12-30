@@ -2,11 +2,11 @@
 
 DES-005 §4・§5・§6、DES-003 §2・§4、DES-004 §2・§3（B-06〜B-08、P-01〜P-03）、DES-007 §1、DES-009 §1 と
 REQ-003 §11.2.3・§11.2.4・FR-004・AC-017・AC-018・AC-020、REQ-001 D-024・D-025・D-038 を実装する。
-入口 script ではないので、PEP 723 とロックは持たない。`index-docs` の入口 script（TASK-013）が、段階を進める
+入口 script ではないので、PEP 723 とロックは持たない。`index-docs` の入口 script が、段階を進める
 ときにこのモジュールの 3 つの操作を呼ぶ。状態遷移のガードは `build_state_machine` が持つ。
 
 使う部品（再実装しない）: 変更集合は `change_set`、[確定 ToC]の保存・読取り・検査・一括置き換えは `state_store`、
-参照の検査結果は `reference_check`。[文書情報]の要約の保存は `update_plan` が先に行う。
+参照の照合の結果は `link_check`（[DLID 索引]と同じ）。[文書情報]の要約の保存は `update_plan` が先に行う。
 この処理が組み立てる候補は `state_store.CONFIRMED_TOC_FIELDS` の形であり、文書ごとに決まる値（[反映済みハッシュ]・
 セクションエントリ・参照・最終検査状態）を[文書情報]のファイルへ、キーごとに決まる値を[確定 ToC]のファイルへ
 分けて書くのは `state_store.save_confirmed_toc` である。
@@ -40,36 +40,16 @@ B-08 にあたる。公開は B-07（候補検査済み → 完了）の処理�
 - `sections`: `change_set.current_sections`（[セクション ID]を持つ見出しごとの所属文書・位置・見出し・
   セクションの[内容ハッシュ]）と同じ値。同じ規則で現物から取るため、変更集合の判定と同じ書き方になる。
   同じ[セクション ID]が複数箇所にあるときは、change_set と同じく最初の出現を採る
-- `references`: 参照検査の結果（`reference_check.check_document` の返す `ReferenceCheckResult`）から作る。
-  `position` は、文書の[正式な参照]を定義の開始行の順に並べたときの 0 始まりの通し番号。
-  `recorded_path` は、デコード済みの宛先のパスに、フラグメントがあれば `#` とフラグメントを続けたもの。
-  title の記録語は持たない（REQ-003 §7.3。使う処理は、現物の title から読む）
-  - `kind`: 検査で参照先が見つかったときの `target_kind`（`document`・`section`）。見つからない（不在・重複・
-    解決不能）ときは、文書か[セクション ID]かが分からないので `unknown`
-  - `target_section_id` / `target_doc_id`: `kind` が `section` なら、`target_section_id` に参照先の[DLID]を入れ、
-    `target_doc_id` に、その[セクション ID]を持つ所属文書の[文書 ID]を入れる。所属文書は、この候補の `sections`
-    から先に引く。そこに無いときは、候補に入らない文書の[文書情報]に確定した値として記録されたセクションエントリ
-    から引く。記録がどこにも無い、または複数の文書に記録されていて 1 つに決められないときは、所属文書を知る手段が
-    ないので参照先の[DLID]をそのまま入れる。
-    `kind` が `document` または `unknown` なら、`target_doc_id` に参照先の[DLID]を、`target_section_id` に
-    `None` を入れる
-  - `source_section_id`: `None`。設計書は、セクション単位の参照元の追跡を求めていない（REQ-003 §7.3 の「条件付き」）
-  - `check`: `scope` は検査したディレクトリ（プロジェクトルート相対）で、走査しなかった（解決不能の）ときは空文字、
-    検査の時点は記録しない。`result` は検査結果の区分（`match`・`path_mismatch`・
-    `fragment_mismatch`・`absent`・`duplicate`・`unresolved`）、`found_path` は確認できた現在のパス（無ければ `None`）。
-    `absent` の細かい理由（ディレクトリが無い・読めない等）は、保存のスキーマに持たないので記録しない
+- `references`・`last_checks`: `dlid_index.assemble_facts` が、参照の照合の結果から作る値である。値の決め方は、その
+  module docstring に従う。所属文書は、この候補の `sections` から先に引く
 - `reverse_references`: `references` から機械的に作る（参照先 → 参照元）。同じ組は 1 件にまとめる
-- `last_checks`: 文書ごとに 1 件。検査の時点は記録しない。`result` は、その文書の全参照の
-  検査結果が `unresolved`（リンク先を解決できず走査できなかった）を含まなければ `success`、含めば `failure`。
-  不在・パス不一致・フラグメント不一致・重複は、検査を完了した結果なので `success` である（D-025）。
-  この処理は `unprocessed` を作らない（検査結果が渡されない文書は組み立ての失敗にする）
 - `version`: 前の版（`state_store.load_confirmed_toc`）から決める。前の版が無ければ `1`。前の版があり、`version`
   を除く内容が同じなら前の版のまま（再実行で不要な差分を作らない。NFR-003）。違えば前の版に 1 を足す。前の版が
   整数でないときは次の版を決められないので、組み立ての失敗にする
 - [ToC]は対象指定を持たない（対象範囲の唯一の定義は[文書スコープ]。`scope_registry` が記録する）
 - [文書情報]の要約（タイトル・目的・概要・適用作業・キーワード）は候補に含めない（D-024）。指定されていない
   キーの[確定 ToC]のファイルは、読まず・書かず・根拠にしない
-- 離脱した文書（`UpdatePlan.departed`）と、ID 未付与・重複で除外した文書は、[確定 Index 対象リスト]に無いので
+- 離脱した文書と、ID 未付与・重複で除外した文書は、[確定 Index 対象リスト]に無いので
   候補に入らない
 
 検査（`validate_candidate`。DES-005 §4）:
@@ -96,9 +76,10 @@ from pathlib import Path
 
 import dlid_index
 import state_store
+from document_reading import Problem, read_text
 from change_set import ChangeSet, ConfirmedDocument
+from link_check import CheckResult
 from markdown_reader import read_document
-from reference_check import ReferenceCheckResult
 
 STAGE_ASSEMBLY = "candidate_assembly"
 STAGE_VALIDATION = "candidate_validation"
@@ -185,7 +166,7 @@ def _load_previous(root: Path, toc_key: str) -> dict | None:
                     None,
                     str(exc.path) if exc.path else None,
                     "version",
-                    f"前の[確定 ToC]を読めない（{exc.kind}）: {exc}",
+                    f"前の[確定 ToC]を読めない（{exc.kind}）: {exc.reason}",
                 )
             ],
         ) from exc
@@ -195,11 +176,10 @@ def _read_current(root: Path, toc_key: str, confirmed: Sequence[ConfirmedDocumen
     current = {}
     problems: list[CandidateProblem] = []
     for item in confirmed:
-        try:
-            text = (root / item.path).read_bytes().decode("utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
+        text = read_text(root, item.path)
+        if isinstance(text, Problem):
             problems.append(
-                CandidateProblem(item.doc_link_id, item.path, None, f"読めない: {exc}")
+                CandidateProblem(item.doc_link_id, item.path, None, text.reason)
             )
             continue
         current[item.doc_link_id] = (item.path, read_document(text), text)
@@ -276,12 +256,11 @@ def assemble_candidate(
     project_root: str | Path,
     toc_key: str,
     change_set: ChangeSet,
-    reference_results: Mapping[str, Sequence[ReferenceCheckResult]],
+    check: CheckResult,
 ) -> dict:
     """[ToC 候補]を組み立てる。何も書き込まない。同じ入力から常に同じ候補を返す。
 
-    `reference_results` は[文書 ID]から、その文書の[正式な参照]の検査結果（定義の行の順）への対応。
-    [確定 Index 対象リスト]の全文書の結果を渡す（参照が無い文書は空の並び）。
+    `check` は、[確定 Index 対象リスト]の全文書を参照元とした照合の結果（`dlid_index.check_references` が返す値）。
     """
     root = Path(project_root)
     confirmed = change_set.confirmed_documents
@@ -311,7 +290,7 @@ def assemble_candidate(
         )
 
     try:
-        facts = dlid_index.assemble_facts(root, confirmed, current, reference_results)
+        facts = dlid_index.assemble_facts(root, confirmed, current, check)
     except dlid_index.FactsFailure as exc:
         problems += exc.problems
     if problems:
@@ -503,7 +482,7 @@ def publish_candidate(
                     None,
                     str(exc.path) if exc.path else None,
                     None,
-                    f"公開に失敗した（{exc.kind}）: {exc}",
+                    f"公開に失敗した（{exc.kind}）: {exc.reason}",
                 )
             ],
         ) from exc
@@ -514,10 +493,10 @@ def build_and_publish(
     skill: str,
     toc_key: str,
     change_set: ChangeSet,
-    reference_results: Mapping[str, Sequence[ReferenceCheckResult]],
+    check: CheckResult,
 ) -> PublishResult:
     """組み立て → 検査 → 公開を順に行う。どの段階の失敗も `CandidateFailure`。"""
-    candidate = assemble_candidate(project_root, toc_key, change_set, reference_results)
+    candidate = assemble_candidate(project_root, toc_key, change_set, check)
     validate_candidate(project_root, candidate, change_set.confirmed_documents)
     written = publish_candidate(
         project_root, skill, candidate, change_set.confirmed_documents

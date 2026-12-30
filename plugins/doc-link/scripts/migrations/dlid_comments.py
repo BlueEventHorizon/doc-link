@@ -7,23 +7,26 @@
 """
 
 import json
+import os
+import posixpath
 import re
 from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from difflib import unified_diff
 from functools import cached_property
 from pathlib import Path
-from types import SimpleNamespace
 from urllib.parse import quote, unquote
 
 from markdown_it.common.utils import unescapeAll
-from markdown_it.rules_block import reference as reference_rule
 from markdown_it.rules_inline import link as link_rule
 
 import content_hash
+import definition_position
 import dlid_writer
+import document_replace
 import markdown_reader as md
-import reference_check
+import state_store
+from definition_position import Span, fragment_offsets, line_span
 from link_anchor import resolve_link
 from references import extract_from_document
 from target_spec import TargetSpec, expand, is_markdown
@@ -35,13 +38,6 @@ class Issue:
     line: int | None
     reason: str
     detail: str
-
-
-@dataclass(frozen=True)
-class Span:
-    line: int
-    start: int
-    end: int
 
 
 @dataclass(frozen=True)
@@ -61,28 +57,6 @@ class Site:
         return self.kind, self.line, self.href, self.title, self.label
 
 
-def _literal_fragment(parser, raw: str, href: str) -> int | None:
-    """原文の # が解析後の宛先の区切りと確認できる場合だけ編集する。"""
-    path, sep, _fragment = href.partition("#")
-    if not sep:
-        return None
-    for match in re.finditer("#", raw):
-        index = match.start()
-        if (
-            parser.normalizeLink(unescapeAll(raw[:index])) == path
-            and parser.normalizeLink(unescapeAll(raw[index:])) == href[len(path) :]
-        ):
-            return index + 1
-    return None
-
-
-def _fragment_offsets(parser, source, start, end, href):
-    if source[start : start + 1] == "<" and source[end - 1 : end] == ">":
-        start, end = start + 1, end - 1
-    offset = _literal_fragment(parser, source[start:end], href)
-    return (start + offset, end) if offset is not None else None
-
-
 def _record_offsets(source, start, end, definition):
     record = content_hash.read_recorded_hash(definition)
     if record is None:
@@ -92,23 +66,6 @@ def _record_offsets(source, start, end, definition):
         return None
     match = re.search(rf"(?<!\S){record}(?=\s+{re.escape(definition.dlid)}\s*\Z)", raw)
     return (start + 1 + match.start(), start + 1 + match.end()) if match else None
-
-
-def _line_span(lines, source, first_line, start, end):
-    """インラインの解析元を、該当行の連続した一意な文字列に対応づける。"""
-    if "\n" in source[start:end]:
-        return None
-    line = first_line + source.count("\n", 0, start)
-    if line >= len(lines):
-        return None
-    line_start = source.rfind("\n", 0, start) + 1
-    line_end = source.find("\n", end)
-    row = source[line_start : None if line_end < 0 else line_end]
-    raw_line = lines[line].rstrip("\r\n")
-    column = raw_line.find(row)
-    if not row or column < 0 or raw_line.find(row, column + 1) >= 0:
-        return None
-    return Span(line, column + start - line_start, column + end - line_start)
 
 
 def _inline_locations(state, silent):
@@ -134,57 +91,12 @@ def _inline_locations(state, silent):
     if dest.ok and state.md.normalizeLink(dest.str) == href:
         token.meta["source_link"] = (
             start,
-            _fragment_offsets(state.md, state.src, begin, dest.pos, href),
+            fragment_offsets(state.md, state.src, begin, dest.pos, href),
         )
     return matched
 
 
-def _reference_locations(state, start_line, end_line, silent):
-    """既存の reference 規則が採用した定義から、補助パーサーの入力範囲を得る。"""
-    if silent:
-        return reference_rule(state, start_line, end_line, silent)
-    helpers = state.md.helpers
-    destination, titles = [], []
-
-    def capture_destination(source, pos, maximum):
-        result = helpers.parseLinkDestination(source, pos, maximum)
-        if result.ok:
-            destination.append((source, pos, result.pos, result.str))
-        return result
-
-    def capture_title(source, pos, maximum, previous=None):
-        result = helpers.parseLinkTitle(source, pos, maximum, previous)
-        titles.append((source, pos, result.pos, result.str, result.ok))
-        return result
-
-    state.md.helpers = SimpleNamespace(
-        **(
-            vars(helpers)
-            | {
-                "parseLinkDestination": capture_destination,
-                "parseLinkTitle": capture_title,
-            }
-        )
-    )
-    try:
-        matched = reference_rule(state, start_line, end_line, silent)
-    finally:
-        state.md.helpers = helpers
-    if not matched:
-        return False
-    token = state.tokens[-1]
-    if len(destination) == 1:
-        source, start, end, value = destination[0]
-        if state.md.normalizeLink(value) == token.meta["url"]:
-            offsets = _fragment_offsets(state.md, source, start, end, token.meta["url"])
-            if offsets is not None:
-                token.meta["fragment_source"] = (source, *offsets)
-    if titles and titles[-1][4] and token.meta["title"] == titles[-1][3]:
-        token.meta["title_source"] = (titles[-1][0], titles[0][1], titles[-1][2])
-    return True
-
-
-class _ExplicitAnchors(reference_check._AnchorCollector):
+class _ExplicitAnchors(md._AnchorCollector):
     """既存の明示アンカー認識を使い、別要素の同名アンカーを数える。"""
 
     def __init__(self):
@@ -208,9 +120,8 @@ class Source:
     @cached_property
     def syntax(self):
         parser = md._markdown_parser()
-        parser.options.update(store_labels=True, inline_definitions=True)
         parser.inline.ruler.at("link", _inline_locations)
-        parser.block.ruler.at("reference", _reference_locations)
+        definition_position.track_definitions(parser)
         offset = self.doc.frontmatter.body_start_line
         return parser.parse("".join(self.doc.lines[offset:]))
 
@@ -232,13 +143,15 @@ class Source:
         definitions = {d.label: d for d in self.doc.references}
         sites = []
         for token in self.syntax:
-            if token.type == "definition":
+            if token.type == definition_position.DEFINITION:
                 label, href, title = (token.meta[key] for key in ("id", "url", "title"))
-                line = token.map[0] + offset
+                position = definition_position.locate_definition(
+                    token, self.doc.lines, offset
+                )
+                line = position.line
                 definition = definitions.get(label)
                 active = definition is not None and definition.start_line == line
-                fragment = token.meta.get("fragment_source")
-                title_source = token.meta.get("title_source")
+                title_source = token.meta.get(definition_position.TITLE_SOURCE)
                 record = (
                     _record_offsets(*title_source, definition)
                     if title_source and active
@@ -251,10 +164,8 @@ class Source:
                         href,
                         title,
                         label,
-                        _line_span(self.doc.lines, fragment[0], line, *fragment[1:])
-                        if fragment
-                        else None,
-                        _line_span(self.doc.lines, title_source[0], line, *record)
+                        position.fragment,
+                        line_span(self.doc.lines, title_source[0], line, *record)
                         if record
                         else None,
                     )
@@ -272,7 +183,7 @@ class Source:
                             line,
                             child.attrGet("href"),
                             child.attrGet("title") or "",
-                            fragment_span=_line_span(
+                            fragment_span=line_span(
                                 self.doc.lines, token.content, first, *offsets
                             )
                             if offsets
@@ -411,44 +322,72 @@ def _formal_section(target, reference):
     )
 
 
-class _SnapshotScanner:
-    """既存の正式な参照検査に、移行中の同じスナップショットを渡す。"""
+class _Scanner:
+    """ディレクトリの下の文書が持つ[DLID]の箇所を、移行中の同じスナップショットから調べる。結果は使い回す。"""
 
-    def __init__(self, root, sources):
-        self.root = str(root)
+    def __init__(self, sources):
         self.sources = sources
-        self.directories = {}
+        self._found = {}
 
-    def scan(self, directory):
-        if directory in self.directories:
-            return self.directories[directory]
-        prefix = "" if directory == "." else directory + "/"
-        scanned = reference_check.ScannedDirectory(
-            directory,
-            {
-                path: reference_check.ScannedDocument(
-                    path,
-                    source.doc.frontmatter.doc_link_id,
-                    source.doc.headings,
-                    frozenset(source.anchors),
-                )
-                for path, source in self.sources.items()
-                if path.startswith(prefix)
-            },
-        )
-        self.directories[directory] = scanned
-        return scanned
+    def _read(self, directory):
+        prefix = directory + "/" if directory else ""
+        return {
+            path: source
+            for path, source in self.sources.items()
+            if path.startswith(prefix)
+        }
+
+    def locations(self, directory):
+        """[DLID]ごとの（パス、文書、見出し）。見出しは、[文書 ID]なら `None`。読めなければ `None` を返す。"""
+        if directory not in self._found:
+            self._found[directory] = self._locate(self._read(directory))
+        return self._found[directory]
+
+    @staticmethod
+    def _locate(sources):
+        if sources is None:
+            return None
+        found = {}
+        for path, source in sources.items():
+            ids = [(source.doc.frontmatter.doc_link_id, None)] + [
+                (heading.section_id, heading) for heading in source.doc.headings
+            ]
+            for dlid, heading in ids:
+                if dlid is not None:
+                    found.setdefault(dlid, []).append((path, source, heading))
+        return found
 
 
-def _formal_match(scanner, source_path, reference, target_path):
-    result = reference_check.check_reference(
-        scanner.root, source_path, reference, scanner=scanner
-    )
-    return (
-        result.status == reference_check.STATUS_MATCH
-        and result.resolved_path == target_path
-        and not result.unreadable_files
-    )
+class _DiskScanner(_Scanner):
+    """ディスクの現物を読み直して調べる。ディレクトリか文書のどれかを読めなければ、そのディレクトリは調べられない。"""
+
+    def __init__(self, root, paths):
+        super().__init__(dict.fromkeys(paths))
+        self._root = root
+
+    def _read(self, directory):
+        try:
+            os.listdir(self._root / directory)
+            return {
+                path: Source((self._root / path).read_bytes().decode("utf-8"))
+                for path in super()._read(directory)
+            }
+        except (OSError, UnicodeDecodeError):
+            return None
+
+
+def _formal_match(scanner, reference, target_path):
+    """リンク先の文書だけがその[DLID]を持ち（同じディレクトリの下に重複が無く）、フラグメントも合うか。"""
+    found = scanner.locations(posixpath.dirname(target_path))
+    hits = found.get(reference.dlid, ()) if found is not None else ()
+    if len(hits) != 1 or hits[0][0] != target_path:
+        return False
+    _path, target, heading = hits[0]
+    if not reference.fragment:
+        return True
+    if heading is not None:
+        return reference.fragment == heading.anchor
+    return bool(target.fragment_targets(reference.fragment))
 
 
 def _original_formal_targets(originals, scanner, disk_scanner):
@@ -459,9 +398,8 @@ def _original_formal_targets(originals, scanner, disk_scanner):
             target = resolve_link(path, reference.path) if reference.path else path
             if target not in originals:
                 continue
-            if _formal_match(scanner, path, reference, target) and (
-                disk_scanner is None
-                or _formal_match(disk_scanner, path, reference, target)
+            if _formal_match(scanner, reference, target) and (
+                disk_scanner is None or _formal_match(disk_scanner, reference, target)
             ):
                 verified.add((path, label))
     return verified
@@ -618,7 +556,7 @@ def _plan_hashes(
         if (
             old_hits != new_hits
             or len(old_hits) > 1
-            or not _formal_match(after_scanner, path, current, target)
+            or not _formal_match(after_scanner, current, target)
         ):
             issues.append(
                 Issue(path, site.line + 1, "formal_target_changed", site.href)
@@ -641,7 +579,7 @@ def _plan_hashes(
         after is not None
         and after.hashes == source.hashes
         and all(
-            _formal_match(after_scanner, path, after.formal[label], target)
+            _formal_match(after_scanner, after.formal[label], target)
             and content_hash.record_matches(after.formal[label].recorded_hash, new_hash)
             for label, target, new_hash in checks
         )
@@ -666,7 +604,7 @@ class Plan:
     issues: list[Issue]
 
 
-def plan_migration(texts, root, *, disk_scanner=None):
+def plan_migration(texts, *, disk_scanner=None):
     originals = {path: Source(text) for path, text in sorted(texts.items())}
     issues = []
     headings, links, outputs = {}, {}, {}
@@ -678,7 +616,7 @@ def plan_migration(texts, root, *, disk_scanner=None):
     }
     protected = set()
     formal_targets = _original_formal_targets(
-        originals, _SnapshotScanner(root, originals), disk_scanner
+        originals, _Scanner(originals), disk_scanner
     )
     for path, source in originals.items():
         if source.text.startswith("\ufeff") or md.has_unclosed_frontmatter(
@@ -706,7 +644,7 @@ def plan_migration(texts, root, *, disk_scanner=None):
             )
             statistics["definition_fragments"] += counts["definition"]
             statistics["inline_fragments"] += counts["inline"]
-    after_scanner = _SnapshotScanner(root, links)
+    after_scanner = _Scanner(links)
     for path, source in links.items():
         if path not in protected:
             source, count = _plan_hashes(
@@ -755,34 +693,46 @@ def _fingerprint(root, spec, originals, plan, problems):
     return content_hash.hash_bytes(json.dumps(payload, sort_keys=True).encode("utf-8"))
 
 
-def _apply(root, spec, originals, outputs, *, write=dlid_writer._atomic_write):
+def _apply(root, spec, originals, outputs):
+    """文書を置き換える。途中で失敗したら、書いた文書を元へ戻す。書き込み権限は確かめず、読み取り専用の文書も書き換える。"""
     current, problems, _warnings = _snapshot(root, spec)
     if problems or current != originals:
         raise ValueError("適用の直前に対象または文書の内容が変わった。何も書き込まない")
     changed = []
     real_root = root.resolve()
+    temp = {
+        "temp_dir": root.joinpath(*state_store.TEMP_ROOT, "migrate"),
+        "temp_prefix": "migrate_",
+    }
     try:
         for path, output in outputs.items():
             if output == originals[path]:
                 continue
             target = (root / path).resolve(strict=True)
-            if not target.is_relative_to(real_root) or target.read_bytes() != originals[
-                path
-            ].encode("utf-8"):
+            if not target.is_relative_to(real_root):
                 raise ValueError(f"{path}: 試行後に文書が変更された")
-            write(root, target, output.encode("utf-8"))
+            try:
+                document_replace.replace_if_unchanged(
+                    target,
+                    output.encode("utf-8"),
+                    originals[path].encode("utf-8"),
+                    **temp,
+                )
+            except document_replace.DocumentChanged as error:
+                raise ValueError(f"{path}: 試行後に文書が変更された") from error
             changed.append((path, target))
             if target.read_bytes() != output.encode("utf-8"):
                 raise ValueError(f"{path}: 適用結果が試行の内容と一致しない")
     except (OSError, ValueError) as failure:
         remained = []
         for path, target in reversed(changed):
-            try:
-                if target.read_bytes() != outputs[path].encode("utf-8"):
-                    remained.append(path)
-                    continue
-                write(root, target, originals[path].encode("utf-8"))
-            except OSError:
+            result = document_replace.revert_document(
+                target,
+                originals[path].encode("utf-8"),
+                outputs[path].encode("utf-8"),
+                **temp,
+            )
+            if result.status != document_replace.REVERTED:
                 remained.append(path)
         suffix = (
             f"。書き戻せなかったため要確認: {', '.join(remained)}" if remained else ""
@@ -855,9 +805,7 @@ class Trial:
 def trial(root: Path, spec: TargetSpec) -> Trial:
     """対象の文書を読み、移行の内容と試行トークンを求める。何も書かない。"""
     originals, problems, warnings = _snapshot(root, spec)
-    plan = plan_migration(
-        originals, root, disk_scanner=reference_check.DirectoryScanner(root, originals)
-    )
+    plan = plan_migration(originals, disk_scanner=_DiskScanner(root, originals))
     return Trial(
         root,
         spec,

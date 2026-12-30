@@ -10,7 +10,7 @@ doc_link_id: DLID-3da82gspdp44
 
 doc-link は DocAdvisor を置き換え、[Index 対象文書]の[文書 ID]、[ToC]、検索、[DLID]の解決、参照検査、[変更影響候補の通知]を担う。[Index 対象指定]は呼び出し元が完全な desired state として渡す。Forge の設定ファイルなど、呼び出し元の設定ファイルは呼び出し元が解釈し、doc-link は直接読まない。doc-link が読む設定は、自身の設定ファイル `.doc-link/config.json` だけである（[DES-011 §2.1][des-011-sec-2-1]）。[ToC 識別キー]は[ToC]を識別するが、参照の有効範囲は限定しない。
 
-doc-link が[Index 対象文書]に書き込めるのは[DLID]だけであり、位置は frontmatter の `doc_link_id` と、見出しの行の末尾の[セクション ID]に限る（要件 [D-031][req-001-nfr-004]）。リンクとその title は書き込まない（要件 [D-042][req-005-fr-016]）。ただし、適用前に利用者の承認を得て行う移行は特別な処置であり、この制約の例外とする（要件 dl-p8rvth、dl-kve7bz。設計は DES-012）。[DLID]の書き込みは明示的に起動する DLID 付与操作だけが行い、[ToC]の構築、検索、[DLID]の解決、書き込まない[DLID]の発行は[Index 対象文書]を書き換えない（要件 [D-035][req-002-fr-001]、[FR-018][req-002-fr-018]、[FR-030][req-002-fr-030]）。書き込まない発行で得た[DLID]を文書に書くのは、呼び出し元である。それ以外の本文・見出し・リンクの修正は、通知を受けた[プロジェクト管理 AI]が行う。Skill、script、AI の内部責務は[DES-002][des-002]に定める。
+doc-link が[Index 対象文書]に書き込めるのは、[DLID]と、[リンク定義]の title・パス・フラグメントのうち候補が 1 つに決まるものだけである（要件 [D-031][req-001-nfr-004]）。[DLID]の位置は frontmatter の `doc_link_id` と、見出しの行の末尾の[セクション ID]に限り、明示的に起動する DLID 付与操作だけが書く。[リンク定義]は、明示的に起動する参照の書き直しだけが書く（[参照の書き直しの設計][dl-pzaj26]）。ただし、適用前に利用者の承認を得て行う移行は特別な処置であり、この制約の例外とする（要件 dl-p8rvth、dl-kve7bz。設計は DES-012）。[ToC]の構築、検索、検査、[DLID]の解決、書き込まない[DLID]の発行は[Index 対象文書]を書き換えない（要件 [D-035][req-002-fr-001]、[FR-018][req-002-fr-018]、[FR-030][req-002-fr-030]）。書き込まない発行で得た[DLID]を文書に書くのは、呼び出し元である。それ以外の本文・見出し・リンクの修正は、通知を受けた[プロジェクト管理 AI]が行う。Skill、script、AI の内部責務は[DES-002][des-002]に定める。
 
 <a id="sec-2"></a>
 
@@ -23,10 +23,11 @@ doc-link が[Index 対象文書]に書き込めるのは[DLID]だけであり、
 | [ToC]構築・再構築     | [ToC 識別キー]、完全な[Index 対象指定]、現物、既存の[確定 ToC]                                                                                  | [確定 ToC]の版、変更集合（種別ごとの件数と、全件を収めた明細のファイル）、参照検査結果と ID 未付与・重複で除外した文書の件数 | [Index 対象文書]を書き換えない。doc-link 管理状態の確定。成功したとき[文書スコープ]を記録する                                                         |
 | 文書検索              | キー、検索条件、[確定 ToC]                                                                                                                      | [文書 ID]、パス、関連理由、使用版・鮮度                                                                                      | 古い版での検索を選んでも[ToC]は変更しない                                                                                                             |
 | [DLID]の解決          | [DLID]の並び、[DLID 記録]、記録されたパスの現物                                                                                                 | [DLID]ごとのパスと記録した[内容ハッシュ]（セクションは見出しとアンカー）、記録されたパスに無いこと、記録が無いこと           | 何も書き換えない（要件 [FR-018][req-002-fr-018]）                                                                                                     |
-| 書き込まない発行      | 個数、設定の発行形式、（必要なら）[ToC 識別キー]と[Index 対象指定]、[読む範囲]の文書の[DLID]                                                    | 発行した[DLID]の配列。文書へは呼び出し元が書く                                                                               | 何も書き換えない。発行した値を記録しない（要件 [FR-030][req-002-fr-030]）                                                                             |
+| 書き込まない発行      | 個数、設定の発行形式、[プロジェクトルートの下の Markdown]の[DLID]                                                                               | 発行した[DLID]の配列。文書へは呼び出し元が書く                                                                               | 何も書き換えない。発行した値を記録しない（要件 [FR-030][req-002-fr-030]）                                                                             |
 | 参照箇所の照会        | [DLID]の並び、[Index 対象指定]、現物                                                                                                            | [DLID]ごとの参照している箇所（パス・行・節の[DLID]）の件数と、全件を収めた明細のファイル                                     | [Index 対象文書]と管理状態を書き換えない。[ToC]と管理状態を読まない（要件 [FR-031][req-005-fr-031]）                                                  |
-| 節と直書きの照会      | [文書 ID]・パスの並び、[文書スコープ]、[DLID 記録]のパス、現物                                                                                  | 文書ごとの節と[直書き]の件数と、全件を収めた明細のファイル                                                                   | [Index 対象文書]と管理状態を書き換えない。[ToC]を読まない（要件 [FR-034][req-005-fr-034]）                                                            |
-| 参照検査              | 参照記述と、記載パスが示すディレクトリ、今回の[Index 対象リスト]の文書                                                                          | 検査範囲・時点を伴う一致／不一致／不在とフラグメントの到達                                                                   | [Index 対象文書]のリンクは変更しない                                                                                                                  |
+| 節と直書きの照会      | [文書 ID]・パスの並び、[DLID 記録]のパス、現物                                                                                                  | 文書ごとの節と[直書き]の件数と、全件を収めた明細のファイル                                                                   | [Index 対象文書]と管理状態を書き換えない。[ToC]を読まない（要件 [FR-034][req-005-fr-034]）                                                            |
+| 参照検査              | 参照記述、[プロジェクトルートの下の Markdown]                                                                                                   | 検査範囲・時点を伴う、一致／パスの不一致／フラグメントの不一致／見つからない／重複                                           | [Index 対象文書]のリンクは変更しない                                                                                                                  |
+| 参照の書き直し        | [ToC 識別キー]と[Index 対象指定]、参照検査と同じ照合の結果、[文書スコープ]                                                                      | 書き直した[リンク定義]と、書かずに返した参照の件数、全件を収めた明細のファイル                                               | 候補が 1 つに決まる[リンク定義]の title・パス・フラグメントだけを書く（要件 [書き直す参照][dl-3wzrxg]）。管理状態は書き換えない                       |
 | [変更影響候補の通知]  | 参照元の title に記録した[内容ハッシュ]、参照先の[現在ハッシュ]、[DLID 記録]の参照                                                              | 変更文書と参照元の件数、検査範囲、全件を収めた明細のファイル                                                                 | [Index 対象文書]と管理状態を書き換えない（要件 [D-038][req-005-fr-015]）                                                                              |
 | 不整合検査            | [Index 対象指定]、現物、[確定 ToC]                                                                                                              | 不整合の件数と、全件を収めた明細のファイル                                                                                   | [Index 対象文書]と管理状態を書き換えない。ID の付与・修復は DLID 付与操作が行う（要件 [D-035][req-002-fr-001]）                                       |
 | [DLID 索引]の鮮度検査 | [ToC 識別キー]、完全な[Index 対象指定]、現物、[DLID 記録]                                                                                       | 未構築・最新・更新が必要・判定不能と、変更の件数と、全件を収めた明細のファイル                                               | 何も書き換えない。[ToC]を読まない（要件 [FR-033][req-002-fr-033]）                                                                                    |
@@ -72,14 +73,14 @@ sequenceDiagram
 
 [変更影響候補の通知]は、何も書き換えない。参照元の title の[内容ハッシュ]を書き換えるのは[プロジェクト管理 AI]である。条件は[DES-007][des-007]で扱う。
 
-参照先ディレクトリを読めない場合は不在として記録し、確定を妨げない（要件 [D-025][req-005-fr-009]）。
+参照先を探すときに読めない文書やディレクトリがあれば、対応から外して警告する。参照先が見つからないことは、結果として記録し、確定を妨げない（要件 [D-025][req-005-fr-009]）。
 
 <a id="sec-4"></a>
 
 ## 4. 共通不変条件 <!-- DLID-9wx7mkwga40b -->
 
 1. [文書 ID]はパス、本文、[ToC 識別キー]と独立し、発行済みの値を変更理由だけで再発行しない。
-2. 現在の参照の存在・パス一致は、記載パスが示すディレクトリの実走査なしに断定しない。
+2. 現在の参照の存在・パス一致は、[プロジェクトルートの下の Markdown]の現物を読まずに断定しない。
 3. 新しい[ToC 候補]の一部を、確定済みの現在状態として公開しない。
 4. doc-link は、通知の状態を保存しない。通知の基準は、参照元の title に記録した[内容ハッシュ]だけである。
 5. 逆参照と[変更影響候補の通知]範囲は、走査して登録した参照元の範囲を超えない。
@@ -91,25 +92,26 @@ sequenceDiagram
 
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
-[des-002]: DES-002_execution-responsibilities.md "7b85879227ad DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "324de7796f3b DLID-7e90gq3sdncc"
-[des-004]: DES-004_state-machines.md "661889e02624 DLID-3f92k3tz4rew"
-[des-007]: DES-007_references-impact.md "0c34f53c2b9c DLID-pr3jp4hzb8js"
-[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "9ff2a1815f0f dl-ahkgtb"
-[des-005]: DES-005_indexing.md "cc2211223c99 DLID-dgphqw70rkpz"
-[des-003]: DES-003_data-model.md "f247b65716fb DLID-yqqrwtycr379"
+[des-002]: DES-002_execution-responsibilities.md "57c425c348bd DLID-anz9vack2xzt"
+[des-010]: DES-010_skill-composition.md "9ebd00388f95 DLID-7e90gq3sdncc"
+[des-004]: DES-004_state-machines.md "d2d3b73021a2 DLID-3f92k3tz4rew"
+[des-007]: DES-007_references-impact.md "022341fa7386 DLID-pr3jp4hzb8js"
+[req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
+[des-005]: DES-005_indexing.md "ae42652e4455 DLID-dgphqw70rkpz"
+[des-003]: DES-003_data-model.md "f40a9a6aa478 DLID-yqqrwtycr379"
 [des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "d7dcaf0952af DLID-1m0mz21ac6eg"
-[des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "0789581557db DLID-mrgdxghyajjc"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "b2945680b988 DLID-1m0mz21ac6eg"
+[des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "5e9f407777d4 DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
 [req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
-[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "c329804990f1 DLID-kp2w32mbpdb8"
+[req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
-[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "1a8f8da32f49 dl-87eg0z"
+[req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "e3b6763b00f2 dl-87eg0z"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "c1e1ca4ea3e7 DLID-zacf5tmy6x4x"
-[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "dc3424e670e2 DLID-8btcs80840gr"
-[req-005-fr-016]: ../requirement/REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
+[req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
+[req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "af90698a6186 DLID-8btcs80840gr"
 [req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "5ad4da08cd80 dl-t1xqkc"
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
-[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2b0283afa083 dl-467bn4"
+[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
+[dl-pzaj26]: ../reference-update/design/DES-015_reference_update_design.md#1-概要 "f95596c507c8 dl-pzaj26"
+[dl-3wzrxg]: ../reference-update/requirement/REQ-008_reference-update.md#書き直す参照 "c366b169366a dl-3wzrxg"

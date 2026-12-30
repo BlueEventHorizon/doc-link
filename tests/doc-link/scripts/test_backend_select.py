@@ -13,6 +13,9 @@ import backend_select as bs  # noqa: E402
 import docdb_client  # noqa: E402
 import docdb_runtime  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase  # noqa: E402
+
 
 def available(startup="not_attempted"):
     return docdb_runtime.Availability(
@@ -182,20 +185,8 @@ class DecideTest(unittest.TestCase):
         self.assertIsNone(data["backend_switch"])
 
 
-class NeverWritesConfigTest(unittest.TestCase):
+class NeverWritesConfigTest(ProjectTestCase):
     """基盤の判定は、設定ファイルを書かない（FR-029・AC-050）。"""
-
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
 
     def put_config(self, data):
         path = backend_config.config_path(self.root)
@@ -297,6 +288,17 @@ class DocdbFailureTest(unittest.TestCase):
         failure = self.no_response(timed_out=False, retried=True)
         self.assertFalse(failure.likely_defect)
         self.assertNotIn("不具合の可能性", failure.message)
+
+    def test_a_no_response_report_holds_only_the_classification(self):
+        # doc-db は文を返していないので、分類と再試行のほかには何も書き足さない
+        message = self.no_response(timed_out=False, retried=True).message
+        self.assertEqual(
+            message.splitlines()[1:],
+            [
+                "原因: 検索の途中で応答が得られなかった",
+                "1 回再試行したが、同じ失敗だった。",
+            ],
+        )
 
     def test_an_openai_failure_does_not_assert_the_cause(self):
         failure = bs.DocdbFailure(

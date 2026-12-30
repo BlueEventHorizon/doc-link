@@ -1,5 +1,6 @@
 """移行ステップ `dlid-comments`（セクション ID の新形式への移行）の試験。試験でも既存文書には適用しない。"""
 
+import os
 import sys
 import tempfile
 import unittest
@@ -17,7 +18,7 @@ from content_hash import document_content_hash, section_content_hashes, title_va
 
 
 def plan_migration(texts, **kwargs):
-    return migration.plan_migration(texts, ROOT, **kwargs)
+    return migration.plan_migration(texts, **kwargs)
 
 
 class MigrationTest(unittest.TestCase):
@@ -91,6 +92,22 @@ class MigrationTest(unittest.TestCase):
         self.assertFalse(result.issues)
         new = title_value(section_content_hashes(result.outputs["a.md"])[0])
         self.assertEqual(result.outputs["b.md"], f'[r]: a.md?v=1#a "{new} dl-000002"\n')
+
+    def test_formal_section_reference_without_a_fragment_updates_the_hash(self):
+        target = "---\ndoc_link_id: dl-000001\n---\n# A dl-000002\n"
+        old = title_value(section_content_hashes(target)[0])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "a.md").write_text(target, encoding="utf-8")
+            (root / "b.md").write_text(
+                f'[r]: a.md "{old} dl-000002"\n', encoding="utf-8"
+            )
+            spec = migration.TargetSpec(key="k", dirs=(".",))
+            plan = migration.trial(root, spec).plan
+        self.assertFalse(plan.issues)
+        new = title_value(section_content_hashes(plan.outputs["a.md"])[0])
+        self.assertNotEqual(old, new)
+        self.assertEqual(plan.outputs["b.md"], f'[r]: a.md "{new} dl-000002"\n')
 
     def test_isolate_setext_when_last_line_contains_only_the_id(self):
         bad = "A\ndl-000001\n===\n"
@@ -335,15 +352,83 @@ class MigrationTest(unittest.TestCase):
             patch.object(
                 migration, "_snapshot", return_value=({"a.md": "# A\n"}, [], [])
             ),
+            patch.object(migration.document_replace, "replace_document") as writer,
             self.assertRaisesRegex(ValueError, "何も書き込まない"),
         ):
-            migration._apply(
-                ROOT,
-                spec,
-                texts,
-                plan_migration(texts).outputs,
-                write=lambda *_: self.fail("writer was called"),
-            )
+            migration._apply(ROOT, spec, texts, plan_migration(texts).outputs)
+        writer.assert_not_called()
+
+
+class ApplyFailureTest(unittest.TestCase):
+    """2 件目で失敗したときの、書いた 1 件目の扱い。"""
+
+    SPEC = migration.TargetSpec(key="k", dirs=(".",))
+    ORIGINALS = {"a.md": "# A dl-000001\n", "b.md": "# B dl-000002\n"}
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name).resolve()
+        for path, text in self.ORIGINALS.items():
+            (self.root / path).write_text(text, encoding="utf-8")
+
+    def read(self, path):
+        return (self.root / path).read_text(encoding="utf-8")
+
+    def apply_with(self, before_second=lambda: None, on_revert=None):
+        """2 件目を書く前に `before_second` を行い、OSError を起こす。`on_revert` は戻す処理の差し替え。"""
+        real = migration.document_replace.replace_document
+        calls = []
+
+        def replace_document(target, data, **options):
+            calls.append(target.name)
+            if len(calls) == 2:
+                before_second()
+                raise OSError("boom")
+            if len(calls) > 2 and on_revert is not None:
+                on_revert(target, data)
+                return
+            real(target, data, **options)
+
+        token = migration.trial(self.root, self.SPEC).token
+        with (
+            patch.object(
+                migration.document_replace, "replace_document", replace_document
+            ),
+            self.assertRaises(ValueError) as caught,
+        ):
+            migration.apply(self.root, self.SPEC, token)
+        return str(caught.exception)
+
+    def test_the_written_document_is_returned_to_the_original(self):
+        self.assertEqual(self.apply_with(), "適用を中断: boom")
+        for path, text in self.ORIGINALS.items():
+            self.assertEqual(self.read(path), text)
+
+    def test_a_document_edited_after_the_write_is_kept_and_reported(self):
+        message = self.apply_with(
+            before_second=lambda: (self.root / "a.md").write_text("利用者の版\n")
+        )
+        self.assertIn("要確認: a.md", message)
+        self.assertEqual(self.read("a.md"), "利用者の版\n")
+
+    def test_a_document_that_does_not_match_after_the_revert_is_reported(self):
+        message = self.apply_with(
+            on_revert=lambda target, data: target.write_bytes(data + b"extra")
+        )
+        self.assertIn("要確認: a.md", message)
+
+    def test_a_document_changed_after_the_trial_is_not_overwritten(self):
+        originals, _problems, _warnings = migration._snapshot(self.root, self.SPEC)
+        outputs = migration.trial(self.root, self.SPEC).plan.outputs
+        (self.root / "a.md").write_text("利用者の版\n", encoding="utf-8")
+        with (
+            patch.object(migration, "_snapshot", return_value=(originals, [], [])),
+            self.assertRaisesRegex(ValueError, "a.md: 試行後に文書が変更された"),
+        ):
+            migration._apply(self.root, self.SPEC, originals, outputs)
+        self.assertEqual(self.read("a.md"), "利用者の版\n")
+        self.assertEqual(self.read("b.md"), self.ORIGINALS["b.md"])
 
 
 class StepTest(unittest.TestCase):
@@ -425,6 +510,25 @@ class SymlinkedProjectRootTest(unittest.TestCase):
             self.assertEqual(
                 (real / "docs" / "a.md").read_text(encoding="utf-8"),
                 "# A<!-- dl-000001 -->\n",
+            )
+
+    def test_the_apply_puts_its_temp_file_under_its_own_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "a.md").write_text("# A dl-000001\n", encoding="utf-8")
+            spec = migration.TargetSpec(key="k", dirs=(".",))
+            real_replace = os.replace
+            sources = []
+
+            def recording(source, destination):
+                sources.append(Path(source))
+                real_replace(source, destination)
+
+            with patch("document_replace.os.replace", recording):
+                migration.apply(root, spec, migration.trial(root, spec).token)
+            self.assertEqual(
+                [path.parent for path in sources],
+                [root / ".temp" / "doc-link" / "migrate"],
             )
 
 

@@ -1,8 +1,5 @@
-import contextlib
-import io
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -22,6 +19,9 @@ import index_dlid  # noqa: E402
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 import state_store  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json  # noqa: E402
+
 KEY = "k"
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -29,38 +29,21 @@ A_TEXT = f"---\ndoc_link_id: {ID_A}\n---\n# A DLID-00000000s001\n\nbody\n"
 B_TEXT = f"---\ndoc_link_id: {ID_B}\n---\n# B DLID-00000000s002\n"
 
 
-class CheckDlidIndexTest(unittest.TestCase):
+class CheckDlidIndexTest(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.write("docs/a.md", A_TEXT)
         self.write("docs/b.md", B_TEXT)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
 
     def args(self):
         return ["--project-root", str(self.root), "--key", KEY, "--dirs", "docs"]
 
     def check(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_dlid_index.main(self.args())
-        return code, json.loads(out.getvalue())
+        return run_json(check_dlid_index.main, self.args())
 
     def index(self):
-        with contextlib.redirect_stdout(io.StringIO()):
-            return index_dlid.main(self.args())
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
-        }
+        code, _ = run_json(index_dlid.main, self.args())
+        self.assertEqual(code, 0)
 
 
 class StatusTest(CheckDlidIndexTest):
@@ -122,27 +105,31 @@ class KeyOnlyTest(CheckDlidIndexTest):
     """`--key` だけを渡したとき、そのキーの記録された[文書スコープ]を使う（要件 AC-064）。"""
 
     def check_key_only(self, key=KEY):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_dlid_index.main(
-                ["--project-root", str(self.root), "--key", key]
-            )
-        return code, json.loads(out.getvalue())
+        return run_json(
+            check_dlid_index.main, ["--project-root", str(self.root), "--key", key]
+        )
 
     def check_keyless(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_dlid_index.main(["--project-root", str(self.root)])
-        return code, json.loads(out.getvalue())
+        return run_json(check_dlid_index.main, ["--project-root", str(self.root)])
 
-    def test_without_a_key_gives_the_same_result_as_the_recorded_key(self):
+    def test_without_a_key_checks_every_recorded_scope(self):
         self.index()
+        other = "---\ndoc_link_id: DLID-pqrstvwxyz01\n---\n# C\n"
+        self.write("other/c.md", other)
+        code, indexed = run_json(
+            index_dlid.main,
+            ["--project-root", str(self.root), "--key", "k2", "--dirs", "other"],
+        )
+        self.assertEqual(code, 0, indexed)
         self.write("docs/b.md", B_TEXT + "\n追記\n")
-        _, only = self.check_key_only()
+        self.write("other/c.md", other + "\n追記\n")
+        for key in (KEY, "k2"):
+            _, only = self.check_key_only(key)
+            self.assertEqual(only["counts"]["content_changed"], 1)
         code, result = self.check_keyless()
         self.assertEqual(code, 0)
-        self.assertEqual(result["status"], only["status"])
-        self.assertEqual(result["counts"], only["counts"])
+        self.assertEqual(result["status"], "update_needed")
+        self.assertEqual(result["counts"]["content_changed"], 2)
         self.assertIsNone(result["target_spec"]["key"])
 
     def test_key_only_gives_the_same_result_as_the_explicit_target(self):
@@ -166,12 +153,24 @@ class KeyOnlyTest(CheckDlidIndexTest):
         _, result = self.check_key_only()
         self.assertEqual(result["status"], "up_to_date")
 
+    def test_a_target_different_from_the_record_is_rejected(self):
+        self.index()
+        before = self.saved_files()
+        code, result = run_json(
+            check_dlid_index.main,
+            ["--project-root", str(self.root), "--key", KEY, "--paths", "docs/a.md"],
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("記録された文書スコープ", "".join(result["errors"]))
+        self.assertNotIn("status", result)
+        self.assertEqual(self.saved_files(), before)
+
     def test_key_only_without_a_record_fails_with_the_guidance_and_writes_nothing(self):
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.check_key_only("no-such-key")
         self.assertEqual(code, 1)
         self.assertIn("index-dlid", "".join(result["errors"]))
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
 
 class OutputTest(CheckDlidIndexTest):
@@ -189,18 +188,61 @@ class OutputTest(CheckDlidIndexTest):
     def test_writes_nothing_but_the_detail_file(self):
         self.index()
         self.write("docs/b.md", B_TEXT + "\n追記\n")
-        before = self.snapshot()
-        self.check()
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        work_before = self.work_files()
+        code, result = self.check()
+        self.assertEqual((code, result["status"]), (0, "update_needed"))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(
+            [name for name in self.work_files() if name not in work_before],
+            [f".temp/doc-link/check-dlid-index/detail-{KEY}.json"],
+        )
+
+    def test_stdout_size_does_not_grow_with_the_number_of_documents(self):
+        self.index()
+        sizes = []
+        for total in (1, 200):
+            for index in range(total):
+                text = f"---\ndoc_link_id: dl-n{index:05d}\n---\n# N\n"
+                self.write(f"docs/new{index}.md", text)
+            code, result = self.check()
+            self.assertEqual(code, 0)
+            self.assertEqual(result["counts"]["new"], total)
+            sizes.append(len(json.dumps(result, ensure_ascii=False)))
+        self.assertLess(abs(sizes[1] - sizes[0]), 20)
 
 
 class FailureTest(CheckDlidIndexTest):
-    def test_a_rejected_target_is_exit_1(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_dlid_index.main(["--project-root", str(self.root)])
+    def run_rejected(self, *args):
+        """拒否される引数で実行し、理由の文を返す。何も書かないことも確かめる。"""
+        before = self.saved_files()
+        code, result = run_json(
+            check_dlid_index.main, ["--project-root", str(self.root), *args]
+        )
         self.assertEqual(code, 1)
-        self.assertIn("errors", json.loads(out.getvalue()))
+        self.assertEqual(self.saved_files(), before)
+        self.assertFalse((self.root / ".temp").exists())
+        return "".join(result["errors"])
+
+    def test_a_rejected_target_is_exit_1(self):
+        for args, reason in (
+            (("--all",), "廃止した"),
+            (("--dirs", "docs"), "--key が必要"),
+            (("--key", "all", "--dirs", "docs"), "予約語"),
+        ):
+            with self.subTest(args=args):
+                self.assertIn(reason, self.run_rejected(*args))
+
+    def test_an_unwritable_detail_file_is_exit_1(self):
+        self.index()
+        self.write(".temp/doc-link/check-dlid-index", "not a directory")
+        code, result = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("明細ファイルを書けない", "".join(result["errors"]))
+        self.assertNotIn("status", result)
+
+    def test_no_arguments_without_a_recorded_scope_is_exit_1(self):
+        self.assertIn("1 つも記録されていない", self.run_rejected())
 
     def test_a_broken_record_is_undeterminable_and_exit_1(self):
         self.index()

@@ -12,16 +12,22 @@ SKILLS = PLUGIN / "skills"
 DLID_MODULES = (
     "change_set",
     "content_hash",
+    "definition_position",
     "dlid",
     "dlid_change",
     "dlid_index",
     "dlid_index_check",
     "dlid_writer",
+    "document_reading",
+    "document_replace",
     "embed_plan",
+    "embed_state_machine",
     "impact_candidates",
     "link_anchor",
+    "link_check",
+    "link_rewrite_plan",
+    "markdown_files",
     "markdown_reader",
-    "reference_check",
     "references",
     "scope_registry",
     "target_spec",
@@ -38,6 +44,8 @@ DLID_ENTRIES = (
     "issue-dlid/scripts/issue_dlid.py",
     "list-sections/scripts/list_sections.py",
     "resolve-dlid/scripts/resolve_dlid.py",
+    "update-links/scripts/link_writer.py",
+    "update-links/scripts/update_links.py",
 )
 # [ToC]・検索の側のモジュール。`backend_config`（設定ファイル `.doc-link/config.json` の読み書き）は、DLID の形式・
 # シンボリックリンクの扱いも持つ共通の設定なので含めない

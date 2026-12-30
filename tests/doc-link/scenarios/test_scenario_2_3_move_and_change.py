@@ -20,8 +20,10 @@ from scenario_support import (  # noqa: E402
     S_C,
     ScenarioBase,
     doc_text,
+    query_docs,
 )
 
+import index_dlid  # noqa: E402
 from content_hash import RECORD_LENGTH  # noqa: E402
 import state_store  # noqa: E402
 
@@ -117,15 +119,101 @@ class MoveScenarioTest(ScenarioBase):
         recorded = {r["recorded_path"] for r in toc_after["references"]}
         self.assertEqual(recorded, {"c.md"})
 
+    def search(self, paths):
+        """[ToC]を検索し、（[文書 ID]、記録されたパス）の並びを返す。`query-worker` は全件を関連すると答える。"""
+        code, prepared = self.run_script(
+            query_docs,
+            *("--task", "調べもの", "--key", KEY, "--paths", *paths),
+            command="prepare",
+        )
+        self.assertEqual(code, 0, prepared)
+        self.assertEqual(prepared["action"], "invoke_query_worker")
+        self.assertEqual(prepared["freshness"], "current")
+        for worker in prepared["workers"]:
+            self.work_through(
+                worker, lambda item: {"relevance": "yes", "reason": "固定の理由"}
+            )
+        code, found = self.run_script(
+            query_docs, "--search-id", prepared["search_id"], command="collect"
+        )
+        self.assertEqual(code, 0, found)
+        return sorted(
+            (item["doc_link_id"], item["recorded_path"]) for item in found["documents"]
+        )
+
+    def referrers(self, paths):
+        """`check-impact` が返した（変更された文書の現在のパス、参照元、参照先の[DLID]、現在ハッシュ）の並び。"""
+        code, result = self.check_impact(KEY, paths)
+        self.assertEqual(code, 0, result)
+        return [
+            (
+                changed["path"],
+                referrer["source_doc_id"],
+                referrer["target_dlid"],
+                referrer["current_hash"],
+            )
+            for changed in result["changed_documents"]
+            for referrer in changed["referrers"]
+        ]
+
+    def test_after_a_rebuild_search_and_notice_return_only_the_current_state(self):
+        # パス・ハッシュ・参照関係を順に変え、再構築の後に変更前の値が返らないことを確かめる（AC-017）
+        self.build_ok(KEY, PATHS)
+        self.assertIn((ID_C, "docs/c.md"), self.search(PATHS))
+        hash_before = self.resolve_one(ID_C)["content_hash"]
+
+        paths = self.move_c()
+        self.write("docs/sub/c.md", C_TEXT + "\nchanged\n")
+        self.build_ok(KEY, paths)
+        hash_after = self.resolve_one(ID_C)["content_hash"]
+        self.assertNotEqual(hash_after, hash_before)
+        self.assertEqual(
+            self.search(paths),
+            sorted([(ID_A, "docs/a.md"), (ID_B, "docs/b.md"), (ID_C, "docs/sub/c.md")]),
+        )
+        self.assertEqual(
+            self.referrers(paths), [("docs/sub/c.md", ID_A, ID_C, hash_after)]
+        )
+
+        self.write("docs/a.md", a_text(c_path="b.md", target=ID_B))
+        self.build_ok(KEY, paths)
+        hash_b = self.resolve_one(ID_B)["content_hash"]
+        self.assertEqual(self.referrers(paths), [("docs/b.md", ID_A, ID_B, hash_b)])
+
     def test_scenario_2_rerun_after_move_changes_nothing(self):
         self.build_ok(KEY, PATHS)
         paths = self.move_c()
         self.build_ok(KEY, paths)
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         result = self.build_ok(KEY, paths)
         self.assertEqual(self.requested, [])
         self.assertFalse(result["published"])
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
+
+
+class MoveWithoutTocTest(ScenarioBase):
+    """[ToC]を作らないキーでも、移動の後に[DLID 索引]を構築すれば、移動後のパスが返る（AC-031）。"""
+
+    def index(self):
+        code, result = self.run_script(index_dlid, "--key", KEY, "--dirs", "docs")
+        self.assertEqual(code, 0, result)
+
+    def test_the_moved_path_is_returned_after_the_index_is_built(self):
+        self.write("docs/c.md", C_TEXT)
+        self.index()
+        (self.root / "docs/sub").mkdir()
+        (self.root / "docs/c.md").rename(self.root / "docs/sub/c.md")
+        moved = self.resolve_one(ID_C)
+        self.assertEqual(moved["status"], "not_at_recorded_path")
+        self.assertNotIn("path", moved)
+        self.index()
+        for dlid in (ID_C, S_C):
+            with self.subTest(dlid=dlid):
+                item = self.resolve_one(dlid)
+                self.assertEqual(
+                    (item["status"], item["path"]), ("resolved", "docs/sub/c.md")
+                )
+        self.assertFalse((self.root / ".doc-link/toc").exists())
 
 
 class ContentChangeScenarioTest(ScenarioBase):
@@ -166,7 +254,7 @@ class ContentChangeScenarioTest(ScenarioBase):
         )
 
         # check-impact は、記録を書き換えるまで、再構築・再実行を挟んでも毎回同じ参照を返す
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         documents_before = self.snapshot("docs")
         expected = [(ID_C, self.c_hash_before, c_hash_after)]
         self.assertEqual(self.impact_documents(KEY, self.paths), expected)
@@ -180,7 +268,7 @@ class ContentChangeScenarioTest(ScenarioBase):
             ],
             [(ID_C, ID_A)],
         )
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
         self.assertEqual(self.snapshot("docs"), documents_before)
         # 再構築（変更が無いので生成依頼は 0 件）を挟んでも同じ
         self.build_ok(KEY, self.paths)
@@ -195,11 +283,11 @@ class ContentChangeScenarioTest(ScenarioBase):
         self.assertEqual((code, fresh["status"]), (0, "up_to_date"))
         self.assertEqual(self.impact_documents(KEY, self.paths), [])
         # 記録を書き換えた後に再構築しても、要約の生成を依頼せず、管理状態は 1 バイトも変わらない
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         result = self.build_ok(KEY, self.paths)
         self.assertEqual(self.requested, [])
         self.assertEqual(result["generated_count"], 0)
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
         self.assertEqual(self.impact_documents(KEY, self.paths), [])
         # 参照先 C の[文書情報]（要約）は、記録の書き換えでは再生成されない
         self.assertEqual(self.resolve_one(ID_C)["content_hash"], c_hash_after)
@@ -230,6 +318,14 @@ class FirstTitleScenarioTest(ScenarioBase):
         self.write("docs/a.md", doc_text(ID_A, "A", "[to c][c]\n\n[c]: c.md", S_A))
         self.build_ok(KEY, self.paths)
 
+    def recorded_targets(self):
+        """[確定 ToC]の、参照元 A の参照先の[文書 ID]の並び。"""
+        return [
+            reference["target_doc_id"]
+            for reference in self.toc(KEY)["references"]
+            if reference["source_doc_id"] == ID_A
+        ]
+
     def test_first_title_keeps_the_referrer_hash_and_the_record_is_correct(self):
         info_before = self.summary(ID_A)
         c_hash = self.resolve_one(ID_C)["content_hash"]
@@ -244,13 +340,31 @@ class FirstTitleScenarioTest(ScenarioBase):
         self.assertEqual(self.requested, [])
         self.assertEqual(result["generated_count"], 0)
         self.assertEqual(self.summary(ID_A), info_before)
+        self.assertEqual(self.recorded_targets(), [ID_C])
 
         # 書いた記録は、書き直さずに、そのまま正しい
         code, fresh = self.check_toc(KEY, self.paths)
         self.assertEqual((code, fresh["status"]), (0, "up_to_date"))
         self.assertEqual(self.impact_documents(KEY, self.paths), [])
 
-    def test_retargeting_the_title_is_detected_as_a_reference_change(self):
+    def test_the_suggested_title_becomes_the_base_of_the_impact_check(self):
+        # `check-links` が添えた値を title に書いた参照を、`check-impact` が基準にする（AC-032）
+        code, result = self.check_links(KEY, self.paths)
+        self.assertEqual(code, 0, result)
+        (finding,) = [f for f in result["findings"] if f["source_path"] == "docs/a.md"]
+        title = finding["suggested_title"]
+        text = self.read("docs/a.md")
+        self.write("docs/a.md", text.replace("[c]: c.md", f'[c]: c.md "{title}"'))
+        self.build_ok(KEY, self.paths)
+        self.assertEqual(self.impact_documents(KEY, self.paths), [])
+
+        self.write("docs/c.md", C_TEXT + "\nchanged\n")
+        self.build_ok(KEY, self.paths)
+        ((target, recorded, current),) = self.impact_documents(KEY, self.paths)
+        self.assertEqual(f"{recorded} {target}", title)
+        self.assertNotEqual(current, recorded)
+
+    def test_retargeting_the_title_updates_the_references_without_generating(self):
         c_hash = self.resolve_one(ID_C)["content_hash"]
         self.write("docs/a.md", a_text(record=c_hash))
         self.build_ok(KEY, self.paths)
@@ -260,6 +374,13 @@ class FirstTitleScenarioTest(ScenarioBase):
         self.assertEqual((code, stale["status"]), (0, "rebuild_needed"))
         self.assertEqual(stale["counts"]["references_changed"], 1)
         self.assertEqual(stale["counts"]["content_changed"], 0)
+        # 再構築は、参照関係だけを更新し、要約の生成を依頼しない
+        info_before = self.summary(ID_A)
+        self.assertEqual(self.recorded_targets(), [ID_C])
+        self.build_ok(KEY, self.paths)
+        self.assertEqual(self.requested, [])
+        self.assertEqual(self.recorded_targets(), [ID_B])
+        self.assertEqual(self.summary(ID_A), info_before)
 
 
 if __name__ == "__main__":

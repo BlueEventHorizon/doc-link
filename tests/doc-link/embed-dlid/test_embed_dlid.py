@@ -18,6 +18,11 @@ SKILL_SCRIPTS_DIR = (
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import embed_dlid  # noqa: E402
+import dlid  # noqa: E402
+from markdown_reader import read_document  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -33,35 +38,15 @@ def counts(document_ids, section_ids, replaced=0):
     }
 
 
-class EntryTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class EntryTestBase(ProjectTestCase):
     def read(self, path):
         return (self.root / path).read_bytes().decode("utf-8")
 
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
-
     def run_main(self, *args):
         """入口 script を同じプロセスで実行し、（終了コード、標準出力の JSON）を返す。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = embed_dlid.main(
-                [args[0], "--project-root", str(self.root), *args[1:]]
-            )
-        return code, json.loads(out.getvalue())
+        return run_json(
+            embed_dlid.main, [args[0], "--project-root", str(self.root), *args[1:]]
+        )
 
 
 class PlanCommandTest(EntryTestBase):
@@ -161,7 +146,6 @@ class MalformedInputTest(EntryTestBase):
             with self.subTest(command=command, args=args):
                 code, result = self.run_main(command, *args)
                 self.assertEqual(code, 1, result)
-                self.assertTrue(result["errors"])
                 for text in expected:
                     self.assertIn(text, "".join(result["errors"]))
         self.assertEqual(self.snapshot(), before)
@@ -206,18 +190,17 @@ class RejectedArgumentsTest(EntryTestBase):
     def test_conflicting_target_arguments_are_rejected_with_exit_1(self):
         self.write("a.md", "# T\n")
         before = self.snapshot()
-        for args in (
-            ("--paths", "a.md"),
-            ("--key", "all", "--paths", "a.md"),
-            ("--key", "k"),
-            ("--key", "k", "--all", "--paths", "a.md"),
+        for args, reason in (
+            (("--paths", "a.md"), "--key が必要"),
+            (("--key", "all", "--paths", "a.md"), "予約語"),
+            (("--key", "k"), "記録されていない"),
+            (("--key", "k", "--all", "--paths", "a.md"), "廃止した"),
         ):
             for command in ("plan", "apply"):
                 with self.subTest(command=command, args=args):
                     code, result = self.run_main(command, *args)
                     self.assertEqual(code, 1)
-                    self.assertIsInstance(result["errors"], list)
-                    self.assertTrue(result["errors"])
+                    self.assertIn(reason, "".join(result["errors"]))
         self.assertEqual(self.snapshot(), before)
 
     def test_unknown_argument_exits_2(self):
@@ -232,7 +215,7 @@ class RejectedArgumentsTest(EntryTestBase):
                 embed_dlid.main([])
         self.assertEqual(caught.exception.code, 2)
 
-    def test_malformed_origin_exits_2_or_1(self):
+    def test_malformed_origin_exits_2(self):
         self.write("a.md", "# T\n")
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as caught:
@@ -256,16 +239,16 @@ class RejectedArgumentsTest(EntryTestBase):
         self.write("copy.md", DOC)
         before = self.snapshot()
         cases = (
-            [ID_A, "orig.md", "bogus", "-"],
-            ["not-a-dlid", "orig.md", "document", "-"],
-            [ID_A, "orig.md", "document", "3"],
-            [ID_B, "orig.md", "section", "0"],
-            [ID_B, "orig.md", "section", "x"],
-            [ID_A, "elsewhere.md", "document", "-"],
-            ["DLID-zzzzzzzzzzzz", "orig.md", "document", "-"],
-            [ID_B, "orig.md", "section", "5"],
+            ([ID_A, "orig.md", "bogus", "-"], "KIND は"),
+            (["not-a-dlid", "orig.md", "document", "-"], "の形式でない"),
+            ([ID_A, "orig.md", "document", "3"], "document の LINE は"),
+            ([ID_B, "orig.md", "section", "0"], "section の LINE は"),
+            ([ID_B, "orig.md", "section", "x"], "section の LINE は"),
+            ([ID_A, "elsewhere.md", "document", "-"], "どれにも当たらない原本"),
+            (["DLID-zzzzzzzzzzzz", "orig.md", "document", "-"], "重複していない"),
+            ([ID_B, "orig.md", "section", "5"], "どれにも当たらない原本"),
         )
-        for origin in cases:
+        for origin, reason in cases:
             with self.subTest(origin=origin):
                 code, result = self.run_main(
                     "apply",
@@ -278,7 +261,7 @@ class RejectedArgumentsTest(EntryTestBase):
                     *origin,
                 )
                 self.assertEqual(code, 1)
-                self.assertTrue(result["errors"])
+                self.assertIn(reason, "".join(result["errors"]))
                 self.assertEqual(self.snapshot(), before)
 
     def test_same_origin_twice_exit_1(self):
@@ -303,6 +286,7 @@ class RejectedArgumentsTest(EntryTestBase):
             "-",
         )
         self.assertEqual(code, 1)
+        self.assertIn("原本が複数指定された", "".join(result["errors"]))
 
     def test_unreadable_document_exits_1(self):
         self.write("a.md", "# T\n")
@@ -329,7 +313,8 @@ class ApplyCommandTest(EntryTestBase):
 
     def test_apply_writes_only_the_scope_record_to_management_state(self):
         self.write("a.md", "# T\n")
-        self.run_main("apply", "--key", "k", "--paths", "a.md")
+        code, _ = self.run_main("apply", "--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
         state = sorted(
             str(p.relative_to(self.root))
             for p in (self.root / ".doc-link").rglob("*")
@@ -355,7 +340,7 @@ class ApplyCommandTest(EntryTestBase):
         )
         self.assertEqual(code, embed_dlid.EXIT_AWAITING_ORIGIN)
         self.assertEqual(result["state"], "失敗")
-        self.assertTrue(result["errors"])
+        self.assertIn("原本", "".join(result["errors"]))
         self.assertEqual({d["dlid"] for d in result["duplicates"]}, {ID_A, ID_B})
         self.assertEqual(self.snapshot(), before)
 
@@ -500,156 +485,100 @@ class EntryScriptWithUvTest(EntryTestBase):
             "plan", "--project-root", str(self.root), "--paths", "a.md"
         )
         self.assertEqual(completed.returncode, 1)
-        self.assertTrue(json.loads(completed.stdout)["errors"])
+        self.assertIn("--key が必要", "".join(json.loads(completed.stdout)["errors"]))
 
     def test_invalid_argument_exits_2(self):
         completed = self.uv_run("plan", "--unknown")
         self.assertEqual(completed.returncode, 2)
 
 
-class BrokenLinkWarningTest(EntryTestBase):
-    """セクション ID の書き込みで元の見出しに届かなくなったリンクだけを警告する（Issue #39）。"""
+class AnchorAndLinkTest(EntryTestBase):
+    """リンクは書き換えず、調べず、警告しない（REQ-008「DLID の発行」）。
+
+    付与と、直前に空白の無いコメントの再発行は、アンカーを保つ。旧形式（平文）と、直前に空白のある
+    コメントの再発行は、アンカーを変える。
+    """
 
     LEGACY_ANCHOR = f"example-{ID_B.lower()}"
     ORIGIN = ("--origin", ID_B, "orig.md", "section", "4")
 
-    def link_warnings(self, result):
-        return [w for w in result["warnings"] if "アンカーが変わり" in w]
+    def anchors(self, path):
+        return [heading.anchor for heading in read_document(self.read(path)).headings]
 
     def apply(self, *args):
         return self.run_main("apply", "--key", "k", "--paths", "a.md", *args)
 
-    def write_duplicate_section(self, body="", *, legacy=True):
-        section_id = ID_B if legacy else f"<!-- {ID_B} -->"
+    def write_duplicate_section(self, section_id, body=""):
         self.write(
-            "a.md", f"---\ndoc_link_id: dl-aaaaaa\n---\n# Example {section_id}\n{body}"
+            "a.md", f"---\ndoc_link_id: dl-aaaaaa\n---\n# Example{section_id}\n{body}"
         )
-        self.write(
-            "orig.md", f"---\ndoc_link_id: {ID_A}\n---\n# Example {section_id}\n"
-        )
+        self.write("orig.md", f"---\ndoc_link_id: {ID_A}\n---\n# Example{section_id}\n")
 
-    def test_new_ids_do_not_break_links_inside_or_outside_the_target(self):
-        self.write("a.md", "# A\n\n## Example\n\n[self](#example)\n")
-        self.write("b.md", "[x](a.md#example) and [y](a.md#a)\n")
+    def test_new_ids_keep_the_anchors_and_the_link_lines(self):
+        self_link = "\n[self](#example)\n"
+        self.write("a.md", f"# A\n\n## Example\n{self_link}")
         code, result = self.apply()
         self.assertEqual(code, 0, result)
         self.assertEqual(result["written_counts"], counts(1, 2))
-        self.assertEqual(self.link_warnings(result), [])
+        self.assertEqual(self.anchors("a.md"), ["a", "example"])
+        self.assertTrue(self.read("a.md").endswith(self_link))
+        self.assertEqual(result["warnings"], [])
 
-    def test_reissue_redirect_warns_when_another_heading_takes_the_anchor(self):
-        body = "# Example<!-- dl-123456 -->\n\n[second](#example)\n"
-        self.write_duplicate_section(body)
-        self.write("b.md", "[second]: a.md?view=1#example\n")
-        code, result = self.apply("orig.md", "b.md", *self.ORIGIN)
-        self.assertEqual(code, 0, result)
-        warnings = self.link_warnings(result)
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("2 件、2 文書", warnings[0])
-        self.assertIn("別の見出し", warnings[0])
-        self.assertTrue(self.read("a.md").endswith(body))
-
-    def test_legacy_reissue_counts_broken_links_in_the_target_only(self):
+    def test_a_legacy_reissue_that_changes_the_anchor_does_not_warn_about_links(self):
         self_link = f"\n[self](#{self.LEGACY_ANCHOR})\n"
         other_links = (
             "---\ndoc_link_id: dl-bbbbbb\n---\n"
-            f"[x](a.md#{self.LEGACY_ANCHOR}) and [y](a.md#{self.LEGACY_ANCHOR})\n"
+            f"[x](a.md#{self.LEGACY_ANCHOR}) and [y][r]\n\n"
+            f"[r]: a.md#{self.LEGACY_ANCHOR}\n"
         )
-        self.write_duplicate_section(self_link)
+        self.write_duplicate_section(f" {ID_B}", self_link)
         self.write("b.md", other_links)
-        self.write("outside.md", other_links)
+        self.assertEqual(self.anchors("a.md"), [self.LEGACY_ANCHOR])
         code, result = self.apply("orig.md", "b.md", *self.ORIGIN)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
-        rewritten = self.read("a.md")
-        self.assertRegex(rewritten, r"\n# Example<!-- dl-[0-9a-z]{6} -->\n")
-        self.assertTrue(rewritten.endswith(self_link))
+        self.assertEqual(self.anchors("a.md"), ["example"])
+        self.assertEqual(result["warnings"], [])
+        # リンクは、変わる前のアンカーを指したまま残る
+        self.assertTrue(self.read("a.md").endswith(self_link))
         self.assertEqual(self.read("b.md"), other_links)
-        warnings = self.link_warnings(result)
-        self.assertEqual(len(warnings), 1)
-        # 対象の a.md（自分の文書の中の 1 件）と b.md（2 件）だけを数える。outside.md は読まない
-        self.assertIn("3 件、2 文書", warnings[0])
-        self.assertIn("check-links", warnings[0])
-
-    def test_a_document_outside_the_target_is_not_read_for_links(self):
-        self.write_duplicate_section()
-        self.write("outside.md", f"[x](a.md#{self.LEGACY_ANCHOR})\n")
-        with mock.patch.object(
-            embed_dlid.link_anchor,
-            "find_broken_links",
-            wraps=embed_dlid.link_anchor.find_broken_links,
-        ) as scan:
-            code, result = self.apply("orig.md", *self.ORIGIN)
-        self.assertEqual(code, 0, result)
-        self.assertNotIn("outside.md", scan.call_args.args[2])
-        self.assertEqual(self.link_warnings(result), [])
 
     def test_the_other_documents_are_not_written(self):
         self.write("a.md", "# A\n\n## Example\n")
         self.write("b.md", "# B\n\n[x](a.md#example)\n")
         other = self.read("b.md")
-        self.apply()
+        code, result = self.apply()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["written_counts"], counts(1, 2))
         self.assertEqual(self.read("b.md"), other)
 
-    def test_no_warning_when_nothing_links_to_a_changed_anchor(self):
-        self.write_duplicate_section()
-        self.write(
-            "b.md", f"[x](a.md) [y](a.md#nothing) [z](orig.md#{self.LEGACY_ANCHOR})\n"
-        )
-        code, result = self.apply("orig.md", *self.ORIGIN)
-        self.assertEqual(code, 0, result)
-        self.assertEqual(self.link_warnings(result), [])
-
-    def test_reissuing_a_comment_id_leaves_its_anchor_unchanged(self):
-        self.write_duplicate_section(legacy=False)
-        self.write("b.md", "[x](a.md#example)\n")
+    def test_reissuing_a_comment_id_after_a_space_changes_the_anchor_without_a_warning(
+        self,
+    ):
+        self_link = "\n[self](#example-)\n"
+        self.write_duplicate_section(f" <!-- {ID_B} -->", self_link)
+        self.assertEqual(self.anchors("a.md"), ["example-"])
         code, result = self.apply("orig.md", *self.ORIGIN)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
-        self.assertEqual(self.link_warnings(result), [])
+        self.assertEqual(self.anchors("a.md"), ["example"])
+        self.assertEqual(result["warnings"], [])
+        self.assertTrue(self.read("a.md").endswith(self_link))
 
-    def test_no_warning_when_the_headings_already_had_section_ids(self):
-        self.write("a.md", f"---\ndoc_link_id: {ID_A}\n---\n# A {ID_B}\n")
-        self.write("b.md", f"[x](a.md#a-{ID_B.lower()})\n")
-        _, result = self.apply()
-        self.assertEqual(self.link_warnings(result), [])
-
-    def test_no_warning_for_a_document_whose_links_resolve_after_the_write(self):
-        self.write_duplicate_section()
-        self.write("b.md", "[x](a.md#example)\n")
+    def test_reissuing_a_comment_id_without_a_space_keeps_the_anchor(self):
+        self.write_duplicate_section(f"<!-- {ID_B} -->")
+        self.assertEqual(self.anchors("a.md"), ["example"])
         code, result = self.apply("orig.md", *self.ORIGIN)
         self.assertEqual(code, 0, result)
-        self.assertEqual(self.link_warnings(result), [])
-
-    def test_a_source_that_cannot_be_read_is_reported_as_not_inspected(self):
-        self.write_duplicate_section()
-        unreadable = embed_dlid.link_anchor.BrokenLinkScan((), ("b.md",))
-        with mock.patch.object(
-            embed_dlid.link_anchor, "find_broken_links", return_value=unreadable
-        ):
-            code, result = self.apply("orig.md", *self.ORIGIN)
-        self.assertEqual(code, 0, result)
-        self.assertTrue(
-            any("リンクを調べるために読めなかった" in w for w in result["warnings"])
-        )
-
-    def test_plan_does_not_scan_for_links(self):
-        self.write_duplicate_section()
-        self.write("b.md", f"[x](a.md#{self.LEGACY_ANCHOR})\n")
-        with mock.patch.object(embed_dlid.link_anchor, "find_broken_links") as scan:
-            code, result = self.run_main(
-                "plan", "--key", "k", "--paths", "a.md", "orig.md"
-            )
-        self.assertEqual(code, 0, result)
-        self.assertTrue(result["needs_origin"])
-        scan.assert_not_called()
-        self.assertEqual(self.link_warnings(result), [])
+        self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
+        self.assertEqual(self.anchors("a.md"), ["example"])
 
 
 class IssuanceFormatTest(EntryTestBase):
-    """発行する形式は設定ファイルが決め（既定は短縮形式）、照合は対象文書の範囲で行う（D-076・D-077）。"""
+    """発行する形式は設定ファイルが決め（既定は短縮形式）、照合は、
+    プロジェクトルートの下の Markdown で行う（D-076・D-077）。"""
 
     SHORT = re.compile(r"dl-[0-9a-z]{6}")
-    LONG = re.compile(r"DLID-[0-9a-z]{12}")
 
     def config(self, text):
         self.write(".doc-link/config.json", text)
@@ -713,18 +642,21 @@ class IssuanceFormatTest(EntryTestBase):
         self.assertNotIn(ID_A, self.read("a.md"))
         self.assertIn(ID_A, self.read("other.md"))
 
-    def test_a_document_outside_the_target_is_not_read_for_checking_ids(self):
+    def test_a_document_outside_the_target_is_collated_and_not_written(self):
         self.write("a.md", "# T\n")
-        self.write("other.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
+        other = f"---\ndoc_link_id: {ID_A}\n---\n# O\n"
+        self.write("other.md", other)
         self.root.joinpath("bad.md").write_bytes(b"\xff\xfe\x00")
         with mock.patch.object(
-            embed_dlid, "issue_dlid", side_effect=[ID_A, "DLID-zzzzzzzzzzzy"]
+            embed_dlid, "issue_dlid", side_effect=[ID_A, ID_B, "DLID-zzzzzzzzzzzy"]
         ):
             code, result = self.run_main("apply", "--key", "k", "--paths", "a.md")
-        self.assertEqual(code, 0)
-        # 対象の外の other.md は照合に使わないので、ID_A が採用される。bad.md は読まない
-        self.assertIn(ID_A, self.read("a.md"))
-        self.assertEqual(result["warnings"], [])
+        self.assertEqual(code, 0, result)
+        self.assertNotIn(ID_A, self.read("a.md"))
+        self.assertIn(ID_B, self.read("a.md"))
+        self.assertEqual(self.read("other.md"), other)
+        (warning,) = result["warnings"]
+        self.assertTrue(warning.startswith("bad.md:"), warning)
         self.assertEqual(self.root.joinpath("bad.md").read_bytes(), b"\xff\xfe\x00")
 
     def test_failing_to_issue_writes_nothing(self):
@@ -736,7 +668,9 @@ class IssuanceFormatTest(EntryTestBase):
                 "apply", "--key", "k", "--paths", "a.md", "other.md"
             )
         self.assertEqual(code, 1)
+        # 文書に結びつかない失敗なので、文は理由だけで始まる
         self.assertIn("100", result["errors"][0])
+        self.assertNotIn("None", result["errors"][0])
         self.assertEqual(self.snapshot(), before)
 
 
@@ -776,7 +710,8 @@ class ScopeRecordTest(EntryTestBase):
 
     def test_plan_does_not_record(self):
         self.write("a.md", "# T\n")
-        self.run_main("plan", "--key", "k", "--paths", "a.md")
+        code, result = self.run_main("plan", "--key", "k", "--paths", "a.md")
+        self.assertEqual((code, result["planned_counts"]), (0, counts(1, 1)))
         self.assertFalse((self.root / ".doc-link").exists())
 
     def test_the_same_content_is_not_rewritten(self):
@@ -812,73 +747,146 @@ class ScopeRecordTest(EntryTestBase):
         self.assertIn("dl-", self.read("a.md"))
 
 
-class ReadScopeTest(EntryTestBase):
-    """読む範囲（対象 ∪ 記録された[文書スコープ]）は照合と警告に使い、書き込まない（AC-060）。"""
+class CollationTest(EntryTestBase):
+    """照合する文書は、[文書スコープ]の記録と対象の指定に依らず、書き込まない（REQ-008「DLID の発行」）。"""
 
-    def record_rules(self, text=None):
-        self.write("rules/r.md", text or f"---\ndoc_link_id: {ID_A}\n---\n# R\n")
+    def setUp(self):
+        super().setUp()
+        self.write("specs/a.md", "# T\n")
+
+    def record_rules(self):
+        self.write("rules/r.md", f"---\ndoc_link_id: {ID_A}\n---\n# R\n")
         code, result = self.run_main("apply", "--key", "rules", "--dirs", "rules")
         self.assertEqual(code, 0, result)
 
-    def test_a_candidate_equal_to_an_id_in_another_key_is_redrawn(self):
-        self.record_rules()
-        self.write("specs/a.md", "# T\n")
-        rules_before = self.read("rules/r.md")
+    def run_specs(self, command="apply", *args):
+        """`ID_A` を最初の候補として、`specs` に付与する。"""
         with mock.patch.object(
             embed_dlid, "issue_dlid", side_effect=[ID_A, ID_B, "DLID-zzzzzzzzzzzy"]
         ):
-            code, result = self.run_main("apply", "--key", "specs", "--dirs", "specs")
+            return self.run_main(command, "--key", "specs", "--dirs", "specs", *args)
+
+    def assertRedrawn(self, *args):
+        code, result = self.run_specs("apply", *args)
         self.assertEqual(code, 0, result)
         self.assertNotIn(ID_A, self.read("specs/a.md"))
         self.assertIn(ID_B, self.read("specs/a.md"))
+        return result
+
+    def test_a_candidate_equal_to_an_id_in_another_key_is_redrawn(self):
+        self.record_rules()
+        rules_before = self.read("rules/r.md")
+        self.assertRedrawn()
         self.assertEqual(self.read("rules/r.md"), rules_before)
 
-    def test_documents_of_an_unrecorded_range_are_not_read(self):
-        self.write("specs/a.md", "# T\n")
+    def test_a_document_in_no_recorded_scope_is_collated(self):
         self.write("other/o.md", f"---\ndoc_link_id: {ID_A}\n---\n# O\n")
-        with mock.patch.object(
-            embed_dlid, "issue_dlid", side_effect=[ID_A, "DLID-zzzzzzzzzzzy"]
-        ):
-            code, _ = self.run_main("apply", "--key", "specs", "--dirs", "specs")
-        self.assertEqual(code, 0)
-        self.assertIn(ID_A, self.read("specs/a.md"))
+        self.assertRedrawn()
 
-    def test_plan_collates_with_the_read_scope_but_writes_nothing(self):
+    def test_an_excluded_document_is_collated_and_not_written(self):
+        excluded = f"# O {ID_A}\n"
+        self.write("specs/old/o.md", excluded)
+        self.assertRedrawn("--exclude", "specs/old")
+        self.assertEqual(self.read("specs/old/o.md"), excluded)
+
+    def test_the_target_of_a_link_is_collated(self):
+        with tempfile.TemporaryDirectory() as outside:
+            Path(outside, "x.md").write_text(f"# X {ID_A}\n", encoding="utf-8")
+            (self.root / "link").symlink_to(outside)
+            self.write(".doc-link/config.json", '{"symlinks": "follow"}')
+            self.assertRedrawn()
+
+    def test_plan_collates_but_writes_nothing(self):
         self.record_rules()
-        self.write("specs/a.md", "# T\n")
         before = self.snapshot()
         with mock.patch.object(
             embed_dlid, "issue_dlid", side_effect=[ID_A, ID_B, "DLID-zzzzzzzzzzzy"]
         ) as issue:
             code, _ = self.run_main("plan", "--key", "specs", "--dirs", "specs")
         self.assertEqual(code, 0)
-        self.assertGreaterEqual(issue.call_count, 3)
+        self.assertEqual(issue.call_count, 3)
         self.assertEqual(self.snapshot(), before)
 
-    def test_an_unreadable_document_of_the_read_scope_is_a_warning(self):
-        self.record_rules()
-        self.root.joinpath("rules/bad.md").write_bytes(b"\xff\xfe\x00")
-        self.write("specs/a.md", "# T\n")
-        code, result = self.run_main("apply", "--key", "specs", "--dirs", "specs")
+    @unittest.skipIf(
+        hasattr(os, "geteuid") and os.geteuid() == 0, "root は権限で読めなくならない"
+    )
+    def test_what_cannot_be_read_is_a_warning(self):
+        self.write("rules/bad.md", b"\xff\xfe\x00")
+        self.write("rules/locked/b.md", "# B\n")
+        locked = self.root / "rules" / "locked"
+        locked.chmod(0)
+        self.addCleanup(locked.chmod, 0o755)
+        code, result = self.run_specs()
         self.assertEqual(code, 0, result)
-        self.assertTrue(any(w.startswith("rules/bad.md:") for w in result["warnings"]))
+        self.assertEqual(
+            sorted(warning.split(":")[0] for warning in result["warnings"]),
+            ["rules/bad.md", "rules/locked"],
+        )
+        for warning in result["warnings"]:
+            self.assertIn("照合から外した", warning)
         self.assertEqual(
             self.root.joinpath("rules/bad.md").read_bytes(), b"\xff\xfe\x00"
         )
 
-    def test_a_corrupt_record_stops_before_anything_is_written(self):
+    def test_a_run_that_issues_nothing_does_not_read_the_other_documents(self):
+        self.write("done/a.md", f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n")
+        self.write("other/bad.md", b"\xff\xfe\x00")
+        listing = mock.patch.object(dlid.markdown_files, "list_markdown")
+        with listing as listed:
+            code, result = self.run_main("apply", "--key", "k", "--dirs", "done")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["written_counts"], counts(0, 0))
+        self.assertEqual(result["warnings"], [])
+        listed.assert_not_called()
+
+    def test_the_list_is_made_once_even_when_an_origin_is_given(self):
+        text = f"---\ndoc_link_id: {ID_A}\n---\n# T\n"
+        self.write("k/orig.md", text)
+        self.write("k/copy.md", text)
+        real = dlid.markdown_files.list_markdown
+        with mock.patch.object(
+            dlid.markdown_files, "list_markdown", side_effect=real
+        ) as listed:
+            code, result = self.run_main(
+                "apply", "--key", "k", "--dirs", "k",
+                "--origin", ID_A, "k/orig.md", "document", "-",
+            )  # fmt: skip
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["written_counts"], counts(1, 2, replaced=1))
+        listed.assert_called_once()
+
+    def test_a_target_is_embedded_even_when_a_record_is_broken(self):
         self.record_rules()
+        broken = self.root / ".doc-link/scopes/rules.json"
+        broken.write_text("{", encoding="utf-8")
+        result = self.assertRedrawn()
+        self.assertEqual(result["warnings"], [])
+        self.assertEqual(broken.read_text(encoding="utf-8"), "{")
+
+    def test_a_broken_record_of_the_same_key_is_replaced_with_a_warning(self):
+        self.write("other/o.md", f"# O {ID_A}\n")
+        self.write(".doc-link/scopes/specs.json", "{")
+        result = self.assertRedrawn()
+        self.assertTrue(any("読めなかった" in w for w in result["warnings"]))
+        record = json.loads(self.read(".doc-link/scopes/specs.json"))
+        self.assertEqual(record["dirs"], ["specs"])
+
+    def test_a_key_alone_with_a_broken_record_writes_nothing(self):
+        self.record_rules()
+        self.write("rules/new.md", "# N\n")
         self.root.joinpath(".doc-link/scopes/rules.json").write_text("{")
-        self.write("specs/a.md", "# T\n")
         before = self.snapshot()
-        code, result = self.run_main("apply", "--key", "specs", "--dirs", "specs")
-        self.assertEqual(code, 1)
-        self.assertTrue(result["errors"])
+        for command in ("plan", "apply"):
+            with self.subTest(command=command):
+                code, result = self.run_main(command, "--key", "rules")
+                self.assertEqual(code, 1)
+                errors = "".join(result["errors"])
+                self.assertIn("scopes/rules.json", errors)
+                self.assertIn("index-dlid", errors)  # 記録の方法を案内する
         self.assertEqual(self.snapshot(), before)
 
-    def test_links_in_a_recorded_scope_are_counted_for_the_broken_link_warning(self):
+    def test_links_in_a_recorded_scope_are_neither_warned_about_nor_rewritten(self):
         anchor = f"example-{ID_B.lower()}"
-        self.write("docs/links.md", f"[x](a.md#{anchor})\n")
         self.write("rules/r.md", f"[y](../docs/a.md#{anchor})\n")
         self.write("docs/a.md", f"---\ndoc_link_id: dl-aaaaaa\n---\n# Example {ID_B}\n")
         self.write("orig.md", f"---\ndoc_link_id: {ID_A}\n---\n# Example {ID_B}\n")
@@ -899,10 +907,8 @@ class ReadScopeTest(EntryTestBase):
             "4",
         )
         self.assertEqual(code, 0, result)
-        warnings = [w for w in result["warnings"] if "アンカーが変わり" in w]
-        self.assertEqual(len(warnings), 1)
-        # 対象の外の docs/links.md は記録が無いので読まない。記録された rules の r.md は読む
-        self.assertIn("1 件、1 文書", warnings[0])
+        self.assertEqual(result["written_counts"], counts(0, 1, replaced=1))
+        self.assertEqual(result["warnings"], [])
         self.assertEqual(self.read("rules/r.md"), rules_before)
 
 
@@ -958,12 +964,16 @@ class SymlinkScopeTest(EntryTestBase):
         self.assertEqual(self.read("real/a.md"), before)
 
     def test_an_unacceptable_setting_fails_before_any_document_is_touched(self):
-        self.write(".doc-link/config.json", '{"symlinks": "maybe"}')
-        before = self.snapshot()
-        code, result = self.run_main("apply", "--key", "k", "--dirs", ".")
-        self.assertEqual(code, 1)
-        self.assertIn("symlinks", "".join(result["errors"]))
-        self.assertEqual(self.snapshot(), before)
+        for text in ('{"symlinks": "maybe"}', "{broken"):
+            self.write(".doc-link/config.json", text)
+            before = self.snapshot()
+            for command in ("plan", "apply"):
+                with self.subTest(text=text, command=command):
+                    code, result = self.run_main(command, "--key", "k", "--dirs", ".")
+                    self.assertEqual(code, 1)
+                    self.assertIn("config.json", "".join(result["errors"]))
+                    self.assertEqual(set(result), {"errors", "state"})
+            self.assertEqual(self.snapshot(), before)
 
 
 if __name__ == "__main__":

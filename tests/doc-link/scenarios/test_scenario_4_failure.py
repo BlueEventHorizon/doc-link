@@ -26,10 +26,9 @@ from scenario_support import (  # noqa: E402
     state_store,
 )
 
-import dlid_index  # noqa: E402
 import toc_candidate  # noqa: E402
 from content_hash import title_value  # noqa: E402
-from reference_check import ReferenceCheckError  # noqa: E402
+from project_support import unreadable_reference_source  # noqa: E402
 
 KEY = "k"
 PATHS = ["docs/a.md", "docs/b.md", "docs/c.md"]
@@ -177,18 +176,13 @@ class GenerationFailureScenarioTest(FailureScenarioBase):
 class ReferenceScanFailureScenarioTest(FailureScenarioBase):
     """参照走査の失敗。"""
 
-    def scan_failure(self):
-        return mock.patch.object(
-            dlid_index,
-            "check_document",
-            side_effect=ReferenceCheckError("参照元を読めない"),
-        )
-
     def test_scenario_4_scan_failure_keeps_old_toc(self):
         self.build_ok(KEY, PATHS)
         toc_before = self.toc_bytes(KEY)
         build_id = self.request_generation()
-        code, result = self.failure_result(build_id, self.scan_failure())
+        code, result = self.failure_result(
+            build_id, unreadable_reference_source("docs/a.md")
+        )
         self.assert_failed_keeping_old_toc(code, result, "reference_check", toc_before)
         self.assertEqual(result["failed_from"], "情報確定")
         self.assert_latest_summary_and_confirmed_hash(1)
@@ -197,7 +191,7 @@ class ReferenceScanFailureScenarioTest(FailureScenarioBase):
         build_id = self.advance(KEY, PATHS)[1]["build_id"]
         for doc_id in (ID_A, ID_B, ID_C):
             self.submit(KEY, PATHS, build_id, doc_id, NEW_VALUES)
-        with self.scan_failure():
+        with unreadable_reference_source("docs/a.md"):
             code, result = self.advance(KEY, PATHS, "--build-id", build_id)
         self.assertEqual(code, index_docs.EXIT_BUILD_FAILED, result)
         self.assertEqual(result["stage"], "reference_check")

@@ -6,7 +6,6 @@ import io
 import json
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,14 +18,15 @@ sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import config_backend  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json  # noqa: E402
+
 DOCUMENT = "---\ndoc_link_id: DLID-0123456789ab\n---\n# A DLID-00000000s001\n\nbody\n"
 
 
-class ConfigBackendTestBase(unittest.TestCase):
+class ConfigBackendTestBase(ProjectTestCase):
     def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        super().setUp()
         self.config = self.root / ".doc-link" / "config.json"
 
     def put(self, data: bytes):
@@ -35,18 +35,7 @@ class ConfigBackendTestBase(unittest.TestCase):
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = config_backend.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
-
-    def snapshot(self):
-        """プロジェクトのすべてのファイルの内容。"""
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
+        return run_json(config_backend.main, ["--project-root", str(self.root), *args])
 
 
 class ShowTest(ConfigBackendTestBase):
@@ -81,7 +70,8 @@ class ShowTest(ConfigBackendTestBase):
                 if data is not None:
                     self.put(data)
                 before = self.snapshot()
-                self.run_main()
+                code, result = self.run_main()
+                self.assertEqual((code, result["operation"]), (0, "show"))
                 self.assertEqual(self.snapshot(), before)
                 self.assertFalse((self.root / ".temp").exists())
 
@@ -177,7 +167,7 @@ class UnacceptableFileTest(ConfigBackendTestBase):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 1)
-                self.assertTrue(result["errors"])
+                self.assertIn("config.json を読めない", "".join(result["errors"]))
 
 
 class WriteScopeTest(ConfigBackendTestBase):
@@ -189,7 +179,8 @@ class WriteScopeTest(ConfigBackendTestBase):
         (state / "documents" / "DLID-x.json").write_text("{}", encoding="utf-8")
         (state / "toc" / "k.json").write_text("{}", encoding="utf-8")
         before = self.snapshot()
-        self.run_main("--backend", "toc")
+        code, result = self.run_main("--backend", "toc")
+        self.assertEqual((code, result["changed"]), (0, True))
         after = self.snapshot()
         changed = {
             path
@@ -199,7 +190,8 @@ class WriteScopeTest(ConfigBackendTestBase):
         self.assertEqual(changed, {".doc-link/config.json"})
 
     def test_the_temporary_file_is_not_left_behind(self):
-        self.run_main("--backend", "toc")
+        code, result = self.run_main("--backend", "toc")
+        self.assertEqual((code, result["changed"]), (0, True))
         work = self.root / ".temp" / "doc-link" / "config-backend"
         self.assertEqual(list(work.iterdir()), [])
 
@@ -284,7 +276,9 @@ class ArgumentTest(ConfigBackendTestBase):
         self.put(b"{")
         completed = self.run_script()
         self.assertEqual(completed.returncode, 1)
-        self.assertIsInstance(json.loads(completed.stdout)["errors"], list)
+        self.assertIn(
+            "JSON として解釈できない", "".join(json.loads(completed.stdout)["errors"])
+        )
 
 
 class DlidFormatEntryTest(ConfigBackendTestBase):

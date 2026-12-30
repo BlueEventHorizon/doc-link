@@ -13,9 +13,9 @@
   `None`）記録を作り、あれば確定した事実を保つ。文書の移動を、事実を確定する前に記録するために使う
 - `publish_records(...)`: 組み立てた事実を、[確定 Index 対象リスト]の文書ごとに記録として書く。[索引済みハッシュ]を
   確定した[内容ハッシュ]にする。書き込みの失敗は `FactsFailure`
-- `check_references(...)`: [確定 Index 対象リスト]の全文書の参照を検査する（参照先は、記録された[文書スコープ]の文書も
-  読む）。不在の参照は、[Index 対象リスト]の文書の中から探し直す。失敗は `ReferenceFailure`
-- `reference_report(...)`: 参照検査の結果の、分類ごとの件数と、一致以外の検出事項の全件
+- `check_references(...)`: [確定 Index 対象リスト]の全文書の参照を、`link_check` で照合する。参照の検査と同じ照合である。
+  失敗は `ReferenceFailure`
+- `reference_report(...)`: 照合の結果の、件数（標準出力）と全件（明細ファイル）
 - `build(...)`: [DLID 索引]の構築（対象の照合・参照検査・事実の組み立て・記録の公開・文書スコープの記録）。
   `index-dlid` の本体である。失敗は `BuildFailure`
 
@@ -27,12 +27,12 @@
 - `sections`: `change_set.current_sections`（[セクション ID]を持つ見出しごとの所属文書・位置・見出し・
   セクションの[内容ハッシュ]）と同じ値。同じ規則で現物から取るため、変更集合の判定と同じ書き方になる。
   同じ[セクション ID]が複数箇所にあるときは、change_set と同じく最初の出現を採る
-- `references`: 参照検査の結果（`reference_check.check_document` の返す `ReferenceCheckResult`）から作る。
+- `references`: 照合の結果（`link_check.CheckResult`）のうち、[正式な参照]だけから作る（一致と、検出事項の両方）。
   `position` は、文書の[正式な参照]を定義の開始行の順に並べたときの 0 始まりの通し番号。
   `recorded_path` は、デコード済みの宛先のパスに、フラグメントがあれば `#` とフラグメントを続けたもの。
   title の記録語は持たない（REQ-003 §7.3。使う処理は、現物の title から読む）
-  - `kind`: 検査で参照先が見つかったときの `target_kind`（`document`・`section`）。見つからない（不在・重複・
-    解決不能）ときは、文書か[セクション ID]かが分からないので `unknown`
+  - `kind`: 照合の結果の `target_kind`（`document`・`section`）。`target_kind` の無い種別では、文書か[セクション ID]かが
+    分からないので `unknown`
   - `target_section_id` / `target_doc_id`: `kind` が `section` なら、`target_section_id` に参照先の[DLID]を入れ、
     `target_doc_id` に、その[セクション ID]を持つ所属文書の[文書 ID]を入れる。所属文書は、今回の[確定 Index
     対象リスト]の `sections` から先に引く。そこに無いときは、今回の[確定 Index 対象リスト]に入らない文書の
@@ -41,47 +41,47 @@
     `kind` が `document` または `unknown` なら、`target_doc_id` に参照先の[DLID]を、`target_section_id` に
     `None` を入れる
   - `source_section_id`: `None`。設計書は、セクション単位の参照元の追跡を求めていない（REQ-003 §7.3 の「条件付き」）
-  - `check`: `scope` は検査したディレクトリ（プロジェクトルート相対）で、走査しなかった（解決不能の）ときは空文字、
-    検査の時点は記録しない。`result` は検査結果の区分（`match`・`path_mismatch`・
-    `fragment_mismatch`・`absent`・`duplicate`・`unresolved`）、`found_path` は確認できた現在のパス（無ければ `None`）。
-    `absent` の細かい理由（ディレクトリが無い・読めない等）は、保存のスキーマに持たないので記録しない
-- `last_checks`: 文書ごとに 1 件。検査の時点は記録しない。`result` は、その文書の全参照の
-  検査結果が `unresolved`（リンク先を解決できず走査できなかった）を含まなければ `success`、含めば `failure`。
-  不在・パス不一致・フラグメント不一致・重複は、検査を完了した結果なので `success` である（D-025）。
-  この処理は `unprocessed` を作らない（検査結果が渡されない文書は組み立ての失敗にする）
+  - `check`（DES-016 §7.3）: `scope` はリンク先のパスのディレクトリ（プロジェクトルート相対。ルートの直下は `.`、
+    ルートの外は空文字）。`result` は区分（`match` と[正式な参照]の種別。`missing_section` は `absent` とする）。
+    `found_path` は現在のパスで、一致とフラグメントの不一致ではリンク先のパス、パスの不一致では `current_path`、
+    ほかの種別では `None`。検査の時点と、種別に固有の理由は、保存のスキーマに持たないので記録しない
+- `last_checks`: 文書ごとに 1 件。`result` は常に `success` である。どの種別の検出事項も、検査を完了した結果である。
+  検査を完了できない（参照元の文書を読めない）ときは、`check_references` が失敗し、記録を書かない
 """
 
+import posixpath
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import link_check
 import scope_registry
 import state_store
+import target_spec
+from document_reading import Problem, read_text
 from change_set import (
     ChangeFailure,
     ChangeSet,
     ConfirmedDocument,
     current_sections,
 )
-from clock import utc_now
 from dlid_change import build_dlid_change_set
 from markdown_reader import read_document
-from reference_check import (
-    STATUS_ABSENT,
-    STATUS_MATCH,
-    STATUS_UNRESOLVED,
-    DirectoryScanner,
-    ReferenceCheckError,
-    ReferenceCheckResult,
-    build_index,
-    check_document,
-    relocate,
-)
 
 RESULT_SUCCESS = "success"
-RESULT_FAILURE = "failure"
 
 KIND_UNKNOWN = "unknown"
+
+RESULT_MATCH = "match"
+
+#: 照合の結果のうち、[正式な参照]の検出事項とは別に報告する項目（標準出力に件数、明細ファイルに全件）
+REPORTED_ITEMS = (
+    "unverified_links",
+    "duplicate_definitions",
+    "unsearched_documents",
+    "unreadable_scopes",
+)
 
 
 @dataclass(frozen=True)
@@ -129,7 +129,7 @@ def _outside_section_owners(
                     None,
                     str(exc.path) if exc.path else None,
                     "references",
-                    f"[DLID 索引]の記録を読めない（{exc.kind}）: {exc}",
+                    f"[DLID 索引]の記録を読めない（{exc.kind}）: {exc.reason}",
                 )
             ]
         ) from exc
@@ -147,33 +147,50 @@ def _outside_section_owners(
     }
 
 
-def _reference_entry(
-    doc_id: str, position: int, result: ReferenceCheckResult, section_owner: dict
-) -> dict:
-    reference = result.reference
-    recorded_path = reference.path
-    if reference.fragment is not None:
-        recorded_path += "#" + reference.fragment
-    kind = result.target_kind or KIND_UNKNOWN
-    if kind == "section":
-        target_section_id = reference.dlid
-        target_doc_id = section_owner.get(reference.dlid, reference.dlid)
+def _formal_findings(check: link_check.CheckResult) -> list[dict]:
+    return [
+        finding
+        for finding in check.findings
+        if finding["category"] in link_check.FORMAL_CATEGORIES
+    ]
+
+
+def _recorded_check(reference: dict) -> dict:
+    """参照検査結果。`reference` は、一致した[正式な参照]（`category` を持たない）か、その検出事項である。"""
+    category = reference.get("category", RESULT_MATCH)
+    resolved_path = reference["resolved_path"]
+    if category in (RESULT_MATCH, link_check.CATEGORY_FRAGMENT_MISMATCH):
+        found_path = resolved_path
+    elif category == link_check.CATEGORY_PATH_MISMATCH:
+        found_path = reference["current_path"]
     else:
-        target_section_id = None
-        target_doc_id = reference.dlid
+        found_path = None
+    return {
+        "scope": ""
+        if resolved_path is None
+        else posixpath.dirname(resolved_path) or ".",
+        "result": link_check.CATEGORY_ABSENT
+        if category == link_check.CATEGORY_MISSING_SECTION
+        else category,
+        "found_path": found_path,
+    }
+
+
+def _reference_entry(
+    doc_id: str, position: int, reference: dict, section_owner: dict
+) -> dict:
+    dlid = reference["dlid"]
+    kind = reference.get("target_kind", KIND_UNKNOWN)
+    in_section = kind == link_check.TARGET_SECTION
     return {
         "source_doc_id": doc_id,
         "source_section_id": None,
         "position": position,
-        "target_doc_id": target_doc_id,
-        "target_section_id": target_section_id,
-        "recorded_path": recorded_path,
+        "target_doc_id": section_owner.get(dlid, dlid) if in_section else dlid,
+        "target_section_id": dlid if in_section else None,
+        "recorded_path": reference["target"],
         "kind": kind,
-        "check": {
-            "scope": result.directory or "",
-            "result": result.status,
-            "found_path": result.current_path,
-        },
+        "check": _recorded_check(reference),
     }
 
 
@@ -181,25 +198,24 @@ def assemble_facts(
     project_root: str | Path,
     confirmed: Sequence[ConfirmedDocument],
     current: Mapping[str, tuple],
-    reference_results: Mapping[str, Sequence[ReferenceCheckResult]],
+    check: link_check.CheckResult,
 ) -> dict:
     """セクション・参照・最終検査状態を組み立てる。何も書き込まない。
 
     `confirmed` は[確定 Index 対象リスト]、`current` は[文書 ID]から（パス・解析結果・本文）への対応、
-    `reference_results` は[文書 ID]から、その文書の[正式な参照]の検査結果（定義の行の順）への対応。
+    `check` は、`confirmed` の全文書を参照元とした照合の結果（`check_references` が返す値）。
     返す dict は `sections`・`references`・`last_checks` を持つ。
     """
     root = Path(project_root)
     section_values = current_sections(current)
     section_owner = {sid: value.doc_link_id for sid, value in section_values.items()}
     member_ids = {item.doc_link_id for item in confirmed}
+    formal = [*check.matched, *_formal_findings(check)]
     outside_ids = {
-        result.reference.dlid
-        for doc_id, results in reference_results.items()
-        if doc_id in member_ids
-        for result in results
-        if result.target_kind == "section"
-        and result.reference.dlid not in section_owner
+        reference["dlid"]
+        for reference in formal
+        if reference.get("target_kind") == link_check.TARGET_SECTION
+        and reference["dlid"] not in section_owner
     }
     section_owner = {
         **_outside_section_owners(root, member_ids, outside_ids),
@@ -218,47 +234,30 @@ def assemble_facts(
         )
     ]
 
-    problems: list[IndexProblem] = []
-    references: list[dict] = []
-    last_checks: list[dict] = []
-    for item in confirmed:
-        if item.doc_link_id not in reference_results:
-            problems.append(
-                IndexProblem(
-                    item.doc_link_id,
-                    item.path,
-                    "references",
-                    "参照の検査結果が渡されていない",
-                )
+    by_source: dict[str, list[dict]] = {item.path: [] for item in confirmed}
+    for reference in sorted(formal, key=lambda reference: reference["line"]):
+        source_path = reference["source_path"]
+        if source_path not in by_source:
+            raise FactsFailure(
+                [
+                    IndexProblem(
+                        None,
+                        source_path,
+                        "references",
+                        "参照の検査結果の参照元が、[確定 Index 対象リスト]に無い",
+                    )
+                ]
             )
-            continue
-        results = sorted(
-            reference_results[item.doc_link_id], key=lambda r: r.reference.line
-        )
-        mismatched = [r for r in results if r.source_path != item.path]
-        if mismatched:
-            problems.append(
-                IndexProblem(
-                    item.doc_link_id,
-                    item.path,
-                    "references",
-                    f"参照の検査結果の参照元が文書のパスと違う: {mismatched[0].source_path}",
-                )
-            )
-            continue
-        for position, result in enumerate(results):
-            references.append(
-                _reference_entry(item.doc_link_id, position, result, section_owner)
-            )
-        failed = any(result.status == STATUS_UNRESOLVED for result in results)
-        last_checks.append(
-            {
-                "doc_link_id": item.doc_link_id,
-                "result": RESULT_FAILURE if failed else RESULT_SUCCESS,
-            }
-        )
-    if problems:
-        raise FactsFailure(problems)
+        by_source[source_path].append(reference)
+    references = [
+        _reference_entry(item.doc_link_id, position, reference, section_owner)
+        for item in confirmed
+        for position, reference in enumerate(by_source[item.path])
+    ]
+    last_checks = [
+        {"doc_link_id": item.doc_link_id, "result": RESULT_SUCCESS}
+        for item in confirmed
+    ]
     return {"sections": sections, "references": references, "last_checks": last_checks}
 
 
@@ -378,74 +377,54 @@ class ReferenceFailure(Exception):
         )
 
 
-def _relocate_absent(root: Path, files, results: dict) -> dict:
-    """指定ディレクトリ内に不在だった参照を、[Index 対象リスト]の文書の中から探し直す（要件 D-062）。
-
-    ID 未付与・ID 重複で[ToC]に入れなかった文書も、[Index 対象リスト]の文書なので探す対象である。
-    不在の参照が 1 件も無ければ、対象文書を読み直さない。
-    """
-    if not any(
-        result.status == STATUS_ABSENT for found in results.values() for result in found
-    ):
-        return results
-    index = build_index(root, files)
-    return {
-        doc_id: [relocate(result, index) for result in found]
-        for doc_id, found in results.items()
-    }
-
-
 def check_references(
-    project_root: str | Path,
-    files: Sequence[str],
-    confirmed: Sequence[ConfirmedDocument],
-) -> tuple[dict, list[str]]:
-    """[確定 Index 対象リスト]の全文書の参照を検査する。`(文書 ID ごとの検査結果, 警告)` を返す。何も書き込まない。"""
-    root = Path(project_root)
+    project_root: str | Path, confirmed: Sequence[ConfirmedDocument]
+) -> link_check.CheckResult:
+    """[確定 Index 対象リスト]の全文書の参照を照合する。何も書き込まない。
+
+    読めない参照元があれば失敗にする。一部の文書の参照が欠けた索引を、確定しないためである。
+    """
     try:
-        read_scope = scope_registry.resolve(root, files)
-    except scope_registry.ScopeRegistryError as exc:
+        follow = target_spec.load_follow_symlinks(project_root)
+    except target_spec.TargetSpecError as exc:
         raise ReferenceFailure(
             [IndexProblem(None, None, "references", "; ".join(exc.errors))]
         ) from exc
-    scanner = DirectoryScanner(root, read_scope.files)
-    now = utc_now()
-    results = {}
-    problems: list[IndexProblem] = []
-    for item in confirmed:
-        try:
-            results[item.doc_link_id] = check_document(
-                root, item.path, checked_at=now, scanner=scanner
-            )
-        except ReferenceCheckError as exc:
-            problems.append(
-                IndexProblem(item.doc_link_id, item.path, "references", str(exc))
-            )
-    if problems:
-        raise ReferenceFailure(problems)
-    return _relocate_absent(root, files, results), list(read_scope.warnings)
-
-
-def reference_report(results) -> tuple[dict, list[dict]]:
-    """参照検査結果の（分類ごとの件数、一致以外の検出事項の全件）を返す。
-
-    件数は標準出力へ、検出事項は明細ファイルへ出す（検出事項は件数に比例して大きくなるため）。
-    """
-    summary: dict[str, int] = {}
-    findings = []
-    for found in results.values():
-        for result in found:
-            summary[result.status] = summary.get(result.status, 0) + 1
-            if result.status != STATUS_MATCH:
-                findings.append(result.to_dict())
-    findings.sort(
-        key=lambda item: (
-            item["source_path"],
-            item["reference"]["line"],
-            item["reference"]["dlid"],
+    doc_ids = {item.path: item.doc_link_id for item in confirmed}
+    result = link_check.check(project_root, list(doc_ids), follow_outside=follow)
+    if result.unreadable_documents:
+        raise ReferenceFailure(
+            [
+                IndexProblem(
+                    doc_ids[document["path"]],
+                    document["path"],
+                    "references",
+                    f"参照元の文書を読めない: {document['reason']}",
+                )
+                for document in result.unreadable_documents
+            ]
         )
+    return result
+
+
+def reference_report(check: link_check.CheckResult) -> tuple[dict, dict]:
+    """照合の結果の（標準出力の `reference_check` の値、明細ファイルに加える項目）を返す（DES-016 §7.3）。
+
+    件数は標準出力へ、全件は明細ファイルへ出す（全件は件数に比例して大きくなるため）。[正式な参照]でないリンクの
+    検出事項は、索引に記録しないので、どちらにも入れない。
+    """
+    findings = _formal_findings(check)
+    counts = Counter(finding["category"] for finding in findings)
+    if check.matched:
+        counts[RESULT_MATCH] = len(check.matched)
+    items = {name: getattr(check, name) for name in REPORTED_ITEMS}
+    return (
+        {
+            "summary": dict(sorted(counts.items())),
+            **{name: len(found) for name, found in items.items()},
+        },
+        {"reference_findings": findings, **items},
     )
-    return dict(sorted(summary.items())), findings
 
 
 # --- 構築 ----------------------------------------------------------------------
@@ -472,11 +451,14 @@ class BuildFailure(Exception):
 
 @dataclass(frozen=True)
 class BuildResult:
-    """構築の結果。`changes` は、構築前の[DLID 索引]との差（公開した記録の差）である。"""
+    """構築の結果。`changes` は、構築前の[DLID 索引]との差（公開した記録の差）である。
+
+    `reference_check`・`reference_detail` は、`reference_report` が返す 2 つの値である。
+    """
 
     changes: ChangeSet
-    reference_summary: dict
-    reference_findings: list
+    reference_check: dict
+    reference_detail: dict
     written: bool
     warnings: tuple[str, ...]
     scope_changed: dict | None = None
@@ -511,20 +493,19 @@ def build(
         changes = build_dlid_change_set(root, files)
     except ChangeFailure as exc:
         raise BuildFailure(STAGE_CHANGES, _change_problems(exc)) from exc
+    confirmed = changes.confirmed_documents
     try:
-        results, warnings = check_references(root, files, changes.confirmed_documents)
+        check = check_references(root, confirmed)
     except ReferenceFailure as exc:
         raise BuildFailure(STAGE_REFERENCES, exc.problems) from exc
 
-    confirmed = changes.confirmed_documents
     texts = {}
     problems: list[IndexProblem] = []
     for item in confirmed:
-        try:
-            text = (root / item.path).read_bytes().decode("utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
+        text = read_text(root, item.path)
+        if isinstance(text, Problem):
             problems.append(
-                IndexProblem(item.doc_link_id, item.path, None, f"読めない: {exc}")
+                IndexProblem(item.doc_link_id, item.path, None, text.reason)
             )
             continue
         texts[item.doc_link_id] = (item.path, read_document(text), text)
@@ -536,7 +517,7 @@ def build(
         if change.new_hash is not None
     }
     try:
-        facts = assemble_facts(root, confirmed, texts, results)
+        facts = assemble_facts(root, confirmed, texts, check)
         written = publish_records(root, skill, confirmed, hashes, facts)
     except FactsFailure as exc:
         stage = (
@@ -545,13 +526,13 @@ def build(
             else STAGE_ASSEMBLY
         )
         raise BuildFailure(stage, exc.problems) from exc
-    summary, findings = reference_report(results)
+    reference_check, reference_detail = reference_report(check)
     scope = scope_registry.record(root, skill, spec)
     return BuildResult(
         changes=changes,
-        reference_summary=summary,
-        reference_findings=findings,
+        reference_check=reference_check,
+        reference_detail=reference_detail,
         written=written,
-        warnings=tuple([*warnings, *scope.warnings]),
+        warnings=tuple([*check.warnings, *scope.warnings]),
         scope_changed=scope.changed,
     )

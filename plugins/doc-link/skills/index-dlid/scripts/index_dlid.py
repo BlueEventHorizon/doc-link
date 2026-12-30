@@ -25,14 +25,16 @@
 
 ## 標準出力
 
-終了コード 0 のとき結果の JSON を返す。標準出力は件数までで、文書・セクションごとの明細と、一致以外の参照の
-検出事項は明細ファイルへ書く（要件 D-061）。
+終了コード 0 のとき結果の JSON を返す。標準出力は件数までで、文書・セクションごとの明細と、参照の検査の全件は
+明細ファイルへ書く（要件 D-061）。
 
 - `key`・`published`（記録を書き換えたとき真。前回と同じ内容なら偽）
 - `change_summary`: 構築前の[DLID 索引]との差の件数（`index-docs` の `change_summary` と同じ形。`departed` は常に 0）
-- `reference_check`: `summary`（参照検査の分類ごとの件数。一致（`match`）以外があれば、参照に検出事項がある）
+- `reference_check`: `summary`（一致（`match`）と、[正式な参照]の種別ごとの件数。一致以外があれば、参照に検出事項がある）と、
+  明細ファイルの `unverified_links`・`duplicate_definitions`・`unsearched_documents`・`unreadable_scopes` の件数
 - `excluded_counts`: ID 未付与（`missing`）・ID 重複（`duplicate`）で記録に入れなかった文書の件数
-- `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定など。同じキーの[文書スコープ]を違う指定で置き換えたときの警告を含む
+- `problems`・`warnings`: 対象指定の展開が報告した、存在しない・Markdown でない指定など。`warnings` は、参照の検査
+  （`check-links`）と同じ警告と、同じキーの[文書スコープ]を違う指定で置き換えたときの警告を持つ
 - `scope_changed`: 同じキーの[文書スコープ]を違う指定で置き換えたときの `{"before": …, "after": …}`。初回の記録と、同じ内容の記録は `null`（要件 AC-065）
 - `detail_path`: 明細ファイルの絶対パス
 
@@ -41,7 +43,9 @@
 `.temp/doc-link/index-dlid/detail-<符号化したキー>.json`。同じキーの次の実行が置き換える。
 
 - `change_set`: 変更集合（除外した文書の一覧 `excluded` を含む）
-- `reference_findings`: 一致以外の参照の検出事項の全件
+- `reference_findings`: [正式な参照]の検出事項の全件。1 件の項目は、参照の検査（`check-links`）の `findings` と同じである
+- `unverified_links`・`duplicate_definitions`・`unsearched_documents`・`unreadable_scopes`: 参照の検査の明細ファイルの、
+  同じ名前の項目と同じ
 
 ## 終了コード
 
@@ -136,7 +140,7 @@ def execute(args: argparse.Namespace) -> int:
         "key": spec.key,
         "published": result.written,
         "change_summary": result.changes.summary(),
-        "reference_check": {"summary": result.reference_summary},
+        "reference_check": result.reference_check,
         "excluded_counts": {
             reason: sum(1 for item in result.changes.excluded if item.reason == reason)
             for reason in (change_set.REASON_MISSING, change_set.REASON_DUPLICATE)
@@ -148,7 +152,7 @@ def execute(args: argparse.Namespace) -> int:
     detail = {
         "key": spec.key,
         "change_set": result.changes.to_dict(),
-        "reference_findings": result.reference_findings,
+        **result.reference_detail,
     }
     return detail_file.emit_with_detail(root, SKILL, spec.key, summary, detail)
 

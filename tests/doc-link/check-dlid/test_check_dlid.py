@@ -5,9 +5,9 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SKILL_SCRIPTS_DIR = (
@@ -16,42 +16,22 @@ SKILL_SCRIPTS_DIR = (
 sys.path.insert(0, str(SKILL_SCRIPTS_DIR))
 
 import check_dlid  # noqa: E402
+import dlid  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import ProjectTestCase, run_json, with_detail  # noqa: E402
 import state_fixtures  # noqa: E402
+import scope_registry  # noqa: E402
 import state_store  # noqa: E402
+import target_spec  # noqa: E402
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
-ID_C = "DLID-cdefghjkmnpq"
 DOC = f"---\ndoc_link_id: {ID_A}\n---\n# T {ID_B}\n\nbody\n"
 
 
-def with_detail(stdout: dict) -> dict:
-    """標準出力の JSON に、明細ファイル（`detail_path`）の全件を重ねて返す。同じ名前の項目は標準出力を優先する。
-
-    標準出力は件数までで、明細は作業ファイルにある（要件 D-061）。内容の検査は、両方を合わせた形で行う。
-    標準出力に明細が載っていないことは、標準出力だけを読むテストで確かめる。
-    """
-    path = stdout.get("detail_path")
-    if path is None:
-        return stdout
-    detail = json.loads(Path(path).read_bytes().decode("utf-8"))
-    return {**detail, **stdout}
-
-
-class CheckTestBase(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
+class CheckTestBase(ProjectTestCase):
     def record(self, key, doc_id, path, section_ids):
         """管理状態に、文書とその[セクション ID]を記録する（`state_store` の検証を通る最小の内容）。"""
         state_fixtures.save_document(
@@ -91,28 +71,9 @@ class CheckTestBase(unittest.TestCase):
             },
         )
 
-    def snapshot(self):
-        """対象文書と管理状態（`.temp/` の作業ファイルを除く、すべてのファイル）の内容。"""
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file() and ".temp" not in p.relative_to(self.root).parts
-        }
-
-    def work_files(self):
-        """`.temp/` の下に書かれた作業ファイルの、ルートからの相対パス。"""
-        return sorted(
-            str(p.relative_to(self.root))
-            for p in self.root.rglob("*")
-            if p.is_file() and ".temp" in p.relative_to(self.root).parts
-        )
-
     def run_stdout(self, *args):
         """（終了コード、標準出力の JSON）を返す。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_dlid.main(["--project-root", str(self.root), *args])
-        return code, json.loads(out.getvalue())
+        return run_json(check_dlid.main, ["--project-root", str(self.root), *args])
 
     def run_main(self, *args):
         """（終了コード、標準出力の JSON に明細ファイルの全件を重ねたもの）を返す。"""
@@ -150,7 +111,15 @@ class DetectionTest(CheckTestBase):
         )
 
     def test_unrecognized_doc_link_id_is_missing_document_id(self):
-        for value in ("", "null", "[a, b]", "not-a-dlid", "DLID-short"):
+        for value in (
+            "",
+            "null",
+            '""',
+            '"   "',
+            "[a, b]",
+            "not-a-dlid",
+            "DLID-short",
+        ):
             with self.subTest(value=value):
                 self.write("a.md", f"---\ndoc_link_id: {value}\n---\n# T {ID_B}\n")
                 _, result = self.run_main("--key", "k", "--paths", "a.md")
@@ -320,22 +289,14 @@ class DetectionTest(CheckTestBase):
         )
         self.assertTrue(result["clean"])
 
-    def test_no_target_is_rejected_without_reading_documents(self):
+    def test_the_removed_all_is_rejected(self):
         self.write("docs/a.md", "# T\n")
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_main("--all")
         self.assertEqual(code, 1)
+        self.assertIn("廃止した", "".join(result["errors"]))
         self.assertIn("--dirs .", "".join(result["errors"]))
-        self.assertEqual(self.snapshot(), before)
-
-    def test_no_key_and_no_target_without_a_recorded_scope_is_rejected(self):
-        # `--key` も対象も無い実行は、記録されたすべての文書スコープを使う。記録が無ければ読まずに失敗する
-        self.write("docs/a.md", "# T\n")
-        before = self.snapshot()
-        code, result = self.run_main()
-        self.assertEqual(code, 1)
-        self.assertIn("1 つも記録されていない", "".join(result["errors"]))
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_directory_dot_checks_the_whole_project_explicitly(self):
         self.write("docs/a.md", "# T\n")
@@ -353,10 +314,6 @@ class KeyOnlyTest(CheckTestBase):
 
     def setUp(self):
         super().setUp()
-        sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
-        import scope_registry
-        import target_spec
-
         self.write("a.md", DOC)
         self.write("other/b.md", "# no ids\n")
         scope_registry.record(
@@ -378,10 +335,13 @@ class KeyOnlyTest(CheckTestBase):
         self.assertEqual(stdout["counts"]["missing_document_id"], 0)
 
     def test_a_target_different_from_the_record_is_rejected(self):
+        before = self.saved_files()
         code, stdout = self.run_stdout("--key", self.KEY, "--paths", "other/b.md")
         self.assertEqual(code, 1)
         self.assertIn("記録された文書スコープ", "".join(stdout["errors"]))
         self.assertNotIn("counts", stdout)
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
     def test_the_same_target_as_the_record_is_accepted(self):
         code, stdout = self.run_stdout("--key", self.KEY, "--paths", "a.md")
@@ -389,9 +349,6 @@ class KeyOnlyTest(CheckTestBase):
         self.assertEqual(stdout["target_spec"]["paths"], ["a.md"])
 
     def test_without_a_key_every_recorded_scope_is_checked(self):
-        import scope_registry
-        import target_spec
-
         scope_registry.record(
             self.root,
             "embed-dlid",
@@ -405,14 +362,20 @@ class KeyOnlyTest(CheckTestBase):
 
     def test_without_a_key_and_without_a_record_fails_with_guidance(self):
         (self.root / ".doc-link" / "scopes" / f"{self.KEY}.json").unlink()
+        before = self.saved_files()
         code, stdout = self.run_stdout()
         self.assertEqual(code, 1)
         self.assertIn("1 つも記録されていない", "".join(stdout["errors"]))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
     def test_a_key_without_a_record_fails_with_guidance(self):
+        before = self.saved_files()
         code, stdout = self.run_stdout("--key", "no-such-key")
         self.assertEqual(code, 1)
         self.assertIn("記録されていない", "".join(stdout["errors"]))
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(self.work_files(), [])
 
 
 class ReadOnlyTest(CheckTestBase):
@@ -421,31 +384,60 @@ class ReadOnlyTest(CheckTestBase):
         self.write("orig.md", DOC)
         self.write("copy.md", DOC)
         self.write(".doc-link/note.txt", "state")
-        before = self.snapshot()
-        self.run_main("--key", "k", "--paths", "a.md", "orig.md", "copy.md")
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        code, result = self.run_main(
+            "--key", "k", "--paths", "a.md", "orig.md", "copy.md"
+        )
+        self.assertEqual((code, result["clean"]), (0, False))
+        self.assertEqual(self.saved_files(), before)
 
     def test_no_state_directory_is_created(self):
         self.write("a.md", "# T\n")
-        self.run_main("--key", "k", "--paths", "a.md")
+        code, result = self.run_main("--key", "k", "--paths", "a.md")
+        self.assertEqual((code, result["clean"]), (0, False))
         self.assertFalse((self.root / ".doc-link").exists())
+
+
+class ReadRangeTest(CheckTestBase):
+    def test_a_missing_id_does_not_make_it_read_documents_outside_the_target(self):
+        self.write("a.md", "# T\n")
+        self.write("other/b.md", DOC)
+        self.write("other/bad.md", b"\xff\xfe\x00")
+        real = Path.read_bytes
+        read = set()
+
+        def spy(path):
+            read.add(path.name)
+            return real(path)
+
+        with (
+            mock.patch.object(Path, "read_bytes", spy),
+            mock.patch.object(dlid.markdown_files, "list_markdown") as listed,
+        ):
+            code, stdout = self.run_stdout("--key", "k", "--paths", "a.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout["counts"]["missing_document_id"], 1)
+        self.assertEqual(stdout["warnings"], [])
+        listed.assert_not_called()
+        self.assertEqual({name for name in read if name.endswith(".md")}, {"a.md"})
 
 
 class FailureTest(CheckTestBase):
     def test_conflicting_target_arguments_exit_1(self):
         self.write("a.md", "# T\n")
-        before = self.snapshot()
-        for args in (
-            ("--paths", "a.md"),
-            ("--key", "all", "--paths", "a.md"),
-            ("--key", "k"),
-            ("--key", "k", "--all", "--paths", "a.md"),
+        before = self.saved_files()
+        for args, reason in (
+            (("--paths", "a.md"), "--key が必要"),
+            (("--key", "all", "--paths", "a.md"), "予約語"),
+            (("--key", "k"), "記録されていない"),
+            (("--key", "k", "--all", "--paths", "a.md"), "廃止した"),
         ):
             with self.subTest(args=args):
                 code, result = self.run_main(*args)
                 self.assertEqual(code, 1)
-                self.assertTrue(result["errors"])
-        self.assertEqual(self.snapshot(), before)
+                self.assertIn(reason, "".join(result["errors"]))
+                self.assertEqual(self.work_files(), [])
+        self.assertEqual(self.saved_files(), before)
 
     def test_unreadable_document_exits_1(self):
         self.write("a.md", "# T\n")
@@ -456,13 +448,15 @@ class FailureTest(CheckTestBase):
 
     def test_broken_management_state_exits_1(self):
         self.write("a.md", "# T\n")
-        name = state_store.encode_name("DLID-0123456789ab") + ".json"
-        self.write(f".doc-link/documents/{name}", "{broken")
-        before = self.snapshot()
+        path = state_store.dlid_record_path(self.root, ID_A)
+        self.write(path.relative_to(self.root), "{broken")
+        before = self.saved_files()
         code, result = self.run_main("--key", "k", "--paths", "a.md")
         self.assertEqual(code, 1, result)
-        self.assertTrue(result["errors"])
-        self.assertEqual(self.snapshot(), before)
+        (error,) = result["errors"]
+        self.assertEqual(error.count(path.name), 1)  # パスは 1 回だけ示す
+        self.assertIn("JSON として読めない", error)
+        self.assertEqual(self.saved_files(), before)
 
     def test_unknown_argument_exits_2(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -496,12 +490,12 @@ class EntryScriptWithUvTest(CheckTestBase):
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertFalse(json.loads(completed.stdout)["clean"])
-        self.assertEqual(self.snapshot(), {"a.md": b"# T\n"})
+        self.assertEqual(self.saved_files(), {"a.md": b"# T\n"})
 
     def test_rejected_target_exits_1(self):
         completed = self.uv_run("--project-root", str(self.root), "--paths", "a.md")
         self.assertEqual(completed.returncode, 1)
-        self.assertTrue(json.loads(completed.stdout)["errors"])
+        self.assertIn("--key が必要", "".join(json.loads(completed.stdout)["errors"]))
 
     def test_invalid_argument_exits_2(self):
         self.assertEqual(self.uv_run("--unknown").returncode, 2)
@@ -554,26 +548,20 @@ class DetailFileTest(CheckTestBase):
     def test_stdout_size_does_not_grow_with_the_number_of_findings(self):
         self.write("few.md", "# T\n")
         self.write("many.md", "# T\n" + "".join(f"\n## H{i}\n" for i in range(200)))
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            check_dlid.main(
-                ["--project-root", str(self.root), "--key", "few", "--paths", "few.md"]
-            )
-        few = len(out.getvalue())
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            check_dlid.main(
-                [
-                    "--project-root",
-                    str(self.root),
-                    "--key",
-                    "many",
-                    "--paths",
-                    "many.md",
-                ]
-            )
-        many = len(out.getvalue())
-        self.assertLess(abs(many - few), 20)
+
+        def stdout_size(key, missing_sections):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = check_dlid.main(
+                    ["--project-root", str(self.root), "--key", key]
+                    + ["--paths", f"{key}.md"]
+                )
+            self.assertEqual(code, 0)
+            counts = json.loads(out.getvalue())["counts"]
+            self.assertEqual(counts["missing_section_id"], missing_sections)
+            return len(out.getvalue())
+
+        self.assertLess(abs(stdout_size("many", 201) - stdout_size("few", 1)), 20)
 
     def test_detail_file_is_written_even_when_nothing_is_found(self):
         self.write("a.md", DOC)
@@ -588,15 +576,18 @@ class DetailFileTest(CheckTestBase):
 
     def test_the_detail_file_is_named_after_the_key(self):
         self.write("a.md", "# T\n")
-        code, stdout = self.run_stdout("--key", "k", "--paths", "a.md")
-        self.assertEqual(code, 0)
-        self.assertEqual(Path(stdout["detail_path"]), self.detail_file("k"))
+        for key in ("k", "k2"):
+            code, stdout = self.run_stdout("--key", key, "--paths", "a.md")
+            self.assertEqual(code, 0)
+            self.assertEqual(Path(stdout["detail_path"]), self.detail_file(key))
+        self.assertTrue(self.detail_file("k").is_file())  # 別のキーの明細を置き換えない
 
     def test_only_the_detail_file_is_written(self):
         self.write("a.md", "# T\n")
-        before = self.snapshot()
-        self.run_main("--key", "k", "--paths", "a.md")
-        self.assertEqual(self.snapshot(), before)
+        before = self.saved_files()
+        code, result = self.run_main("--key", "k", "--paths", "a.md")
+        self.assertEqual((code, result["clean"]), (0, False))
+        self.assertEqual(self.saved_files(), before)
         self.assertEqual(self.work_files(), [".temp/doc-link/check-dlid/detail-k.json"])
 
     def test_unwritable_detail_file_exits_1(self):

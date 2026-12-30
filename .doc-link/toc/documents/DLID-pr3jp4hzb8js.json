@@ -1,35 +1,35 @@
 {
-  "applied_hash": "0c34f53c2b9c4b13da8076a7145f17ca4f3875e63efe8f2ff24ee2f737b57970",
-  "content_hash": "0c34f53c2b9c4b13da8076a7145f17ca4f3875e63efe8f2ff24ee2f737b57970",
+  "applied_hash": "022341fa73860bb5256938ad87fc1c34a552940afba7790dd7a5dd6d1d09681a",
+  "content_hash": "022341fa73860bb5256938ad87fc1c34a552940afba7790dd7a5dd6d1d09681a",
   "doc_link_id": "DLID-pr3jp4hzb8js",
   "keywords": [
     "正式な参照",
-    "check-links",
-    "check-impact",
-    "変更影響候補",
+    "リンク定義",
     "内容ハッシュ",
-    "DLID 索引",
+    "逆参照",
+    "変更影響候補の通知",
+    "不整合検査",
+    "check-links",
     "find-referrers",
     "list-sections",
-    "直書き",
-    "明細ファイル"
+    "直書き"
   ],
-  "purpose": "参照検査、逆参照による変更影響候補の通知、不整合検査、参照している箇所の照会、節と直書きの照会を、どの根拠と処理で実現するかを定める設計書。",
+  "purpose": "正式な参照の抽出と検査、逆参照による変更影響候補の通知、不整合検査、参照箇所の照会、節と直書きの照会の仕組みを設計する。",
   "summary": [
-    "title の最後の語が DLID のリファレンスリンク定義を正式な参照として抽出し、指定ディレクトリのうち読む範囲の文書を実走査して、一致・パス不一致・不在・フラグメント不一致を判定する",
-    "title に DLID の無いリンク（link_without_dlid）には、実走査した現物から決めた title に書く値を添える。doc-link は文書を書き換えない",
-    "逆参照は DLID 索引の参照元から作り、title に記録した内容ハッシュと参照先の現在ハッシュを比べて影響候補を列挙する",
-    "DLID 索引が未構築・古い場合は変更影響候補を返さず、鮮度の検査の結果を返す。通知の状態は持たず、title が書き換えられるまで同じ参照を返す",
-    "不整合検査は check-dlid、check-links、check-toc、check-dlid-index、check-impact の SKILL に分け、件数を標準出力に、全件を明細ファイルに書く",
-    "find-referrers は、渡された DLID を定義の title で参照している本文のリンクを探し、パス・行・含む節を返す",
-    "list-sections は、指定された文書のすべての節と直書きを取り出し、調べられなかった文書は理由を付けて返す"
+    "正式な参照は、title の最後の語が DLID であるリンク定義から抽出する。直前の記録語は内容ハッシュとして保持する",
+    "参照先はプロジェクトルートの下の Markdown から探し、照合は共通の部品 link_check を使う。title の無いリンク（link_without_dlid）には書く値を添える",
+    "逆参照は DLID 索引の参照元から作り、title に記録した内容ハッシュと参照先の現在ハッシュが異なる参照や記録なしの参照を影響候補とする",
+    "変更影響候補の通知は、DLID 索引が現物を反映していなければ返さない。修正要否の判断と修正は通知を受けたプロジェクト管理 AI が行う",
+    "不整合検査は check-dlid・check-links・check-toc・check-dlid-index・check-impact の SKILL に分け、件数は標準出力、全件は明細ファイルへ書く",
+    "find-referrers は、渡された DLID を参照している箇所と、それを含む節を現物の文書から返す",
+    "list-sections は、指定された文書のすべての節と直書きを返し、ToC と文書スコープは使わない"
   ],
   "tasks": [
-    "check-links の参照検査（パス解決、フラグメント確認、title に書く値の提示）の実装・修正",
-    "check-impact の変更影響候補の特定と通知の実装・修正",
-    "検査の SKILL の明細ファイル出力の設計・実装",
-    "find-referrers の実装・修正",
-    "list-sections の実装・修正"
+    "参照の検査や title に書く値の提示の実装・変更",
+    "変更影響候補の特定と通知（check-impact）の実装・変更",
+    "検査の SKILL の明細ファイル出力の実装・変更",
+    "参照している箇所の照会（find-referrers）の実装・変更",
+    "節と直書きの照会（list-sections）の実装・変更"
   ],
   "title": "DES-007 参照検査と[変更影響候補の通知]"
 }

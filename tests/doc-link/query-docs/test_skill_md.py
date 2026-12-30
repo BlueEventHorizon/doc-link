@@ -71,14 +71,20 @@ class SkillMdTest(unittest.TestCase):
                     self.assertTrue((SKILL_DIR / "scripts" / script).is_file(), script)
 
     def test_handles_every_prepare_action(self):
-        for needle in (
+        # `action` ごとの扱いは、行頭の「`名前`（説明）」で始まる
+        for action in (
+            "confirm_docdb_startup",
+            "docdb_startup_failed",
+            "docdb_failed",
             "initial_build_required",
+            "rebuild_required",
+            "docdb_result",
             "confirm_rebuild",
             "invoke_query_worker",
-            "終了コードが 1 のときは、検索を停止し",
         ):
-            with self.subTest(needle=needle):
-                self.assertIn(needle, self.body)
+            with self.subTest(action=action):
+                self.assertIn(f"\n`{action}`（", self.body)
+        self.assertIn("終了コードが 1 のときは、検索を停止し", self.body)
         self.assertIn("旧版（既存の ToC）で検索する選択肢を出さない", self.body)
 
     def test_reports_a_doc_db_failure_and_lets_the_user_choose_without_switching(self):
@@ -97,6 +103,9 @@ class SkillMdTest(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, section)
+
+    def test_passes_the_switch_notice_to_the_user_as_it_is(self):
+        self.assertIn("その `notice` を、そのまま利用者へ伝える", self.body)
 
     def test_does_not_say_that_the_skill_switches_to_toc_by_itself(self):
         self.assertNotIn("doc-db を使えず切り替えた", self.body)

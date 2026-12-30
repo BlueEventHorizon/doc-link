@@ -2,10 +2,12 @@
 
 DLID 付与操作 → 対象指定 → ID 確認 → 変更集合 → 必要情報 → 参照実走査 → [ToC]確定 → 検索可能、を
 各 SKILL の入口 script を通して 1 本の流れで確かめる。AI の生成は固定値の差し込みで代替する。
+
+あわせて、[DLID 索引]と[ToC]の関係を確かめる。[ToC]の構築と[DLID 索引]の構築で記録の値が同じになること（AC-061）と、
+変更影響の検査・DLID の解決が[ToC]の状態に依らないこと（AC-063）である。
 """
 
-import contextlib
-import io
+import shutil
 import sys
 import tempfile
 import unittest
@@ -22,7 +24,10 @@ from scenario_support import (  # noqa: E402
     strip_dlids,
 )
 
+import check_impact  # noqa: E402
+from project_support import file_contents, run_json  # noqa: E402
 import index_dlid  # noqa: E402
+import resolve_dlid  # noqa: E402
 from content_hash import title_value  # noqa: E402
 
 KEY = "k"
@@ -53,7 +58,7 @@ class FirstTimeScenarioTest(ScenarioBase):
         self.assertEqual(strip_dlids(self.read("docs/a.md")), A_ORIGINAL)
         self.assertEqual(strip_dlids(self.read("docs/b.md")), B_ORIGINAL)
         self.assertTrue(self.read("docs/a.md").startswith("---\ndoc_link_id: dl-"))
-        self.assertEqual(list(self.state_snapshot()), [".doc-link/scopes/k.json"])
+        self.assertEqual(list(self.snapshot(".doc-link")), [".doc-link/scopes/k.json"])
         # a.md は H1 と H2、b.md は H1 だけである（文書の ID 2 件、セクション ID 3 件）
         self.assertEqual(
             embedded["written_counts"],
@@ -119,7 +124,7 @@ class FirstTimeScenarioTest(ScenarioBase):
         self.assertEqual(fresh["documents"], [])
 
         # 5. query-docs の検索前検査は、検索可能（invoke_query_worker）を返し、結果を返せる
-        state_before = self.state_snapshot()
+        state_before = self.snapshot(".doc-link")
         code, prepared = self.run_script(
             query_docs,
             "--task",
@@ -189,7 +194,7 @@ class FirstTimeScenarioTest(ScenarioBase):
             [(d["doc_link_id"], d["relevance"]) for d in found["documents"]],
             [(id_a, "yes"), (id_b, "maybe")],
         )
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
         self.assertEqual(self.snapshot("docs"), docs_before)
 
         # 6. resolve-dlid が、文書と[セクション ID]を解決できる
@@ -207,7 +212,7 @@ class FirstTimeScenarioTest(ScenarioBase):
         self.assertEqual(section["heading"], f"Part<!-- {section_part} -->")
         self.assertEqual(section["anchor"], "part")
         self.assertEqual(self.snapshot("docs"), docs_before)
-        self.assertEqual(self.state_snapshot(), state_before)
+        self.assertEqual(self.snapshot(".doc-link"), state_before)
 
 
 class SameRecordsTest(ScenarioBase):
@@ -229,29 +234,56 @@ class SameRecordsTest(ScenarioBase):
 
         code, built = self.build(KEY, PATHS)
         self.assertEqual(code, 0, built)
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = index_dlid.main(
-                ["--project-root", str(other_root), "--key", KEY, "--paths", *PATHS]
-            )
-        self.assertEqual(code, 0, out.getvalue())
+        code, indexed = run_json(
+            index_dlid.main,
+            ["--project-root", str(other_root), "--key", KEY, "--paths", *PATHS],
+        )
+        self.assertEqual(code, 0, indexed)
 
         via_toc = self.snapshot(".doc-link/documents")
-        via_index = {
-            str(p.relative_to(other_root)): p.read_bytes()
-            for p in sorted((other_root / ".doc-link" / "documents").rglob("*"))
-            if p.is_file()
-        }
+        via_index = file_contents(other_root, ".doc-link/documents")
         self.assertEqual(len(via_toc), 2)
         self.assertEqual(via_toc, via_index)
         self.assertEqual(
             self.snapshot(".doc-link/scopes"),
-            {
-                str(p.relative_to(other_root)): p.read_bytes()
-                for p in sorted((other_root / ".doc-link" / "scopes").rglob("*"))
-                if p.is_file()
-            },
+            file_contents(other_root, ".doc-link/scopes"),
         )
+
+    def stdout_of(self, module, *args):
+        """入口 script の（終了コード、標準出力の JSON）。実行ごとに変わる時点だけを除く。"""
+        code, result = run_json(module.main, ["--project-root", str(self.root), *args])
+        result.get("scope", {}).pop("checked_at", None)
+        return code, result
+
+    def test_impact_and_resolution_do_not_depend_on_the_state_of_the_toc(self):
+        self.write("docs/a.md", A_ORIGINAL)
+        self.write("docs/b.md", B_ORIGINAL)
+        self.embed(KEY, PATHS)
+        document_id = document_id_in(self.read("docs/a.md"))
+        section_id = section_id_in(self.read("docs/a.md"), "Part")
+        self.write(
+            "docs/b.md", self.read("docs/b.md") + f'\n[r]: a.md "{document_id}"\n'
+        )
+        code, built = self.build(KEY, PATHS)
+        self.assertEqual(code, 0, built)
+
+        def outputs():
+            return (
+                self.stdout_of(check_impact, "--key", KEY),
+                self.stdout_of(resolve_dlid, document_id, section_id),
+            )
+
+        with_toc = outputs()
+        self.assertEqual(with_toc[0][1]["counts"]["referrers"], 1)
+        self.assertEqual(
+            [item["status"] for item in with_toc[1][1]["results"]],
+            ["resolved", "resolved"],
+        )
+        for path in (self.root / ".doc-link" / "toc").rglob("*.json"):
+            path.write_bytes(b"{broken")
+        self.assertEqual(outputs(), with_toc)
+        shutil.rmtree(self.root / ".doc-link" / "toc")
+        self.assertEqual(outputs(), with_toc)
 
 
 if __name__ == "__main__":

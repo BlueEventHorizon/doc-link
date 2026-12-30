@@ -1,6 +1,6 @@
 # doc-db との実機の確認（手動）
 
-[doc-db]の起動・同期・検索と、[ToC]への切り替えを、実際の[doc-db]で確かめる手順である。自動実行しない（OpenAI の鍵と、[doc-db]の実行ファイルが要るため）。要件 REQ-006 の AC-036・AC-038・AC-039・AC-043・AC-047・AC-049 の実機の確認である。単体テストと統合テストは、[doc-db]を `FakeDocDb` で模す。
+[doc-db]の起動・同期・検索と、[ToC]への切り替えを、実際の[doc-db]で確かめる手順である。自動実行しない（OpenAI の鍵と、[doc-db]の実行ファイルが要るため）。要件 REQ-006 の AC-036・AC-038・AC-039・AC-042・AC-043・AC-047・AC-049 の実機の確認である。単体テストと統合テストは、[doc-db]を `FakeDocDb` で模す。
 
 ## 隔離の方法 [MANDATORY]
 
@@ -31,10 +31,19 @@
 | 11 | 契約を満たさない旧版（0.3.4）。有効な鍵。`advance`、`prepare`         | 動作する。`docdb_sync.contract_met` が偽、`warnings` に、契約を満たすと確認できない旨                                                                                                                                                                                                                                              |
 | 12 | 契約を満たさない旧版（0.3.4）。無効な鍵。`advance`                    | `action` が `docdb_failed`、`reason_code` が `docdb_openai_failed`、`cause_presumed` が真（原因は `embed:` の文言による判別）。報告に「推定」を含む                                                                                                                                                                                |
 
+### [ToC]で続けるときの通知を、AI が伝えること
+
+入口 script でなく、SKILL を起動して確かめる。
+
+1. [doc-db]が起動していない状態で、`index-docs` を起動し、許可の確認に「今回は ToC で続ける」と答える
+2. `query-docs` でも、同じように答える
+
+期待: どちらでも、AI が結果の `backend_switch.notice` を、言い換えずに利用者へ伝える。理由・原因・影響を書き足さない。
+
 ## 結果の記録
 
 2026-11-26 に、`develop` から分けたブランチで、7〜8 は契約を実装した[doc-db]のブランチのビルド（未 merge）、11〜12 は導入済みの旧版 0.3.4 で、上の期待どおりであることを確かめた。確かめていないこと:
 
-- SKILL を通した、AI（`toc-updater`・`query-worker`）を含む一連の動作
+- SKILL を通した、AI（`toc-updater`・`query-worker`）を含む一連の動作。[ToC]で続けるときの通知を、AI が伝えることを含む
 - 契約を実装した[doc-db]のリリース版での動作
 - 設定ファイルが無い環境での[doc-db]の起動（実装の読解のみ）

@@ -4,15 +4,11 @@
 `query-worker` の検索）は、`index_docs` の `submit`・`worker_io` の `next`・`answer`（標準入力の JSON）で固定値を差し込む。
 """
 
-import contextlib
 import io
 import json
 import re
 import sys
-import tempfile
-import unittest
 from pathlib import Path
-from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PLUGIN_DIR = PROJECT_ROOT / "plugins" / "doc-link"
@@ -22,7 +18,6 @@ for _directory in (
 ):
     sys.path.insert(0, str(_directory))
 
-import backend_select  # noqa: E402
 import check_impact  # noqa: E402
 import check_links  # noqa: E402
 import check_toc  # noqa: E402
@@ -32,6 +27,13 @@ import query_docs  # noqa: E402
 import resolve_dlid  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project_support import (
+    ProjectTestCase,
+    force_toc_backend,
+    run_json,
+    submit_args,
+    with_detail,
+)  # noqa: E402
 import state_fixtures  # noqa: E402
 import state_store  # noqa: E402
 import worker_io  # noqa: E402
@@ -91,39 +93,6 @@ def section_ids_in(text):
     return re.findall(rf"^#+ .*{_SECTION_COMMENT}", text, re.MULTILINE)
 
 
-def submit_args(doc_id, values=None):
-    values = values or FIXED
-    args = ["--doc-id", doc_id, f"--purpose={values['purpose']}"]
-    for name in ("summary", "applicable_tasks", "keywords"):
-        for item in values[name]:
-            args.append(f"--{name.replace('_', '-')}={item}")
-    return args
-
-
-def with_detail(stdout: dict) -> dict:
-    """標準出力の JSON に、明細ファイル（`detail_path`）の全件を重ねて返す。同じ名前の項目は標準出力を優先する。
-
-    標準出力は件数までで、明細は作業ファイルにある（要件 D-061）。内容の検査は、両方を合わせた形で行う。
-    標準出力に明細が載っていないことは、標準出力だけを読むテストで確かめる。
-    """
-    path = stdout.get("detail_path")
-    if path is None:
-        return stdout
-    detail = json.loads(Path(path).read_bytes().decode("utf-8"))
-    return {**detail, **stdout}
-
-
-def _force_toc_backend(testcase):
-    """既存の検査が、実機の doc-db へ接続・起動しないよう、基盤判定を[ToC]の強制スイッチに固定する。"""
-    patcher = mock.patch.object(
-        backend_select,
-        "decide",
-        return_value=backend_select.Decision(backend_select.BACKEND_TOC, forced=True),
-    )
-    patcher.start()
-    testcase.addCleanup(patcher.stop)
-
-
 # 構築の確定で書き換わる値（[反映済みハッシュ]・[索引済みハッシュ]・節・参照・最終検査状態）。これ以外が「変わらない項目」
 CONFIRMED_FACTS = (
     "applied_hash",
@@ -134,41 +103,19 @@ CONFIRMED_FACTS = (
 )
 
 
-class ScenarioBase(unittest.TestCase):
+class ScenarioBase(ProjectTestCase):
     """一時ディレクトリをプロジェクトルートとする、シナリオの共通の土台。"""
 
     def setUp(self):
-        _force_toc_backend(self)
-        self._tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        force_toc_backend(self)
+        super().setUp()
         # `toc-updater` への生成依頼の[文書 ID]を、`build` が呼ぶたびに積む。
         self.requested: list[str] = []
 
     # --- ファイル ---
 
-    def write(self, path, text):
-        target = self.root / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(text.encode("utf-8"))
-
     def read(self, path):
         return (self.root / path).read_bytes().decode("utf-8")
-
-    def snapshot(self, *directories):
-        """指定したディレクトリ（プロジェクトルート相対）の全ファイルのバイト列。"""
-        result = {}
-        for directory in directories:
-            base = self.root / directory
-            if not base.is_dir():
-                continue
-            for path in sorted(base.rglob("*")):
-                if path.is_file():
-                    result[str(path.relative_to(self.root))] = path.read_bytes()
-        return result
-
-    def state_snapshot(self):
-        return self.snapshot(".doc-link")
 
     def toc_bytes(self, key):
         return state_store.confirmed_toc_path(self.root, key).read_bytes()
@@ -190,22 +137,21 @@ class ScenarioBase(unittest.TestCase):
 
     def run_script(self, module, *args, command=None):
         prefix = [] if command is None else [command]
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = module.main([*prefix, "--project-root", str(self.root), *args])
-        return code, with_detail(json.loads(out.getvalue()))
+        code, stdout = run_json(
+            module.main, [*prefix, "--project-root", str(self.root), *args]
+        )
+        return code, with_detail(stdout)
 
     def run_worker(self, command, worker_id, stdin_text=""):
         """`query-worker` の入口（`worker_io`）を、プロジェクトのルートを作業ディレクトリとして呼ぶ。"""
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = worker_io.execute(
-                worker_io.build_parser().parse_args([command, worker_id]),
-                io.StringIO(stdin_text),
-                self.root,
-                None,
-            )
-        return code, with_detail(json.loads(out.getvalue()))
+        code, stdout = run_json(
+            worker_io.execute,
+            worker_io.build_parser().parse_args([command, worker_id]),
+            io.StringIO(stdin_text),
+            self.root,
+            None,
+        )
+        return code, with_detail(stdout)
 
     def work_through(self, worker_id, decide):
         """`query-worker` を模す。`next` で依頼を受け、依頼を読み、`decide(依頼)` の答えを `answer` で渡すことを、
@@ -234,11 +180,15 @@ class ScenarioBase(unittest.TestCase):
         """`--key` だけで、記録された[文書スコープ]を使って検査する。"""
         return self.run_script(check_toc, "--key", key)
 
-    def check_impact(self, key, paths):
-        return self.run_script(check_impact, "--key", key, "--paths", *paths)
+    # `paths` を省くと、`--key` だけで、記録された[文書スコープ]を使う
 
-    def check_links(self, key, paths):
-        return self.run_script(check_links, "--key", key, "--paths", *paths)
+    def check_impact(self, key, paths=()):
+        target = ("--paths", *paths) if paths else ()
+        return self.run_script(check_impact, "--key", key, *target)
+
+    def check_links(self, key, paths=()):
+        target = ("--paths", *paths) if paths else ()
+        return self.run_script(check_links, "--key", key, *target)
 
     def resolve(self, *dlids):
         return self.run_script(resolve_dlid, *dlids)
@@ -262,7 +212,7 @@ class ScenarioBase(unittest.TestCase):
             *paths,
             "--build-id",
             build_id,
-            *submit_args(doc_id, values),
+            *submit_args(doc_id, values or FIXED),
             command="submit",
         )
 
@@ -294,7 +244,7 @@ class ScenarioBase(unittest.TestCase):
         self.assertEqual(result["action"], "done", result)
         return result
 
-    def impact_documents(self, key, paths):
+    def impact_documents(self, key, paths=()):
         """`check-impact` が返した（参照先の[DLID]、title の記録、現在ハッシュ）の並び。"""
         code, result = self.check_impact(key, paths)
         self.assertEqual(code, 0, result)

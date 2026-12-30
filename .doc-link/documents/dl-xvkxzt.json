@@ -1,0 +1,240 @@
+{
+  "doc_link_id": "dl-xvkxzt",
+  "indexed_hash": "b47d6bf1cd3f04a7a0eb879e6fbd232be414efc8969e6a478e2bd860a26f3895",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../../design/DES-018_markdown_files_detail_design.md#3-一覧の作り方",
+      "source_section_id": null,
+      "target_doc_id": "dl-2b404c",
+      "target_section_id": "dl-a3srrf"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_path": "../../design/DES-018_markdown_files_detail_design.md#2-手段と配置",
+      "source_section_id": null,
+      "target_doc_id": "dl-2b404c",
+      "target_section_id": "dl-99wdq7"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-015_reference_update_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 1,
+      "recorded_path": "DES-015_reference_update_design.md#7-モジュール表",
+      "source_section_id": null,
+      "target_doc_id": "dl-rvbz5p",
+      "target_section_id": "dl-k5yfcf"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "../requirement/REQ-008_reference-update.md#受け入れ条件",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-qt4kf9"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../../requirement/REQ-001_overview.md#4-用語-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "../../requirement/REQ-002_document-id.md#611-toc-識別キーとindex-対象指定-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "DLID-pa6dtbgxa7hf"
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "0731ede7485e4863f2f09157259be804e0ac71f24edf3b4745569d99d0f4a5e9",
+      "heading": "7.2 明細ファイル",
+      "position": 20,
+      "section_id": "dl-xbj9kq"
+    },
+    {
+      "content_hash": "26d5ef2d9e1238c0a1b0db2f7c955a06d04da886fc0db038514419ca6058a195",
+      "heading": "6. 書き込み",
+      "position": 15,
+      "section_id": "dl-183jm6"
+    },
+    {
+      "content_hash": "490822e9a287674bb79cbfdb5abebea156b52baae47a0301f266897d986ff938",
+      "heading": "2. 手段と配置",
+      "position": 2,
+      "section_id": "dl-318fkz"
+    },
+    {
+      "content_hash": "4b819a91e2ddfaba3bde2a52215c306bcbec4d876f3cad1b0e7fbecf8b9ccc32",
+      "heading": "1. 概要",
+      "position": 1,
+      "section_id": "dl-0y0jpb"
+    },
+    {
+      "content_hash": "4c9e61e92fb374499094fb71d98391596c2cf7992e1488f2bd7b51d39346fa9e",
+      "heading": "8. 検査の案内",
+      "position": 22,
+      "section_id": "dl-4qr3xc"
+    },
+    {
+      "content_hash": "597e6f5a5277b9f96face63298fe49c4ac62d7ea650e5773be1c7fb084714735",
+      "heading": "4.3 検出事項と判定材料の構造",
+      "position": 11,
+      "section_id": "dl-g07j9y"
+    },
+    {
+      "content_hash": "706b0ad1a37c622ae8192dd4a0991667e319386c39bf6d460fdbfae2d1b17c52",
+      "heading": "2.2 使う既存の部品とライブラリ",
+      "position": 4,
+      "section_id": "dl-tj55g6"
+    },
+    {
+      "content_hash": "9055f18168d466357a86ae04e2f595713842d83ab886565b41cc80cb64f157fa",
+      "heading": "2.1 アクターの手段",
+      "position": 3,
+      "section_id": "dl-t0d9z9"
+    },
+    {
+      "content_hash": "99c7c4e057566736445bf645813c87df8782b8369b2e4b076a4776ff990861b8",
+      "heading": "5. 判定",
+      "position": 12,
+      "section_id": "dl-hx6cj2"
+    },
+    {
+      "content_hash": "9dcc818d6e825027ea58233828cee6843b409384db6e4d59e07db5a3b2012ca5",
+      "heading": "4.1 リンク定義の原文の位置",
+      "position": 9,
+      "section_id": "dl-agap6b"
+    },
+    {
+      "content_hash": "a2da41d79f11248c047d0f8ecf37d10043aff4f03f9f456d59e4a72ba67ae27b",
+      "heading": "9. 動作の原理",
+      "position": 23,
+      "section_id": "dl-94q1s2"
+    },
+    {
+      "content_hash": "ad1129ef6e581b67158a76faa9aa944b33a6456389bc7cc209a077e51e9aa714",
+      "heading": "6.1 書く文字列",
+      "position": 16,
+      "section_id": "dl-ysh20a"
+    },
+    {
+      "content_hash": "b0d11d49af4c387406c8a30559c4cf9d7d8e286e0ef85abbcec2c61c963bdfc4",
+      "heading": "6.2 検証と取り消し",
+      "position": 17,
+      "section_id": "dl-akkwaz"
+    },
+    {
+      "content_hash": "b4cab98c4170ec0ec5bb546c112475711ffbd636fb777ad321e17fd028a5fb7e",
+      "heading": "4.2 現物の値と参照先を探す範囲",
+      "position": 10,
+      "section_id": "dl-7ent83"
+    },
+    {
+      "content_hash": "ba997e7db2f97cbb013f4bf485e05459e1d20d5b1bcf0c9ac989200053640231",
+      "heading": "7.3 参照の検査と索引の構築の結果",
+      "position": 21,
+      "section_id": "dl-sjbg84"
+    },
+    {
+      "content_hash": "bf603a349740f0b987a4bcbd223ebce45f72396dedfcab827f73b2906950df84",
+      "heading": "3.2 SKILL の責務",
+      "position": 7,
+      "section_id": "dl-x177ha"
+    },
+    {
+      "content_hash": "c52a0177a5ffa8352baabc67e4484fa2005031808d67d0897d8451d0ee2da0c8",
+      "heading": "10. テスト",
+      "position": 24,
+      "section_id": "dl-t8t9e9"
+    },
+    {
+      "content_hash": "ce51c2c19af718805ed0ec51370518676f909b5254ae8049e4fe40e9513c91e1",
+      "heading": "7. 結果",
+      "position": 18,
+      "section_id": "dl-d8m3hg"
+    },
+    {
+      "content_hash": "d12657a7879d0670616168068a3d83bba1234142cdce3b9e3f5d2b4989b45042",
+      "heading": "DES-016 参照の書き直し 詳細設計",
+      "position": 0,
+      "section_id": "dl-kj5ta3"
+    },
+    {
+      "content_hash": "d5b6208895f20aa606a31e07f9892f32316979156e74d987da2fd61e2b5f24b9",
+      "heading": "3.1 引数と対象の確定",
+      "position": 6,
+      "section_id": "dl-nnhr9n"
+    },
+    {
+      "content_hash": "d905565f51c6589268ad06cf8ef4e5449fde63fd014023e2474b759593146223",
+      "heading": "5.1 書く値の決め方",
+      "position": 13,
+      "section_id": "dl-n7xkn8"
+    },
+    {
+      "content_hash": "eb435c7d0c4d3884ad4f1a6c3bdaf38e5e7848b9a26a14a0cbf2592a0cd140b6",
+      "heading": "4. 照合",
+      "position": 8,
+      "section_id": "dl-43ygge"
+    },
+    {
+      "content_hash": "f637b7f201894766075c3505019b7760f99cd848aafa17955de40657f3057a60",
+      "heading": "5.2 書かずに返す理由",
+      "position": 14,
+      "section_id": "dl-xemxcw"
+    },
+    {
+      "content_hash": "fb0b45f5e1b639eb7139d456093b255451642d390b8ec17ecea323e4ea50b87e",
+      "heading": "7.1 標準出力と終了コード",
+      "position": 19,
+      "section_id": "dl-3c52yv"
+    },
+    {
+      "content_hash": "ffca2c8c4af692999d3d609703f67aa13becbd38ecbd6dbf9d558e33584e0e8f",
+      "heading": "3. 起動と対象",
+      "position": 5,
+      "section_id": "dl-f7a6gd"
+    }
+  ]
+}

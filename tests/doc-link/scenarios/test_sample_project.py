@@ -13,7 +13,9 @@ import sys
 import unittest
 from pathlib import Path
 
-from scenario_support import ScenarioBase, with_detail  # noqa: F401  (sys.path の設定を兼ねる)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from scenario_support import ScenarioBase  # noqa: E402  sys.path の設定を兼ねる
 
 import check_dlid  # noqa: E402
 import check_dlid_index  # noqa: E402
@@ -397,23 +399,27 @@ class ReferencesTest(SampleProjectBase):
         self.assertEqual(
             result["summary"]["findings_by_category"],
             {
-                "absent": 2,
+                "absent": 1,
                 "inline_link_with_dlid": 1,
-                "link_without_dlid": 1,
+                "link_without_dlid": 3,
                 "missing_section": 1,
-                "self_fragment_unresolved": 1,
+                "path_mismatch": 1,
             },
         )
 
     def test_the_self_fragment_resolves_to_a_heading_with_the_standard_id_form(self):
         self.record_scopes(RULES_ARGS, SPECS_ARGS)
         code, result = self.run_script(check_links, *EDGE_ARGS)
-        unresolved = [
-            f["target"]
+        found = {
+            f["target"]: f
             for f in result["findings"]
-            if f["category"] == "self_fragment_unresolved"
-        ]
-        self.assertEqual(unresolved, ["#存在しない"])  # `#参照の種類` は解決する
+            if f["category"] == "link_without_dlid"
+        }
+        self.assertIn("dl-s00070", found["#参照の種類"]["suggested_title"])
+        self.assertEqual(
+            found["#存在しない"]["suggested_title_unavailable_reason"],
+            "fragment_unresolved",
+        )
 
     def test_references_inside_code_are_not_references(self):
         self.record_scopes(RULES_ARGS, SPECS_ARGS)
@@ -463,12 +469,18 @@ class KeylessChecksTest(SampleProjectBase):
 
     def test_a_moved_document_is_found_by_the_reference_check(self):
         self.record_scopes()
-        design = self.root / "docs/specs/design"
-        (design / "sub").mkdir()
-        (design / "des-core.md").rename(design / "sub" / "des-core.md")
+        requirement = self.root / "docs/specs/requirement"
+        (requirement / "sub").mkdir()
+        (requirement / "req-core.md").rename(requirement / "sub" / "req-core.md")
         code, result = self.run_script(check_links)
         self.assertEqual(code, 0, result)
         self.assertEqual(result["summary"]["checked_documents"], 17)
+        moved = [f for f in result["findings"] if f["category"] == "path_mismatch"]
+        self.assertIn("docs/edge/e11-references.md", {f["source_path"] for f in moved})
+        self.assertEqual(
+            {f["current_path"] for f in moved},
+            {"docs/specs/requirement/sub/req-core.md"},
+        )
 
     def test_find_referrers_over_all_scopes(self):
         self.record_scopes()
@@ -527,6 +539,8 @@ class ResolveAndIssueTest(SampleProjectBase):
         issued = result["dlids"]
         self.assertEqual(len(set(issued)), 20)
         self.assertTrue(all(markdown_reader.is_dlid(d) for d in issued))
+        used = b"".join(before.values()).decode("utf-8")
+        self.assertEqual([d for d in issued if d in used], [])
         self.assertEqual(self.snapshot("docs"), before)  # 書き込まない
 
 

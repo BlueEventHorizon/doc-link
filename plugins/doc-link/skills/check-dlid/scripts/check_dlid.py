@@ -60,7 +60,8 @@
   がその文書へ書き込めない（書き込み失敗として報告される）ことを分かるようにする。分類は増やさない
 - 重複には、`embed_plan` が持つ原本の候補（`candidates`）を添える。原本は決めない。確定は `embed-dlid` で
   利用者が行う
-- 文書・管理状態を読めないときは、既定値で代替せず、`PlanFailure` の `kind` を保ってエラーにする
+- 文書・管理状態を読めないときは、既定値で代替せず、読めなかった対象と原因を `errors` に自然文で返して
+  エラーにする
 - 明細ファイルを書けないときは、件数だけを返さず、エラーにする
 
 ## 終了コード
@@ -86,7 +87,7 @@ import script_args  # noqa: E402
 import script_output  # noqa: E402
 import scope_registry  # noqa: E402
 import target_spec  # noqa: E402
-from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation  # noqa: E402
+from dlid import KIND_DOCUMENT, KIND_SECTION, DlidLocation, issue_dlid  # noqa: E402
 from markdown_reader import has_unclosed_frontmatter, read_document  # noqa: E402
 
 SKILL = "check-dlid"
@@ -145,7 +146,8 @@ def detect(root: Path, files: list[str]) -> tuple[dict, dict]:
 
     `embed_plan.PlanFailure` は呼び出し側へ伝える。
     """
-    plan = embed_plan.build_plan(root, files)
+    # 検査は、計画の値を書かず、返しもしない。照合しない発行を渡し、対象の外の文書を読まない
+    plan = embed_plan.build_plan(root, files, issue=issue_dlid)
     documents = {
         path: read_document((root / path).read_bytes().decode("utf-8"))
         for path in dict.fromkeys(files)
@@ -210,7 +212,7 @@ def execute(args: argparse.Namespace) -> int:
         result, detail = detect(root, list(expansion.files))
     except embed_plan.PlanFailure as exc:
         return script_output.emit_error(
-            [f"{problem.path}: {problem.reason}" for problem in exc.problems]
+            [problem.describe() for problem in exc.problems]
         )
     result["target_spec"] = spec.to_dict()
     result["problems"] = [problem.to_dict() for problem in expansion.problems]

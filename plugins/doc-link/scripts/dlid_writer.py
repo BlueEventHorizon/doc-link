@@ -5,7 +5,8 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 と、見出しのコメ�
 （使う script が宣言する）。
 
 使う部品: 付与計画は `embed_plan`（`EmbedPlan`・`IssueItem`・`FrontmatterPosition`・`HeadingPosition`）、
-文書の解析は `markdown_reader`、一時ファイルの置き場の規約は `state_store.TEMP_ROOT`。これらを再実装しない。
+文書の解析は `markdown_reader`、書き込み権限の確認・直前の原文の照合・置き換え・取消しは `document_replace`、
+一時ファイルの置き場の規約は `state_store.TEMP_ROOT`。これらを再実装しない。
 
 ## 入出力
 
@@ -17,12 +18,12 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 と、見出しのコメ�
   （取消し）、`WriteResult.failed` に入れる。ある文書の失敗は、ほかの文書の書き込みを止めない
 - `WriteResult.failed` が 1 件でもあれば、操作は失敗である（`succeeded` が偽）。文書ごとに、パス・問題箇所・
   原因を持つ
-- `write` は文書へ書き込む関数（`write(project_root, target, data)`、失敗は `OSError`）。既定は、置き換えの直前に
-  原本を読み直して読み取り時と同じときだけ、原子的な置き換え `_atomic_write` を行う。テストが、検証前の書き込みを
-  差し替えるためにある。取消しは常に `_atomic_write` で行う
+- `write` は文書へ書き込む関数（`write(project_root, target, data)`、失敗は `OSError`）。既定は
+  `document_replace.replace_if_unchanged` で、置き換えの直前に原本を読み直し、読み取り時と同じときだけ置き換える。
+  テストが、検証前の書き込みを差し替えるためにある。取消しは常に `document_replace.revert_document` で行う
 - 利用者の編集を消さない（要件 NFR-004）。置き換えの直前に原本が読み取り時と違えば、書かずに失敗として報告する。
   検証に失敗した後の取消しは、文書が書き込んだ内容のままのときだけ行う。違えば（書いた後に利用者が編集した）、取り消さず
-  そのまま残して報告する。読み直しと置き換えの間（数ミリ秒）は、ロックを設けないので塞げない
+  そのまま残して報告する
 
 ## 書き込む位置（DES-008 §1、D-031）
 
@@ -57,25 +58,20 @@ DES-005 §2.1、DES-008 §1、REQ-001 D-031・NFR-004 と、見出しのコメ�
   別の frontmatter を足して文書を壊すからである
 - 計画の作成後に文書が変わり、計画の位置・既存の[DLID]・frontmatter の有無が今の文書と合わないときは、
   その文書に書き込まず、失敗として報告する（古い計画で[DLID]以外を壊さないため）
-- 書き込み先がシンボリックリンクのときは、リンクの実体へ置き換える（リンクを通常のファイルで置き換えない）。
-  読み取り専用（`os.access` で書き込めない）の文書には書き込まず、失敗として報告する
-- 原子的な置き換えは `state_store.write_if_changed` を使わず、このモジュールで持つ。理由は、`write_if_changed` が
-  元のファイルの権限を保たない（一時ファイルの権限 0600 のまま置き換わる）ためである。一時ファイルは
-  `state_store.TEMP_ROOT` の下の `embed-dlid` に置き、失敗しても残さない。管理状態の保存層（共用部品）は、
-  この都合では書き換えない
+- 読み取り専用の文書には書き込まず、失敗として報告する。一時ファイルは `state_store.TEMP_ROOT` の下の
+  `embed-dlid` に置く
 - 検証（`verify_written`）は、書き込み前後の文書を、行単位と再解析の両方で比べる。許す差分は、計画の項目が指す
   [DLID]とその表記に必要なコメント記号・区切りの追加・置換だけで、それ以外の行・見出し・frontmatter のキー・リンク・リファレンスリンクの定義
   （行番号を除く）に違いがあれば不合格とする
 """
 
 import os
-import stat
-import tempfile
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import document_replace
 import state_store
 from dlid import KIND_DOCUMENT, KIND_SECTION
 from embed_plan import EmbedPlan, FrontmatterPosition, HeadingPosition, IssueItem
@@ -93,6 +89,7 @@ from markdown_reader import (
 )
 
 SKILL_NAME = "embed-dlid"
+TEMP_PREFIX = "embed_"
 _BOM = "﻿"
 _NEWLINES = ("\r\n", "\r", "\n")
 
@@ -200,14 +197,26 @@ def _write_document(
     after_text = _render(before_text, before, items)
 
     after_bytes = after_text.encode("utf-8")
+    temp_dir = root.joinpath(*state_store.TEMP_ROOT, SKILL_NAME)
     try:
         if write is not None:
             write(root, target, after_bytes)
             # 注入された writer（テスト）が書いた内容は、書いた直後の実体で決める
             written_bytes = target.read_bytes()
         else:
-            _write_unless_changed(root, target, after_bytes, original)
+            document_replace.replace_if_unchanged(
+                target,
+                after_bytes,
+                original,
+                temp_dir=temp_dir,
+                temp_prefix=TEMP_PREFIX,
+            )
             written_bytes = after_bytes
+    except document_replace.DocumentChanged as exc:
+        raise _Refused(
+            "文書全体",
+            "読み取った後に文書が変更された（利用者の編集を上書きしないので書かない）",
+        ) from exc
     except OSError as exc:
         # 原子的な置き換えなので、書き込めなかったときは元のバイト列のまま残る
         raise _Refused("文書全体", f"書き込めない: {exc}") from exc
@@ -218,7 +227,7 @@ def _write_document(
         problems = [f"書き込み後の文書を読み直せない: {exc}"]
     if problems:
         raise _revert(
-            root, target, original, written_bytes, "書き込み後の検証", problems
+            target, original, written_bytes, temp_dir, "書き込み後の検証", problems
         )
 
     after = read_document(after_text)
@@ -235,7 +244,7 @@ def _check_writable_document(text: str, target: Path) -> None:
         raise _Refused(
             "frontmatter", "frontmatter を閉じる行（`---`）が無いので書き込まない"
         )
-    if not os.access(target, os.W_OK):
+    if not document_replace.is_writable(target):
         raise _Refused("文書全体", "書き込み権限が無い（読み取り専用）")
 
 
@@ -244,78 +253,24 @@ def _verify_file(target: Path, before_text: str, items: list[IssueItem]) -> list
     return verify_written(before_text, after_text, items)
 
 
-def _write_unless_changed(
-    root: Path, target: Path, data: bytes, original: bytes
-) -> None:
-    """置き換えの直前に原本を読み直し、読み取り時と違えば書かない（利用者の編集を上書きしない）。
-
-    読み直しと置き換えの間は塞げない（ロックは、エディタが見ないので設けない）。
-    """
-    if target.read_bytes() != original:
-        raise _Refused(
-            "文書全体",
-            "読み取った後に文書が変更された（利用者の編集を上書きしないので書かない）",
-        )
-    _atomic_write(root, target, data)
-
-
 def _revert(
-    root: Path,
     target: Path,
     original: bytes,
     written: bytes,
+    temp_dir: Path,
     location: str,
     problems: list[str],
 ) -> _VerificationFailed:
+    """検証を通らない書き込みを取り消し、結果を説明する失敗を返す。"""
     cause = "; ".join(problems)
-    try:
-        if target.read_bytes() != written:
-            # 書いた内容と違う。書いた後に、利用者が文書を編集した。元のバイト列へ戻すと、その編集が消える
-            return _VerificationFailed(
-                location,
-                f"{cause}。文書が書き込んだ内容と違う（利用者の編集と思われる）ので、取り消さずそのまま残した"
-                "（文書を確認すること）",
-                reverted=False,
-            )
-        _atomic_write(root, target, original)
-        if target.read_bytes() != original:
-            return _VerificationFailed(
-                location,
-                f"{cause}。取り消したが元のバイト列と一致しない（文書を確認すること）",
-                reverted=False,
-            )
-    except OSError as exc:
-        return _VerificationFailed(
-            location,
-            f"{cause}。取り消しにも失敗した（文書を確認すること）: {exc}",
-            reverted=False,
-        )
-    return _VerificationFailed(
-        location, f"{cause}。書き込みを取り消して元に戻した", reverted=True
+    result = document_replace.revert_document(
+        target, original, written, temp_dir=temp_dir, temp_prefix=TEMP_PREFIX
     )
-
-
-def _atomic_write(project_root: Path, target: Path, data: bytes) -> None:
-    """一時ファイルへ書いてから `os.replace` で置き換える。元の権限を保ち、失敗しても一時ファイルを残さない。"""
-    temp_dir = Path(project_root).joinpath(*state_store.TEMP_ROOT, SKILL_NAME)
-    temp_path: Path | None = None
-    try:
-        temp_dir.mkdir(parents=True, exist_ok=True)
-        mode = stat.S_IMODE(target.stat().st_mode)
-        descriptor, name = tempfile.mkstemp(
-            dir=temp_dir, prefix="embed_", suffix=".tmp"
-        )
-        temp_path = Path(name)
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.chmod(temp_path, mode)
-        os.replace(temp_path, target)
-        temp_path = None
-    finally:
-        if temp_path is not None:
-            temp_path.unlink(missing_ok=True)
+    return _VerificationFailed(
+        location,
+        f"{cause}。{result.outcome}",
+        reverted=result.status == document_replace.REVERTED,
+    )
 
 
 # --- 書き込む文面の組み立て ----------------------------------------------------

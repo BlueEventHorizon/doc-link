@@ -4,7 +4,6 @@ import json
 import sys
 import unittest
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[4] / "plugins" / "doc-link" / "scripts"
@@ -13,6 +12,9 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 from migrations import state_layout as migration  # noqa: E402
 
 import state_store  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from project_support import ProjectTestCase  # noqa: E402
 
 HASH_A = "a" * 64
 HASH_B = "b" * 64
@@ -73,12 +75,7 @@ def reverse(target, source):
     }
 
 
-class Base(unittest.TestCase):
-    def setUp(self):
-        self._tmp = TemporaryDirectory()
-        self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
-
+class Base(ProjectTestCase):
     def write_old(self, documents, tocs):
         for document in documents:
             path = state_store.dlid_record_path(self.root, document["doc_link_id"])
@@ -130,13 +127,6 @@ class Base(unittest.TestCase):
                 self.old_toc("two", ["B"], version=3),
             ],
         )
-
-    def snapshot(self):
-        return {
-            str(p.relative_to(self.root)): p.read_bytes()
-            for p in sorted(self.root.rglob("*"))
-            if p.is_file()
-        }
 
     def run_main(self, *args, project=None):
         """`--apply` を渡したときだけ書く。移行できないときは、（1, blocked の結果）を返す。"""

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-kxe3nxfgk491",
-  "indexed_hash": "e3adc9eedd0c58f53652040fe2df96aaef2f75f5d08344c8721f9e10cec75185",
+  "indexed_hash": "7f9a4e4bb3e7c21e96ac257c5577a3801d062dd997679c5f7e9c3385d34ad744",
   "last_check": {
     "result": "success"
   },
@@ -18,6 +18,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 21,
+      "recorded_path": "../reference-update/requirement/REQ-008_reference-update.md#書き直す参照",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-3wzrxg"
     },
     {
       "check": {
@@ -260,11 +273,11 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 21,
-      "recorded_path": "REQ-005_references.md#fr-016-不整合検査-",
+      "position": 22,
+      "recorded_path": "REQ-005_references.md#title-の内容ハッシュの意味",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-jhkngqtfdnhn"
+      "target_section_id": "dl-xa4rds"
     },
     {
       "check": {
@@ -301,12 +314,6 @@
       "section_id": "DLID-ebhw0kw8r901"
     },
     {
-      "content_hash": "0c6fcfa58b88602400df9fed696c27856ccb8ad7bc108bef7aa72d5f05574dd5",
-      "heading": "11.2.4 [ToC 候補]の検査と確定",
-      "position": 25,
-      "section_id": "DLID-3mhrvbx44c87"
-    },
-    {
       "content_hash": "1294d845ae15b00f08e759a42e368d75cc744fe15396a1ba0df26ccd849dd980",
       "heading": "AC-002 パス変更時の再解析抑制",
       "position": 28,
@@ -317,12 +324,6 @@
       "heading": "FR-003 文書の移動・改名の認識",
       "position": 8,
       "section_id": "DLID-grzqdx81bakh"
-    },
-    {
-      "content_hash": "217b9d28b2a2b49769769eda7c6df821a7f3f851165b76c4b9cf17206e7978a7",
-      "heading": "11. 必要情報の取得と[ToC]の更新",
-      "position": 16,
-      "section_id": "DLID-772hg7hs84em"
     },
     {
       "content_hash": "23ac239919477fca9bc021ade3d216eaa8272bbe725c3ee08fac59f0aa10f446",
@@ -349,6 +350,12 @@
       "section_id": "DLID-gq27wn8ztw78"
     },
     {
+      "content_hash": "37e7c848d86fb08276d07d4903ce4121cffbc7e4ae1f95e911a46fa56d5d3d21",
+      "heading": "doc-link 要件定義書 — [ToC]管理",
+      "position": 0,
+      "section_id": "DLID-4pgmjg3my8bn"
+    },
+    {
       "content_hash": "3cc5d5af9d9f648c4cf5839c5c93444e262e7a36a2bcfb4035f5d249465cce8c",
       "heading": "11.2.1 更新計画の作成",
       "position": 22,
@@ -361,18 +368,6 @@
       "section_id": "DLID-dyqq1wmrry2m"
     },
     {
-      "content_hash": "3f378902622364343acb5cb21c8fc019a6200d86a30c41b8beccdb680da0a76c",
-      "heading": "AC-017 [ToC]の再構築",
-      "position": 31,
-      "section_id": "DLID-ewwpxdk5fbg4"
-    },
-    {
-      "content_hash": "41eecca5529ffe5f7cede689406988080a84cb4cbe3183534ea8f69a35e11502",
-      "heading": "10.1 変更検出に使用するハッシュ",
-      "position": 11,
-      "section_id": "DLID-dmkbxbz5ph81"
-    },
-    {
       "content_hash": "449152164f97f38318842e2b6a558781f9fd48b1a8ec44bcb31b044761d7b3d8",
       "heading": "AC-010 [AI 生成フィールド]の許容余白",
       "position": 29,
@@ -383,24 +378,6 @@
       "heading": "AC-026 情報更新前の変更集合確定",
       "position": 34,
       "section_id": "DLID-cd8djfkh9w69"
-    },
-    {
-      "content_hash": "49e21052d959f988584c03e65654593c4a8812616ded027271a933896ca29941",
-      "heading": "10.1.2 [内容ハッシュ]",
-      "position": 13,
-      "section_id": "DLID-c3prh9y4nbzw"
-    },
-    {
-      "content_hash": "4c5dc4434b185f7bc14667b5d51d03c835d296c051ba6eceff2932df7561e404",
-      "heading": "7.3 参照エントリ",
-      "position": 4,
-      "section_id": "DLID-r2n99ygsnvcd"
-    },
-    {
-      "content_hash": "4fd800c12194137aca7b4409891fe88eb49fa7aabbc8a4b5ff6e614b9cef575a",
-      "heading": "10. 既存[ToC]との比較による変更検出",
-      "position": 7,
-      "section_id": "DLID-djxbs1zd8bwk"
     },
     {
       "content_hash": "50f4aba01cb32f02c22f841d0d76ebae18fdc5f7e6519ec531ac2b0f86642a79",
@@ -421,22 +398,70 @@
       "section_id": "DLID-a7nqc4aq8zwb"
     },
     {
-      "content_hash": "637a6ebce8d73d89b3b6da2c1ee756d31e1914df3ccaa88f6def9b026eecf6ed",
-      "heading": "doc-link 要件定義書 — [ToC]管理",
-      "position": 0,
-      "section_id": "DLID-4pgmjg3my8bn"
-    },
-    {
-      "content_hash": "93850a83820210f3e6345e241e77ce2f30517a0f694ed8cf3d152cf6b89fcb04",
+      "content_hash": "5888ef023a33bcb258f7b140612f9a1846fc3ce0757d3f5b00b238629c84968b",
       "heading": "11.2 情報取得・[ToC]更新処理",
       "position": 21,
       "section_id": "DLID-eba00rv8bg66"
+    },
+    {
+      "content_hash": "640ee0d76681efdcf151357e557c502da2dc7a207414507f2597bf1614ac6e1c",
+      "heading": "7.3 参照エントリ",
+      "position": 4,
+      "section_id": "DLID-r2n99ygsnvcd"
+    },
+    {
+      "content_hash": "6b4700c1a197fc0eb0875b2ff2c0752db94da726193411dd1bcf8ba011d819bb",
+      "heading": "受け入れ条件",
+      "position": 26,
+      "section_id": "DLID-2p5r1mzsx4w7"
+    },
+    {
+      "content_hash": "6ddec67059ff692da2c4610f8d08d52c6a0539ffd6158c70166307ff57010930",
+      "heading": "11.2.4 [ToC 候補]の検査と確定",
+      "position": 25,
+      "section_id": "DLID-3mhrvbx44c87"
+    },
+    {
+      "content_hash": "9622248dee252b42f5305df6f5b9472862c784f774c64e4fc9318a083d0e4b02",
+      "heading": "10.1.2 [内容ハッシュ]",
+      "position": 13,
+      "section_id": "DLID-c3prh9y4nbzw"
+    },
+    {
+      "content_hash": "97ffb6551c31288ec0dea13ccdcece6b43650f226e4fad05e9a806c0dcb2c9d1",
+      "heading": "AC-017 [ToC]の再構築",
+      "position": 31,
+      "section_id": "DLID-ewwpxdk5fbg4"
     },
     {
       "content_hash": "9f23bd5f0f0b2cc226a35fd9ebea2736d8931b961c210fe016792ba70801d30e",
       "heading": "FR-012 セクション単位の変更検出",
       "position": 10,
       "section_id": "DLID-8kfhte6q4ywd"
+    },
+    {
+      "content_hash": "a0a608dacb47d35cd124fd2c9a2ea506ef90067a3cc9a7e54b247d3007fc50cf",
+      "heading": "11.2.3 参照関係と処理状態の再構成",
+      "position": 24,
+      "section_id": "DLID-p34dr3pjy0dv"
+    },
+    {
+      "content_hash": "a30d56fd840ebdbb6dfdda703d381dc726e7f34b3e4299a2ffb47969d447803d",
+      "heading": "10.1 変更検出に使用するハッシュ",
+      "position": 11,
+      "section_id": "DLID-dmkbxbz5ph81"
+    },
+    {
+      "content_hash": "b31de5a499b44ccc3d937670340be8d064f33bc0a210b41408bbfdcc14d94078",
+      "heading": "11. 必要情報の取得と[ToC]の更新",
+      "position": 16,
+      "section_id": "DLID-772hg7hs84em"
+    },
+    {
+      "content_hash": "b49f0e53e9ba7e17432a1ecdf1cb387d9a62459059d38d6546f82382e280d5a4",
+      "heading": "FR-004 [ToC]の構築と再構築",
+      "position": 17,
+      "section_id": "DLID-7hjmngynv8sb"
     },
     {
       "content_hash": "b5dc7d434a072014dbfa940df956959fde3fc38aa0983061b51a19f6791e222e",
@@ -451,12 +476,6 @@
       "section_id": "DLID-snfg4kcq0805"
     },
     {
-      "content_hash": "bcbb8faf44cdce2c77f3dd8d51a05a339a7a06b45da426fe9675f9ecb618d493",
-      "heading": "受け入れ条件",
-      "position": 26,
-      "section_id": "DLID-2p5r1mzsx4w7"
-    },
-    {
       "content_hash": "cd6aa800c0bc1d06d87ffb6f0a7ced4b0a1bd36a08219331a6b865e7250f61e4",
       "heading": "10.1.3 [反映済みハッシュ]の更新時点",
       "position": 14,
@@ -469,34 +488,28 @@
       "section_id": "DLID-6vjpqdstr90y"
     },
     {
+      "content_hash": "da3f8630a772c36aabf22d769a89e6c10b0e356d543fcc2896360351f150dc2c",
+      "heading": "7. [ToC]の情報要件",
+      "position": 1,
+      "section_id": "DLID-3x56epwte9qn"
+    },
+    {
       "content_hash": "dca816a484674523c2366971a04829a36783e64bc864114ffb95447f96f27578",
       "heading": "7.4 [AI 生成フィールド]の上限",
       "position": 5,
       "section_id": "DLID-afs68x15mq0n"
     },
     {
+      "content_hash": "e3247f33a15456cc59dd0fc3dddc7226985448dd40b4f25af68d8911187af362",
+      "heading": "10. 既存[ToC]との比較による変更検出",
+      "position": 7,
+      "section_id": "DLID-djxbs1zd8bwk"
+    },
+    {
       "content_hash": "ee1f4ba06a86eea581bcb1e24d335ee1314e6ebf3042f835437ae0683fe51fe8",
       "heading": "11.1 情報ごとの一次情報源",
       "position": 20,
       "section_id": "DLID-51sw4vnthwzg"
-    },
-    {
-      "content_hash": "efd0cd84215b18886b62d4dc88e4d9c4ebfb3ba560144cc49d158a0e08f073de",
-      "heading": "7. [ToC]の情報要件",
-      "position": 1,
-      "section_id": "DLID-3x56epwte9qn"
-    },
-    {
-      "content_hash": "f1de61f29d37e13e77e8c13b2526daab7d63a1c7347b63d8391f4c6afb01eebe",
-      "heading": "FR-004 [ToC]の構築と再構築",
-      "position": 17,
-      "section_id": "DLID-7hjmngynv8sb"
-    },
-    {
-      "content_hash": "f6d6e614f359c07ded1665d253bc99768eb3df33d34e05a67f44bdc683b218fd",
-      "heading": "11.2.3 参照関係と処理状態の再構成",
-      "position": 24,
-      "section_id": "DLID-p34dr3pjy0dv"
     },
     {
       "content_hash": "fd29f745f704183983fa3ce00e3778921240d9422a707198b75b3564ab2b3156",

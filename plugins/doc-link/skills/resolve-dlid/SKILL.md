@@ -47,4 +47,4 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/resolve_dlid.py" --project-root "${
 4. 参照の行を足したときは、参照元の本文が変わるので、`index-dlid`（ToC も更新するなら `index-docs`）を実行する
 5. title の内容ハッシュだけを書き換えたときは、参照元の内容ハッシュが変わらないので、`index-dlid`・`index-docs` は要らない
 
-書くのはプロジェクト管理 AI であり、`resolve-dlid` ではない。
+書くのはプロジェクト管理 AI であり、`resolve-dlid` ではない。手順 1〜3 の代わりに、title の無いリンク定義を書いて `update-links` を起動してもよい。書く値が 1 つに決まれば、`update-links` が title を書く。

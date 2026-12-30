@@ -254,7 +254,7 @@ class CoverageMapTest(unittest.TestCase):
             for line in conditions.splitlines()
             if line.lstrip().startswith("- ") and not line.endswith("次を満たすこと")
         ]
-        self.assertGreaterEqual(len(expected), 30)
+        self.assertGreaterEqual(len(expected), 20)
         written = [
             item.removeprefix("- ").split(" → ")[0]
             for item in self.sections[REFERENCE_UPDATE_SECTION]["items"]

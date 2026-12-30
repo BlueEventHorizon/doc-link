@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-anz9vack2xzt",
-  "indexed_hash": "7b85879227ad4f9e07ca4eec6788b8919d215ff898755350f4281188ad89b372",
+  "indexed_hash": "57c425c348bdf57664bd188f766dbda6c2cfbd5d82178c67f1979d85ed0a56b2",
   "last_check": {
     "result": "success"
   },
@@ -26,20 +26,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 14,
-      "recorded_path": "DES-005_indexing.md#22-書き込まない発行-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dgphqw70rkpz",
-      "target_section_id": "dl-zn44qp"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 17,
+      "position": 16,
       "recorded_path": "DES-005_indexing.md#3-変更集合の確定-",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -91,7 +78,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 18,
+      "position": 17,
       "recorded_path": "DES-007_references-impact.md#6-節と直書きの照会",
       "source_section_id": null,
       "target_doc_id": "DLID-pr3jp4hzb8js",
@@ -164,6 +151,19 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 18,
+      "recorded_path": "DES-018_markdown_files_detail_design.md#41-dlid-の発行",
+      "source_section_id": null,
+      "target_doc_id": "dl-2b404c",
+      "target_section_id": "dl-s934ks"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/dlid-comment/design/DES-012_dlid-comment.md",
         "result": "match",
         "scope": "docs/specs/dlid-comment/design"
@@ -174,6 +174,19 @@
       "source_section_id": null,
       "target_doc_id": "dl-fnqtx8",
       "target_section_id": "dl-gmwqy4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 19,
+      "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#21-アクターの手段",
+      "source_section_id": null,
+      "target_doc_id": "dl-xvkxzt",
+      "target_section_id": "dl-t0d9z9"
     },
     {
       "check": {
@@ -234,7 +247,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 15,
+      "position": 14,
       "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -247,7 +260,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 16,
+      "position": 15,
       "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -256,13 +269,19 @@
   ],
   "sections": [
     {
-      "content_hash": "3997d05e29297b51d1b59addcec92190c2e59b6ca3d4b57333f34bfcbd671595",
+      "content_hash": "0b2ec95113eea1d72c0772207b9f77b0f3edb5d7a69f9c4f763995ce8f854aa9",
       "heading": "2. script が提供する論理的な操作",
       "position": 2,
       "section_id": "DLID-4wf0pqpj2rzc"
     },
     {
-      "content_hash": "4d34a43ab6ffb9bb4b62d0246c4fac8df5011fa2a982c7c3911ba60d54b55191",
+      "content_hash": "358777c9072edad84f9f989c83bce7abf4669687a1c8180cd14d0682654b583b",
+      "heading": "1. 責務と権限",
+      "position": 1,
+      "section_id": "DLID-zex778vtfhtg"
+    },
+    {
+      "content_hash": "afcec6929ee89375c5570839690437aef50990a22740452e66d4bdf1bd50803b",
       "heading": "DES-002 実行主体と処理責務",
       "position": 0,
       "section_id": "DLID-fwe832jzywcp"
@@ -274,13 +293,7 @@
       "section_id": "DLID-8ck587eq1qnd"
     },
     {
-      "content_hash": "bc821a996e567b74a50ce40d0ae1d48badc16129d210c99739713fdf8aaa1c0e",
-      "heading": "1. 責務と権限",
-      "position": 1,
-      "section_id": "DLID-zex778vtfhtg"
-    },
-    {
-      "content_hash": "dc11592990e46f5e1f2ff2c6d97919543ed09febf06375ca9544a7dc9e242351",
+      "content_hash": "c0df9e910fdf14890a9e63a77fe44cae8393b008cf7b585bf4c2e6ea37291bbe",
       "heading": "3. Skill と script の接続規則",
       "position": 3,
       "section_id": "DLID-gjwba2n3mq4v"

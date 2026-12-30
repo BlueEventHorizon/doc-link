@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-7e90gq3sdncc",
-  "indexed_hash": "324de7796f3be082cc3d89368de2ff0365c077a43e5006ee762944809c1528f0",
+  "indexed_hash": "404baf9b7167cf6dfc2670641fcfec868a27b11a1d91ad9807dd52222bb8f7ed",
   "last_check": {
     "result": "success"
   },
@@ -385,6 +385,136 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 66,
+      "recorded_path": "DES-018_markdown_files_detail_design.md#41-dlid-の発行",
+      "source_section_id": null,
+      "target_doc_id": "dl-2b404c",
+      "target_section_id": "dl-s934ks"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 67,
+      "recorded_path": "DES-018_markdown_files_detail_design.md#5-skill-の案内",
+      "source_section_id": null,
+      "target_doc_id": "dl-2b404c",
+      "target_section_id": "dl-0mwcsy"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-015_reference_update_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 68,
+      "recorded_path": "../reference-update/design/DES-015_reference_update_design.md#des-015-参照の書き直し-基本設計",
+      "source_section_id": null,
+      "target_doc_id": "dl-rvbz5p",
+      "target_section_id": "dl-ednfrp"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-015_reference_update_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 70,
+      "recorded_path": "../reference-update/design/DES-015_reference_update_design.md#5-シーケンス図",
+      "source_section_id": null,
+      "target_doc_id": "dl-rvbz5p",
+      "target_section_id": "dl-mrtp9e"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 69,
+      "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#des-016-参照の書き直し-詳細設計",
+      "source_section_id": null,
+      "target_doc_id": "dl-xvkxzt",
+      "target_section_id": "dl-kj5ta3"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 71,
+      "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造",
+      "source_section_id": null,
+      "target_doc_id": "dl-xvkxzt",
+      "target_section_id": "dl-g07j9y"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 72,
+      "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#8-検査の案内",
+      "source_section_id": null,
+      "target_doc_id": "dl-xvkxzt",
+      "target_section_id": "dl-4qr3xc"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/design"
+      },
+      "kind": "section",
+      "position": 73,
+      "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#31-引数と対象の確定",
+      "source_section_id": null,
+      "target_doc_id": "dl-xvkxzt",
+      "target_section_id": "dl-nnhr9n"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 63,
+      "recorded_path": "../reference-update/requirement/REQ-008_reference-update.md#起動と対象",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-m1va8c"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        "result": "match",
+        "scope": "docs/specs/reference-update/requirement"
+      },
+      "kind": "section",
+      "position": 64,
+      "recorded_path": "../reference-update/requirement/REQ-008_reference-update.md#書き直す参照",
+      "source_section_id": null,
+      "target_doc_id": "dl-kp6sdt",
+      "target_section_id": "dl-3wzrxg"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
         "result": "match",
         "scope": "docs/specs/requirement"
@@ -538,6 +668,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
       "target_section_id": "dl-sx6g9f"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 65,
+      "recorded_path": "../requirement/REQ-002_document-id.md#93-dlidを発行するときの照合",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-e6fkwz"
     },
     {
       "check": {
@@ -828,12 +971,6 @@
   ],
   "sections": [
     {
-      "content_hash": "0cbcaaf72e4414de5b1ce07584b5839e6cbad869d5700bb7a0374ac2f0e338f1",
-      "heading": "3.11 issue-dlid",
-      "position": 16,
-      "section_id": "dl-61j80m"
-    },
-    {
       "content_hash": "1144a5d34570850b118ca8379dc3ee074a5a1e0690c14c0a35695d98b0698f8b",
       "heading": "3.10 config-backend",
       "position": 15,
@@ -846,22 +983,28 @@
       "section_id": "DLID-88bfc282eve1"
     },
     {
-      "content_hash": "281c90778c2deb2f0f19b4b35ef01837f93422269d117f8bd1e0d7f173b8895c",
-      "heading": "3.5 check-links",
-      "position": 10,
-      "section_id": "DLID-nwn04tk644ex"
+      "content_hash": "2f08d4049a1e1f6605ef106d7b09cdf503f2161ddae930e221550efbb4ef2a36",
+      "heading": "1.1 操作と照会の SKILL の責務",
+      "position": 2,
+      "section_id": "DLID-qd4t2gvpvqfw"
     },
     {
-      "content_hash": "2f064d31a2ffbe0a66894274d0baca15e82aabb300fbb1e48f73b05766263f38",
-      "heading": "3.15 list-sections",
-      "position": 20,
-      "section_id": "dl-jar8fx"
+      "content_hash": "3737980d1eeb377b12406b4545e6fc2813566aa59f33d94832b7969db765919f",
+      "heading": "3.8 resolve-dlid",
+      "position": 13,
+      "section_id": "DLID-venmkyh8532z"
     },
     {
-      "content_hash": "466b57915472b5f5b4c0864122a4f6aed748647c8e52799fa56d04c91b3a343b",
-      "heading": "3.2 index-docs",
-      "position": 7,
-      "section_id": "DLID-ryhengxjsv39"
+      "content_hash": "5d2b15ee18f4a947471eb3ab61d5685c3dfc17a77dc5c622495672b986f27352",
+      "heading": "3. SKILL ごとのシーケンス",
+      "position": 5,
+      "section_id": "DLID-av4127n5ws5j"
+    },
+    {
+      "content_hash": "5fd08a2dd8d90a28e3accc277cb47f3cf0344e0f46c7a4a0cbe9a132118b6f7b",
+      "heading": "3.9 運用の流れ（導入と変更後で共通）",
+      "position": 14,
+      "section_id": "DLID-7abvxracbbba"
     },
     {
       "content_hash": "65ca50f578d3e2530d8188bb4af6b52f7126afd689133253de9946c3a4648e54",
@@ -876,22 +1019,28 @@
       "section_id": "DLID-20xt1fpqm1k7"
     },
     {
-      "content_hash": "71c7f2dd7a001f07d1dc30d8274cc705a1d68a234ef350d1e209889292bab9ed",
-      "heading": "3.9 運用の流れ（導入と変更後で共通）",
-      "position": 14,
-      "section_id": "DLID-7abvxracbbba"
+      "content_hash": "8e1b980edfe85388214cf01c297c28de939dfbfbe69e4489170bbeab8f8fd69e",
+      "heading": "3.11 issue-dlid",
+      "position": 16,
+      "section_id": "dl-61j80m"
     },
     {
-      "content_hash": "7892af88730c10da603fa097fa47eeef6b4d8e139a2506a0b81c169ee1190bca",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
+      "content_hash": "92966ef10ad56b2e277c54a2f429e0bca7ac49307bfe5778361464b6d6132b92",
+      "heading": "1. 構成",
+      "position": 1,
+      "section_id": "DLID-154xfxg7rkzy"
     },
     {
-      "content_hash": "97b9aac4348f454fa19a1de2b7ade07f5d607ff23aa2c4f637cdc0dd008290d5",
-      "heading": "2. ユースケース",
-      "position": 4,
-      "section_id": "DLID-6tfvncts0q8x"
+      "content_hash": "92b8594b76c1f1d585fcad0e5d2178b845cdd95d2183a7c2ed22a481b1e9d7be",
+      "heading": "3.2 index-docs",
+      "position": 7,
+      "section_id": "DLID-ryhengxjsv39"
+    },
+    {
+      "content_hash": "96123ce507bbba1b629cab9f5ceaf56b5f5b6f0c2ffefe2d74a4f7334bcb9f38",
+      "heading": "3.15 list-sections",
+      "position": 20,
+      "section_id": "dl-jar8fx"
     },
     {
       "content_hash": "9b66b81eb0483ddce12fe166afa52fb9cec600edf4207b57f1e7a2c502537d8b",
@@ -900,22 +1049,10 @@
       "section_id": "DLID-z9j2ys29jx12"
     },
     {
-      "content_hash": "a23fa1d1cbebabf9bb3d11e2b76c359fb3272a0372c31b87a7de5086610a1217",
-      "heading": "3. SKILL ごとのシーケンス",
-      "position": 5,
-      "section_id": "DLID-av4127n5ws5j"
-    },
-    {
       "content_hash": "ad377c636ea84c360afcbeab08b8e948cc56288fbc5b9b2bec2dbe3c2974c15a",
       "heading": "3.12 find-referrers",
       "position": 17,
       "section_id": "dl-cezh6q"
-    },
-    {
-      "content_hash": "afb87777d2af48ea9dca2517d4c186065b42ec9294d0cf21abfb1d9795d734fe",
-      "heading": "3.8 resolve-dlid",
-      "position": 13,
-      "section_id": "DLID-venmkyh8532z"
     },
     {
       "content_hash": "bb62009fb334a55373351985c3fe37901b21190ac02804c55485e429d591b5ea",
@@ -924,22 +1061,28 @@
       "section_id": "DLID-1nny3y551m4v"
     },
     {
+      "content_hash": "c1942a8153fd4c2fdc242e0f269d90de04dfb2a16077b828d1bf0052f4688fe5",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
+    },
+    {
       "content_hash": "c436976cfdfd57c63ae6569e359e28445f32058a6fbd8ccd39ae1ff62486ad42",
       "heading": "3.14 check-dlid-index",
       "position": 19,
       "section_id": "dl-52zc67"
     },
     {
-      "content_hash": "dca664eb9a84c8cf51959fe7616f383bc0321b57cccb086248336cf2ca35b944",
-      "heading": "1.1 操作と照会の SKILL の責務",
-      "position": 2,
-      "section_id": "DLID-qd4t2gvpvqfw"
+      "content_hash": "c5c5b959872e0f5ad5a76e7d2f23c92bcbb8a667d7c7d16a921f978313c8bf4a",
+      "heading": "2. ユースケース",
+      "position": 4,
+      "section_id": "DLID-6tfvncts0q8x"
     },
     {
-      "content_hash": "e32f73f2c3f757ef72bd4d72fc46d7d4c192bd3f04b5211ab0f824a4ff3a88ec",
-      "heading": "1.2 検査の SKILL の責務",
-      "position": 3,
-      "section_id": "DLID-h9bg56gdypm5"
+      "content_hash": "e707419250ed9e50efc1146629d1a4de456c1aac96c4438dc2846dc98b85a2a4",
+      "heading": "3.13 index-dlid",
+      "position": 18,
+      "section_id": "dl-kexxmq"
     },
     {
       "content_hash": "ed057696485ad73cc01efb892162e4a3a622525726bfa8b999bd688b5a484ae2",
@@ -948,16 +1091,16 @@
       "section_id": "DLID-sxtd5pf1atkb"
     },
     {
-      "content_hash": "edd1c5d570a701e980cffa7320c2ea3ad606184a9b743158d8ab2abc8ff59da8",
-      "heading": "1. 構成",
-      "position": 1,
-      "section_id": "DLID-154xfxg7rkzy"
+      "content_hash": "f1d3f4ed04f016198b8530ffb7dcc625f514e8d4abe121146392137e1e395b4b",
+      "heading": "3.5 check-links",
+      "position": 10,
+      "section_id": "DLID-nwn04tk644ex"
     },
     {
-      "content_hash": "ee256060e23a8b71f2fbd8ce8c0704ce2da9574dbe3b4bb173574464db721766",
-      "heading": "3.13 index-dlid",
-      "position": 18,
-      "section_id": "dl-kexxmq"
+      "content_hash": "fded56ab64925732fae127b49fa0d1d1b86fff3ec6ac79c2f9740a6b8da365ea",
+      "heading": "1.2 検査の SKILL の責務",
+      "position": 3,
+      "section_id": "DLID-h9bg56gdypm5"
     }
   ]
 }

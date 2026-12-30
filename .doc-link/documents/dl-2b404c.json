@@ -1,16 +1,16 @@
 {
   "doc_link_id": "dl-2b404c",
-  "indexed_hash": "c914ab44c67e915df1e50b5aac0e7558f3b017367fc4ec26414fe9c31f972425",
+  "indexed_hash": "97f456b53356331ec7fd7c13d0b1df031235a514591581da95a97b473398040a",
   "last_check": {
     "result": "success"
   },
-  "path": "docs/specs/reference-update/design/DES-018_markdown_files_detail_design.md",
+  "path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
   "references": [
     {
       "check": {
-        "found_path": "docs/specs/reference-update/design/DES-017_markdown_files_design.md",
+        "found_path": "docs/specs/design/DES-017_markdown_files_design.md",
         "result": "match",
-        "scope": "docs/specs/reference-update/design"
+        "scope": "docs/specs/design"
       },
       "kind": "section",
       "position": 1,
@@ -21,67 +21,99 @@
     },
     {
       "check": {
-        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
-        "result": "match",
-        "scope": "docs/specs/reference-update/requirement"
-      },
-      "kind": "section",
-      "position": 2,
-      "recorded_path": "../requirement/REQ-008_reference-update.md#受け入れ条件",
-      "source_section_id": null,
-      "target_doc_id": "dl-kp6sdt",
-      "target_section_id": "dl-qt4kf9"
-    },
-    {
-      "check": {
         "found_path": "docs/specs/requirement/REQ-001_overview.md",
         "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "../../requirement/REQ-001_overview.md#4-用語-",
+      "recorded_path": "../requirement/REQ-001_overview.md#4-用語-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "../requirement/REQ-002_document-id.md#ac-054-発行時の衝突回避-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "DLID-wbhn4w2y4sw8"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../requirement/REQ-002_document-id.md#ac-057-書き込まないdlidの発行-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "dl-v0c7cz"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_path": "../requirement/REQ-005_references.md#ac-067-節と直書きの照会",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-2qpjc4"
     }
   ],
   "sections": [
     {
-      "content_hash": "17909943076a6b2ad6fbfad83887a53850c8bba6e7623fe9eec32e5b3a44d0a7",
+      "content_hash": "34ca29f88470ee5562687bb057fc134cbb47b097c34a146d41999a85f2015772",
+      "heading": "4.2 節の照会",
+      "position": 6,
+      "section_id": "dl-byjhpk"
+    },
+    {
+      "content_hash": "3815a6c949f3639cbd9130e6aac88a6dab8d6fce7ebffe896893cc9b8a7e5653",
       "heading": "3. 一覧の作り方",
       "position": 3,
       "section_id": "dl-a3srrf"
     },
     {
-      "content_hash": "28ae50ae35bbc9347a135584a8b5880b8beae04fa752f359d776d89724a019ae",
-      "heading": "DES-018 確かめるために読む文書 詳細設計",
-      "position": 0,
-      "section_id": "dl-e9tbs9"
-    },
-    {
-      "content_hash": "39d6deaeead2a507b39a44530990f0d3148dab34684b955a7830733fe83fbe9c",
+      "content_hash": "402c86a9f1af4c4b17747177fd8ada8f788d9767416a6db3c4913e50c62a73a0",
       "heading": "4. 各操作での使い方",
       "position": 4,
       "section_id": "dl-bw4t05"
     },
     {
-      "content_hash": "74bcb00307ff1fb5c55685fd2980f3bdd7cdf5349f6ffabc23548be6d549299c",
-      "heading": "4.2 節の照会",
-      "position": 6,
-      "section_id": "dl-byjhpk"
+      "content_hash": "453c888826ac1bcfb6fa3cd122606e3b73f73c3656f03428e542bfdaa8dfcbb4",
+      "heading": "DES-018 確かめるために読む文書 詳細設計",
+      "position": 0,
+      "section_id": "dl-e9tbs9"
+    },
+    {
+      "content_hash": "5816f4f1797368ed5a82de7661cec60aec6219f3778fcadeac17b3efd8c4ccde",
+      "heading": "6. テスト",
+      "position": 8,
+      "section_id": "dl-w3450r"
+    },
+    {
+      "content_hash": "71fcf524c7815bec5f910d5ff25257d29cfdbd0f428219544d813318e21ede75",
+      "heading": "5. SKILL の案内",
+      "position": 7,
+      "section_id": "dl-0mwcsy"
     },
     {
       "content_hash": "869181696d1ccbee0667f26467933108d98c71134ad10cd52a92cc0549fe0d28",
       "heading": "4.1 DLID の発行",
       "position": 5,
       "section_id": "dl-s934ks"
-    },
-    {
-      "content_hash": "8cc20fdb30cf71f3d922fb56b76c5eda5981fcb6ca12f0d7b961248006ac76e6",
-      "heading": "6. テスト",
-      "position": 8,
-      "section_id": "dl-w3450r"
     },
     {
       "content_hash": "b6695a9e8a58391bf61155126731d5a562a77199c8878f76ada246832f3b8769",
@@ -94,12 +126,6 @@
       "heading": "1. 概要",
       "position": 1,
       "section_id": "dl-8fy1d7"
-    },
-    {
-      "content_hash": "c47328b84ebd99e50cfb04b37e75dcd9854a095c3cd99ed0fc5317d829d22b3a",
-      "heading": "5. SKILL の案内",
-      "position": 7,
-      "section_id": "dl-0mwcsy"
     }
   ]
 }

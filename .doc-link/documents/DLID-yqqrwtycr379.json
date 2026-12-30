@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-yqqrwtycr379",
-  "indexed_hash": "f247b65716fb76eb836a011390ec44b04616580e5020b5ffa25713672a2a6c6d",
+  "indexed_hash": "f40a9a6aa4781db8c0aef590d62599984bc85ba4a919b259611f0a8baeb9e6af",
   "last_check": {
     "result": "success"
   },
@@ -152,28 +152,22 @@
   ],
   "sections": [
     {
-      "content_hash": "0ce5b47c3284b12a30891452f0a3c313813f7d41d9b4d6ca8b497dfdb41f8966",
-      "heading": "4. 値の意味と鮮度",
-      "position": 4,
-      "section_id": "DLID-61vvsqe67hht"
-    },
-    {
       "content_hash": "16a3c2ed18635a694cb8c656d1d198b0eaf59c62228c25f46b26ba74c869379a",
       "heading": "1. モデルの境界",
       "position": 1,
       "section_id": "DLID-3wwk8rkdkpam"
     },
     {
-      "content_hash": "19b22b45f20a3af44e9b1cd73f68688181744b4ff079fbd08d06855b24022fcb",
+      "content_hash": "2df5cbe5c2f9143d7bd1fe54ae5af191f2386a3ed3205b695f5543a291a8b710",
       "heading": "3. 多重度と範囲",
       "position": 3,
       "section_id": "DLID-1dsp2vtrmj3q"
     },
     {
-      "content_hash": "ad9b4d2c71d34495411ebacef49b888b0938ea8e8bb46a5710af77571e93f569",
-      "heading": "DES-003 論理データモデル",
-      "position": 0,
-      "section_id": "DLID-r0cbjnptm8qv"
+      "content_hash": "94f2d5411bb9d6a5ff7a642c32c975d24a1a67620aabeece9e82ed1a49ce4d4f",
+      "heading": "4. 値の意味と鮮度",
+      "position": 4,
+      "section_id": "DLID-61vvsqe67hht"
     },
     {
       "content_hash": "b50297740e50f47d6001dc72dceb031712fd5e00a322f4393fc1448d6e48c77d",
@@ -182,10 +176,16 @@
       "section_id": "DLID-yakr636h28ce"
     },
     {
-      "content_hash": "f263c37c480625b0b3502775a39cd92fdcd0ac5def1cade5fab880b9c5f7201e",
+      "content_hash": "e1d50653a1b23cf1c921be73102febf6a528e49c8b6eda8a7e44505d73f1a180",
       "heading": "2. 情報と識別子",
       "position": 2,
       "section_id": "DLID-m8vs7s3gahbx"
+    },
+    {
+      "content_hash": "ee8f1b57627d75863d0a76f69d4264619559a3ac5544e54d98c720d532650b37",
+      "heading": "DES-003 論理データモデル",
+      "position": 0,
+      "section_id": "DLID-r0cbjnptm8qv"
     }
   ]
 }

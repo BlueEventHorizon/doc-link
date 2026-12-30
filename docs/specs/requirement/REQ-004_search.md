@@ -66,5 +66,5 @@ doc_link_id: DLID-h96208rqr773
 
 [req-002-fr-017]: REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "71adc9d7f6dd DLID-3wc02prwb6x7"
 [req-006]: REQ-006_backend-switch.md "a57eb33c2cde DLID-emxm9mx5a4d2"
-[req-003-fr-004]: REQ-003_toc.md#fr-004-tocの構築と再構築- "f1de61f29d37 DLID-7hjmngynv8sb"
-[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "0140c3dd35b2 DLID-jhkngqtfdnhn"
+[req-003-fr-004]: REQ-003_toc.md#fr-004-tocの構築と再構築- "b49f0e53e9ba DLID-7hjmngynv8sb"
+[req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "1ba6ae736fde DLID-jhkngqtfdnhn"

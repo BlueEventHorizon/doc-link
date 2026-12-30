@@ -309,7 +309,7 @@
       "task_id": "TASK-024",
       "title": "参照の書き直し update-links を作り、検査の案内を合わせる",
       "priority": 85,
-      "status": "pending",
+      "status": "completed",
       "design_section_ids": [
         "dl-n7xkn8",
         "dl-xemxcw",

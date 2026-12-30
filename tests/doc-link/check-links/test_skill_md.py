@@ -67,6 +67,26 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("suggested_title", self.body)
         self.assertIn("suggested_title_unavailable_reason", self.body)
 
+    def test_the_handling_is_rewrite_then_returned_references_then_index(self):
+        handling = self.body[self.body.index("### 3. ") :]
+        order = [handling.index(f"\n{number}. ") for number in (1, 2, 3)]
+        self.assertEqual(order, sorted(order))
+        rewrite, returned, index = (
+            handling[start:end] for start, end in zip(order, [*order[1:], None])
+        )
+        self.assertIn("`update-links` を起動する", rewrite)
+        self.assertIn("利用者には確認しない", rewrite)
+        self.assertNotIn("承認された", rewrite)
+        self.assertIn("承認された分だけを直す", returned)
+        self.assertIn("索引の構築", index)
+
+    def test_later_definitions_of_a_label_are_reported_with_their_place(self):
+        (line,) = [
+            line for line in self.body.splitlines() if "`duplicate_definitions`" in line
+        ]
+        for item in ("`source_path`", "`line`", "`label`"):
+            self.assertIn(item, line)
+
     def test_does_not_ask_the_user(self):
         self.assertNotIn("AskUserQuestion", self.body)
 

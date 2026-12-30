@@ -197,32 +197,143 @@ class CategoriesTest(CheckLinksTestBase):
         self.assertEqual(self.saved_files(), self.before)
 
 
-class GuidanceConfirmationTest(unittest.TestCase):
-    """D-057・AC-033: 書き直す対象の検出事項が 1 つでもあれば、書き直す前の確認を案内する。"""
+class GuidanceTest(CheckLinksTestBase):
+    """検出後の案内（DES-016 §8）。表の行ごとに、出るときと、当たらないときに出ないことを確かめる。"""
 
-    def confirm_lines(self, categories):
-        findings = [{"category": category} for category in categories]
-        return [
-            line
-            for line in check_links._guidance(findings)
-            if "利用者" in line and "確認" in line and "承認" in line
-        ]
+    PLANNED = "書き直しで直せるリンク定義"
+    RETURNED = "書かずに返す参照"
+    DUPLICATED = "参照先の DLID が重複している"
+    OVERSIGHT = "参照先を見落とした可能性"
+    UNVERIFIED = "検査できなかったリンク"
 
-    def test_link_without_dlid_alone_asks_for_confirmation(self):
-        self.assertEqual(len(self.confirm_lines(["link_without_dlid"])), 1)
+    ARGS = ("--key", "k", "--paths", "src/m.md")
 
-    def test_inline_link_with_dlid_alone_asks_for_confirmation(self):
-        self.assertEqual(len(self.confirm_lines(["inline_link_with_dlid"])), 1)
+    def setUp(self):
+        super().setUp()
+        self.write("ref/a.md", REF_A)
 
-    def test_path_mismatch_alone_asks_for_confirmation(self):
-        self.assertEqual(len(self.confirm_lines(["path_mismatch"])), 1)
+    def guidance(self, body, *args):
+        """本文が `body` の文書を検査したときの案内。行の名前から文への対応で返す。"""
+        self.write("src/m.md", f"# M\n\n{body}\n")
+        before = self.saved_files()
+        code, stdout = self.run_stdout(*(args or self.ARGS))
+        self.assertEqual(code, 0)
+        self.assertEqual(self.saved_files(), before)
+        found = {
+            name: line
+            for line in stdout["guidance"]
+            for name in (
+                self.PLANNED,
+                self.RETURNED,
+                self.DUPLICATED,
+                self.OVERSIGHT,
+                self.UNVERIFIED,
+            )
+            if name in line
+        }
+        self.assertEqual(len(found), len(stdout["guidance"]))
+        return found
 
-    def test_confirmation_is_given_once_for_mixed_findings(self):
-        categories = ["link_without_dlid", "path_mismatch", "absent"]
-        self.assertEqual(len(self.confirm_lines(categories)), 1)
+    def assert_words(self, line, *words):
+        for word in words:
+            self.assertIn(word, line)
+
+    def test_what_can_be_rewritten_is_left_to_update_links_without_asking(self):
+        for body in (
+            "[t]: ../ref/a.md",
+            f'[f]: ../ref/a.md#old "{HASH} {SEC_A2}"',
+            f'[p]: ../old/a.md "{HASH} {DOC_A}"',
+        ):
+            with self.subTest(body=body):
+                found = self.guidance(body)
+                self.assertEqual(list(found), [self.PLANNED])
+                self.assert_words(
+                    found[self.PLANNED],
+                    "1 件",
+                    "`update-links`",
+                    "利用者には確認しない",
+                    "報告に含める",
+                )
+
+    def test_returned_references_are_fixed_only_after_the_approval(self):
+        for body in (
+            f'[i](../ref/a.md "{HASH} {DOC_A}")',
+            '[u]: ../ref/a.md "説明"',
+            f'[n]: ../ref/a.md "{HASH} {DOC_GONE}"',
+        ):
+            with self.subTest(body=body):
+                found = self.guidance(body)
+                self.assertEqual(list(found), [self.RETURNED])
+                self.assert_words(
+                    found[self.RETURNED],
+                    "1 件",
+                    "参照元を読んで",
+                    "文書・行・書く値",
+                    "承認された分だけ",
+                    "利用者に確認できない文脈",
+                )
+
+    def test_a_reference_with_only_the_path_to_fix_is_in_both(self):
+        self.write("ref/c.md", REF_C)
+        found = self.guidance(f'[p]: ../old/c.md#none "{HASH} {DOC_C}"')
+        self.assertEqual(list(found), [self.PLANNED, self.RETURNED])
+
+    def test_a_duplicate_is_fixed_before_the_references(self):
+        self.write("ref/b.md", REF_A)
+        found = self.guidance("[t]: ../ref/a.md")
+        self.assertEqual(list(found), [self.RETURNED, self.DUPLICATED])
+        self.assert_words(
+            found[self.DUPLICATED],
+            "原本",
+            "利用者に示し",
+            "`issue-dlid`",
+            "検査し直す",
+            "その後に見直す",
+        )
+
+    def test_an_oversight_is_warned_only_with_a_reference_that_is_not_found(self):
+        gone = f'[n]: ../ref/a.md "{HASH} {DOC_GONE}"'
+        self.assertNotIn(self.OVERSIGHT, self.guidance(gone))
+        self.write("ref/bad.md", b"\xff\xfe\x00")
+        self.assert_words(self.guidance(gone)[self.OVERSIGHT], "参照を消さない")
+        self.assertNotIn(self.OVERSIGHT, self.guidance("[t]: ../ref/a.md"))
+
+    def test_an_unreadable_target_alone_has_its_guidance(self):
+        self.write("ref/bad.md", b"\xff\xfe\x00")
+        found = self.guidance("[b]: ../ref/bad.md")
+        self.assertEqual(list(found), [self.UNVERIFIED])
+        self.assert_words(found[self.UNVERIFIED], "1 件", "検査し直す")
 
     def test_no_findings_gives_no_guidance(self):
-        self.assertEqual(check_links._guidance([]), [])
+        self.assertEqual(self.guidance(f'[t]: ../ref/a.md "{HASH} {DOC_A}"'), {})
+
+    def test_the_target_to_pass_depends_on_how_the_check_was_run(self):
+        body = "[t]: ../ref/a.md"
+        unrecorded = self.guidance(body)[self.PLANNED]
+        self.assert_words(unrecorded, "`k`", "同じ対象の指定で")
+        scope_registry.record(
+            self.root, "test", target_spec.TargetSpec(key="k", paths=("src/m.md",))
+        )
+        for args in (("--key", "k"), self.ARGS):
+            recorded = self.guidance(body, *args)[self.PLANNED]
+            self.assert_words(recorded, "`k`")
+            self.assertNotIn("同じ対象の指定", recorded)
+        self.write("src/m.md", f"# M\n\n{body}\n")
+        _code, stdout = self.run_stdout()
+        self.assert_words(stdout["guidance"][0], "[ToC 識別キー]ごとに", "`--key`")
+        self.assertEqual(
+            [scope["key"] for scope in stdout["scope"]["target"]["scopes"]], ["k"]
+        )
+
+    def test_the_guidance_does_not_fix_the_format_of_the_dlid(self):
+        # 短縮形式（`dl-` ＋ 6 文字）も発行される。書式を `DLID-` に固定した案内にしない
+        self.write("ref/b.md", REF_A)
+        self.write("ref/c.md", REF_C)
+        found = self.guidance(
+            f'[t]: ../ref/a.md\n[c]: ../ref/c.md\n[n]: ../ref/c.md "{DOC_GONE}"'
+        )
+        self.assertEqual(len(found), 3)
+        self.assertFalse(any("DLID-" in line for line in found.values()))
 
 
 DOC_C = "DLID-3333333333cc"
@@ -510,34 +621,6 @@ class AnchorChangedByDlidTest(CheckLinksTestBase):
         code, _ = self.run_main("--key", "k", "--paths", "src/m.md")
         self.assertEqual(code, 0)
         self.assertEqual(self.saved_files(), before)
-
-
-class AnchorGuidanceTest(unittest.TestCase):
-    def lines(self, findings):
-        return check_links._guidance(findings)
-
-    def test_current_anchor_in_a_finding_adds_the_anchor_guidance(self):
-        lines = self.lines([{"category": "link_without_dlid", "current_anchor": "x"}])
-        self.assertTrue(any("current_anchor" in line for line in lines))
-
-    def test_a_fragment_mismatch_alone_asks_for_confirmation(self):
-        lines = self.lines([{"category": "fragment_mismatch", "current_anchor": "x"}])
-        self.assertTrue(any("承認された分だけ" in line for line in lines))
-        self.assertTrue(any("current_anchor" in line for line in lines))
-
-    def test_findings_without_an_anchor_do_not_add_the_anchor_guidance(self):
-        lines = self.lines([{"category": "link_without_dlid"}])
-        self.assertNotIn(check_links._GUIDANCE_ANCHOR, lines)
-
-    def test_the_guidance_does_not_fix_the_format_of_the_dlid(self):
-        # 短縮形式（`dl-` ＋ 6 文字）も発行される。書式を `DLID-` に固定した案内にしない
-        lines = self.lines(
-            [
-                {"category": "link_without_dlid", "current_anchor": "x"},
-                {"category": "path_mismatch"},
-            ]
-        )
-        self.assertFalse(any("DLID-" in line for line in lines))
 
 
 class RecordWordTest(CheckLinksTestBase):

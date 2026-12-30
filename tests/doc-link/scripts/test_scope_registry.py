@@ -338,6 +338,28 @@ class ParseNamespaceTest(RegistryBase):
         self.assertIn("specs.json", "".join(caught.exception.errors))
         self.assertIn("index-docs", "".join(caught.exception.errors))
 
+    def test_the_guidance_for_a_corrupt_record_is_only_to_record_again(self):
+        # 対象の指定を渡しても拒否されるので、渡すよう案内しない
+        self.record("specs", dirs=["docs"])
+        self.record_path("specs").write_bytes(b"{broken")
+        for argv in (("--key", "specs"), ("--key", "specs", "--dirs", "docs")):
+            with (
+                self.subTest(argv=argv),
+                self.assertRaises(target_spec.TargetSpecError) as caught,
+            ):
+                self.parse(*argv)
+            message = "".join(caught.exception.errors)
+            self.assertIn(scope_registry.RERECORD_GUIDANCE, message)
+            self.assertNotIn(scope_registry.RECORD_GUIDANCE, message)
+
+    def test_is_recorded_tells_a_missing_record_from_a_corrupt_one(self):
+        self.assertFalse(scope_registry.is_recorded(self.root, "specs"))
+        self.record("specs", dirs=["docs"])
+        self.assertTrue(scope_registry.is_recorded(self.root, "specs"))
+        self.record_path("specs").write_bytes(b"{broken")
+        with self.assertRaises(target_spec.TargetSpecError):
+            scope_registry.is_recorded(self.root, "specs")
+
     def parse_all_scopes(self, *argv):
         return scope_registry.parse_namespace(
             self.namespace(*argv), self.root, allow_all_scopes=True

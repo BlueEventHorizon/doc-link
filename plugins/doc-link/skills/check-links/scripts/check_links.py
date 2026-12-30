@@ -9,11 +9,11 @@
 # ///
 """対象文書の参照を検査して、検出事項を報告する（check-links の入口 script）。
 
-[Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。管理状態のうち読むのは[文書スコープ]だけである。リンクを
-直すのは[プロジェクト管理 AI]である。書くのは、結果の明細の作業ファイル（`.temp/doc-link/check-links/`）だけである。
+[Index 対象文書]と管理状態（`.doc-link/`）へは書き込まない。管理状態のうち読むのは[文書スコープ]だけである。リンクは
+直さない。値が 1 つに決まるものは `update-links` が、ほかは[プロジェクト管理 AI]が直す。書くのは、結果の明細の作業ファイル（`.temp/doc-link/check-links/`）だけである。
 対象は `index-docs` と同じ `--key` と[Index 対象指定]で決め、引数の検証と展開は共通モジュール `target_spec` を使う。
-照合（参照先の探索・種別・title に書く値）は共通モジュール `link_check` が行い、このファイルは、引数・対象の確定・
-出力・案内だけを持つ。
+照合（参照先の探索・種別・title に書く値）は共通モジュール `link_check` が、案内のための判定（`update-links` が直せるか）は
+`link_rewrite_plan` が行い、このファイルは、引数・対象の確定・出力・案内だけを持つ。
 
 ## 呼び出し方
 
@@ -71,7 +71,8 @@ title の記録と参照先の[現在ハッシュ]の比較は check-impact の�
   時点 `checked_at`
 - `problems`・`warnings`: 対象指定の展開が報告したもの。`warnings` は、[文書 ID]の無い文書・探せなかった文書・読めない
   記録・重複したリンク定義の件数も持つ
-- `guidance`: 検出後の案内
+- `guidance`: 検出後の案内。`update-links` で直せるもの、返されるもの、[DLID]の重複、見落としの可能性、参照先を
+  読めなかったもののうち、該当するものだけを持つ
 - `detail_path`: 明細ファイルの絶対パス。検出が 0 件でも書く
 
 明細ファイル（`.temp/doc-link/check-links/detail-<符号化した[ToC 識別キー]>.json`。同じ[ToC 識別キー]の次の実行が
@@ -107,6 +108,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
 import link_check  # noqa: E402
+import link_rewrite_plan  # noqa: E402
 import scope_registry  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
@@ -114,33 +116,6 @@ import target_spec  # noqa: E402
 from clock import utc_now  # noqa: E402
 
 SKILL = "check-links"
-
-_GUIDANCE_DETAIL = (
-    "検出事項の明細は、明細ファイル（`detail_path`）の `findings` にある。件数は `summary` にある。"
-    "件数が多いときは、明細を一度に読まず、`category` ごと・参照元の文書ごとに分けて扱う"
-)
-_GUIDANCE_CONFIRM = (
-    "書き直す前に、検出したリンクと書く値の一覧（文書・行・書く値）を利用者に示して、書き直すかを確認する。"
-    "承認された分だけを書き直す。確認なしに書き直さない"
-)
-_GUIDANCE_FIX_LINKS = (
-    "リンクを直すのは[プロジェクト管理 AI]である。パスの不一致には `current_path`、フラグメント不一致には"
-    " `current_anchor` を使う。参照先は、プロジェクトルートの下の Markdown の全体から探すので、別のディレクトリへ"
-    "移動した文書も、パスの不一致として `current_path` に移動先が入る。複数のパスで届き、1 つに決まらないときは、"
-    "`current_path` が `null` で、`candidate_paths` に候補がある。参照先が見つからない（`absent`・"
-    "`missing_section`・`unresolved`）場合は、読めた Markdown のどこにも無い。プロジェクトの外へ移動したのか、"
-    "削除したのかを[プロジェクト管理 AI]が判断する"
-)
-_GUIDANCE_RESOLVE = (
-    "title に DLID の無いリンク（`link_without_dlid`）には、検出事項の `suggested_title`（参照先の内容ハッシュと"
-    ' DLID）を title に書く（`"<内容ハッシュ> <DLID>"`）。`suggested_title` が無いものは'
-    " `suggested_title_unavailable_reason` に理由がある。インラインリンク（`inline_link_with_dlid`）は、"
-    "リファレンスリンクの定義に書き換える"
-)
-_GUIDANCE_ANCHOR = (
-    "検出事項に `current_anchor` があるものは、リンクのフラグメントが、参照先の見出しの今のアンカーと違う"
-    "（見出しを変えた、セクション ID を付けて見出しのアンカーが変わった、など）。フラグメントを `current_anchor` に直す"
-)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -150,18 +125,37 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _guidance(findings: list[dict]) -> list[str]:
-    categories = {finding["category"] for finding in findings}
+def _update_links_target(spec: target_spec.TargetSpec, recorded: bool) -> str:
+    """`update-links` に渡す対象の示し方。`--key` の無い実行と、記録の無いキーだけの実行は、拒否されるためである。"""
+    if spec.scopes:
+        return (
+            "[ToC 識別キー]ごとに（検査した文書スコープの `key` は、`scope` の `target.scopes` にある。1 つずつ"
+            " `--key` で渡す）"
+        )
+    if recorded:
+        return f"同じ `--key`（`{spec.key}`）で"
+    return f"同じ `--key`（`{spec.key}`）と、この検査に渡したものと同じ対象の指定で（文書スコープの記録が無いため）"
+
+
+def _guidance(
+    spec: target_spec.TargetSpec, recorded: bool, result: link_check.CheckResult
+) -> list[str]:
+    """DES-016 §8 の案内。直せるものの範囲は、`update-links` と同じ判定で決める。"""
+    plan = link_rewrite_plan.decide(result.findings, result.evidence)
     guidance = []
-    if findings:
-        # どの種別も、リンクの書き直しか、書き直すかの判断が要る
-        guidance += [_GUIDANCE_DETAIL, _GUIDANCE_CONFIRM]
-    if categories & link_check.FORMAL_CATEGORIES:
-        guidance.append(_GUIDANCE_FIX_LINKS)
-    if categories - link_check.FORMAL_CATEGORIES:
-        guidance.append(_GUIDANCE_RESOLVE)
-    if any("current_anchor" in finding for finding in findings):
-        guidance.append(_GUIDANCE_ANCHOR)
+    if plan.rewrite_count:
+        guidance.append(
+            f"書き直しで直せるリンク定義が {plan.rewrite_count} 件ある。`update-links` を、"
+            f"{_update_links_target(spec, recorded)}起動する。利用者には確認しない。書き直した件数を報告に含める"
+        )
+    guidance += link_rewrite_plan.returned_guidance(
+        plan.returned, result.unsearched_documents
+    )
+    if result.unverified_links:
+        guidance.append(
+            f"参照先の文書を読めず、検査できなかったリンクが {len(result.unverified_links)} 件ある（明細ファイルの"
+            " `unverified_links`）。`reason` の原因を直してから、検査し直す"
+        )
     return guidance
 
 
@@ -171,6 +165,7 @@ def execute(args: argparse.Namespace) -> int:
     try:
         spec = scope_registry.parse_namespace(args, root, allow_all_scopes=True)
         follow = target_spec.load_follow_symlinks(root)
+        recorded = spec.key is not None and scope_registry.is_recorded(root, spec.key)
     except target_spec.TargetSpecError as exc:
         return script_output.emit_error(exc.errors)
 
@@ -201,7 +196,7 @@ def execute(args: argparse.Namespace) -> int:
         },
         "problems": [problem.to_dict() for problem in expansion.problems],
         "warnings": [*expansion.warnings, *result.warnings],
-        "guidance": _guidance(result.findings),
+        "guidance": _guidance(spec, recorded, result),
     }
     return detail_file.emit_with_detail(
         root,

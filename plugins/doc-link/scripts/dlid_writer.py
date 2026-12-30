@@ -266,20 +266,9 @@ def _revert(
     result = document_replace.revert_document(
         target, original, written, temp_dir=temp_dir, temp_prefix=TEMP_PREFIX
     )
-    if result.status == document_replace.REVERTED:
-        outcome = "書き込みを取り消して元に戻した"
-    elif result.status == document_replace.KEPT_EDITED:
-        outcome = (
-            "文書が書き込んだ内容と違う（利用者の編集と思われる）ので、取り消さずそのまま残した"
-            "（文書を確認すること）"
-        )
-    elif result.status == document_replace.MISMATCHED:
-        outcome = "取り消したが元のバイト列と一致しない（文書を確認すること）"
-    else:
-        outcome = f"取り消しにも失敗した（文書を確認すること）: {result.error}"
     return _VerificationFailed(
         location,
-        f"{cause}。{outcome}",
+        f"{cause}。{result.outcome}",
         reverted=result.status == document_replace.REVERTED,
     )
 

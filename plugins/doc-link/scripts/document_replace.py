@@ -51,6 +51,20 @@ class RevertResult:
     status: str
     error: OSError | None = None
 
+    @property
+    def outcome(self) -> str:
+        """利用者へ示す文。"""
+        if self.status == REVERTED:
+            return "書き込みを取り消して元に戻した"
+        if self.status == KEPT_EDITED:
+            return (
+                "文書が書き込んだ内容と違う（利用者の編集と思われる）ので、取り消さずそのまま残した"
+                "（文書を確認すること）"
+            )
+        if self.status == MISMATCHED:
+            return "取り消したが元のバイト列と一致しない（文書を確認すること）"
+        return f"取り消しにも失敗した（文書を確認すること）: {self.error}"
+
 
 def is_writable(target: Path) -> bool:
     """文書に書き込み権限があるか。シンボリックリンクなら、実体の権限を見る。"""

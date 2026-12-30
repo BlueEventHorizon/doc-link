@@ -252,7 +252,8 @@ def check(root: str | Path, sources, *, follow_outside: bool) -> CheckResult:
     return _Checker(os.path.abspath(root), follow_outside).run(sources)
 
 
-def _target_text(path: str, fragment: str | None) -> str:
+def target_text(path: str, fragment: str | None) -> str:
+    """復号したリンク先の表記。書き直しの結果のリンク先も、この形にする。"""
     return path if fragment is None else f"{path}#{fragment}"
 
 
@@ -526,7 +527,7 @@ class _Checker:
             "source_path": source,
             "source_doc_id": document.doc_id,
             "line": link.line + 1,
-            "target": _target_text(link.path, link.fragment),
+            "target": target_text(link.path, link.fragment),
         }
         definition = (
             document.definitions[link.line + 1]
@@ -652,7 +653,7 @@ class _Checker:
             "source_path": source,
             "source_doc_id": document.doc_id,
             "line": reference.line + 1,
-            "target": _target_text(reference.path, reference.fragment),
+            "target": target_text(reference.path, reference.fragment),
             "dlid": reference.dlid,
         }
         evidence = Evidence(

@@ -1,0 +1,187 @@
+{
+  "doc_link_id": "dl-gaxmtv",
+  "indexed_hash": "831fedfe91d64585b4f1c709c4d4668e1cf4627241bcfc88e7f4b3ad10375a9c",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../../requirement/REQ-001_overview.md#4-用語-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 1,
+      "recorded_path": "../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-kp2w32mbpdb8"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-003_toc.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "../../requirement/REQ-003_toc.md#1012-内容ハッシュ-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-kxe3nxfgk491",
+      "target_section_id": "DLID-c3prh9y4nbzw"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../../requirement/REQ-005_references.md#fr-034-節と直書きの照会",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-467bn4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_path": "#宣言の書き込み",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-3e9m78"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "#節の内容の取り出し",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-708cz1"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 6,
+      "recorded_path": "#対応の照会",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-ka1b4p"
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "170b00846f81339137d7ae9bff75aade8dd8c9cef14948659235890b68826dc3",
+      "heading": "宣言の書き込み",
+      "position": 6,
+      "section_id": "dl-3e9m78"
+    },
+    {
+      "content_hash": "1a5dce8b30e472f51138f972070ab2eb0d3f9b552c51ba70dd30ec5aabec8750",
+      "heading": "REQ-009 充足の宣言",
+      "position": 0,
+      "section_id": "dl-p3n3j2"
+    },
+    {
+      "content_hash": "21d693ddd60df290cbb3e7d67e26bd42f27a2775d577da844840f7524c23f32e",
+      "heading": "対象に含めないもの",
+      "position": 11,
+      "section_id": "dl-rw7rhg"
+    },
+    {
+      "content_hash": "44da946b25149a3dbd159f080c657e96f2460af651493347810649d3154f6184",
+      "heading": "書き込みの境界",
+      "position": 7,
+      "section_id": "dl-yzbq4f"
+    },
+    {
+      "content_hash": "4899f408b167660e6584691e1e0322e5dff7ef50101d74e683ed90a50e05d0c0",
+      "heading": "概要",
+      "position": 1,
+      "section_id": "dl-bk9w1g"
+    },
+    {
+      "content_hash": "4ee05d7da070a38fc34c9cd3f71b7b8cdd751666a8e14b52d4e02b9934800c46",
+      "heading": "宣言の書式",
+      "position": 3,
+      "section_id": "dl-gkbe9n"
+    },
+    {
+      "content_hash": "55f1af5e9383ac3cd23917f96fc94adf27c5f514107e710b7702579324700730",
+      "heading": "用語",
+      "position": 2,
+      "section_id": "dl-brpa4d"
+    },
+    {
+      "content_hash": "62d0c0a3e40515cfeeb18be204a56f457cbac6b5c7c5743064e282a6f52db588",
+      "heading": "受け入れ条件",
+      "position": 13,
+      "section_id": "dl-ecsetr"
+    },
+    {
+      "content_hash": "7683d63dcb9245312a24c99d331d19028e1e884426e2937d95f764fe9a09d306",
+      "heading": "エラーケース",
+      "position": 12,
+      "section_id": "dl-9fv6sj"
+    },
+    {
+      "content_hash": "809313da499e78a64619acd44119839bbb90c00a67c26d9be8e657ed7e81e9d2",
+      "heading": "節の内容の取り出し",
+      "position": 9,
+      "section_id": "dl-708cz1"
+    },
+    {
+      "content_hash": "a284cd462bb84dd8128c69b57d675acf90ef98feeb815dff6d5b012e04eab835",
+      "heading": "対応の照会",
+      "position": 10,
+      "section_id": "dl-ka1b4p"
+    },
+    {
+      "content_hash": "b246b40b84cb4f8d27a52918e57945ba6532a69bd751d44d9b7a906f5128e0b4",
+      "heading": "通常の参照との区別",
+      "position": 4,
+      "section_id": "dl-tk19rg"
+    },
+    {
+      "content_hash": "bf958844b9fa7e0cd34da1d13f40ab402bd7c6b48a3c7e91778c2c4392ba4358",
+      "heading": "節の探し方と結果の返し方",
+      "position": 5,
+      "section_id": "dl-4qhhjb"
+    },
+    {
+      "content_hash": "d7420ba7a057aa6acc1f762afa2083fd5f8a85d3c46ad3aa2d3df3a3af3418b3",
+      "heading": "満たす先の照会",
+      "position": 8,
+      "section_id": "dl-e2wrde"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-gaxmtv",
-  "indexed_hash": "831fedfe91d64585b4f1c709c4d4668e1cf4627241bcfc88e7f4b3ad10375a9c",
+  "indexed_hash": "70daa6d3db349e6deb2b61d1a01fbbc233136726f6c5526bd83559eb07686046",
   "last_check": {
     "result": "success"
   },
@@ -106,10 +106,10 @@
       "section_id": "dl-3e9m78"
     },
     {
-      "content_hash": "1a5dce8b30e472f51138f972070ab2eb0d3f9b552c51ba70dd30ec5aabec8750",
-      "heading": "REQ-009 充足の宣言",
-      "position": 0,
-      "section_id": "dl-p3n3j2"
+      "content_hash": "1e7fd4db63393f5ea4b0e9874dee359d6f0dbf6064b821431b56a6770f155cb9",
+      "heading": "受け入れ条件",
+      "position": 13,
+      "section_id": "dl-ecsetr"
     },
     {
       "content_hash": "21d693ddd60df290cbb3e7d67e26bd42f27a2775d577da844840f7524c23f32e",
@@ -142,12 +142,6 @@
       "section_id": "dl-brpa4d"
     },
     {
-      "content_hash": "62d0c0a3e40515cfeeb18be204a56f457cbac6b5c7c5743064e282a6f52db588",
-      "heading": "受け入れ条件",
-      "position": 13,
-      "section_id": "dl-ecsetr"
-    },
-    {
       "content_hash": "7683d63dcb9245312a24c99d331d19028e1e884426e2937d95f764fe9a09d306",
       "heading": "エラーケース",
       "position": 12,
@@ -160,16 +154,22 @@
       "section_id": "dl-708cz1"
     },
     {
+      "content_hash": "9fe15535a716296344fe0ed7feade20cda400037e4d76fe208a21b2568696815",
+      "heading": "通常の参照との区別",
+      "position": 4,
+      "section_id": "dl-tk19rg"
+    },
+    {
       "content_hash": "a284cd462bb84dd8128c69b57d675acf90ef98feeb815dff6d5b012e04eab835",
       "heading": "対応の照会",
       "position": 10,
       "section_id": "dl-ka1b4p"
     },
     {
-      "content_hash": "b246b40b84cb4f8d27a52918e57945ba6532a69bd751d44d9b7a906f5128e0b4",
-      "heading": "通常の参照との区別",
-      "position": 4,
-      "section_id": "dl-tk19rg"
+      "content_hash": "bdede8afec4a98583ec5e9a9bbc2c481791db405e26fee014f1389ecf1961447",
+      "heading": "REQ-009 充足の宣言",
+      "position": 0,
+      "section_id": "dl-p3n3j2"
     },
     {
       "content_hash": "bf958844b9fa7e0cd34da1d13f40ab402bd7c6b48a3c7e91778c2c4392ba4358",

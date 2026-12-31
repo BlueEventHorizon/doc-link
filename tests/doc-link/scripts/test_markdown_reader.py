@@ -2,9 +2,8 @@ import sys
 import unittest
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS_DIR = PROJECT_ROOT / "plugins" / "doc-link" / "scripts"
-sys.path.insert(0, str(SCRIPTS_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from markdown_samples import random_documents  # noqa: E402
 
 import markdown_reader  # noqa: E402
 from markdown_reader import is_dlid, read_document, read_frontmatter, split_lines  # noqa: E402
@@ -869,6 +868,141 @@ class ExplicitAnchorTest(unittest.TestCase):
         )
 
 
+class ReadCommentsTest(unittest.TestCase):
+    def comments(self, text):
+        document = read_document(text)
+        for comment in document.comments:
+            source = "".join(document.lines[comment.start_line : comment.end_line + 1])
+            self.assertTrue(source[comment.start_column :].startswith(comment.text))
+            before_end = "".join(document.lines[: comment.end_line])
+            end = len(before_end) + comment.end_column
+            self.assertTrue(text[:end].endswith(comment.text))
+        return [
+            (c.text, c.start_line, c.start_column, c.end_line, c.end_column)
+            for c in document.comments
+        ]
+
+    def test_comments_in_an_html_block(self):
+        self.assertEqual(
+            self.comments(
+                "---\nk: v\n---\n<!-- a --> <!-- b -->\n\n<div>\n x<!-- c -->\n"
+            ),
+            [
+                ("<!-- a -->", 3, 0, 3, 10),
+                ("<!-- b -->", 3, 11, 3, 21),
+                ("<!-- c -->", 6, 2, 6, 12),
+            ],
+        )
+
+    def test_a_multiline_comment(self):
+        self.assertEqual(
+            self.comments("<!-- a\n\nb --> c\n"), [("<!-- a\n\nb -->", 0, 0, 2, 5)]
+        )
+        self.assertEqual(
+            self.comments("x <!-- a\r\n  b --> c\r\n"),
+            [("<!-- a\r\n  b -->", 0, 2, 1, 7)],
+        )
+
+    def test_an_unclosed_comment_ends_with_its_html_block(self):
+        self.assertEqual(self.comments("<!-- a\nb \n"), [("<!-- a\nb ", 0, 0, 1, 2)])
+        self.assertEqual(self.comments("<!-- a\n\n"), [("<!-- a\n", 0, 0, 1, 0)])
+        self.assertEqual(
+            self.comments("<div><!-- a\nb\n\nc\n"), [("<!-- a\nb", 0, 5, 1, 1)]
+        )
+        self.assertEqual(
+            self.comments("> <!-- a\n> b\n\nc -->\n"), [("<!-- a\n> b", 0, 2, 1, 3)]
+        )
+
+    def test_an_unclosed_comment_in_a_paragraph_is_text(self):
+        self.assertEqual(self.comments("x <!-- a\n\nb -->\n"), [])
+
+    def test_the_shortest_comments(self):
+        self.assertEqual(
+            self.comments("<!--> x -->\n\n<!---> y -->\n\n<!---->\n"),
+            [
+                ("<!-->", 0, 0, 0, 5),
+                ("<!--->", 2, 0, 2, 6),
+                ("<!---->", 4, 0, 4, 7),
+            ],
+        )
+
+    def test_columns_count_the_removed_marks_and_indents(self):
+        for text, expected in (
+            ("> a <!-- b -->  \n", (0, 4)),
+            (">   > a\n>  >  b <!-- b -->\n", (1, 8)),
+            ("- a\n    b <!-- b -->\n", (1, 6)),
+            ("- > <!-- b -->\n", (0, 4)),
+            ("1.\t<!-- b -->\n", (0, 3)),
+            ("-\ta\n\n\t\t<div>\n", None),
+            ("   a <!-- b -->\n", (0, 5)),
+            ("a\u3000<!-- b -->\u3000\n", (0, 2)),
+            ("\u3000\na <!-- b -->\n", (1, 2)),
+            ("\0a <!-- b -->\n", (0, 3)),
+        ):
+            with self.subTest(text=text):
+                found = [(c[1], c[2]) for c in self.comments(text)]
+                self.assertEqual(found, [] if expected is None else [expected])
+
+    def test_comments_in_headings_are_marked(self):
+        text = (
+            "# A <!-- a --> ##\n\n"
+            "S <!-- b -->\nT <!-- c -->\n===\n\n"
+            "> ## Q<!-- d -->\n> <!-- e -->\n"
+        )
+        self.assertEqual(
+            [
+                (c.text, c.start_line, c.start_column, c.in_heading)
+                for c in read_document(text).comments
+            ],
+            [
+                ("<!-- a -->", 0, 4, True),
+                ("<!-- b -->", 2, 2, True),
+                ("<!-- c -->", 3, 2, True),
+                ("<!-- d -->", 6, 6, True),
+                ("<!-- e -->", 7, 2, False),
+            ],
+        )
+
+    def test_examples_in_code_are_not_comments(self):
+        for text in (
+            "```\n<!-- a -->\n```\n",
+            "    <!-- a -->\n",
+            "`<!-- a -->`\n",
+            "\\<!-- a -->\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.comments(text), [])
+
+    def test_the_same_string_in_code_is_not_mistaken_for_the_comment(self):
+        self.assertEqual(
+            self.comments("`<!-- a -->` <!-- a --> `<!-- a -->`\n"),
+            [("<!-- a -->", 0, 13, 0, 23)],
+        )
+        self.assertEqual(
+            self.comments("```\n<!-- a -->\n```\n\n`<!-- a -->`\nx <!-- a -->\n"),
+            [("<!-- a -->", 5, 2, 5, 12)],
+        )
+
+    def test_comments_in_links_and_image_descriptions(self):
+        self.assertEqual(
+            [
+                c[1:3]
+                for c in self.comments(
+                    "[a <!-- a -->](b.md) ![c ![d <!-- b -->](e.png)\n<!-- c -->](f.png)\n"
+                )
+            ],
+            [(0, 3), (0, 29), (1, 0)],
+        )
+
+    def test_positions_in_random_documents(self):
+        for text in random_documents(1000):
+            with self.subTest(text=text):
+                for comment, *_position in self.comments(text):
+                    self.assertTrue(comment.startswith("<!--"))
+                    # 閉じていないコメントのほかは、最初の `-->` で終わる
+                    self.assertIn(comment.find("-->"), (-1, len(comment) - 3))
+
+
 class ReadDirectMentionsTest(unittest.TestCase):
     def mentions(self, text):
         return [
@@ -916,6 +1050,25 @@ class ReadDirectMentionsTest(unittest.TestCase):
     def test_html_is_counted(self):
         self.assertEqual(self.mentions(f"a <!-- {SHORT_A} -->\n"), [(SHORT_A, 0)])
         self.assertEqual(self.mentions(f"<div>\n{SHORT_A}\n</div>\n"), [(SHORT_A, 1)])
+
+    def test_a_comment_in_a_line_does_not_change_what_is_excluded(self):
+        text = (
+            f"文 <!-- {SHORT_A} --> `<!-- {SHORT_B} -->` "
+            f"[x <!-- {ID_A} -->](b.md) <!-- a\n{ID_B} -->\n"
+        )
+        self.assertEqual(self.mentions(text), [(SHORT_A, 0), (ID_B, 1)])
+        self.assertEqual(
+            [
+                (found.dlid, found.line, found.reason)
+                for found in markdown_reader.read_uncounted_mentions(
+                    read_document(text)
+                )
+            ],
+            [
+                (SHORT_B, 0, markdown_reader.UNCOUNTED_INLINE_CODE),
+                (ID_A, 0, markdown_reader.UNCOUNTED_LINK),
+            ],
+        )
 
     def test_an_undefined_label_is_plain_text(self):
         self.assertEqual(self.mentions(f"[x][{SHORT_A}]\n"), [(SHORT_A, 0)])

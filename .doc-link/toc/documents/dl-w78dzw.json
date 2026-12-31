@@ -1,36 +1,33 @@
 {
-  "applied_hash": "235c88d16cbaddb1e55d3b757d8748c727cd2e004a0e2427bbfdd88f96721c77",
-  "content_hash": "235c88d16cbaddb1e55d3b757d8748c727cd2e004a0e2427bbfdd88f96721c77",
+  "applied_hash": "4f21e1bb9d2432583f646a269ca4e3a7b108b70d1eb831de25bd570da7c537d1",
+  "content_hash": "4f21e1bb9d2432583f646a269ca4e3a7b108b70d1eb831de25bd570da7c537d1",
   "doc_link_id": "dl-w78dzw",
   "keywords": [
     "DLID 索引",
     "ToC",
     "index-docs",
     "index-dlid",
-    "resolve-dlid",
     "check-impact",
-    "embed-dlid",
-    "依存の一方向",
+    "resolve-dlid",
+    "依存の方向",
     "管理状態",
-    "ADR-014"
+    "ADR"
   ],
   "purpose": "DLID 索引を ToC から独立した管理状態にする決定と、index-docs が最初に DLID 索引を完成させる決定について、背景・理由・棄却した代替案・影響を記録する。",
   "summary": [
-    "DLID の事実が ToC の公開時にだけ書かれ、resolve-dlid・embed-dlid・check-impact が ToC の管理状態を読むという逆向きの依存があった",
-    "DLID 索引を独立した管理状態として分離し、依存を ToC から DLID 索引への一方向だけにする決定",
-    "ToC が持つのは所属・要約などの ToC 文書情報と反映済みハッシュだけとし、逆参照は参照から導けるので保存しない",
-    "旧配置は読まず移行ツールで一度だけ移し、互換のための二重実装・変換層は持たない",
-    "check-impact の前提を「DLID 索引が最新」に変えて scope.toc_version を廃止し、resolve-dlid はどの ToC にも入っていない文書の節も解決する",
-    "index-docs は検索基盤の判定より前に index-dlid と同じ DLID 索引の構築を呼び、ToC の側は DLID 記録を読むだけにする",
-    "完了結果の変更件数は、DLID 索引を新しくする前の記録を ToC の側が作業ファイルへ控えて比べる元にすることで作る",
-    "結果に dlid_index が加わり、失敗の段階 reference_check・path_update が無くなって dlid_index・previous_values・unfilled_information が加わる",
-    "ToC 側で DLID の機械取得を並列に持つ案、互換層を置く案、ToC が値の写しを持つ案などの代替案と棄却理由・前提"
+    "DLID の事実が ToC の公開時にだけ書かれ、resolve-dlid・embed-dlid・check-impact が ToC の管理状態を読む逆向きの依存があったという背景",
+    "DLID 索引を ToC・検索基盤から独立した管理状態として分離し、依存を ToC から DLID 索引への一方向だけにする決定とその理由",
+    "外から見た動作の変更は、check-impact の前提が「DLID 索引が最新」になること（scope.toc_version は廃止）と、resolve-dlid がどの ToC にも入っていない文書の節も解決することの 2 点",
+    "並列の SKILL 追加、ToC からの DLID 索引の導出、旧配置の互換層、逆参照の保存などの代替案と、その棄却理由および前提",
+    "index-docs は検索基盤の判定より前に index-dlid と同じ DLID 索引の構築を呼び、DLID 記録を書くのはこの構築だけ、ToC の側は読むだけにする決定",
+    "変更件数は、DLID 索引を新しくする前の記録を ToC の側が作業ファイルへ控えて比べる元にすることで作る",
+    "index-docs がどこで止まっても対象文書の DLID を解決でき、結果に DLID 索引の状態 dlid_index が加わるなどの影響"
   ],
   "tasks": [
-    "DLID 索引と ToC の依存方向や責務分割を検討・変更する",
-    "index-docs の処理順序や DLID 索引の構築との関係を設計・実装する",
-    "check-impact・resolve-dlid の前提や出力の経緯を確認する",
-    "管理状態の配置・移行や互換層の要否に関する提案を、過去の棄却理由の前提と照らして評価する"
+    "DLID 索引と ToC の依存関係や責務分担を変える設計判断を検討するとき",
+    "index-docs の処理順序や DLID 索引の構築との関係を設計・実装・レビューするとき",
+    "check-impact・resolve-dlid の前提や出力が現在の形になった理由を確認するとき",
+    "管理状態の旧配置の扱いや互換層の要否を判断するとき"
   ],
   "title": "ADR-014 dlid_index の決定記録"
 }

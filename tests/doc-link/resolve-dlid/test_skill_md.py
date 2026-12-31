@@ -62,10 +62,15 @@ class SkillMdTest(unittest.TestCase):
                     script = line[len(COMMAND_PREFIX) :].split('"', 1)[0]
                     self.assertTrue((SKILL_DIR / "scripts" / script).is_file(), script)
 
-    def test_states_it_writes_nothing_and_points_to_index_docs(self):
-        self.assertIn("何も書き込まない", self.body)
+    def test_states_what_it_writes_and_points_to_index_docs(self):
+        self.assertIn("文書と管理状態には何も書き込まない", self.body)
         self.assertIn("index-docs", self.body)
         self.assertIn("記録されたパスに無い", self.body)
+
+    def test_describes_the_result_file_as_a_contract(self):
+        for needle in ("`detail_path`", "`results`", "呼び出し元が削除する"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.body)
 
     def test_does_not_ask_the_user(self):
         self.assertNotIn("AskUserQuestion", self.body)

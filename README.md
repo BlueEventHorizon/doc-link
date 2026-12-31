@@ -60,6 +60,12 @@ A project created with an older version may need a migration. The migrations shi
 - **State layout (required).** In 0.2.13, doc-link stores its state (`.doc-link/`) in a new layout: the DLID index (`documents/`) and the ToC (`toc/`) are separate. A project that still has the old layout (a ToC in `tocs/`) fails with a message that a migration is needed. The `migrate` skill, which Claude starts once you confirm, moves it once and writes only managed state; the recorded values do not change.
 - **Section IDs as comments (optional).** In 0.2.12, section IDs moved from plain text at the end of a heading to an HTML comment. To migrate documents written before that, ask Claude to migrate the section IDs of a set of documents (for example `docs/specs`). Claude never starts this one on its own, because old IDs are still readable. This rewrites the section IDs in the target documents, and also the link fragments and reference-title content hashes that the change affects.
 
+No migration is needed for the following change, but some documents are reported as changed once. Content hashes no longer include HTML comments, except those on heading lines (where section IDs are) and those shown in code. A document with any other HTML comment therefore gets a new content hash after you update from a version that included comments, even if nobody edited it. Other documents are not affected.
+
+- `check-dlid-index` returns `update_needed` and `check-toc` returns `rebuild_needed`, counting the document as `content_changed`. Until the DLID index is updated, `check-impact` returns that result instead of impact candidates.
+- Run `index-docs` for each key (or `index-dlid` if you do not use search). The document is then up to date and is not reported again. With ToC as the search backend, `index-docs` regenerates the AI metadata of these documents.
+- After that, `check-impact` lists the references to such a document, and to its sections that contain a comment, because their titles hold the old hash. `update-links` does not change them. If `check-impact` returned nothing before the update and the target has not been edited since, only the calculation changed, so replace the hash in the title with `current_hash`. Otherwise, review the reference as usual first.
+
 ## Usage
 
 Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of documents) and a target selection (`--dirs` or `--paths`):
@@ -70,13 +76,14 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 ### Terms
 
-| Term           | Meaning                                                                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| DLID           | A stable identifier. A document ID is in the frontmatter (`doc_link_id`); a section ID is at the end of a heading line.                                                        |
-| DLID index     | Per-document records of DLIDs, paths, content hashes, sections, and references. Built by `index-dlid` or `index-docs`. `resolve-dlid` and `check-impact` read it, not the ToC. |
-| ToC            | The index for search, kept per `--key`. It holds each document's purpose, summary, applicable tasks, and keywords. Built by `index-docs`.                                      |
-| Search backend | What answers searches: ToC or doc-db. See [Search backends](#search-backends-doc-db-and-toc).                                                                                  |
-| Document scope | The `--key` and target recorded when `embed-dlid`, `index-dlid` or `index-docs` succeeds, in `.doc-link/scopes/`.                                                              |
+| Term                  | Meaning                                                                                                                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DLID                  | A stable identifier. A document ID is in the frontmatter (`doc_link_id`); a section ID is at the end of a heading line.                                                                                                            |
+| DLID index            | Per-document records of DLIDs, paths, content hashes, sections, and references. Built by `index-dlid` or `index-docs`. `resolve-dlid` and `check-impact` read it, not the ToC.                                                     |
+| ToC                   | The index for search, kept per `--key`. It holds each document's purpose, summary, applicable tasks, and keywords. Built by `index-docs`.                                                                                          |
+| Search backend        | What answers searches: ToC or doc-db. See [Search backends](#search-backends-doc-db-and-toc).                                                                                                                                      |
+| Document scope        | The `--key` and target recorded when `embed-dlid`, `index-dlid` or `index-docs` succeeds, in `.doc-link/scopes/`.                                                                                                                  |
+| Satisfies declaration | A comment line under a heading that lists the sections this section satisfies, such as the requirements a design section meets. See [Recording which sections a section satisfies](#recording-which-sections-a-section-satisfies). |
 
 ### Skills
 
@@ -87,7 +94,7 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 | `check-dlid`   | Finds missing or duplicate document and section IDs without editing documents.                                                                                                                         |
 | `embed-dlid`   | Adds DLIDs to Markdown frontmatter and headings. If a DLID appears in more than one place, it asks you which one is the original and gives the others new DLIDs. It changes nothing else in documents. |
 | `issue-dlid`   | Issues new DLIDs without writing to documents or managed state.                                                                                                                                        |
-| `resolve-dlid` | Resolves a DLID to the current path and content hash without writing anything.                                                                                                                         |
+| `resolve-dlid` | Resolves a DLID to the current path and content hash without changing documents or managed state.                                                                                                      |
 
 #### DLID index
 
@@ -116,7 +123,18 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 `find-referrers` counts full, collapsed, and shortcut reference links whose definition title contains the exact target DLID. The label does not matter. It does not count definition lines, headings, frontmatter, inline links, undefined labels, code, or a bare DLID. It reads the documents themselves, not the index or managed state. You can use it to check whether a spec section is referenced; the caller decides whether a missing reference is a problem.
 
-`list-sections` takes document IDs or file paths and returns each section (section ID, heading, level, line range, whether it has child headings) and each DLID written directly in the body, with its line and enclosing section. It does not count a heading's own section ID, frontmatter, definition lines, links, or code. It also returns each DLID that a reference link in the body points to (under the same conditions as `find-referrers`), and each DLID it did not count because it is inside inline code, a code block, or a link or image, with the reason. A link's own target is not repeated among the uncounted DLIDs. It reads only the documents you name, which can be any Markdown under the project root (see [What doc-link reads](#what-doc-link-reads)). No recorded document scope is needed, and a document named by its path does not need to be indexed. Documents it could not examine are listed with a reason. You can name up to 500 documents per run; a larger request fails without reading any document, so split it. Its detail files are not replaced by later runs, so delete them when you are done.
+`list-sections` takes document IDs or file paths and returns each section (section ID, heading, level, line range, whether it has child headings) and each DLID written directly in the body, with its line and enclosing section. It does not count a heading's own section ID, frontmatter, definition lines, links, code, or satisfies declarations. It also returns each DLID that a reference link in the body points to (under the same conditions as `find-referrers`), and each DLID it did not count because it is inside inline code, a code block, or a link or image, with the reason. A link's own target is not repeated among the uncounted DLIDs. It reads only the documents you name, which can be any Markdown under the project root (see [What doc-link reads](#what-doc-link-reads)). No recorded document scope is needed, and a document named by its path does not need to be indexed. Documents it could not examine are listed with a reason. You can name up to 500 documents per run; a larger request fails without reading any document, so split it. Its detail files are not replaced by later runs, so delete them when you are done.
+
+#### Satisfies declarations
+
+| Skill              | What it does                                                                                                                                                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `update-satisfies` | Writes, replaces, or removes the declaration of a section, and updates the confirmation record of targets you have checked. If any value you pass is wrong, it writes nothing.                                                                              |
+| `get-satisfies`    | Returns the section IDs that each given section satisfies, without editing documents.                                                                                                                                                                       |
+| `read-sections`    | Returns the paths and the original text of the sections or documents that DLIDs point to. With `--satisfied`, returns the sections that the given sections satisfy instead. The text goes to a result file (JSON).                                          |
+| `check-satisfies`  | For the documents you name, lists every section with the sections it satisfies and the sections that satisfy it. Also returns targets that changed after they were confirmed, targets not confirmed yet, and declaration errors, without editing documents. |
+
+See [Recording which sections a section satisfies](#recording-which-sections-a-section-satisfies) for how to use them together.
 
 #### Migration
 
@@ -140,16 +158,20 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 | `check-toc`                                                     | Optional                 | The target rule is the same as above. Without `--key`, every key that has a ToC is checked, with one result per key.                                                                                                                        |
 | `find-referrers`                                                | Optional, plus `--dlids` | Same as the checks above.                                                                                                                                                                                                                   |
 | `list-sections`                                                 | Not accepted             | Not accepted. Takes document IDs or file paths with `--documents` or `--documents-file`.                                                                                                                                                    |
+| `update-satisfies`                                              | Not accepted             | Not accepted. Takes section IDs with `--set`, `--clear`, `--confirm` or `--requests-file`. The sections to write must be in documents within a recorded scope.                                                                              |
+| `get-satisfies`                                                 | Not accepted             | Not accepted. Takes section IDs with `--sections` or `--sections-file`.                                                                                                                                                                     |
+| `read-sections`                                                 | Not accepted             | Not accepted. Takes DLIDs with `--dlids` or `--dlids-file`.                                                                                                                                                                                 |
+| `check-satisfies`                                               | Not accepted             | Not accepted. Takes document IDs or file paths with `--documents` or `--documents-file`, up to 500 per run.                                                                                                                                 |
 | `query-docs`                                                    | Required, plus the task  | Optional.                                                                                                                                                                                                                                   |
 | `issue-dlid`                                                    | Not needed               | Not needed. Takes the number of DLIDs. A key and a target are accepted, but they do not change the result.                                                                                                                                  |
 | `resolve-dlid`                                                  | Not accepted             | Not accepted. Takes DLIDs only.                                                                                                                                                                                                             |
 | `config-backend`                                                | Not accepted             | Not accepted. Takes setting flags only; no arguments shows the current settings.                                                                                                                                                            |
 
-The recorded document scope is the only definition of which documents a key covers, so the checks and `update-links` never use a target that differs from it. To change the range, run `embed-dlid`, `index-dlid` or `index-docs` with the new target. For the skills that take a target, a run with neither a recorded scope nor a target is rejected without reading or writing any document (`issue-dlid` needs neither). A successful `embed-dlid`, `index-dlid` or `index-docs` run records the key and target as a document scope. Of your documents, `embed-dlid` and `update-links` write only to the target: the one you name, or the recorded scope when you pass `--key` alone.
+The recorded document scope is the only definition of which documents a key covers, so the checks and `update-links` never use a target that differs from it. To change the range, run `embed-dlid`, `index-dlid` or `index-docs` with the new target. For the skills that take a target, a run with neither a recorded scope nor a target is rejected without reading or writing any document (`issue-dlid` needs neither). A successful `embed-dlid`, `index-dlid` or `index-docs` run records the key and target as a document scope. Of your documents, `embed-dlid` and `update-links` write only to the target: the one you name, or the recorded scope when you pass `--key` alone. `update-satisfies` takes no target: it writes only to the sections you pass, and only in documents within a recorded document scope, whichever key it belongs to.
 
 ### What doc-link reads
 
-The key and the target decide which documents are processed: checked for references, indexed, or written. They do not limit where a reference may point. To follow references and to avoid issuing a DLID that is already in use, doc-link reads all Markdown under the project root, including documents that are not indexed and documents excluded with `--exclude`. It does not write to documents outside the target, and does not report them as checked.
+The key and the target decide which documents are processed: checked for references, indexed, or written. They do not limit where a reference may point. To follow references and to avoid issuing a DLID that is already in use, doc-link reads all Markdown under the project root, including documents that are not indexed and documents excluded with `--exclude`. It does not write to documents outside the target, and does not report them as checked. The four skills for satisfies declarations also look up DLIDs in all of that Markdown each time they run. They use neither the DLID index nor the ToC.
 
 It does not read documents under the fixed exclusions (directories such as `.git`, `node_modules` and `build`). A symlink that leads outside the project root is read only when symlinks are followed (`/doc-link:config-backend --symlinks follow`). Outside the target, a document or directory that cannot be read is skipped and reported.
 
@@ -189,6 +211,29 @@ When a document moves or a heading is renamed, `update-links` finds the target b
 
 New section IDs are written with no space before the comment, so adding them does not change a heading's anchor and existing `#fragment` links keep working. The anchor can change when a legacy ID (plain text at the end of a heading) or a comment with a space before it is reissued, and when you rename a heading. `embed-dlid` does not check links. After it completes, run `check-links` without a key or a target to check every recorded document scope. Then run `update-links` for each key to fix the ones that can be determined. After such an ID is reissued, also compare the headings before and after in the `git` diff (a document that git does not track is not in the diff; compare it with the document it was copied from): the new anchor cannot be derived from the old one, and where headings share the same text, a link that now reaches a different heading may not be reported.
 
+### Recording which sections a section satisfies
+
+A section can declare that, as a whole, it satisfies sections of another document: for example, that a design section meets certain requirements. The declaration is a comment line under the heading, so it does not appear in the rendered document.
+
+```markdown
+## Change detection<!-- dl-7k3m2x -->
+
+<!-- satisfies: dl-4w6t8z(72167b) dl-9p2r5v -->
+
+Body text.
+```
+
+- List the section IDs of the sections it satisfies (the targets), separated by spaces. Document IDs are not accepted. The declaration applies only to that section, not to its parent or child sections.
+- The value in parentheses is the confirmation record: the first 6 digits of the target's content hash when someone read both sections and confirmed the match. `update-satisfies` calculates and writes it. A target without one is valid, but counts as not confirmed yet.
+- Use a declaration when the whole section satisfies the target. Use a reference link when the text cites another document as a basis or background. `check-impact`, `check-links`, `update-links` and `find-referrers` follow links, not declarations. Changes to the target of a declaration are returned by `check-satisfies`.
+- doc-link does not judge whether a section really satisfies its targets, and does not suggest targets. You or your project agent decide.
+
+Use the skills in this order:
+
+1. **Write.** Read both sections, then pass the section and everything it satisfies to `update-satisfies`: `/doc-link:update-satisfies --set dl-7k3m2x dl-4w6t8z dl-9p2r5v`. `--set` replaces the whole declaration. It adds a record to new targets and to targets that have none, and keeps existing records. `--clear` removes the declaration. Content hashes do not include the declaration, so writing one does not make the index stale or add impact candidates.
+2. **Check.** Pass the requirements and the designs together to `check-satisfies`: `/doc-link:check-satisfies --documents docs/requirements.md docs/design.md`. It returns the errors, the targets not confirmed yet, and the number of sections that no section satisfies. Sections such as an overview may need no counterpart, so whether one is missing is for you to decide.
+3. **Review after a change.** When a requirement changes, `check-satisfies` returns it as `changed`. Read the requirement and the section that satisfies it (`read-sections` returns the text of both), fix the section if needed, then update the record: `/doc-link:update-satisfies --confirm dl-7k3m2x dl-4w6t8z`. Do not confirm targets you did not read; the change would no longer be returned.
+
 ### Typical workflow
 
 1. Prepare the documents, then build or update the index:
@@ -203,9 +248,11 @@ New section IDs are written with no space before the comment, so adding them doe
 Other skills fit into this flow when you need them:
 
 - `issue-dlid`: get DLIDs while writing a new document, then write them into headings and frontmatter yourself.
-- `resolve-dlid`: get the current path and content hash of a document or section from its DLID.
+- `resolve-dlid`: get the current path and content hash of a document or section from its DLID. The full result is also written to a file (`detail_path`), so a calling skill can pass the file to its own script. The caller deletes the file.
 - `find-referrers`: check whether a section is referenced.
 - `list-sections`: get section lists, directly written DLIDs and the DLIDs each section links to for your own scripts, without parsing headings or DLIDs yourself.
+- `read-sections`: get the text of a section or document from its DLID.
+- `update-satisfies`, `get-satisfies`, `check-satisfies`: record which requirements a design section satisfies, and find requirements without a design and designs to review after a requirement changes (see [Recording which sections a section satisfies](#recording-which-sections-a-section-satisfies)).
 
 ![After an edit, doc-link identifies affected references so your project agent can decide what to update.](docs/images/change-impact.en.svg)
 
@@ -217,31 +264,33 @@ Other skills fit into this flow when you need them:
 - If an installed doc-db fails to sync or search, doc-link does not silently switch to ToC. It retries once if there was no response. If the operation still fails, you can fix the cause and retry or choose ToC for that run. If there is no response after the 600-second operation timeout, doc-link reports that doc-db itself may have a problem.
 - When doc-db fails, the report includes the error text doc-db returned, such as `推論 API が HTTP 401 を返しました`, unchanged. doc-link adds no guesses of its own to that text. Keeping API keys out of that text is doc-db's responsibility.
 - To keep using ToC, run `/doc-link:config-backend --backend toc`. This writes `{"backend": "toc"}` to `.doc-link/config.json`. The supported values are `auto` (the default) and `toc`. Run `config-backend` without arguments to see the current setting. An invalid `backend` value stops the ToC build and search with an error, but DLIDs keep working: `index-docs` still completes the DLID index first. A file that is not valid JSON, an unknown key, or an invalid value in another setting also stops the DLID skills that read the settings. There is no per-call backend setting.
-- Of your documents, doc-link writes only to the target, and only through `embed-dlid` and `update-links` (or through `migrate`, after you approve a trial). The target is the files and directories you name (`--paths`, `--dirs`), or the recorded document scope when you pass `--key` alone, minus `--exclude` and the fixed exclusions. Symlinks are not part of the target by default; run `/doc-link:config-backend --symlinks follow` to include them (written as `{"symlinks": "follow"}`). Exclusions apply to both the link path and the real path. For the documents that doc-link reads outside the target, see [What doc-link reads](#what-doc-link-reads).
+- Of your documents, doc-link writes only to the target, and only through `embed-dlid` and `update-links` (or through `migrate`, after you approve a trial). The exception is `update-satisfies`, which takes no target and writes to the sections you pass, in documents within a recorded document scope. The target is the files and directories you name (`--paths`, `--dirs`), or the recorded document scope when you pass `--key` alone, minus `--exclude` and the fixed exclusions. Symlinks are not part of the target by default; run `/doc-link:config-backend --symlinks follow` to include them (written as `{"symlinks": "follow"}`). Exclusions apply to both the link path and the real path. For the documents that doc-link reads outside the target, see [What doc-link reads](#what-doc-link-reads).
 - Search and indexing do not write configuration. A Git-tracked `.doc-link/config.json` can affect everyone using the project.
 - **Run doc-db outside the sandbox.** A sandboxed Claude Code session can interfere with doc-db's OpenAI connection, for example through a TLS proxy. doc-link does not inspect or change sandbox settings.
 
 ### What doc-link writes
 
-In normal use, two skills edit your Markdown:
+In normal use, three skills edit your Markdown:
 
 - `embed-dlid` writes only DLIDs, in the frontmatter and at the ends of heading lines.
 - `update-links` writes only the title, path, and fragment of link definitions, and only when there is one candidate for the value. It does not change an existing title.
+- `update-satisfies` writes only satisfies declarations and the blank lines around them, in the sections you pass.
 
-Neither changes body text, heading text, HTML anchors, link text, link labels, or inline links. The exception is `migrate`: its section ID step rewrites section IDs, link fragments, and reference-title content hashes in the documents you target, and it applies only after you approve a trial. You or your project agent decide how to edit everything else.
+None of them changes body text, heading text, HTML anchors, link text, link labels, or inline links. The exception is `migrate`: its section ID step rewrites section IDs, link fragments, and reference-title content hashes in the documents you target, and it applies only after you approve a trial. You or your project agent decide how to edit everything else.
 
 Outside your documents, the skills write the following:
 
 - `embed-dlid`: the document scope
 - `index-dlid`: the DLID index and the document scope, plus a detail file
 - `index-docs`: the ToC, the DLID index and the document scope, plus detail and working files. With doc-db, it also syncs doc-db
-- `query-docs`: detail and working files, and the target file it hands to `index-docs`. With doc-db, it also syncs doc-db
+- `query-docs`: detail and working files, a result file for each search (the caller deletes it), and the target file it hands to `index-docs`. With doc-db, it also syncs doc-db
 - `migrate`: managed state, plus detail and working files
 - `config-backend`: only the configuration file
-- `update-links`, the inspection skills, `find-referrers` and `list-sections`: only detail files
-- `issue-dlid` and `resolve-dlid`: nothing
+- `update-links`, `check-dlid`, `check-dlid-index`, `check-toc`, `check-links`, `check-impact`, `find-referrers` and `list-sections`: only detail files
+- `resolve-dlid`, `update-satisfies`, `get-satisfies`, `read-sections` and `check-satisfies`: only a result file for each call (the caller deletes it)
+- `issue-dlid`: nothing
 
-Detail files and working files go under `.temp/doc-link/`.
+Detail files, result files and working files go under `.temp/doc-link/`.
 
 ## License
 

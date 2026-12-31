@@ -1,35 +1,35 @@
 {
-  "applied_hash": "e29543bbaeae097ac42604be8d22e60dfed63eaed3bfa93865baed59b8aa711b",
-  "content_hash": "e29543bbaeae097ac42604be8d22e60dfed63eaed3bfa93865baed59b8aa711b",
+  "applied_hash": "a25eb461ccd59ccce2db007e5b64a9cb6c7a921ffa3796f9c44876a33a6b72fd",
+  "content_hash": "a25eb461ccd59ccce2db007e5b64a9cb6c7a921ffa3796f9c44876a33a6b72fd",
   "doc_link_id": "DLID-anz9vack2xzt",
   "keywords": [
     "実行主体",
     "処理責務",
+    "書き込み権限",
+    "決定論的な script",
     "情報生成 AI",
     "検索 AI",
-    "決定論的な script",
-    "管理状態",
-    ".doc-link/",
-    "文書スコープ",
+    "内部許容上限",
+    ".doc-link",
     "state-layout",
-    "書き込み権限"
+    "config-backend"
   ],
-  "purpose": "doc-link の実行主体ごとの責務と書き込み権限、script が提供する論理的な操作、Skill と script の接続規則、管理状態の保存配置を定める。",
+  "purpose": "doc-link の実行主体ごとの責務と書き込み権限、script が提供する論理的な操作、Skill と script の接続規則を定める。",
   "summary": [
-    "呼び出し元・doc-link Skill・決定論的な script 群・情報生成 AI・検索 AI・ユーザーの担当と、書き込み権限・禁止事項",
-    "DLID 付与、DLID 索引の構築、差分判定、参照の抽出・検査、DLID の解決、照会などの script 操作の入力・成功結果・副作用と失敗時の約束",
-    "検索の関連度は読み取り専用の検索 AI が ToC の文書を 1 件ずつ読んで判定し、script の照合結果で文書を絞り込まない",
-    "Skill は継承型で実行し、情報生成 AI だけを別コンテキストに分けて、内部許容上限 `H` などを渡さない",
-    "検査の SKILL と `check-impact` は管理状態を書き換えず、不整合を通知する検査と ID を付与する操作を同じ SKILL にしない",
-    "DLID 付与が途中で失敗しても発行済みの ID はロールバックせず再利用し、利用者の環境の前提は uv だけとする",
-    "一時ファイルはプロジェクト内の `.temp/doc-link/<skill>/` に置き、管理状態は `.doc-link/` の 4 種類の JSON ファイルに分けて git で追跡する",
-    "旧配置は読まずに失敗とし、SKILL `migrate` の移行ステップ `state-layout` で新配置へ移行する"
+    "呼び出し元・[プロジェクト管理 AI]、doc-link Skill、決定論的な script 群、[情報生成 AI]、[検索 AI]、ユーザーの責務と書き込み権限・禁止事項",
+    "script が提供する論理的な操作ごとの入力・成功結果・副作用と失敗時の約束",
+    "検索の関連度は読み取り専用の[検索 AI]が判定し、script は照合結果で文書を絞り込まないという分担",
+    "各 Skill は継承型で実行し、[情報生成 AI]だけを別のコンテキストに分けて内部許容上限を開示しないという接続規則",
+    "DLID 付与が途中で失敗した場合はロールバックせず再実行で残りを処理すること、Python の script は `uv run` で実行すること",
+    "一時ファイルは `.temp/doc-link/<skill>/` に置き、管理状態は `.doc-link/` に 4 種類の JSON ファイルに分けて git で追跡する配置",
+    "旧配置は読まず、SKILL `migrate` の移行ステップ `state-layout` で新配置へ移行し、script の出力は同じ内容から同じバイト列にすること"
   ],
   "tasks": [
-    "script・Skill・AI の責務分担と書き込み権限を確認・設計する",
-    "script の論理的な操作を追加・変更し、副作用と失敗時の約束を確認する",
-    "`.doc-link/` の管理状態のファイル配置を実装・変更する",
-    "情報生成 AI へ渡す入力コンテキストの境界を確認する"
+    "処理を script・Skill・AI のどれに担わせるかを決めるとき",
+    "script の操作を追加・変更し、入力・結果・副作用の約束を確認するとき",
+    "Skill の手順や[情報生成 AI]との情報境界を設計するとき",
+    "管理状態や一時ファイルの保存場所と配置を扱うとき",
+    "旧配置から新配置への移行を扱うとき"
   ],
   "title": "DES-002 実行主体と処理責務"
 }

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-3da82gspdp44",
-  "indexed_hash": "b281edd9ac3aefb576c830f16179148c1474675c3ae14c8d6e8bc23a7929d568",
+  "indexed_hash": "15409827e0e68054809ca3329953e11fcaeb312917c8eeebdf6221d80a9a72a8",
   "last_check": {
     "result": "success"
   },
@@ -8,322 +8,36 @@
   "references": [
     {
       "check": {
-        "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
         "result": "match",
-        "scope": "docs/specs/design"
+        "scope": "docs/specs/satisfies-metadata/design"
       },
-      "kind": "document",
+      "kind": "section",
       "position": 0,
-      "recorded_path": "DES-002_execution-responsibilities.md",
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#9-書き込み",
       "source_section_id": null,
-      "target_doc_id": "DLID-anz9vack2xzt",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-003_data-model.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "document",
-      "position": 6,
-      "recorded_path": "DES-003_data-model.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-yqqrwtycr379",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-004_state-machines.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "document",
-      "position": 2,
-      "recorded_path": "DES-004_state-machines.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-3f92k3tz4rew",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-005_indexing.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "document",
-      "position": 5,
-      "recorded_path": "DES-005_indexing.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dgphqw70rkpz",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-006_search.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "document",
-      "position": 7,
-      "recorded_path": "DES-006_search.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-nnbgpzkkm5vq",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "document",
-      "position": 3,
-      "recorded_path": "DES-007_references-impact.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pr3jp4hzb8js",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-010_skill-composition.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "document",
-      "position": 1,
-      "recorded_path": "DES-010_skill-composition.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-7e90gq3sdncc",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 10,
-      "recorded_path": "DES-011_backend-switch.md#24-設定の読み書きconfig-backend-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dwtbdwda6d0e",
-      "target_section_id": "DLID-ftcbyr80cezt"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 8,
-      "recorded_path": "DES-011_backend-switch.md#2-基盤判定-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dwtbdwda6d0e",
-      "target_section_id": "DLID-1m0mz21ac6eg"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 9,
-      "recorded_path": "DES-011_backend-switch.md#21-強制スイッチの設定ファイル-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dwtbdwda6d0e",
-      "target_section_id": "DLID-mrgdxghyajjc"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/reference-update/design/DES-015_reference_update_design.md",
-        "result": "match",
-        "scope": "docs/specs/reference-update/design"
-      },
-      "kind": "section",
-      "position": 21,
-      "recorded_path": "../reference-update/design/DES-015_reference_update_design.md#1-概要",
-      "source_section_id": null,
-      "target_doc_id": "dl-rvbz5p",
-      "target_section_id": "dl-pzaj26"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
-        "result": "match",
-        "scope": "docs/specs/reference-update/requirement"
-      },
-      "kind": "section",
-      "position": 22,
-      "recorded_path": "../reference-update/requirement/REQ-008_reference-update.md#書き直す参照",
-      "source_section_id": null,
-      "target_doc_id": "dl-kp6sdt",
-      "target_section_id": "dl-3wzrxg"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 12,
-      "recorded_path": "../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-veg2nsjk8zw1",
-      "target_section_id": "DLID-kp2w32mbpdb8"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 11,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-018-dlidの解決-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-8vajyevfatkv"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 13,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-z0g4zx0wr0cn"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 14,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-87eg0z"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 15,
-      "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-5ht9ebyeq2m3"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 18,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-t1xqkc"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 19,
-      "recorded_path": "../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-sx6g9f"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 16,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-zacf5tmy6x4x"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 17,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-015-変更報告の管理-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-8btcs80840gr"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 20,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-034-節と直書きの照会",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "dl-467bn4"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 4,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-031-参照している箇所の照会-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "dl-ahkgtb"
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": "dl-wbn3fw"
     }
   ],
   "sections": [
     {
-      "content_hash": "1d73034ce3493c539a25999b541008a8e2b3fe4bbd0847222fac57a2f2e7b028",
-      "heading": "5. 本書で確定しないこと",
-      "position": 5,
-      "section_id": "DLID-mzr6cep22ym1"
+      "content_hash": "0a82624930f3a5f84aa7dc6246a0a1150d4dce6a8f1f81ff94c8fe2cde7e7553",
+      "heading": "2. 全体の操作と接続",
+      "position": 2,
+      "section_id": "DLID-xw8rpzytg31z"
     },
     {
-      "content_hash": "5322db59c126a7db2da255d0c5bda79e24da7c2be5f04cc4c7e3a4d4149d73e1",
+      "content_hash": "7313ddd05d176cbeb42453444bb26c8fcf39834eb7c2b447d0c0f6b88ad381b1",
       "heading": "3. 全体シーケンスの概要",
       "position": 3,
       "section_id": "DLID-wa3zfxxced6j"
     },
     {
-      "content_hash": "59a51bbba3d05a2a2726f02f8ef51c36e30885761fd69d7a7202fcc4f2c50fe2",
-      "heading": "1. システム境界",
-      "position": 1,
-      "section_id": "DLID-gzrbkxrazr3s"
+      "content_hash": "8c08117f833a9d20ffb1e329fae0ae1d0a78d6116eeda50683e93d9e91133e33",
+      "heading": "DES-001 システム全体設計",
+      "position": 0,
+      "section_id": "DLID-he599f4215xq"
     },
     {
       "content_hash": "8d29722f549e28048288ce980baa8d32206bdfada3576c91e556165b4ac4cfe9",
@@ -332,16 +46,16 @@
       "section_id": "DLID-9wx7mkwga40b"
     },
     {
-      "content_hash": "926910161040a66735f946654a92c21468bae78781caf9febaedbfd6fbd7c0c3",
-      "heading": "DES-001 システム全体設計",
-      "position": 0,
-      "section_id": "DLID-he599f4215xq"
+      "content_hash": "a9fd2c3741bc7ba72447fc901e32c47db36663dd9710b080cd8e998e69105c1a",
+      "heading": "1. システム境界",
+      "position": 1,
+      "section_id": "DLID-gzrbkxrazr3s"
     },
     {
-      "content_hash": "ee960bcd954316cbebc0dacb9ee1232a8bdd1dacd7fb697e96247223038bf974",
-      "heading": "2. 全体の操作と接続",
-      "position": 2,
-      "section_id": "DLID-xw8rpzytg31z"
+      "content_hash": "c7172864808d6aff3b46042309c0c7396c1a25142067137a78d0e0855d9b893f",
+      "heading": "5. 本書で確定しないこと",
+      "position": 5,
+      "section_id": "DLID-mzr6cep22ym1"
     }
   ]
 }

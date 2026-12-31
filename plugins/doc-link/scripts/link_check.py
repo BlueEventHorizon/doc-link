@@ -12,7 +12,8 @@ PEP 723 とロックは持たない（使う script が宣言する）。設定�
 4. [正式な参照]か検出事項が 1 件以上あれば、一覧の文書をすべて読み、[DLID]と箇所の対応を作る
 5. [正式な参照]の種別を、対応から 1 件ずつ決める
 
-一覧と全文の読み取りは、起動ごとに 1 回だけである。文書は実体ごとに 1 回だけ読み、対象の文書を読んだ内容も使い回す。
+一覧と全文の読み取りは、起動ごとに 1 回だけである。文書を読んで[DLID]の箇所を求める処理は `project_documents` が持ち、
+対象の文書を読んだ内容も使い回す。読む時機は、このモジュールが決める。
 
 決まり
 
@@ -20,7 +21,6 @@ PEP 723 とロックは持たない（使う script が宣言する）。設定�
 - 参照先を決めるのは[DLID]である。リンク先のパスの近くを先に探さない。先に探すと、同じ重複が、置き場所によって
   一致にも重複にもなる
 - 公開する結果の行は、すべて 1 始まりとする
-- 同じ実体に届くパスは、同じ箇所として数える。文書を読むパスと、結果に示すパスは、一覧で最初のパスとする
 - フラグメントが空（`b.md#`）のときは、フラグメントが無いものとして扱う
 - `unreadable_files` は、リンク先のパスのディレクトリの直下の文書だけとする。配下まで含めると、浅いディレクトリでは
   探した範囲の全体（`unsearched_documents`）と同じになる
@@ -40,9 +40,10 @@ import link_anchor
 import markdown_files
 import scope_registry
 from definition_position import DefinitionPosition, Span
-from markdown_reader import MarkdownDocument, find_dlid_at_end, read_document
+from markdown_reader import MarkdownDocument, find_dlid_at_end
+from project_documents import DlidLocation, Document, Place, ProjectDocuments
 from references import FormalReference, extract_from_document
-from target_spec import PathMembership, RealPaths, is_markdown
+from target_spec import PathMembership, is_markdown
 
 CATEGORY_DUPLICATE = "duplicate"
 CATEGORY_UNRESOLVED = "unresolved"
@@ -76,21 +77,9 @@ ABSENT_NOT_FOUND = "not_found"
 TITLE_FRAGMENT_UNRESOLVED = "fragment_unresolved"
 TITLE_HEADING_WITHOUT_DLID = "heading_without_dlid"
 
-TARGET_DOCUMENT = "document"
-TARGET_SECTION = "section"
-
 _UNREADABLE_LINK_PATH = (
     "リンク先のパスを確かめられない: 途中のディレクトリか、リンクの指す先を読めない"
 )
-
-
-@dataclass(frozen=True)
-class DlidLocation:
-    """[DLID]の箇所。`line` は見出しの行で、文書なら `None`。"""
-
-    path: str
-    kind: str
-    line: int | None
 
 
 @dataclass(frozen=True)
@@ -179,54 +168,17 @@ class CheckResult:
         return [text.format(f"{len(items)} 件") for items, text in texts if items]
 
 
-class _Document:
-    """読めた文書。`path` は読むのに使ったパス。"""
-
-    def __init__(self, path: str, text: str) -> None:
-        self.path = path
-        self.text = text
-        self.parsed: MarkdownDocument = read_document(text)
-        self.doc_id = self.parsed.frontmatter.doc_link_id
-
-    @cached_property
-    def source_bytes(self) -> bytes:
-        return self.text.encode("utf-8")
-
-    @cached_property
-    def section_hashes(self) -> list[str]:
-        return content_hash.section_content_hashes(self.text)
-
-    @cached_property
-    def document_hash(self) -> str:
-        return content_hash.document_content_hash(self.text)
-
-    @cached_property
-    def definitions(self) -> dict[int, DefinitionPosition]:
-        """1 始まりの行から、リンク定義の位置への対応。"""
-        found = {}
-        for position in definition_position.read_definition_positions(self.parsed):
-            spans = {
-                name: replace(span, line=span.line + 1)
-                for name, span in vars(position).items()
-                if isinstance(span, Span)
-            }
-            found[position.line + 1] = replace(
-                position, line=position.line + 1, **spans
-            )
-        return found
-
-
-@dataclass(frozen=True)
-class _Place:
-    """[DLID]の箇所。`heading` は見出しの添字で、文書なら `None`。"""
-
-    entity: str
-    document: _Document
-    heading: int | None
-
-    @property
-    def kind(self) -> str:
-        return TARGET_DOCUMENT if self.heading is None else TARGET_SECTION
+def _definitions_by_line(document: Document) -> dict[int, DefinitionPosition]:
+    """1 始まりの行から、リンク定義の位置への対応。"""
+    found = {}
+    for position in definition_position.read_definition_positions(document.parsed):
+        spans = {
+            name: replace(span, line=span.line + 1)
+            for name, span in vars(position).items()
+            if isinstance(span, Span)
+        }
+        found[position.line + 1] = replace(position, line=position.line + 1, **spans)
+    return found
 
 
 @dataclass(frozen=True)
@@ -296,7 +248,7 @@ def _same_name_headings(
     )
 
 
-def _judge_fragment(place: _Place, fragment: str | None) -> AnchorAfter:
+def _judge_fragment(place: Place, fragment: str | None) -> AnchorAfter:
     """[正式な参照]のフラグメントが、title の[DLID]の箇所に合うか。合わなければ、現在のアンカーを添える。"""
     parsed = place.document.parsed
     if place.heading is not None:
@@ -311,7 +263,7 @@ def _judge_fragment(place: _Place, fragment: str | None) -> AnchorAfter:
     )
 
 
-def _suggested_title(document: _Document, fragment: str | None) -> tuple[dict, str]:
+def _suggested_title(document: Document, fragment: str | None) -> tuple[dict, str]:
     """title に書く値の項目と、その値が示す[DLID]。値を決められなければ、理由の項目と空文字。"""
     kind, index = (
         link_anchor.locate_fragment(document.parsed, fragment)
@@ -321,14 +273,14 @@ def _suggested_title(document: _Document, fragment: str | None) -> tuple[dict, s
     if kind == link_anchor.LOCATED_NONE:
         return {"suggested_title_unavailable_reason": TITLE_FRAGMENT_UNRESOLVED}, ""
     if index is None:
-        value, dlid = document.document_hash, document.doc_id
+        value, dlid = document.hashes.of_document(), document.doc_id
     else:
         heading = document.parsed.headings[index]
         if heading.section_id is None:
             return {
                 "suggested_title_unavailable_reason": TITLE_HEADING_WITHOUT_DLID
             }, ""
-        value, dlid = document.section_hashes[index], heading.section_id
+        value, dlid = document.hashes.of_section(heading), heading.section_id
     items = {"suggested_title": f"{content_hash.title_value(value)} {dlid}"}
     if kind == link_anchor.LOCATED_BEFORE_ID:
         items["current_anchor"] = heading.anchor
@@ -339,66 +291,16 @@ class _Checker:
     def __init__(self, root: str, follow_outside: bool) -> None:
         self._root = root
         self._follow_outside = follow_outside
-        self._real_paths = RealPaths(root)
+        self._project = ProjectDocuments(root, follow_outside)
         self._result = CheckResult()
-        self._entities: dict[str, str] = {}
-        self._documents: dict[str, _Document | document_reading.Problem] = {}
+        self._definitions: dict[Document, dict[int, DefinitionPosition]] = {}
         self._looked: dict[str, tuple[tuple[str, ...], bool, str | None]] = {}
-        # 一覧のパス（実体ごと、一覧の順）
-        self._paths_of: dict[str, list[str]] = {}
-        self._listed: frozenset[str] = frozenset()
-        self._places: dict[str, list[_Place]] = {}
-        self._unreadable_paths: list[str] = []
 
-    # 読み取り
-
-    def _entity(self, path: str) -> str:
-        if path not in self._entities:
-            self._entities[path] = self._real_paths.path(os.path.join(self._root, path))
-        return self._entities[path]
-
-    def _read(self, path: str) -> _Document | document_reading.Problem:
-        entity = self._entity(path)
-        if entity not in self._documents:
-            text = document_reading.read_text(Path(self._root), path)
-            self._documents[entity] = (
-                _Document(path, text) if isinstance(text, str) else text
-            )
-        return self._documents[entity]
-
-    def _readable(self, path: str) -> _Document | None:
-        document = self._read(path)
-        return document if isinstance(document, _Document) else None
-
-    def _list(self) -> None:
-        listing = markdown_files.list_markdown(self._root, self._follow_outside)
-        self._listed = frozenset(listing.paths)
-        for path in listing.paths:
-            self._paths_of.setdefault(self._entity(path), []).append(path)
-        self._result.unsearched_documents.extend(
-            {"path": entry.path, "reason": f"ディレクトリを読めない: {entry.cause}"}
-            for entry in listing.unreadable
-        )
-
-    def _read_all(self) -> None:
-        for entity, paths in self._paths_of.items():
-            document = self._read(paths[0])
-            if isinstance(document, document_reading.Problem):
-                self._unreadable_paths.extend(paths)
-                self._result.unsearched_documents.append(
-                    {"path": paths[0], "reason": document.reason}
-                )
-                continue
-            self._result.searched_documents += 1
-            if document.doc_id is not None:
-                self._places.setdefault(document.doc_id, []).append(
-                    _Place(entity, document, None)
-                )
-            for index, heading in enumerate(document.parsed.headings):
-                if heading.section_id is not None:
-                    self._places.setdefault(heading.section_id, []).append(
-                        _Place(entity, document, index)
-                    )
+    def _definition(self, document: Document, line: int) -> DefinitionPosition:
+        """リンク定義の位置。`line` は 0 始まりの行。"""
+        if document not in self._definitions:
+            self._definitions[document] = _definitions_by_line(document)
+        return self._definitions[document][line + 1]
 
     @cached_property
     def _memberships(self) -> list[PathMembership]:
@@ -415,7 +317,7 @@ class _Checker:
         ]
         targets = []
         for source in sources:
-            document = self._read(source)
+            document = self._project.read(source)
             if isinstance(document, document_reading.Problem):
                 result.unreadable_documents.append(
                     {"path": source, "reason": document.reason}
@@ -433,7 +335,7 @@ class _Checker:
         if not any(formal or plain for _source, _document, formal, plain in targets):
             return result
 
-        self._list()
+        result.unsearched_documents.extend(self._project.list_paths())
         # 検出事項があるかは、起点ごとに確かめるまで決まらない。判定材料の箇所は、全文を読んだ後に求める
         checked = [
             [
@@ -449,14 +351,15 @@ class _Checker:
         ):
             return result
 
-        self._read_all()
+        result.unsearched_documents.extend(self._project.read_all())
+        result.searched_documents = self._project.searched_documents
         for (source, document, formal, _plain), found in zip(targets, checked):
             for reference in formal:
                 self._check_formal(source, document, reference)
             for finding, evidence, dlid in found:
                 self._add(
                     finding,
-                    replace(evidence, dlid_locations=self._locations(dlid)),
+                    replace(evidence, dlid_locations=self._project.locations(dlid)),
                 )
         return result
 
@@ -464,25 +367,14 @@ class _Checker:
         self._result.findings.append(finding)
         self._result.evidence.append(evidence)
 
-    def _locations(self, dlid: str) -> tuple[DlidLocation, ...]:
-        return tuple(
-            DlidLocation(
-                self._paths_of[place.entity][0],
-                place.kind,
-                None
-                if place.heading is None
-                else place.document.parsed.headings[place.heading].start_line + 1,
-            )
-            for place in self._places.get(dlid, ())
-        )
-
     def _reaches(self, source: str, link_path: str) -> list[_Reach]:
         """参照元に届くすべてのパスを起点にして、リンク先を求める。並びは一覧の順である。
 
         対象のパスが一覧に無くても（循環するリンクを通るパスなど）、同じ実体のパスが一覧にあれば、それを起点にする。
         """
         reaches = []
-        for origin in self._paths_of.get(self._entity(source), [source]):
+        origins = self._project.paths_of.get(self._project.entity(source), [source])
+        for origin in origins:
             if link_path == "":
                 reaches.append(_Reach(origin, origin, (origin,), exact=True))
                 continue
@@ -497,7 +389,7 @@ class _Checker:
 
     def _look(self, target: str) -> tuple[tuple[str, ...], bool, str | None]:
         """パスにある文書の、（実際のパス、書かれたとおりのパスか、含まれない理由）。"""
-        if target in self._listed:
+        if target in self._project.listed:
             return (target,), True, None
         if target not in self._looked:
             found = markdown_files.check_path(self._root, target, self._follow_outside)
@@ -505,7 +397,7 @@ class _Checker:
             actual = tuple(
                 path
                 for path in found.actual_paths
-                if path in self._listed
+                if path in self._project.listed
                 or markdown_files.check_path(
                     self._root, path, self._follow_outside
                 ).included
@@ -520,7 +412,7 @@ class _Checker:
     # [正式な参照]でないリンク
 
     def _check_plain(
-        self, source: str, document: _Document, link: link_anchor.PlainLink
+        self, source: str, document: Document, link: link_anchor.PlainLink
     ) -> tuple[dict, Evidence, str] | None:
         """（検出事項、判定材料、参照先の[DLID]）を返す。検出しなければ `None`。"""
         common = {
@@ -530,7 +422,7 @@ class _Checker:
             "target": target_text(link.path, link.fragment),
         }
         definition = (
-            document.definitions[link.line + 1]
+            self._definition(document, link.line)
             if link.kind == link_anchor.KIND_DEFINITION
             else None
         )
@@ -555,9 +447,11 @@ class _Checker:
             reach for reach in reaches if reach.paths
         ]
         paths = list(dict.fromkeys(path for reach in used for path in reach.paths))
-        documents = {self._entity(path): self._read(path) for path in paths}
+        documents = {
+            self._project.entity(path): self._project.read(path) for path in paths
+        }
         if not any(
-            isinstance(found, _Document) and found.doc_id is not None
+            isinstance(found, Document) and found.doc_id is not None
             for found in documents.values()
         ):
             self._note_unverified(common, link, used or reaches, documents)
@@ -595,7 +489,7 @@ class _Checker:
     def _note_unverified(self, common, link, reaches, documents) -> None:
         """リンク先の Markdown を読めず、[文書 ID]があるかが分からないリンクを、結果に残す。"""
         for reach in reaches:
-            problems = [documents[self._entity(path)] for path in reach.paths]
+            problems = [documents[self._project.entity(path)] for path in reach.paths]
             reasons = [
                 problem.reason
                 for problem in problems
@@ -620,10 +514,10 @@ class _Checker:
     # [正式な参照]
 
     def _check_formal(
-        self, source: str, document: _Document, reference: FormalReference
+        self, source: str, document: Document, reference: FormalReference
     ) -> None:
         """種別は、この関数の条件の順だけで決まる。"""
-        places = self._places.get(reference.dlid, [])
+        places = self._project.places.get(reference.dlid, [])
         reaches = self._reaches(source, reference.path)
         entities = {place.entity for place in places}
         base = next(
@@ -632,9 +526,9 @@ class _Checker:
                 for reach in reaches
                 if reach.exact
                 and (
-                    self._entity(reach.paths[0]) in entities
+                    self._project.entity(reach.paths[0]) in entities
                     if places
-                    else self._readable(reach.paths[0]) is not None
+                    else self._project.readable(reach.paths[0]) is not None
                 )
             ),
             None,
@@ -644,7 +538,7 @@ class _Checker:
             reach
             for reach in reaches
             if not reach.exact
-            and any(self._entity(path) in entities for path in reach.paths)
+            and any(self._project.entity(path) in entities for path in reach.paths)
         ]
         if base is None:
             base = by_case[0] if by_case and len(places) == 1 else reaches[0]
@@ -657,9 +551,9 @@ class _Checker:
             "dlid": reference.dlid,
         }
         evidence = Evidence(
-            document.definitions[reference.line + 1],
+            self._definition(document, reference.line),
             document.source_bytes,
-            dlid_locations=self._locations(reference.dlid),
+            dlid_locations=self._project.locations(reference.dlid),
         )
 
         def add(category: str, items: dict, **materials) -> None:
@@ -727,12 +621,12 @@ class _Checker:
         directory = posixpath.dirname(reach.target)
         unreadable = {
             path
-            for path in self._unreadable_paths
+            for path in self._project.unreadable_paths
             if posixpath.dirname(path) == directory
         }
         if readable:
             return CATEGORY_MISSING_SECTION, {
-                "target_doc_link_id": self._readable(reach.paths[0]).doc_id,
+                "target_doc_link_id": self._project.readable(reach.paths[0]).doc_id,
                 "unreadable_files": sorted(unreadable),
             }
         if reach.exact:
@@ -765,7 +659,7 @@ class _Checker:
 
     def _new_path(
         self,
-        place: _Place,
+        place: Place,
         reference: FormalReference,
         reaches: list[_Reach],
         by_case: list[_Reach],
@@ -776,7 +670,11 @@ class _Checker:
         """
         if by_case:
             actual = [
-                [path for path in reach.paths if self._entity(path) == place.entity]
+                [
+                    path
+                    for path in reach.paths
+                    if self._project.entity(path) == place.entity
+                ]
                 for reach in by_case
             ]
             if len(actual[0]) == 1:
@@ -789,7 +687,7 @@ class _Checker:
             reaches = by_case
             candidates = tuple(actual[0])
         else:
-            candidates = tuple(self._paths_of[place.entity])
+            candidates = tuple(self._project.paths_of[place.entity])
         current = self._current_path(candidates)
         if current is None:
             return None, candidates, None

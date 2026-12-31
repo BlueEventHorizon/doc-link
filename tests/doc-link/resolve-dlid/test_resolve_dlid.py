@@ -373,14 +373,58 @@ class ReadOnlyTest(Base):
         self.write(".doc-link/note.txt", "state")
         (self.root / "docs/gone.md").parent.mkdir(exist_ok=True)
         self.save_info(DOC_B, "docs/gone.md")
-        before = self.snapshot()
+        before = self.saved_files()
         code, result = self.run_main(DOC_A, SEC_1, DOC_B, UNKNOWN)
         self.assertEqual(code, 0)
         self.assertEqual(
             [r["status"] for r in result["results"]],
             ["resolved", "resolved", "not_at_recorded_path", "no_record"],
         )
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(len(self.work_files()), 1)  # 書くのは結果ファイルだけ
+
+
+class ResultFileTest(Base):
+    """AC-068: 結果の全件を、標準出力と同じ内容でファイルにも書く。"""
+
+    def directory(self):
+        return self.root / ".temp" / "doc-link" / "resolve-dlid"
+
+    def test_the_file_has_the_same_content_as_the_output(self):
+        self.basic_state()
+        for args in ((DOC_A, SEC_1, UNKNOWN), (UNKNOWN,)):
+            with self.subTest(args=args):
+                code, result = self.run_main(*args)
+                self.assertEqual(code, 0)
+                self.assertEqual(len(result["results"]), len(args))
+                self.assertEqual(result["warnings"], [])
+                path = self.assert_result_file(result)
+                self.assertEqual(path.parent, self.directory())
+
+    def test_the_next_call_keeps_the_previous_file(self):
+        self.basic_state()
+        first = self.run_main(DOC_A)[1]
+        second = self.run_main(SEC_1)[1]
+        self.assertNotEqual(first["detail_path"], second["detail_path"])
+        self.assert_result_file(first)
+        self.assert_result_file(second)
+
+    def test_an_unwritable_place_does_not_stop_the_resolution(self):
+        self.basic_state()
+        self.write(".temp/doc-link/resolve-dlid", "not a directory")
+        code, result = self.run_main(DOC_A)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["results"][0]["status"], "resolved")
+        self.assertIsNone(result["detail_path"])
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn("結果ファイルを書けない", result["warnings"][0])
+
+    def test_a_failure_writes_no_file(self):
+        self.basic_state()
+        self.assertEqual(self.run_main("not-a-dlid")[0], 1)
+        (self.root / ".doc-link" / "documents" / "dir.json").mkdir()
+        self.assertEqual(self.run_main(DOC_A)[0], 1)
+        self.assertEqual(self.work_files(), [])
 
 
 @unittest.skipUnless(shutil.which("uv"), "uv が使えない環境では実行しない")
@@ -401,18 +445,20 @@ class EntryScriptWithUvTest(Base):
             check=False,
         )
 
-    def test_exits_0_with_json_and_writes_nothing(self):
+    def test_exits_0_with_json_and_writes_only_the_result_file(self):
         self.basic_state()
-        before = self.snapshot()
+        before = self.saved_files()
         completed = self.uv_run("--project-root", str(self.root), DOC_A, SEC_1, UNKNOWN)
         self.assertEqual(completed.returncode, 0, completed.stderr)
-        results = json.loads(completed.stdout)["results"]
+        output = json.loads(completed.stdout)
+        self.assert_result_file(output)
+        results = output["results"]
         self.assertEqual(
             [r["status"] for r in results], ["resolved", "resolved", "no_record"]
         )
         self.assertEqual(results[0]["content_hash"], "applied-hash")
         self.assertEqual(results[1]["content_hash"], "sec-hash-1")
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
 
     def test_invalid_dlid_exits_1(self):
         completed = self.uv_run("--project-root", str(self.root), "bad")

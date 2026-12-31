@@ -183,6 +183,11 @@ class SkillMdTest(unittest.TestCase):
         self.assertIn("--task=-値", self.body)
         self.assertNotIn("$ARGUMENTS", self.body)
 
+    def test_describes_the_result_file_as_a_contract(self):
+        for needle in ("`detail_path`", "`documents`", "呼び出し元が削除する"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.body)
+
     def test_does_not_rewrite_toc_state(self):
         self.assertIn("ToC を現在の状態として再確定しない", self.body)
 

@@ -28,8 +28,12 @@ DLID_MODULES = (
     "link_rewrite_plan",
     "markdown_files",
     "markdown_reader",
+    "named_documents",
+    "project_documents",
     "references",
+    "satisfies",
     "scope_registry",
+    "section_lookup",
     "target_spec",
 )
 # DLID 側の入口 script（SKILL の script）
@@ -38,14 +42,21 @@ DLID_ENTRIES = (
     "check-dlid-index/scripts/check_dlid_index.py",
     "check-impact/scripts/check_impact.py",
     "check-links/scripts/check_links.py",
+    "check-satisfies/scripts/check_satisfies.py",
+    "check-satisfies/scripts/satisfies_trace.py",
     "embed-dlid/scripts/embed_dlid.py",
     "find-referrers/scripts/find_referrers.py",
+    "get-satisfies/scripts/get_satisfies.py",
     "index-dlid/scripts/index_dlid.py",
     "issue-dlid/scripts/issue_dlid.py",
     "list-sections/scripts/list_sections.py",
+    "read-sections/scripts/read_sections.py",
     "resolve-dlid/scripts/resolve_dlid.py",
     "update-links/scripts/link_writer.py",
     "update-links/scripts/update_links.py",
+    "update-satisfies/scripts/satisfies_plan.py",
+    "update-satisfies/scripts/satisfies_writer.py",
+    "update-satisfies/scripts/update_satisfies.py",
 )
 # [ToC]・検索の側のモジュール。`backend_config`（設定ファイル `.doc-link/config.json` の読み書き）は、DLID の形式・
 # シンボリックリンクの扱いも持つ共通の設定なので含めない

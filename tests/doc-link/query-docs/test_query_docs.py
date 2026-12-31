@@ -18,6 +18,7 @@ import query_docs  # noqa: E402
 import worker_io  # noqa: E402
 
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+import detail_file  # noqa: E402
 import scope_registry  # noqa: E402
 import search_prepare  # noqa: E402
 
@@ -363,8 +364,9 @@ class ExchangeTest(QueryTestBase):
         self.assertEqual(found["freshness"], "current")
         self.assertIn("関連度の順ではない", found["order_notice"])
         self.assertNotIn("rejected", found)
-        directory = self.work_directory()
-        self.assertEqual(list(directory.iterdir()) if directory.is_dir() else [], [])
+        # 作業ファイルは消え、結果ファイルだけが残る（AC-069）
+        path = self.assert_result_file(found)
+        self.assertEqual(list(self.work_directory().iterdir()), [path])
 
     def test_partly_answered_search_exits_3_and_cleans_up(self):
         sid, workers = self.start()
@@ -419,6 +421,37 @@ class ExchangeTest(QueryTestBase):
         code, found = self.run_main("collect", "--search-id", complete["search_id"])
         self.assertEqual(code, 0)
         self.assertEqual([d["doc_link_id"] for d in found["documents"]], [ID_A, ID_B])
+        self.assertEqual(
+            list(self.work_directory().iterdir()), [self.assert_result_file(found)]
+        )
+
+    def test_the_next_search_keeps_the_previous_result_file(self):
+        """AC-069: 0 件でも書き、次の検索と後始末で消えない。"""
+        results = []
+        for relevant in ([], None):
+            sid, workers = self.start()
+            self.work(workers[0], relevant)
+            code, found = self.run_main("collect", "--search-id", sid)
+            self.assertEqual((code, found["warnings"]), (0, []))
+            results.append(found)
+        self.assertEqual(results[0]["documents"], [])
+        paths = {self.assert_result_file(found) for found in results}
+        self.assertEqual(set(self.work_directory().iterdir()), paths)
+        self.assertEqual(len(paths), 2)
+
+    def test_an_unwritable_result_file_does_not_lose_the_result(self):
+        sid, workers = self.start()
+        self.work(workers[0])
+        with mock.patch.object(
+            detail_file.state_store,
+            "write_if_changed",
+            side_effect=state_store.StateStoreError(state_store.KIND_WRITE, "満杯"),
+        ):
+            code, found = self.run_main("collect", "--search-id", sid)
+        self.assertEqual(code, 0)
+        self.assertIsNone(found["detail_path"])
+        self.assertIn("documents", found)
+        self.assertIn("結果ファイルを書けない", "".join(found["warnings"]))
         self.assertEqual(list(self.work_directory().iterdir()), [])
 
     def test_explicit_cleanup_and_unknown_id(self):

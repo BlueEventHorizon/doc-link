@@ -9,7 +9,7 @@
 # ///
 """[DLID]の並びを、管理状態に記録されたパスの現物で解決する（resolve-dlid の入口 script）。
 
-何も書き込まない。管理状態（`.doc-link/`）と、記録されたパスの文書を読むだけである。記録されたパスの
+文書と管理状態（`.doc-link/`）には何も書き込まない。書くのは、結果ファイル（`.temp/doc-link/resolve-dlid/`）だけである。記録されたパスの
 外は探索しない。入力は[DLID]の並びだけで、[ToC 識別キー]は受け取らない。
 
 ## 呼び出し方
@@ -19,6 +19,10 @@
 ## 標準出力
 
 終了コード 0 のとき結果の JSON、1 のときエラーの JSON（`errors` は自然文の配列）を返す。
+
+- `detail_path`: 結果ファイルの絶対パス。内容は、この JSON から `detail_path` を除いたものである。呼び出しごとに別で、
+  呼び出し元が削除する。書けなかったときは `null` で、`warnings` に原因がある（解決は成功であり、終了コードは 0）
+- `warnings`: 警告（自然文の配列）
 
 - `results`: 入力の順（重複は最初の 1 つだけ）の、[DLID]ごとの結果の配列。各要素は次を持つ
   - `dlid`、`kind`（`document`・`section`。記録から決まる。`no_record` のときは `null`）
@@ -67,11 +71,14 @@ from pathlib import Path
 # 共通モジュールは、プラグイン直下の scripts/（このファイルの 3 つ上の scripts/）にある。
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
+import detail_file  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
 from content_hash import title_value  # noqa: E402
 from markdown_reader import is_dlid, read_document  # noqa: E402
+
+SKILL = "resolve-dlid"
 
 STATUS_RESOLVED = "resolved"
 STATUS_NOT_AT_PATH = "not_at_recorded_path"
@@ -249,7 +256,7 @@ def execute(args: argparse.Namespace) -> int:
         return script_output.emit_error(
             [f"管理状態を読めない: kind={exc.kind}{target}: {exc.reason}"]
         )
-    return script_output.emit_result(result)
+    return detail_file.emit_with_result_file(root, SKILL, result)
 
 
 def main(argv: list[str] | None = None) -> int:

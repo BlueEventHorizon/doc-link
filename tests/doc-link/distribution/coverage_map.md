@@ -275,6 +275,14 @@
 - 本文を読めない文書があっても、検索が止まらない → `scripts/test_search_prepare.py::BodyTermsTest::test_an_unreadable_body_is_marked_and_does_not_stop_the_search`、`scripts/test_search_prepare.py::BodyTermsTest::test_a_recorded_path_outside_the_project_is_not_read`
 - 本文にだけある語でタスクを書いたとき、その文書が関連する文書として返ること、囲まれた語句が本文に無い文書が `yes` で返らないことは、AI の判断なので自動実行しない → [query-worker_manual.md][manual-query-worker]、自動側の枠は `query-worker/test_agent_md.py::AgentMdTest::test_uses_the_result_of_matching_task_terms_against_the_body`
 
+### AC-069
+
+- 検索が完了したとき、結果ファイルの内容が標準出力と一致する。0 件のときも同じである。[検索基盤]によらない → `query-docs/test_query_docs.py::ExchangeTest::test_full_flow_and_cleanup`、`query-docs/test_query_docs_backend.py::DocdbSearchTest::test_up_to_date_syncs_then_searches_and_returns_mapped_documents`
+- 続けて検索しても、作業ファイルを削除しても、前の結果ファイルが残る → `query-docs/test_query_docs.py::ExchangeTest::test_the_next_search_keeps_the_previous_result_file`
+- 結果ファイルを書けないときも、検索結果と警告が返る → `query-docs/test_query_docs.py::ExchangeTest::test_an_unwritable_result_file_does_not_lose_the_result`、`query-docs/test_query_docs_backend.py::DocdbSearchTest::test_an_unwritable_result_file_does_not_lose_the_result`
+- 検索しなかったとき、失敗したとき、結果ファイルを書かない → `query-docs/test_query_docs.py::ExchangeTest::test_partly_answered_search_exits_3_and_cleans_up`、`query-docs/test_query_docs_backend.py::StartupPermissionTest::test_without_an_answer_it_asks_and_neither_checks_nor_searches`
+- 検索の前後で、[Index 対象文書]・[ToC]・管理状態が変わらない → `query-docs/test_query_docs.py::ExchangeTest::test_state_and_documents_are_unchanged`、`query-docs/test_query_docs_backend.py::DocdbSearchTest::test_a_search_changes_neither_the_state_nor_the_documents`
+
 ### 検索 Agent の判断の手動確認
 
 - `query-worker` の関連文書の選択（担当の文書を飛ばさず 1 件ずつ答える・存在しない見出しを補わない・取りこぼしを出さないことを優先し迷う文書は関連するとする）は自動実行しない（[DES-006 §2][DLID-p07g3hc4e4xd]） → [query-worker_manual.md][manual-query-worker]、自動側の枠は `query-worker/test_agent_md.py::AgentMdTest::test_answers_every_document_without_skipping_or_keyword_filtering`、`query-worker/test_agent_md.py::AgentMdTest::test_selects_with_priority_on_not_missing_documents`、`query-worker/test_agent_md.py::ManualTest::test_manual_is_separate_from_automatic_tests`
@@ -294,6 +302,14 @@
 
 - どの[ToC]にも入っていない文書でも、その[DLID 記録]があれば、文書の[DLID]と節の[セクション ID]が解決される → `resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_section_of_a_document_that_left_every_toc_is_resolved`
 - [ToC]が無くても、壊れていても、結果が変わらない → `resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_resolves_without_any_toc`、`resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_broken_toc_file_does_not_affect_the_result`、`scenarios/test_scenario_1_first_time.py::SameRecordsTest::test_impact_and_resolution_do_not_depend_on_the_state_of_the_toc`
+
+### AC-068
+
+- 解決が完了したとき、結果ファイルの内容が標準出力と一致する。解決できない[DLID]だけのときも同じである → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_the_file_has_the_same_content_as_the_output`
+- 続けて解決しても、前の結果ファイルが残る → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_the_next_call_keeps_the_previous_file`
+- 結果ファイルを書けないときも、解決の結果と警告が返る → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_an_unwritable_place_does_not_stop_the_resolution`
+- 解決が失敗したとき、結果ファイルを書かない → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_a_failure_writes_no_file`
+- 解決の前後で、[Index 対象文書]・[ToC]・管理状態が変わらない → `resolve-dlid/test_resolve_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`
 
 ## FR-030 書き込まない[DLID]の発行
 
@@ -622,6 +638,30 @@
 - `index-dlid`・`index-docs`・`check-links`・`issue-dlid`・`migrate` の SKILL の手順と案内が、書き直しの起動、返された参照の確認、索引の構築の順である（[DES-016 §8][dl-4qr3xc]） → `index-dlid/test_skill_md.py::SkillMdTest::test_the_steps_before_the_build_are_rewrite_then_returned_references`、`index-docs/test_skill_md.py::SkillMdTest::test_the_steps_before_the_build_are_rewrite_then_returned_references`、`check-links/test_skill_md.py::SkillMdTest::test_the_handling_is_rewrite_then_returned_references_then_index`、`issue-dlid/test_skill_md.py::SkillMdTest::test_the_flow_after_writing_rewrites_before_the_index_is_built`、`migrate/test_skill_md.py::SkillMdTest::test_the_flow_after_applying_rewrites_before_the_index_is_built`
 - 索引の構築の SKILL が、文書の誤りと読めなかったものを、位置と原因とともに報告する（[REQ-005 FR-016][DLID-jhkngqtfdnhn]） → `index-dlid/test_skill_md.py::SkillMdTest::test_document_errors_and_what_could_not_be_read_are_reported`、`index-docs/test_skill_md.py::SkillMdTest::test_document_errors_and_what_could_not_be_read_are_reported`
 
+## REQ-009 受け入れ条件
+
+[充足の宣言の受け入れ条件][dl-ecsetr]の項目を、同じ文・同じ順で 1 行ずつ載せる。
+
+- [充足の宣言]の無い節に書き込むと加わり、ある節に書き込むと置き換わり、空の配列を渡すと消えること。見出し・本文・リンクが変わらないこと → `update-satisfies/test_update_satisfies.py::WriteTest::test_set_replaces_or_adds_in_the_given_order`、`update-satisfies/test_update_satisfies.py::WriteTest::test_clear_removes_the_declarations`、`update-satisfies/test_update_satisfies.py::WriteTest::test_a_file_gives_the_same_result_and_adds_to_the_arguments`、`update-satisfies/test_update_satisfies.py::WriteTest::test_only_the_declaration_and_the_blank_line_change_in_the_file`
+- [充足の宣言]を書き込んでも、変えても、消しても、その節・親の節・文書の[内容ハッシュ]が変わらず、[変更影響候補の通知]に候補が増えないこと → `update-satisfies/test_satisfies_writer.py::RandomDocumentsTest::test_each_heading`、`update-satisfies/test_satisfies_writer.py::RandomDocumentsTest::test_every_heading_of_a_document_at_once`、`update-satisfies/test_update_satisfies.py::OtherOperationsTest::test_the_index_stays_fresh_and_no_impact_is_added`、`scenarios/test_satisfies_flow.py::SatisfiesFlowTest::test_no_write_makes_the_index_or_the_toc_old`
+- 見出しの行以外の HTML コメントを変えても、[内容ハッシュ]が変わらないこと。見出しの行のコメントと、コードの中のコメントを変えると、変わること → `scripts/test_content_hash.py::RandomDocumentsTest::test_rewriting_the_existing_comments_does_not_change_the_hashes`、`scripts/test_content_hash.py::CommentTest::test_a_comment_in_a_heading_changes_the_hash`、`scripts/test_content_hash.py::CommentTest::test_a_comment_in_code_changes_the_hash`
+- 見出しの行以外に HTML コメントの無い文書の[内容ハッシュ]が、この機能を入れる前と同じであること → `scripts/test_content_hash.py::ValuesWithoutCommentsTest::test_values_are_the_same_as_before_comments_were_removed`
+- 同じ引数で続けて 2 回書き込んだとき、2 回目に文書が変わらないこと → `update-satisfies/test_update_satisfies.py::WriteTest::test_the_second_run_writes_nothing`
+- 書き込むと、[満たす先]の節の[内容ハッシュ]の先頭 6 桁が付くこと。[満たす先]を 1 つ加えたとき、既にあるものの記録が、[満たす先]が変わっていても変わらないこと → `update-satisfies/test_update_satisfies.py::WriteTest::test_set_replaces_or_adds_in_the_given_order`、`scripts/test_satisfies.py::ConfirmationTest::test_the_head_of_the_hash_is_recorded_and_compared`、`update-satisfies/test_satisfies_plan.py::ReplaceTest::test_an_existing_record_is_kept_even_if_the_target_has_changed`
+- [満たす先]の本文を変えると、対応の照会が、その[満たす先]を並べた節を、見直しが要るものとして返すこと。確かめた[満たす先]を指定して更新すると、返らなくなり、指定しなかったものは返り続けること → `update-satisfies/test_update_satisfies.py::OtherOperationsTest::test_a_changed_target_is_returned_until_it_is_confirmed`、`check-satisfies/test_satisfies_trace.py::ConfirmationTest::test_the_same_the_changed_and_the_unconfirmed_are_distinguished`
+- 確認の記録の無い[充足の宣言]が、書式の誤りにならず、まだ確かめていないものとして返ること → `scripts/test_satisfies.py::FormatTest::test_items_with_and_without_a_confirmation`、`check-satisfies/test_satisfies_trace.py::ConfirmationTest::test_the_same_the_changed_and_the_unconfirmed_are_distinguished`
+- 改行が CRLF の文書で、[充足の宣言]の行と前後の空行のほかが、1 バイトも変わらないこと → `update-satisfies/test_update_satisfies.py::WriteTest::test_only_the_declaration_and_the_blank_line_change_in_the_file`、`update-satisfies/test_satisfies_writer.py::RenderTest::test_the_line_end_follows_the_heading`、`update-satisfies/test_satisfies_writer.py::RandomDocumentsTest::test_each_heading`
+- 複数の組のうち 1 つでも、見つからない・重複する・[文書 ID]である[DLID]を含むとき、どの文書も変わらず、該当する[DLID]と理由が返ること → `update-satisfies/test_update_satisfies.py::RejectedPlanTest::test_a_wrong_dlid_in_one_request_stops_the_good_ones`、`update-satisfies/test_update_satisfies.py::RejectedPlanTest::test_one_error_stops_every_document_and_all_are_returned`
+- どの[文書スコープ]にも入っていない文書の節へ書き込めないこと。その文書の節を[満たす先]として書けること → `update-satisfies/test_update_satisfies.py::RejectedPlanTest::test_a_document_outside_every_scope_is_only_a_target`、`update-satisfies/test_satisfies_plan.py::ScopeTest::test_outside_every_scope`
+- 節の[セクション ID]を渡すと、[充足の宣言]の[セクション ID]が、書かれた順の配列で返ること。[充足の宣言]の無い節では、空の配列が返ること → `get-satisfies/test_get_satisfies.py::ResultTest::test_every_section_has_its_result_in_the_given_order`
+- 節の[セクション ID]を渡すと、その節の[満たす先]の、パスの配列と、原文が得られること。[文書 ID]を渡すと、文書の全体の原文が得られること → `read-sections/test_read_sections.py::SatisfiedTest::test_the_same_target_is_one_item_with_every_given_section`、`read-sections/test_read_sections.py::NamedTest::test_a_document_id_gives_the_whole_document`
+- 取り出した内容が、現物の該当する行と一致し、子の節を含むこと → `read-sections/test_read_sections.py::NamedTest::test_the_text_is_the_same_as_the_lines_of_the_file`、`read-sections/test_read_sections.py::NamedTest::test_a_section_has_its_place_and_its_text`
+- 対応の照会で、どの節にも満たされていない節と、満たす先の無い節が分かること。実在しない[DLID]を並べた[充足の宣言]が、誤りとして返ること → `check-satisfies/test_satisfies_trace.py::RelationTest::test_every_section_has_both_directions`、`check-satisfies/test_check_satisfies.py::ResultTest::test_the_counts_and_the_arrays`、`check-satisfies/test_satisfies_trace.py::ErrorTest::test_every_kind_has_an_example`
+- [充足の宣言]の中の[DLID]が、参照の検査・書き直し・参照している箇所の照会・節と直書きの照会の結果に出ないこと → `check-links/test_check_links.py::SatisfiesDeclarationTest::test_dlids_in_a_declaration_are_not_references`、`update-links/test_update_links.py::WriteTest::test_dlids_in_a_satisfies_declaration_are_not_references`、`find-referrers/test_find_referrers.py::SitesTest::test_dlids_in_a_satisfies_declaration_are_not_sites`、`list-sections/test_list_sections.py::ContentTest::test_dlids_in_a_satisfies_declaration_are_not_mentions`
+- コードの中に書いた[充足の宣言]の例が、[充足の宣言]として扱われないこと → `scripts/test_satisfies.py::PlaceTest::test_examples_in_code_are_not_candidates`、`check-satisfies/test_satisfies_trace.py::ErrorTest::test_an_example_in_code_is_not_a_declaration`
+- [DLID 索引]と[ToC]が無くても、読み出しの操作が同じ結果を返すこと。書き込みは、[文書スコープ]の記録があれば動くこと → `scenarios/test_satisfies_flow.py::SatisfiesFlowTest::test_reading_gives_the_same_result_without_the_index_and_the_toc`、`update-satisfies/test_update_satisfies.py::OtherOperationsTest::test_it_needs_only_the_recorded_scope`
+- 読み出しの操作の前後で、[Index 対象文書]と管理状態が変わらないこと → `scenarios/test_satisfies_flow.py::SatisfiesFlowTest::test_reading_gives_the_same_result_without_the_index_and_the_toc`、`get-satisfies/test_get_satisfies.py::FileTest::test_broken_records_are_neither_used_nor_changed`、`read-sections/test_read_sections.py::FileTest::test_broken_records_are_neither_used_nor_changed`、`check-satisfies/test_check_satisfies.py::FileTest::test_broken_records_are_neither_used_nor_changed`
+
 ## 状態テストの規範（設計書の「テストの規範」）
 
 - P-01 → `scripts/test_build_state_machine.py::PublicationTableTest::test_p01_unbuilt_to_published`
@@ -727,6 +767,7 @@
 [DLID-5xay6r1be1c5]: ../../../docs/specs/requirement/REQ-006_backend-switch.md#fr-020-強制スイッチ-
 [DLID-mkcvqte59nvc]: ../../../docs/specs/requirement/REQ-002_document-id.md#92-dlid-付与操作-
 [dl-qt4kf9]: ../../../docs/specs/reference-update/requirement/REQ-008_reference-update.md#受け入れ条件
+[dl-ecsetr]: ../../../docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#受け入れ条件
 [dl-7p4qpk]: ../../../docs/specs/requirement/REQ-001_overview.md#参照の検査から書き直しまでの流れ
 [dl-e6fkwz]: ../../../docs/specs/requirement/REQ-002_document-id.md#93-dlidを発行するときの照合
 [dl-0mwcsy]: ../../../docs/specs/design/DES-018_markdown_files_detail_design.md#5-skill-の案内

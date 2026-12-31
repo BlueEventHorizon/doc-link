@@ -96,7 +96,7 @@ B-08 で失敗しても、それまでに確定した[文書情報]は戻さな�
 
 参照の検査結果は、一致か、[正式な参照]の種別（[DES-016 §4.3][dl-g07j9y]）のいずれかである。後の現物変更だけでは保存済み結果が自動的に更新されない。
 
-状態遷移のテストでは、表にある全許可遷移、ガード不成立、表にないイベント、失敗・再実行を検査する。Markdown 解析とハッシュ計算のテストは、状態遷移ではなく[DES-008][des-008]の規則から導く。
+状態遷移のテストでは、表にある全許可遷移、ガード不成立、表にないイベント、失敗・再実行を検査する。Markdown 解析とハッシュ計算のテストは、状態遷移ではなく[DES-008 §2][des-008-sec-2]・[§3][des-008-sec-3]の規則から導く。
 
 <a id="sec-5"></a>
 
@@ -176,6 +176,7 @@ stateDiagram-v2
 
 `開始` で対象指定を拒否した場合も D-07 の失敗結果を返す。
 
-[des-008]: DES-008_content-rules.md "4d6cc5bc17fa DLID-ywa6htx8vq09"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期- "cfeec0b4971d DLID-d7rhtwt0669r"
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"
+[des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "fe3cbaf865ca DLID-7d2f9n4a3vry"
+[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "10146bbd43bb DLID-2f452e4mna91"

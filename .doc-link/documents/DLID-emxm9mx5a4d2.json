@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-emxm9mx5a4d2",
-  "indexed_hash": "09f689a004e6b936e548ec5bf35aaccc9f4c2368d9f5e3497fbd2451de5abfe9",
+  "indexed_hash": "b514bd38caf677d0c00c70d28a0bd8f574b98139ffcac3a5257ef51739fc1b36",
   "last_check": {
     "result": "success"
   },
@@ -13,7 +13,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 6,
+      "position": 4,
       "recorded_path": "../design/DES-001_system-overview.md#1-システム境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-3da82gspdp44",
@@ -25,21 +25,8 @@
         "result": "match",
         "scope": "docs/specs/requirement"
       },
-      "kind": "document",
-      "position": 1,
-      "recorded_path": "REQ-001_overview.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-veg2nsjk8zw1",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
       "kind": "section",
-      "position": 4,
+      "position": 2,
       "recorded_path": "REQ-001_overview.md#4-用語-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
@@ -52,7 +39,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "document",
-      "position": 2,
+      "position": 1,
       "recorded_path": "REQ-003_toc.md",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -65,24 +52,11 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 5,
+      "position": 3,
       "recorded_path": "REQ-003_toc.md#7-tocの情報要件-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
       "target_section_id": "DLID-3x56epwte9qn"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "document",
-      "position": 3,
-      "recorded_path": "REQ-004_search.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-h96208rqr773",
-      "target_section_id": null
     },
     {
       "check": {
@@ -96,15 +70,22 @@
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
       "target_section_id": "DLID-481cwc8365a3"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-004_search.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "REQ-004_search.md#12-文書検索-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-h96208rqr773",
+      "target_section_id": "DLID-r6j09pswcpzg"
     }
   ],
   "sections": [
-    {
-      "content_hash": "03af346ed96402b4e7c4d36f7e8c59a432cb964ebcf9d79c14f6c9f9abd53377",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
-    },
     {
       "content_hash": "08ea62fb677896eee93de54d0f29fef2b9b980c0f00087117fed15862c84c5fb",
       "heading": "FR-025 [doc-db]を使うときの検索結果",
@@ -148,12 +129,6 @@
       "section_id": "DLID-1g954jhz9wwv"
     },
     {
-      "content_hash": "274a02765d6aa65f8800480e3e47bda0cba94efd7c06cf09d88e4276d36bfcd5",
-      "heading": "18. 検索基盤の切り替え",
-      "position": 1,
-      "section_id": "DLID-06wcf22rjcdy"
-    },
-    {
       "content_hash": "36ee9c7176c7c45ee4fd845ae6522f0218386383ddd1c731063144598ed13cce",
       "heading": "FR-023 [ToC]で続けるときの通知",
       "position": 7,
@@ -182,6 +157,12 @@
       "heading": "AC-040 再試行できない失敗の扱い",
       "position": 21,
       "section_id": "DLID-527hbjx06rxq"
+    },
+    {
+      "content_hash": "752eb946258abeb925f9c0185025655bcd8293d80ecfc76c60a7e8614cc48847",
+      "heading": "18. 検索基盤の切り替え",
+      "position": 1,
+      "section_id": "DLID-06wcf22rjcdy"
     },
     {
       "content_hash": "8d56fc7aa0f0d7d3ab1ed2b5563085a24e9cfb919d6dfd00f0c194a788ec4b26",
@@ -254,6 +235,12 @@
       "heading": "AC-045 [DLID]の管理状態の独立",
       "position": 26,
       "section_id": "DLID-h42g381vakwp"
+    },
+    {
+      "content_hash": "ce50ad8c365693efa2c2dca802fcc10566a33c26f93c231837f97edc12bddada",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
     },
     {
       "content_hash": "ce8ff9062bcfeb21537a3cd86ae1fc2d3820a212acee0e8dbf084295ff7561d0",

@@ -92,6 +92,6 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 結果は、標準出力に全件を返し、結果ファイルにも書く。置き場・内容・書けないときの扱いは §2 と同じである。[DLID]の解決は、一時ファイルの置き場に書けなくても、止まらない。解決が失敗したときは書かない。
 
-[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "5149615c7c3b DLID-1m0mz21ac6eg"
-[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約- "d6f52ea3818a DLID-tg62wwpqbmsy"
-[des-007-sec-4]: DES-007_references-impact.md#4-不整合検査- "0f444ecd2f65 DLID-wpjybjaee1df"
+[des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "7b3e087b3179 DLID-1m0mz21ac6eg"
+[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約- "9c755ad2446f DLID-tg62wwpqbmsy"
+[des-007-sec-4]: DES-007_references-impact.md#4-不整合検査- "34717bf5664d DLID-wpjybjaee1df"

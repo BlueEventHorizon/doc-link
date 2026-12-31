@@ -21,7 +21,7 @@ doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する�
 | `issue-dlid`       | 照会 | なし（呼び出し元が書く）                             | なし（発行した値を記録しない）                                                 | [FR-030][req-002-fr-030]                                                                                                                                                                                              |
 | `find-referrers`   | 照会 | なし                                                 | なし                                                                           | [FR-031][req-005-fr-031]                                                                                                                                                                                              |
 | `list-sections`    | 照会 | なし                                                 | なし                                                                           | [FR-034][req-005-fr-034]                                                                                                                                                                                              |
-| `config-backend`   | 操作 | なし                                                 | なし（[強制スイッチ]の設定ファイルだけを書く。設定ファイルは管理状態ではない） | [REQ-006 の FR-029][req-006]                                                                                                                                                                                          |
+| `config-backend`   | 操作 | なし                                                 | なし（[強制スイッチ]の設定ファイルだけを書く。設定ファイルは管理状態ではない） | [REQ-006 の FR-029][req-006-fr-029]                                                                                                                                                                                   |
 | `check-dlid`       | 検査 | なし                                                 | なし                                                                           | [FR-016][req-005-fr-016]、[FR-002][req-002-fr-002]                                                                                                                                                                    |
 | `check-links`      | 検査 | なし                                                 | なし                                                                           | [FR-016][req-005-fr-016]、[FR-009][req-005-fr-009]                                                                                                                                                                    |
 | `check-toc`        | 検査 | なし                                                 | なし                                                                           | [FR-016][req-005-fr-016]、[FR-011][req-003-fr-011]                                                                                                                                                                    |
@@ -748,9 +748,8 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "240425dfbd2d DLID-5p5ms6a74w73"
 [des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "31d6c2c84270 DLID-p07g3hc4e4xd"
 [des-004-sec-5]: DES-004_state-machines.md#5-dlid-付与操作の実行- "98995cf4e2e4 DLID-evgp45p8prf7"
-[req-006]: ../requirement/REQ-006_backend-switch.md "09f689a004e6 DLID-emxm9mx5a4d2"
-[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "52eb7bee30ea DLID-bxb28mdy9mv6"
-[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs- "92e2adb4d3ad DLID-2g8yj5b314bg"
+[des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "235dae42174a DLID-bxb28mdy9mv6"
+[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs- "36b94f16718a DLID-2g8yj5b314bg"
 [exchange-rules]: ../../rules/agent_data_exchange_rules.md "a0265234eeb5 DLID-2g3cgnnry3bm"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "7dff990efa32 DLID-z0g4zx0wr0cn"
 [req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "5a75c369b911 dl-87eg0z"
@@ -762,7 +761,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-003-fr-005]: ../requirement/REQ-003_toc.md#fr-005-文書情報の生成- "d0a41d87aa99 DLID-65nf6n2jax82"
 [req-003-fr-011]: ../requirement/REQ-003_toc.md#fr-011-文書全体の変更検出- "52a6aacc0782 DLID-a7nqc4aq8zwb"
 [req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出- "2b41339550c3 DLID-8kfhte6q4ywd"
-[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索- "0b22c0a846f8 DLID-481cwc8365a3"
+[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索- "b2c167b082f9 DLID-481cwc8365a3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "3dee9b74c14c DLID-zacf5tmy6x4x"
 [req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知- "c50189c32c47 DLID-ev07yszprm9m"
 [req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定- "4037e88e162c DLID-cnw6h5pzv3wz"
@@ -778,3 +777,4 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"
 [dl-4qr3xc]: ../reference-update/design/DES-016_reference_update_detail_design.md#8-検査の案内 "4c9e61e92fb3 dl-4qr3xc"
 [dl-nnhr9n]: ../reference-update/design/DES-016_reference_update_detail_design.md#31-引数と対象の確定 "d5b6208895f2 dl-nnhr9n"
+[req-006-fr-029]: ../requirement/REQ-006_backend-switch.md#fr-029-強制スイッチの設定の読み書き- "a9dad566f365 DLID-xynjbv7vfa57"

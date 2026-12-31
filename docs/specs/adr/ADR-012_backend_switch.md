@@ -17,7 +17,7 @@ doc_link_id: DLID-4beh25rg3ar8
 
 ### 1.2 決定 <!-- DLID-nf82ws92qdbw -->
 
-設定を書く入口を SKILL `config-backend` だけに置き、設定ファイルの書式を知る主体を `backend_config.py` だけにする。doc-link の処理（索引の構築・検索）は、設定を書かない。仕様の本文は、[REQ-006][req-006] FR-029 と [DES-011][des-011] §2.1・§2.4 が持つ。本節は、採らなかった案と、その棄却理由の前提だけを持つ。
+設定を書く入口を SKILL `config-backend` だけに置き、設定ファイルの書式を知る主体を `backend_config.py` だけにする。doc-link の処理（索引の構築・検索）は、設定を書かない。仕様の本文は、[REQ-006 FR-029][req-006-fr-029] と [DES-011 §2.1][des-011-sec-2-1]・[§2.4][des-011-sec-2-4] が持つ。本節は、採らなかった案と、その棄却理由の前提だけを持つ。
 
 ### 1.3 検討した代替案 <!-- DLID-3dqr0wg95s9p -->
 
@@ -31,5 +31,6 @@ doc_link_id: DLID-4beh25rg3ar8
 
 渡された内容から導ける影響は示されていない。
 
-[des-011]: ../design/DES-011_backend-switch.md "bcfa8a5c8be9 DLID-dwtbdwda6d0e"
-[req-006]: ../requirement/REQ-006_backend-switch.md "09f689a004e6 DLID-emxm9mx5a4d2"
+[req-006-fr-029]: ../requirement/REQ-006_backend-switch.md#fr-029-強制スイッチの設定の読み書き- "a9dad566f365 DLID-xynjbv7vfa57"
+[des-011-sec-2-1]: ../design/DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "465a9372664e DLID-mrgdxghyajjc"
+[des-011-sec-2-4]: ../design/DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"

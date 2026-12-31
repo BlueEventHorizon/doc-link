@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-h96208rqr773",
-  "indexed_hash": "3b2175edb48e2baaceb22b326a621af40185925b6a8754acc9e2a569b1b45036",
+  "indexed_hash": "2be3ce3d1d0fb6ae4d27be3091261b6df977bd8aef8be614d53d80ddf0bc1461",
   "last_check": {
     "result": "success"
   },
@@ -25,20 +25,39 @@
         "result": "match",
         "scope": "docs/specs/requirement"
       },
-      "kind": "document",
+      "kind": "section",
       "position": 1,
-      "recorded_path": "REQ-006_backend-switch.md",
+      "recorded_path": "REQ-006_backend-switch.md#fr-024-doc-dbの更新-",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
-      "target_section_id": null
+      "target_section_id": "DLID-z0yzq2wwxee1"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "REQ-006_backend-switch.md#fr-025-doc-dbを使うときの検索結果-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-emxm9mx5a4d2",
+      "target_section_id": "DLID-j457th355zzz"
     }
   ],
   "sections": [
     {
-      "content_hash": "0b22c0a846f857b899dc7e005466486ab97daf8bed1c5a03b31364d7644ec50f",
-      "heading": "FR-006 文書検索",
-      "position": 2,
-      "section_id": "DLID-481cwc8365a3"
+      "content_hash": "010222dd39c0fa04c93d4b931182c770b6a7d976a98c7bf48b6d30607e35753c",
+      "heading": "doc-link 要件定義書 — 文書検索",
+      "position": 0,
+      "section_id": "DLID-tc02dcf51xb4"
+    },
+    {
+      "content_hash": "03f2e4a8ac0d2cb645282e9b0c347248f53ffed8252c53055965c311ea867d63",
+      "heading": "12. 文書検索",
+      "position": 1,
+      "section_id": "DLID-r6j09pswcpzg"
     },
     {
       "content_hash": "2c78f72d1d1f2527dac4cc0366e03066cf584e79898c43bc5629356a51c08092",
@@ -53,22 +72,16 @@
       "section_id": "DLID-cmd4kkw7c34y"
     },
     {
-      "content_hash": "59f001b35a0fd3be474ccfafe02c6d1ca3559e7bfbbd9dcf3d8b97d1d5589719",
-      "heading": "doc-link 要件定義書 — 文書検索",
-      "position": 0,
-      "section_id": "DLID-tc02dcf51xb4"
-    },
-    {
       "content_hash": "6ef4e80cab71bbfbcfce4e7d57354287af29aeb0d752e68f68e931d49b0b9c05",
       "heading": "AC-069 検索結果の結果ファイル",
       "position": 6,
       "section_id": "dl-ee83m6"
     },
     {
-      "content_hash": "c0ee8695d6c4f6d871239de7d290a1f07a3fbb41417e92dd9a89637d90a927a2",
-      "heading": "12. 文書検索",
-      "position": 1,
-      "section_id": "DLID-r6j09pswcpzg"
+      "content_hash": "b2c167b082f971037048c20aea20d71e4d8acf85ecfc5328cfbd44ff343c6472",
+      "heading": "FR-006 文書検索",
+      "position": 2,
+      "section_id": "DLID-481cwc8365a3"
     },
     {
       "content_hash": "f27d574b428f8a15d263c202606eb5ef9aa4331d16f8fe4e50385419445f2c69",

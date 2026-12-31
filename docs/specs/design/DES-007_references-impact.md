@@ -91,7 +91,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 
 ## 4. 不整合検査 <!-- DLID-wpjybjaee1df -->
 
-不整合検査は ID 欠落・重複、見つからない参照、参照先の重複、title に[DLID]の無いリンク、パスとフラグメントの不一致、[ToC]と現物の差、[DLID 索引]と現物の差、title の記録と参照先の[現在ハッシュ]が異なる参照を一覧化する操作として扱う。検査内容ごとに `check-dlid`、`check-links`、`check-toc`、`check-dlid-index`、`check-impact` の SKILL に分ける。検査は管理状態を書き換えない。ID の付与は DLID 付与操作だけが行うので、検査は[Index 対象文書]を変更しない。検出事項に重要度の分類は設けない。検出事項ごとの扱い（[ToC]の確定を妨げるか、検出後の作業）は、[DES-010][des-010]が定める。
+不整合検査は ID 欠落・重複、見つからない参照、参照先の重複、title に[DLID]の無いリンク、パスとフラグメントの不一致、[ToC]と現物の差、[DLID 索引]と現物の差、title の記録と参照先の[現在ハッシュ]が異なる参照を一覧化する操作として扱う。検査内容ごとに `check-dlid`、`check-links`、`check-toc`、`check-dlid-index`、`check-impact` の SKILL に分ける。検査は管理状態を書き換えない。ID の付与は DLID 付与操作だけが行うので、検査は[Index 対象文書]を変更しない。検出事項に重要度の分類は設けない。検出事項ごとの扱い（[ToC]の確定を妨げるか、検出後の作業）は、[DES-010 §1.2][des-010-sec-1-2]が定める。
 
 検査（`check-dlid`・`check-links`・`check-toc`・`check-dlid-index`・`check-impact`）と検索前検査は、標準出力に件数までを返し、全件の明細は作業ファイルへ書いて、その絶対パスを返す。
 
@@ -195,7 +195,6 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 標準出力は、文書と、上の 4 つの配列の件数、調べられなかった文書の件数と理由ごとの内訳、警告、明細ファイルのパスとする。調べられなかった文書の一覧は、明細ファイルに書く。
 - [Index 対象文書]と管理状態を書き換えない。
 
-[des-010]: DES-010_skill-composition.md "534952d770a8 DLID-7e90gq3sdncc"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "fe3cbaf865ca DLID-7d2f9n4a3vry"
 [des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "10146bbd43bb DLID-2f452e4mna91"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "9622248dee25 DLID-c3prh9y4nbzw"
@@ -205,3 +204,4 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [dl-byjhpk]: DES-018_markdown_files_detail_design.md#42-節の照会 "34ca29f88470 dl-byjhpk"
 [dl-7ent83]: ../reference-update/design/DES-016_reference_update_detail_design.md#42-現物の値と参照先を探す範囲 "b4cab98c4170 dl-7ent83"
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"
+[des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "454ebf75747f DLID-h9bg56gdypm5"

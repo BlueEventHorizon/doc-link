@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pr3jp4hzb8js",
-  "indexed_hash": "c65d8ca21e99a530a52cadebd5a2f1bdd3df3e5e29b296a7082acdad028112b9",
+  "indexed_hash": "5ecd5d4facae7924ce8cf8068640944597ed3542d8c29677bf4f6e1ad4fabcb8",
   "last_check": {
     "result": "success"
   },
@@ -13,7 +13,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 5,
+      "position": 4,
       "recorded_path": "DES-005_indexing.md#4-必要情報の取得と候補確定-",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
@@ -26,7 +26,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 1,
+      "position": 0,
       "recorded_path": "DES-008_content-rules.md#2-markdown-参照と位置-",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
@@ -39,7 +39,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 2,
+      "position": 1,
       "recorded_path": "DES-008_content-rules.md#3-比較値とハッシュ-",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
@@ -51,12 +51,12 @@
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 0,
-      "recorded_path": "DES-010_skill-composition.md",
+      "kind": "section",
+      "position": 9,
+      "recorded_path": "DES-010_skill-composition.md#12-検査の-skill-の責務-",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
-      "target_section_id": null
+      "target_section_id": "DLID-h9bg56gdypm5"
     },
     {
       "check": {
@@ -65,7 +65,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 6,
+      "position": 5,
       "recorded_path": "DES-018_markdown_files_detail_design.md#3-一覧の作り方",
       "source_section_id": null,
       "target_doc_id": "dl-2b404c",
@@ -78,7 +78,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 7,
+      "position": 6,
       "recorded_path": "DES-018_markdown_files_detail_design.md#42-節の照会",
       "source_section_id": null,
       "target_doc_id": "dl-2b404c",
@@ -91,7 +91,7 @@
         "scope": "docs/specs/reference-update/design"
       },
       "kind": "section",
-      "position": 8,
+      "position": 7,
       "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#42-現物の値と参照先を探す範囲",
       "source_section_id": null,
       "target_doc_id": "dl-xvkxzt",
@@ -104,7 +104,7 @@
         "scope": "docs/specs/reference-update/design"
       },
       "kind": "section",
-      "position": 9,
+      "position": 8,
       "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造",
       "source_section_id": null,
       "target_doc_id": "dl-xvkxzt",
@@ -117,7 +117,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 3,
+      "position": 2,
       "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -130,7 +130,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 4,
+      "position": 3,
       "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -138,12 +138,6 @@
     }
   ],
   "sections": [
-    {
-      "content_hash": "0f444ecd2f65d7cd9e09d7e213ba6fa405192510dab07d3792fdd9358134a782",
-      "heading": "4. 不整合検査",
-      "position": 4,
-      "section_id": "DLID-wpjybjaee1df"
-    },
     {
       "content_hash": "1b9149fbc322f4ba4a21964a46215f32dd9216477e96f4beddc3cb7a342ca52c",
       "heading": "1. [正式な参照]と検査根拠",
@@ -157,13 +151,19 @@
       "section_id": "DLID-mjeyc85ak4w3"
     },
     {
+      "content_hash": "34717bf5664d16a69805ba3aadf57055c9cc9ebe7348ae211fbf964d7c4e7b00",
+      "heading": "4. 不整合検査",
+      "position": 4,
+      "section_id": "DLID-wpjybjaee1df"
+    },
+    {
       "content_hash": "4957acba134290ff81ab7b2071d8e01d6ff1d9e3b681d19022d4b1d3dca59c92",
       "heading": "2. 逆参照と影響候補",
       "position": 2,
       "section_id": "DLID-9chw5bzdm8zm"
     },
     {
-      "content_hash": "a8edf5801893b8526312258d8a132cb2f6c425a83caad6f6be6b355c44aa3862",
+      "content_hash": "afd04ba970923ad13443667a4812f17de506217ef16a53fb954869dd7566a8bd",
       "heading": "DES-007 参照検査と[変更影響候補の通知]",
       "position": 0,
       "section_id": "DLID-37c14e215jqb"

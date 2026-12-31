@@ -8,9 +8,9 @@ doc_link_id: DLID-emxm9mx5a4d2
 
 本書は、[ToC]の構築と文書検索の裏側（[検索基盤]）を、[doc-db]と[ToC]で切り替える要件を定める。
 
-- [REQ-003][req-003] と [REQ-004][req-004] は、[検索基盤]が[ToC]のときの要件である。
+- [REQ-003][req-003] と [REQ-004 §12][req-004-sec-12] は、[検索基盤]が[ToC]のときの要件である。
 - 本書は、[検索基盤]が[doc-db]のときの要件と、切り替えの規則を定める。
-- [REQ-001][req-001]・[REQ-003][req-003]・[REQ-004][req-004] のうち、[検索基盤]に依存する記述との関係は §18.9 に示す。
+- 既存の要件のうち、[検索基盤]に依存する記述との関係は §18.9 に示す。
 
 ### 18.1 範囲と用語 <!-- DLID-vs1s6jpez375 -->
 
@@ -254,10 +254,9 @@ doc_link_id: DLID-emxm9mx5a4d2
 
 [doc-db]の応答が待ち時間内に得られない失敗と、操作の途中の接続の断では、1 回だけ再試行すること。再試行が成功したときは、何も報告せず、[doc-db]で続けること。再試行も失敗したときは、[ToC]へ切り替えず、止まって失敗を報告し、「今回は[ToC]で続ける」と「原因を直して、もう一度[doc-db]で試す」を選べること。待ち時間を待っても応答が無かったときは、不具合の可能性が高いことを報告に含めること。[doc-db]は文を返していないので、失敗の分類だけを報告し、原因の推測を書き足さないこと。止まっている間、[ToC]の構築・検索をせず、何も書き込まないこと（止まる前に完成した[DLID 索引]・[文書スコープ]・[確定 ToC]は残る）。
 
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "0b22c0a846f8 DLID-481cwc8365a3"
-[req-001]: REQ-001_overview.md "41907f1d4b7e DLID-veg2nsjk8zw1"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "b2c167b082f9 DLID-481cwc8365a3"
 [req-003]: REQ-003_toc.md "ef4ca55f40cb DLID-kxe3nxfgk491"
-[req-004]: REQ-004_search.md "3b2175edb48e DLID-h96208rqr773"
 [req-001-sec-4]: REQ-001_overview.md#4-用語- "0f19c7ca2b4e DLID-4g10ekjssxdx"
 [req-003-sec-7]: REQ-003_toc.md#7-tocの情報要件- "06de783ff7c4 DLID-3x56epwte9qn"
 [des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界- "09d0756d9660 DLID-gzrbkxrazr3s"
+[req-004-sec-12]: REQ-004_search.md#12-文書検索- "03f2e4a8ac0d DLID-r6j09pswcpzg"

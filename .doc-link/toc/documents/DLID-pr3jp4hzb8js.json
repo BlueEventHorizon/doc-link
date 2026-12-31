@@ -1,36 +1,35 @@
 {
-  "applied_hash": "c65d8ca21e99a530a52cadebd5a2f1bdd3df3e5e29b296a7082acdad028112b9",
-  "content_hash": "c65d8ca21e99a530a52cadebd5a2f1bdd3df3e5e29b296a7082acdad028112b9",
+  "applied_hash": "5ecd5d4facae7924ce8cf8068640944597ed3542d8c29677bf4f6e1ad4fabcb8",
+  "content_hash": "5ecd5d4facae7924ce8cf8068640944597ed3542d8c29677bf4f6e1ad4fabcb8",
   "doc_link_id": "DLID-pr3jp4hzb8js",
   "keywords": [
     "正式な参照",
-    "変更影響候補の通知",
+    "変更影響",
+    "逆参照",
     "内容ハッシュ",
     "check-impact",
     "check-links",
-    "不整合検査",
     "find-referrers",
     "list-sections",
     "直書き",
-    "明細ファイル"
+    "不整合検査"
   ],
-  "purpose": "正式な参照の抽出と検査、逆参照と変更影響候補の通知、不整合検査、参照している箇所と節・直書きの照会を、どの処理で実現するかを定める設計書。",
+  "purpose": "正式な参照の抽出と検査、逆参照と変更影響候補の通知、不整合検査、参照箇所の照会、節と直書きの照会の設計を定める。",
   "summary": [
-    "正式な参照は、title の最後の語が DLID のリンク定義から抽出し、直前の記録語を内容ハッシュとして保持する",
-    "参照の検査は link_check を共通部品とし、参照先をプロジェクトルートの下の Markdown から DLID で探す",
-    "title に DLID の無いリンク(link_without_dlid)には、現物から決めた title に書く値を種別ごとに添える",
-    "影響候補は DLID 索引の参照元から、title の内容ハッシュと参照先の現在ハッシュを比べて列挙する",
-    "変更影響候補の通知では doc-link は何も書き換えず、記録の書き換えはプロジェクト管理 AI が行う",
-    "不整合検査は check-dlid などの SKILL に分け、標準出力は件数まで、全件は明細ファイルへ書く",
-    "find-referrers は渡された DLID を参照している箇所を、Index 対象リストの文書の本文から探して返す",
-    "list-sections は指定文書の節、直書き、本文で使われた正式な参照、数えなかった DLID を返す"
+    "title の最後の語が DLID であるリンク定義を正式な参照とし、記録された内容ハッシュの有無を区別する",
+    "title に DLID の無いリンクに添える値を、フラグメントの種別ごとに参照先の現物から決める",
+    "DLID 索引の参照元から逆参照を作り、title に記録した内容ハッシュと参照先の現在ハッシュを比べて影響候補を列挙する",
+    "変更影響候補の通知で返す情報。doc-link は修正要否を判断せず、何も書き換えない",
+    "check-dlid、check-links、check-toc、check-dlid-index、check-impact の不整合検査と明細ファイルの扱い",
+    "find-referrers による指定 DLID の参照箇所と、それを含む節の照会",
+    "list-sections による節、直書き、正式な参照、直書きに数えなかった DLID の取得"
   ],
   "tasks": [
-    "参照の検査(check-links)の実装・変更",
-    "変更影響候補の検出(check-impact)の実装・変更",
-    "検査の明細ファイル出力の実装",
-    "find-referrers の実装・変更",
-    "list-sections の実装・変更"
+    "正式な参照の抽出や参照先の検査を実装・変更する",
+    "check-impact の変更影響候補の判定と通知を実装・変更する",
+    "検査系 SKILL の出力や明細ファイルを実装・変更する",
+    "find-referrers の参照箇所の照会を実装・変更する",
+    "list-sections の節と直書きの照会を実装・変更する"
   ],
   "title": "DES-007 参照検査と[変更影響候補の通知]"
 }

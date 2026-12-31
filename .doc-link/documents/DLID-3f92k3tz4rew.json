@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-3f92k3tz4rew",
-  "indexed_hash": "f84d87c0414bc2ad8bbb123d73dfd5e4bee7af297958ab8dbda50d2ae4705d9c",
+  "indexed_hash": "7ff299a47a05a4c23029c0864a8e8497ffc46a23f12d8672c5063714933d6c0e",
   "last_check": {
     "result": "success"
   },
@@ -12,12 +12,25 @@
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 0,
-      "recorded_path": "DES-008_content-rules.md",
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "DES-008_content-rules.md#2-markdown-参照と位置-",
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
-      "target_section_id": null
+      "target_section_id": "DLID-7d2f9n4a3vry"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-008_content-rules.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "DES-008_content-rules.md#3-比較値とハッシュ-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-ywa6htx8vq09",
+      "target_section_id": "DLID-2f452e4mna91"
     },
     {
       "check": {
@@ -26,7 +39,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 1,
+      "position": 0,
       "recorded_path": "DES-011_backend-switch.md#5-doc-dbの同期-",
       "source_section_id": null,
       "target_doc_id": "DLID-dwtbdwda6d0e",
@@ -39,7 +52,7 @@
         "scope": "docs/specs/reference-update/design"
       },
       "kind": "section",
-      "position": 2,
+      "position": 1,
       "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造",
       "source_section_id": null,
       "target_doc_id": "dl-xvkxzt",
@@ -47,6 +60,12 @@
     }
   ],
   "sections": [
+    {
+      "content_hash": "08ed18f40cc227988bf80fae8c8478a0e5878db762c51f80fcfd0d82caade1e9",
+      "heading": "DES-004 状態モデルと許可遷移",
+      "position": 0,
+      "section_id": "DLID-h1mqw7dj0w2a"
+    },
     {
       "content_hash": "169b086236da7c28da1647bf6f6ead3caa119c6c98f0c9f2a9e34bbec4fff66a",
       "heading": "2. [確定 ToC]",
@@ -66,16 +85,10 @@
       "section_id": "DLID-qxveh3z6rq85"
     },
     {
-      "content_hash": "76349beed2303e5942fef6d7ef8a54bb28f2157b9027168c17f057713ba272e5",
+      "content_hash": "706e60b6dd71dfd7a2e6e26d3e321df8e4fd56420520c4922669a805db0c516c",
       "heading": "4. 検査結果と鮮度",
       "position": 4,
       "section_id": "DLID-dq5y0vdrzhbk"
-    },
-    {
-      "content_hash": "845c7d971c997525ddda984c054cd365a1ea0a172a6c97d23184232dce3e1f48",
-      "heading": "DES-004 状態モデルと許可遷移",
-      "position": 0,
-      "section_id": "DLID-h1mqw7dj0w2a"
     },
     {
       "content_hash": "98995cf4e2e49da38a0f17c3ecef9597be731d08a655e99e1e45daf364da465d",

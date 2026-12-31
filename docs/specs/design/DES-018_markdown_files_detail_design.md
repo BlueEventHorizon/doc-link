@@ -97,8 +97,8 @@ spec_type: design_detail
 - 発行が要らない DLID 付与操作が、対象の外の文書を読まないこと
 - 旧形式の[セクション ID]の再発行でアンカーが変わっても、リンクの警告を返さないこと
 
-[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "e76b530b1a4a DLID-4g10ekjssxdx"
+[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "0f19c7ca2b4e DLID-4g10ekjssxdx"
 [dl-adcrj2]: DES-017_markdown_files_design.md#7-モジュール表 "e7d75c171be3 dl-adcrj2"
-[DLID-wbhn4w2y4sw8]: ../requirement/REQ-002_document-id.md#ac-054-発行時の衝突回避- "48396f103c31 DLID-wbhn4w2y4sw8"
-[dl-v0c7cz]: ../requirement/REQ-002_document-id.md#ac-057-書き込まないdlidの発行- "78fe1677f94c dl-v0c7cz"
-[dl-2qpjc4]: ../requirement/REQ-005_references.md#ac-067-節と直書きの照会 "d6619dd04bd6 dl-2qpjc4"
+[DLID-wbhn4w2y4sw8]: ../requirement/REQ-002_document-id.md#ac-054-発行時の衝突回避- "70c259a8fd26 DLID-wbhn4w2y4sw8"
+[dl-v0c7cz]: ../requirement/REQ-002_document-id.md#ac-057-書き込まないdlidの発行- "fae2669078cc dl-v0c7cz"
+[dl-2qpjc4]: ../requirement/REQ-005_references.md#ac-067-節と直書きの照会 "b537270cac75 dl-2qpjc4"

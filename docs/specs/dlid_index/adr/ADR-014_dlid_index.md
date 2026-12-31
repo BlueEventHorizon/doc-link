@@ -75,6 +75,6 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 - 結果に、DLID 索引の状態（`dlid_index`）が加わる。失敗の段階 `reference_check`・`path_update` は無くなり、`dlid_index`・`previous_values`・`unfilled_information` が加わる
 - 管理状態の配置は変わらず、移行は要らない
 
-[des-003]: ../../design/DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
-[des-004]: ../../design/DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
-[des-010]: ../../design/DES-010_skill-composition.md "cc806bcce052 DLID-7e90gq3sdncc"
+[des-003]: ../../design/DES-003_data-model.md "f06a9778718c DLID-yqqrwtycr379"
+[des-004]: ../../design/DES-004_state-machines.md "f84d87c0414b DLID-3f92k3tz4rew"
+[des-010]: ../../design/DES-010_skill-composition.md "534952d770a8 DLID-7e90gq3sdncc"

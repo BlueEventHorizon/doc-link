@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-xmg0jcmep2h2",
-  "indexed_hash": "97aee5adddbce5ea358a0e33116badc7949eec49c40f930eb7de062ec70c4ba2",
+  "indexed_hash": "9539fa2547224cf3220add3fbebc39a1697b6b5eca9b47f6bf4423398445207c",
   "last_check": {
     "result": "success"
   },
@@ -130,7 +130,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 46,
+      "position": 44,
       "recorded_path": "DES-018_markdown_files_detail_design.md#6-テスト",
       "source_section_id": null,
       "target_doc_id": "dl-2b404c",
@@ -143,7 +143,7 @@
         "scope": "docs/specs/reference-update/design"
       },
       "kind": "section",
-      "position": 45,
+      "position": 43,
       "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#10-テスト",
       "source_section_id": null,
       "target_doc_id": "dl-xvkxzt",
@@ -534,32 +534,6 @@
       },
       "kind": "section",
       "position": 40,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-zacf5tmy6x4x"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 41,
-      "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-5p5ms6a74w73"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 42,
       "recorded_path": "../requirement/REQ-005_references.md#ac-034-検査の結果の件数と明細ファイル-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -572,7 +546,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 43,
+      "position": 41,
       "recorded_path": "../requirement/REQ-005_references.md#ac-035-移動先の提示-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -585,7 +559,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 44,
+      "position": 42,
       "recorded_path": "../requirement/REQ-005_references.md#fr-034-節と直書きの照会",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -620,22 +594,22 @@
   ],
   "sections": [
     {
-      "content_hash": "5a788a34d13cc6e900a478ab44f4ced16d1967f4963010d5f8f14d060611590d",
-      "heading": "1. テストの規範",
-      "position": 1,
-      "section_id": "DLID-13qfqbvamwny"
+      "content_hash": "2b95c6b4c5bd4f7f83d520e7fc5da2427325eb856e3a556c6653e6734662353b",
+      "heading": "DES-009 要件対応と設計検証",
+      "position": 0,
+      "section_id": "DLID-7e6sqa5ehfep"
     },
     {
-      "content_hash": "6bf9cc0ff72545f86e2703d7a4d931afb5c901a734ddf80e54f9d7ee2621523b",
+      "content_hash": "402f1c31a13cc66eec3750cee67c0ea941b83bd16a76bb2cd883e629040ae178",
       "heading": "3. 横断シナリオ",
       "position": 3,
       "section_id": "DLID-7ppw4fp92v08"
     },
     {
-      "content_hash": "e9d553b4a80db4ef4716654eedb3fe4baa4f105642f734d23cc2b0000e853d56",
-      "heading": "DES-009 要件対応と設計検証",
-      "position": 0,
-      "section_id": "DLID-7e6sqa5ehfep"
+      "content_hash": "b4c23002e228d1a521b506f517eb3ffa1a1d946eba741f20332251ada17d9f95",
+      "heading": "1. テストの規範",
+      "position": 1,
+      "section_id": "DLID-13qfqbvamwny"
     },
     {
       "content_hash": "fdb882a5d83d41b3830f90931bbb42bf3f41dcde8549c7f49e97dde2446baa90",

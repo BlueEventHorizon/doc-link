@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-kp6sdt",
-  "indexed_hash": "9a118e1e2d5680aa3f6b623b89d4a0714ec3b016b51dcaafa9f242b3aa03bcce",
+  "indexed_hash": "839bfd9bdddcdff1897625e13889067876440972301ccca03525f39739cae60c",
   "last_check": {
     "result": "success"
   },
@@ -13,7 +13,7 @@
         "scope": "docs/specs/reference-update/requirement"
       },
       "kind": "section",
-      "position": 4,
+      "position": 3,
       "recorded_path": "#書き直す参照",
       "source_section_id": null,
       "target_doc_id": "dl-kp6sdt",
@@ -26,7 +26,7 @@
         "scope": "docs/specs/reference-update/requirement"
       },
       "kind": "section",
-      "position": 5,
+      "position": 4,
       "recorded_path": "#書き直さずに返す参照",
       "source_section_id": null,
       "target_doc_id": "dl-kp6sdt",
@@ -52,7 +52,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 3,
+      "position": 2,
       "recorded_path": "../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
@@ -65,37 +65,11 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 9,
+      "position": 7,
       "recorded_path": "../../requirement/REQ-001_overview.md#参照の検査から書き直しまでの流れ",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "dl-7p4qpk"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 1,
-      "recorded_path": "../../requirement/REQ-002_document-id.md#6110-確かめるために読む文書",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-wkx0ry"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 7,
-      "recorded_path": "../../requirement/REQ-002_document-id.md#6111-プロジェクトルートの下の-markdown",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-k8ayw5"
     },
     {
       "check": {
@@ -104,7 +78,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 2,
+      "position": 1,
       "recorded_path": "../../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -117,7 +91,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 6,
+      "position": 5,
       "recorded_path": "../../requirement/REQ-005_references.md#基本の考え方",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -130,7 +104,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 8,
+      "position": 6,
       "recorded_path": "../../requirement/REQ-005_references.md#title-の内容ハッシュの意味",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -151,16 +125,10 @@
       "section_id": "dl-bte29s"
     },
     {
-      "content_hash": "50b32f334a62365165ab27b7515f3adf1aa9a1d7c729fda61d4fe9707049ee50",
+      "content_hash": "4d23f8037cb40ff02b2e7c3c997afa47f0650975feace3e50ee1ad2a4bb4d2d6",
       "heading": "REQ-008 参照の書き直し",
       "position": 0,
       "section_id": "dl-4s61ph"
-    },
-    {
-      "content_hash": "6623b3a176669714cfaef04b85032cfc539e78f952314886fb3143ec4b9dbea9",
-      "heading": "起動と対象",
-      "position": 2,
-      "section_id": "dl-m1va8c"
     },
     {
       "content_hash": "918dc0137eff4aca3dd46074d2d4717ccad19868ceb0a853f984b9e441200e23",
@@ -185,6 +153,12 @@
       "heading": "受け入れ条件",
       "position": 7,
       "section_id": "dl-qt4kf9"
+    },
+    {
+      "content_hash": "f465438b25142095b7e8b450344f3cd4456e255fdaca64b16e2bf3c20806523a",
+      "heading": "起動と対象",
+      "position": 2,
+      "section_id": "dl-m1va8c"
     }
   ]
 }

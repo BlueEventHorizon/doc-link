@@ -1,35 +1,36 @@
 {
-  "applied_hash": "7d91ed585128fe1c4db38446ae560a0cbc5adb5d5032b19ab63ee8153beb5402",
-  "content_hash": "7d91ed585128fe1c4db38446ae560a0cbc5adb5d5032b19ab63ee8153beb5402",
+  "applied_hash": "8aac8bc1e2c653d5044173760a14583d280bf14230854f7bb95cfb86096989d2",
+  "content_hash": "8aac8bc1e2c653d5044173760a14583d280bf14230854f7bb95cfb86096989d2",
   "doc_link_id": "DLID-anz9vack2xzt",
   "keywords": [
+    "実行主体",
     "責務と権限",
-    "決定論的なscript",
+    "決定論的な script",
     "情報生成 AI",
     "検索 AI",
-    "DLID",
-    "確定 ToC",
-    "DLID 記録",
-    "文書スコープ",
-    ".doc-link",
-    "内部許容上限"
+    "内部許容上限",
+    ".doc-link/",
+    "state-layout",
+    "config-backend",
+    "uv run"
   ],
-  "purpose": "doc-linkの実行主体(呼び出し元、Skill、script群、情報生成AI、検索AI、ユーザー)の責務と書き込み権限、scriptが提供する論理的な操作、Skillとscriptの接続規則を定める設計書。",
+  "purpose": "doc-link の実行主体ごとの責務と権限、script が提供する論理的な操作、Skill と script の接続規則を定める。",
   "summary": [
-    "主体ごとの担当と、書き込み権限・禁止事項の定義",
-    "scriptが提供する論理的な操作の一覧と、各操作の入力・成功結果・副作用と失敗時の約束",
-    "Skillは継承型とし、情報生成AIだけを別コンテキストに分けて内部許容上限Hを渡さないなどの接続規則",
-    "DLID付与が途中で失敗した場合の扱いと、uvを前提とするPython scriptの実行方式",
-    "管理状態を.doc-link/配下のDLID記録・ToC文書情報・確定ToC・文書スコープの4種類のJSONファイルに分ける構成と、ToCからDLID索引への一方向依存",
-    "旧配置は読まず、SKILL migrateの移行ステップstate-layoutで一度だけ新配置へ移行すること",
-    "doc-linkが作るファイルと一時ファイルはプロジェクト内に置き、scriptは同じ内容から同じバイト列を出力すること"
+    "呼び出し元・Skill・決定論的な script 群・[情報生成 AI]・[検索 AI]・ユーザーの担当と、書き込み権限・禁止事項",
+    "対象指定の展開から不整合検査までの script の論理的な操作ごとの入力・成功結果・副作用と失敗時の約束",
+    "[検索 AI]は [ToC] の文書を 1 件ずつ読んで関連度を判定し、script の照合結果で文書を絞り込まない",
+    "Skill は継承型とし、前段成功の自己申告で次段に進めず、script が版と状態を検査する接続規則",
+    "[情報生成 AI]に内部許容上限 `H` を渡さない情報境界",
+    "DLID 付与の途中失敗時の扱い、uv run による実行と uv だけを利用者環境の前提とすること",
+    "一時ファイルを `.temp/doc-link/<skill>/` に置き、管理状態を `.doc-link/` の 4 種類の JSON ファイルに分けて git で追跡する配置",
+    "旧配置は読まず、SKILL `migrate` の移行ステップ `state-layout` が一度だけ移行すること"
   ],
   "tasks": [
-    "doc-linkの各主体の責務分担と書き込み権限を確認する",
-    "scriptの操作を追加・変更するときに入出力と失敗時の約束を確認する",
-    "SKILLとscriptの接続や情報生成AIの情報境界を設計・実装する",
-    "管理状態ファイルの配置や旧配置からの移行を実装する",
-    "一時ファイルの置き場を決める"
+    "script・Skill・Agent の責務分担を設計・実装する",
+    "script の操作の入力と失敗時の約束を確認する",
+    "管理状態や一時ファイルの保存場所を決める",
+    "[情報生成 AI]や[検索 AI]に渡すコンテキストを設計する",
+    "旧配置からの移行の扱いを確認する"
   ],
   "title": "DES-002 実行主体と処理責務"
 }

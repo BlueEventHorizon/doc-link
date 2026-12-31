@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-ywa6htx8vq09",
-  "indexed_hash": "7f7d2ba07a3d0ec830f0b6bba263a0e970aeba44477a6ecd3434f089e27d8eab",
+  "indexed_hash": "4d6cc5bc17faf88fe49348390a89b14dfdc645c453d46248f939ccbd48d288ef",
   "last_check": {
     "result": "success"
   },
@@ -8,90 +8,12 @@
   "references": [
     {
       "check": {
-        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
         "result": "match",
-        "scope": "docs/specs/design"
+        "scope": "docs/specs/requirement"
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "DES-005_indexing.md#3-変更集合の確定-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dgphqw70rkpz",
-      "target_section_id": "DLID-ext9ze054hbx"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-007_references-impact.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 1,
-      "recorded_path": "DES-007_references-impact.md#1-正式な参照と検査根拠-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pr3jp4hzb8js",
-      "target_section_id": "DLID-pnrn5dyy7z05"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-010_skill-composition.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 2,
-      "recorded_path": "DES-010_skill-composition.md#4-カスタム-agent-との受け渡し-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-7e90gq3sdncc",
-      "target_section_id": "DLID-ytajmhsv2p1t"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/reference-update/design/DES-016_reference_update_detail_design.md",
-        "result": "match",
-        "scope": "docs/specs/reference-update/design"
-      },
-      "kind": "section",
-      "position": 12,
-      "recorded_path": "../reference-update/design/DES-016_reference_update_detail_design.md#51-書く値の決め方",
-      "source_section_id": null,
-      "target_doc_id": "dl-xvkxzt",
-      "target_section_id": "dl-n7xkn8"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-001_overview.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 3,
-      "recorded_path": "../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-veg2nsjk8zw1",
-      "target_section_id": "DLID-kp2w32mbpdb8"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 11,
-      "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-99p6p9nf7npz"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 4,
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -99,38 +21,12 @@
     },
     {
       "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 5,
-      "recorded_path": "../requirement/REQ-002_document-id.md#62-markdown-への文書-id記載-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-5h2et5v540gs"
-    },
-    {
-      "check": {
         "found_path": "docs/specs/requirement/REQ-003_toc.md",
         "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 6,
-      "recorded_path": "../requirement/REQ-003_toc.md#1012-内容ハッシュ-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-kxe3nxfgk491",
-      "target_section_id": "DLID-c3prh9y4nbzw"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-003_toc.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 7,
+      "position": 1,
       "recorded_path": "../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -143,33 +39,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 10,
-      "recorded_path": "../requirement/REQ-005_references.md#131-セクション参照-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-5p5ms6a74w73"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 8,
-      "recorded_path": "../requirement/REQ-005_references.md#fr-007-文書-idを使用した参照-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-p7t2pht6h17a"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 9,
+      "position": 2,
       "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -178,34 +48,34 @@
   ],
   "sections": [
     {
-      "content_hash": "649c84b593b4bcea2de4a3df4bf8d1c476615479a85871e97a65d363f4923e6f",
+      "content_hash": "10146bbd43bb0cc8bc6df9c00430a5538155c10ee82d118166f75849db810f53",
       "heading": "3. 比較値とハッシュ",
       "position": 3,
       "section_id": "DLID-2f452e4mna91"
     },
     {
-      "content_hash": "db4f467580706675f4775e345987e916507d63a875ddcf63b1322df68d69824a",
+      "content_hash": "27c7be12b32c6c5da52dea575126824c39dc7a94ade38ce32507937cea117ac5",
       "heading": "4. [AI 生成フィールド]",
       "position": 4,
       "section_id": "DLID-7et3ryybpbag"
     },
     {
-      "content_hash": "de7a3d9a7d3066a708b81a5581aa0417161c10d3e5b7453be8c23279a87ace0c",
+      "content_hash": "67773ef73fffe73711f5e43cf8b924394828df23f676fdee59d274ef69139e40",
+      "heading": "1. [文書 ID]の読取りと書込み",
+      "position": 1,
+      "section_id": "DLID-cf1n0ndmf0fe"
+    },
+    {
+      "content_hash": "82b90abe69e0f9321c23950ddb7a35d83c466e2b4b989d0d3b051e8727314e39",
       "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
       "position": 0,
       "section_id": "DLID-mmbyse75p9rr"
     },
     {
-      "content_hash": "e5346f721074c0a277675d24db18d431c1df83dc7747189b9db6487ea0a4ffbc",
+      "content_hash": "fe3cbaf865ca82c558d4d3e55db75cc08a3d9fc8703b0027c23c0363771bb00e",
       "heading": "2. Markdown 参照と位置",
       "position": 2,
       "section_id": "DLID-7d2f9n4a3vry"
-    },
-    {
-      "content_hash": "efb3a0d1c4e28019e615b82fc38318b68bfd3e1cc4ce3bb792c360724219a26d",
-      "heading": "1. [文書 ID]の読取りと書込み",
-      "position": 1,
-      "section_id": "DLID-cf1n0ndmf0fe"
     }
   ]
 }

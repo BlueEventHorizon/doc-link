@@ -139,6 +139,6 @@ sequenceDiagram
 | M4b | 節の照会・理由を付ける（内部）                                             | 調べられない値と、その状態                                                                                                         | 調べられなかった値と理由                                                             | なし                                                    | 値ごとに、理由が 1 つある                                                                                                                            | 失敗しない                                                                                              |
 | M5  | 発行・付与・照会の入口・起動する（契約）                                   | 起動の引数、設定ファイル                                                                                                           | 発行は[DLID]と警告、照会は件数と明細ファイルのパス。付与は DLID 付与操作の結果       | なし                                                    | `symlinks` の設定を読めてから、DLID 発行か節の照会を呼んでいる                                                                                       | 設定を読めない、または値が不正なら、何も書かず、何も返さずに失敗し、原因を示す                          |
 
-[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "e76b530b1a4a DLID-4g10ekjssxdx"
+[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "0f19c7ca2b4e DLID-4g10ekjssxdx"
 [dl-7ent83]: ../reference-update/design/DES-016_reference_update_detail_design.md#42-現物の値と参照先を探す範囲 "b4cab98c4170 dl-7ent83"
 [dl-hshfk0]: ../reference-update/design/DES-015_reference_update_design.md#3-クラス定義 "33f47c137ef4 dl-hshfk0"

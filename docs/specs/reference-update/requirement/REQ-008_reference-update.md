@@ -27,9 +27,9 @@ doc-link が、[リンク定義]の title・パス・フラグメントを、参
 
 - 起動を書き込みの承認とし、書き込みの前に改めて承認を求めない。書くのは、title・パス・フラグメントの候補が 1 つに決まるときだけで、本文の意味を変えないためである
 - 対象は、[ToC 識別キー]と[Index 対象指定]で決める。書く範囲は、今回の[Index 対象リスト]だけである
-- [DLID]の示す先は、参照の検査と同じ規則で、[プロジェクトルートの下の Markdown]（[確かめるために読む文書][dl-wkx0ry]）から探す。[Index 対象リスト]は、索引と書き込みの範囲であり、参照先の範囲ではない
+- [DLID]の示す先は、参照の検査と同じ規則で、[プロジェクトルートの下の Markdown]から探す。[Index 対象リスト]は、索引と書き込みの範囲であり、参照先の範囲ではない
 - 参照先の文書は、読むだけで、書き込まない。`--exclude` に当たる文書も、参照先としては読む
-- [プロジェクトルートの下の Markdown]に入らないものは読まない（[範囲][dl-k8ayw5]）。そこを指す、title に[DLID]の無いリンクは扱わない
+- [プロジェクトルートの下の Markdown]に入らないものは読まない。そこを指す、title に[DLID]の無いリンクは扱わない
 - 書く値は、起動のたびに現物から求める。以前の検査の結果は受け取らない。検査の後に文書が変わっていても、古い値を書かないためである
 
 対象の指定は、次のとおり扱う。
@@ -144,13 +144,11 @@ title に記録した[内容ハッシュ]が古いことは、返す対象に含
 - [Index 対象リスト]の外の文書が書き換えられないこと。管理状態と[文書スコープ]の記録が変わらないこと
 - 対象の指定が無い実行、記録と違う対象の指定、記録の無いキーだけの実行が、何も書かずに失敗すること
 
-[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "e76b530b1a4a DLID-4g10ekjssxdx"
-[dl-wkx0ry]: ../../requirement/REQ-002_document-id.md#6110-確かめるために読む文書 "3c09246b0c66 dl-wkx0ry"
-[DLID-zacf5tmy6x4x]: ../../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
+[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "0f19c7ca2b4e DLID-4g10ekjssxdx"
+[DLID-zacf5tmy6x4x]: ../../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "3dee9b74c14c DLID-zacf5tmy6x4x"
 [DLID-kp2w32mbpdb8]: ../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
 [dl-3wzrxg]: #書き直す参照 "c366b169366a dl-3wzrxg"
 [dl-ra4hnc]: #書き直さずに返す参照 "07bf680fd90d dl-ra4hnc"
 [dl-fxv0k4]: ../../requirement/REQ-005_references.md#基本の考え方 "bc09ee740ce6 dl-fxv0k4"
-[dl-k8ayw5]: ../../requirement/REQ-002_document-id.md#6111-プロジェクトルートの下の-markdown "c98fd18fcb4c dl-k8ayw5"
 [dl-xa4rds]: ../../requirement/REQ-005_references.md#title-の内容ハッシュの意味 "cadd88c8f58e dl-xa4rds"
-[dl-7p4qpk]: ../../requirement/REQ-001_overview.md#参照の検査から書き直しまでの流れ "818c75d72aef dl-7p4qpk"
+[dl-7p4qpk]: ../../requirement/REQ-001_overview.md#参照の検査から書き直しまでの流れ "ae63c1da603e dl-7p4qpk"

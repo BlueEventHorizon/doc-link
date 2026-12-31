@@ -1,37 +1,34 @@
 {
-  "applied_hash": "cc806bcce0528bdc9e58851885bc63cc4d7ff2faee190f4e1a619e51ce321ba3",
-  "content_hash": "cc806bcce0528bdc9e58851885bc63cc4d7ff2faee190f4e1a619e51ce321ba3",
+  "applied_hash": "534952d770a8bb8918acbb4c34759c2410d65f866d916a6529e9b80fe6fe492c",
+  "content_hash": "534952d770a8bb8918acbb4c34759c2410d65f866d916a6529e9b80fe6fe492c",
   "doc_link_id": "DLID-7e90gq3sdncc",
   "keywords": [
     "SKILL 構成",
     "カスタム Agent",
     "toc-updater",
     "query-worker",
-    "embed-dlid",
     "index-docs",
     "query-docs",
     "check-impact",
-    "シーケンス図",
-    "DLID 索引"
+    "DLID",
+    "文書スコープ",
+    "シーケンス図"
   ],
-  "purpose": "doc-link を構成する 15 の SKILL と 2 つのカスタム Agent の責務、書き込み範囲、実行シーケンス、SKILL と Agent の受け渡しを定める設計書",
+  "purpose": "doc-link を構成する SKILL とカスタム Agent の責務、ユースケース、SKILL ごとのシーケンス、Agent との受け渡しを定める設計書。",
   "summary": [
-    "15 の SKILL の種類(操作・照会・検査)、Index 対象文書への書き込みと管理状態の書き換えの有無、対応要件の一覧",
-    "カスタム Agent の toc-updater(文書情報の生成)と query-worker(検索)の責務と起動元",
-    "操作と照会の SKILL(embed-dlid、update-links、index-dlid、index-docs、query-docs、resolve-dlid など)の責務",
-    "検査の SKILL が検出する状態、検出事項の扱い、--key と文書スコープの解釈、check-impact の返し方",
-    "ユーザー、プロジェクト管理 AI、呼び出し元スキルと各 SKILL のユースケース図",
-    "各 SKILL のシーケンス図と、入口の script の動き、失敗時の扱い",
-    "check-dlid から embed-dlid、check-links、update-links、index-docs、check-impact へ進む導入と変更後の運用の流れ",
-    "カスタム Agent との受け渡しの識別値、依頼、結果、エラー値、script の検査、削除する時点"
+    "15 の SKILL と 2 つのカスタム Agent（toc-updater、query-worker）の構成、書き込みの範囲、対応する要件",
+    "操作と照会の SKILL（embed-dlid、update-links、index-dlid、index-docs、query-docs、resolve-dlid、issue-dlid など）の責務",
+    "検査の SKILL が検出する状態、検出事項の扱い、文書スコープの使い方、check-impact の変更影響候補の返し方",
+    "SKILL ごとのシーケンス図と、check-dlid から check-impact までの運用の流れ",
+    "参照元の title の内容ハッシュを書き換える手順と、プロジェクト管理 AI が参照を書くときの順序",
+    "カスタム Agent との受け渡しにおける識別値、依頼、結果、エラー値、script の検査、削除する時点"
   ],
   "tasks": [
-    "SKILL の追加・変更や SKILL.md の手順の設計と実装",
-    "toc-updater と query-worker の Agent 定義や受け渡し処理の実装・修正",
-    "各 SKILL の書き込み範囲と管理状態の書き換えの確認",
-    "検査の SKILL の検出事項、出力、--key の扱いの実装・テスト",
-    "DLID の付与から参照の書き直し、構築、影響検査までの運用の流れの確認",
-    "呼び出し元スキルから doc-link を利用する連携の設計"
+    "SKILL やカスタム Agent の追加・変更で、責務と書き込みの範囲を確かめる",
+    "SKILL の処理の順序と script との分担を実装・修正する",
+    "検査の SKILL の検出内容や出力の形を変更する",
+    "toc-updater や query-worker との受け渡しを実装・修正する",
+    "doc-link の運用の流れや参照の直し方を確認する"
   ],
   "title": "DES-010 SKILL と Agent の構成"
 }

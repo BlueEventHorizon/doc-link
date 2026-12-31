@@ -1,38 +1,36 @@
 {
-  "applied_hash": "1c8b0b8fdb474f0f50099b833cb20e48cc3cbaf568009867de058eb20a8e8c4d",
-  "content_hash": "1c8b0b8fdb474f0f50099b833cb20e48cc3cbaf568009867de058eb20a8e8c4d",
+  "applied_hash": "bcfa8a5c8be947701464b1f62842cf3574c5955a8f5f3c5d49e016f86e63e350",
+  "content_hash": "bcfa8a5c8be947701464b1f62842cf3574c5955a8f5f3c5d49e016f86e63e350",
   "doc_link_id": "DLID-dwtbdwda6d0e",
   "keywords": [
     "検索基盤",
     "doc-db",
     "ToC",
-    "基盤判定",
     "強制スイッチ",
     "config-backend",
-    "docdb-startup",
+    "基盤判定",
     "同期",
-    "再順位付け",
-    "失敗の報告"
+    "rerank",
+    "EMBEDDING_FAILED",
+    "--docdb-startup"
   ],
-  "purpose": "要件 REQ-006 を実現するため、検索基盤(doc-db か ToC)の判定、切り替え、doc-db の同期と検索、失敗の報告と通知を定める設計書",
+  "purpose": "検索基盤を doc-db と ToC の間で切り替える要件 REQ-006 を実現するための設計を定める。",
   "summary": [
-    "検索基盤によらないものと依存するものの区分と、doc-db を本文検索だけを行う外部の主体とする境界",
-    "基盤判定。設定ファイル .doc-link/config.json の強制スイッチ、doc-db への接続確認、利用者の許可を得た起動",
-    "doc-db の失敗の分類(未導入・応答なし・起動の失敗・OpenAI の失敗・障害)と再試行の扱い",
-    "SKILL config-backend による設定の読み書きの引数、書く範囲、終了コード",
-    "doc-db での KEY・series・パスの識別と、確定 ToC から作る一覧による同期、完了の判定",
-    "index-docs の構築と query-docs の検索の手順、検索前検査、再順位付けの失敗、結果の対応づけと契約",
-    "失敗して止まるときの報告、ToC で続けるときの通知、doc-db が返した文の添え方",
-    "検査・解決の SKILL の扱い、導入・起動・OpenAI の認証情報の注意、既存の設計との関係",
-    "未決事項(series の掃除、暫定値の確定など)と実機で確認済み・未確認の項目"
+    "検索基盤によらない処理と、基盤に依存する処理の区分",
+    "強制スイッチの設定ファイル .doc-link/config.json と、SKILL config-backend による読み書き",
+    "基盤判定における doc-db への接続確認、利用者の許可を得た起動、起動失敗時の扱い",
+    "未導入、応答なし、OpenAI の失敗、障害などの失敗の分類と再試行",
+    "doc-db の KEY・series の決め方と、確定 ToC から作る一覧の同期",
+    "doc-db を使うときの構築（index-docs）と検索（query-docs）の手順、結果の対応づけと契約",
+    "失敗の報告と ToC で続けるときの通知、doc-db が返した文の添え方",
+    "検査・解決の SKILL の扱い、OpenAI の認証情報、既存の設計との関係、未決事項と未確認"
   ],
   "tasks": [
-    "基盤判定や doc-db への接続・起動の処理の実装と修正",
-    "config-backend と設定ファイルの書式の実装・テスト",
-    "doc-db の同期・検索・結果の対応づけの実装",
-    "doc-db の失敗の分類、報告文、通知の実装と確認",
-    "index-docs と query-docs の検索基盤ごとの手順の確認",
-    "暫定値の実測や doc-db の実機確認"
+    "基盤判定や doc-db への接続・起動の処理を実装・修正する",
+    "config-backend や設定ファイルの項目を変更する",
+    "doc-db の同期・検索と結果の対応づけを実装・修正する",
+    "doc-db の失敗の分類、報告、通知を変更する",
+    "検索基盤が doc-db のときの index-docs と query-docs の動作を確認する"
   ],
   "title": "DES-011 検索基盤の切り替え設計"
 }

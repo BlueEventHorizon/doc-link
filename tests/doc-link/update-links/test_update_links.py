@@ -218,6 +218,15 @@ class TargetTest(UpdateLinksTestCase):
 class WriteTest(UpdateLinksTestCase):
     """書き込み（§6.1）。"""
 
+    def test_dlids_in_a_satisfies_declaration_are_not_references(self):
+        body = f"# M\n\n<!-- satisfies: {SEC_1}(72167b) {GONE} -->\n"
+        self.main(body)
+        code, stdout, detail = self.run_update()
+        self.assertEqual(code, 0)
+        self.assertEqual(self.read(), doc(DOC_M, body))
+        for dlid in (SEC_1, GONE):
+            self.assertNotIn(dlid, json.dumps([stdout, detail]))
+
     def test_a_title_is_written_and_recorded(self):
         self.main("[r]: ../docs/a.md\n")
         code, stdout, detail = self.run_update()

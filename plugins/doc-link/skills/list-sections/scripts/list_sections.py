@@ -12,7 +12,8 @@
 要件 REQ-005 FR-034・REQ-008「節と直書きの照会」、設計 DES-018 §4.2・DES-007 §6 を実装する。[Index 対象文書]と
 管理状態（`.doc-link/`）へは書き込まない。書くのは、結果の明細の作業ファイル（`.temp/doc-link/list-sections/`）だけである。
 [ToC]と[文書スコープ]の記録は読まない。文書の解析と[直書き]の取り出しは `markdown_reader`、[正式な参照]と
-数えなかった[DLID]の取り出しは `references`、名指しされたパスを読んでよいかの判断は `markdown_files` を使い、再実装しない。
+数えなかった[DLID]の取り出しは `references`、[直書き]から除く[充足の宣言]の行（DES-019 §8.5）は `satisfies`、
+名指しされたパスを読んでよいかの判断は `markdown_files` を使い、再実装しない。
 
 調べるのは、名指しされた、プロジェクトルートの下の Markdown である。索引に入れていない文書と、`--exclude` に当たる文書も
 調べる。名指しされていない文書は読まない。
@@ -97,6 +98,7 @@ from markdown_reader import (  # noqa: E402
     read_document,
 )
 from references import extract_uncounted_mentions, extract_uses  # noqa: E402
+from satisfies import read_declarations  # noqa: E402
 
 SKILL = "list-sections"
 MAX_DOCUMENTS = 500
@@ -245,9 +247,12 @@ def _place_of(document: MarkdownDocument, dlid: str, line: int) -> dict:
 
 
 def _direct_mentions_of(document: MarkdownDocument) -> list[dict]:
+    # 充足の宣言は 1 行を占めるので、行で除ける。書式の誤った候補は宣言でないので、除かない
+    declared = {found.line for found in read_declarations(document).declarations}
     return [
         _place_of(document, found.dlid, found.line)
         for found in read_direct_mentions(document)
+        if found.line not in declared
     ]
 
 

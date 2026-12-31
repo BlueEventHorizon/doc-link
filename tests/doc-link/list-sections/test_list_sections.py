@@ -190,6 +190,36 @@ doc_link_id: {DOC_B}
             (summary["reference_uses"], summary["uncounted_mentions"]), (2, 4)
         )
 
+    def test_dlids_in_a_satisfies_declaration_are_not_mentions(self):
+        self.write(
+            "docs/c.md",
+            f"""# A
+
+<!-- satisfies: {MENTIONED}(72167b) {OTHER} -->
+
+本文 {OTHER}
+
+<!-- satisfies: {MENTIONED} -->
+
+## B
+
+<!-- satisfies: {OTHER} x -->
+
+> ## C
+>
+> <!-- satisfies: {MENTIONED} -->
+""",
+        )
+        _code, result, detail = self.run_main("--documents", "docs/c.md")
+        (document,) = detail["documents"]
+        self.assertEqual(
+            [(m["dlid"], m["line"]) for m in document["direct_mentions"]],
+            # 2 つ目の候補と、書式の誤った候補は、宣言ではない
+            [(OTHER, 5), (MENTIONED, 7), (OTHER, 11)],
+        )
+        self.assertEqual(document["uncounted_mentions"], [])
+        self.assertEqual(result["summary"]["direct_mentions"], 3)
+
 
 class BoundaryTest(Base):
     def examine(self, text):

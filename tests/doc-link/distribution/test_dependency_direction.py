@@ -29,6 +29,7 @@ DLID_MODULES = (
     "markdown_files",
     "markdown_reader",
     "references",
+    "satisfies",
     "scope_registry",
     "target_spec",
 )

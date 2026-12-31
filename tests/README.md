@@ -58,7 +58,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 | 分野               | テスト                                                                                                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文書の読み取り     | `markdown_reader`・`markdown_files`・`document_reading`・`content_hash`・`definition_position`                                                                        |
+| 文書の読み取り     | `markdown_reader`・`markdown_files`・`document_reading`・`content_hash`・`definition_position`・`satisfies`                                                           |
 | 対象の確定         | `target_spec`・`scope_registry`                                                                                                                                       |
 | [DLID]の発行と付与 | `dlid`・`embed_plan`・`embed_state_machine`・`dlid_writer`・`document_replace`                                                                                        |
 | [DLID 索引]        | `dlid_index`・`dlid_change`・`dlid_index_check`・`state_store`・`change_set`                                                                                          |
@@ -105,6 +105,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 - `doc-link/project_support.py`: 一時ディレクトリをプロジェクトにするテストの土台と、入口 script の呼び出し
 - `doc-link/state_fixtures.py`: 管理状態を作る・読む部品
+- `doc-link/markdown_samples.py`: 部品を無作為に並べた文書（乱数の種は固定）と、見出しの直後への行の追加
 - `doc-link/scenarios/scenario_support.py`: 通しの流れで使う呼び出し。AI の生成は固定値で差し込む
 - `doc-link/distribution/distribution_support.py`: 配布物の走査
 

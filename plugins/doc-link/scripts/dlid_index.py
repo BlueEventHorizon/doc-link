@@ -53,6 +53,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import link_check
+import project_documents
 import scope_registry
 import state_store
 import target_spec
@@ -178,7 +179,7 @@ def _reference_entry(
 ) -> dict:
     dlid = reference["dlid"]
     kind = reference.get("target_kind", KIND_UNKNOWN)
-    in_section = kind == link_check.TARGET_SECTION
+    in_section = kind == project_documents.KIND_SECTION
     return {
         "source_doc_id": doc_id,
         "source_section_id": None,
@@ -211,7 +212,7 @@ def assemble_facts(
     outside_ids = {
         reference["dlid"]
         for reference in formal
-        if reference.get("target_kind") == link_check.TARGET_SECTION
+        if reference.get("target_kind") == project_documents.KIND_SECTION
         and reference["dlid"] not in section_owner
     }
     section_owner = {

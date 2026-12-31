@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from markdown_samples import insert_after_heading, random_documents  # noqa: E402
+from project_support import ProjectTestCase  # noqa: E402
 
 from content_hash import document_content_hash, title_value  # noqa: E402
 from markdown_reader import read_document  # noqa: E402
@@ -13,11 +14,19 @@ from satisfies import (  # noqa: E402
     INVALID_FORMAT,
     MISPLACED,
     MULTIPLE,
+    NOT_SECTION,
+    Satisfaction,
     SatisfiedTarget,
     confirmation_matches,
     confirmation_of,
     declaration_comment,
     read_declarations,
+    satisfaction_of,
+)
+from section_lookup import (  # noqa: E402
+    RESULT_DUPLICATED,
+    RESULT_NOT_FOUND,
+    SectionLookup,
 )
 
 A = "dl-7k2m9p"
@@ -232,6 +241,89 @@ class FaultOrderTest(unittest.TestCase):
         text = f"# A\n\n<!-- satisfies: {A}\nx -->\n"
         (fault,) = read_declarations(read_document(text)).faults
         self.assertEqual(fault.text, f"<!-- satisfies: {A}\nx -->")
+
+
+class OfSectionTest(unittest.TestCase):
+    """解析済みの文書と見出しから、その節だけの宣言と誤りを得る。"""
+
+    def test_only_the_ones_of_the_section_are_returned(self):
+        document = read_document(
+            f"{BAD}\n\n# A\n\n{OK}\n\n{BAD}\n\n## B\n\n{BAD}\n\n## C\n\n{OK}\n\n## D\n"
+        )
+        found = read_declarations(document)
+        self.assertEqual(
+            [
+                (
+                    None if declaration is None else declaration.line,
+                    [(fault.kind, fault.line) for fault in faults],
+                )
+                for declaration, faults in map(found.of_section, document.headings)
+            ],
+            [
+                (4, [(MULTIPLE, 6)]),
+                (None, [(INVALID_FORMAT, 10)]),
+                (14, []),
+                (None, []),
+            ],
+        )
+
+
+class SatisfactionTest(ProjectTestCase):
+    """節の[満たす先]か、決められない理由。"""
+
+    SECTION = "dl-000001"
+
+    def satisfaction(self, body, dlid=SECTION):
+        self.write(
+            "a.md", f"---\ndoc_link_id: {C}\n---\n# A<!-- {self.SECTION} -->\n\n{body}"
+        )
+        lookup = SectionLookup(self.root, follow_outside=False)
+        return satisfaction_of(dlid, lookup.find(dlid))
+
+    def test_the_targets_in_the_written_order(self):
+        found = self.satisfaction(f"<!-- satisfies: {B}(72167b) {A} -->\n")
+        self.assertEqual(
+            found.targets, (SatisfiedTarget(B, "72167b"), SatisfiedTarget(A))
+        )
+        self.assertEqual(found.declaration.line, 5)
+        self.assertEqual((found.reason, found.message), (None, None))
+
+    def test_no_declaration_is_an_empty_result(self):
+        self.assertEqual(self.satisfaction("本文\n"), Satisfaction(targets=()))
+        self.assertEqual(
+            self.satisfaction(f"## 子\n\n{BAD}\n"), Satisfaction(targets=())
+        )
+
+    def assertUndecided(self, found, reason, *needles):
+        self.assertEqual(
+            (found.targets, found.declaration, found.reason), (None, None, reason)
+        )
+        for needle in needles:
+            self.assertIn(needle, found.message)
+
+    def test_every_kind_of_fault(self):
+        for body, reason, needles in (
+            (f"{OK}\n\n{OK}\n", MULTIPLE, ["a.md", "8 行目", OK]),
+            (f"本文\n\n{OK}\n", MISPLACED, ["a.md", "8 行目", OK]),
+            (f"{BAD}\n", INVALID_FORMAT, ["a.md", "6 行目", BAD]),
+        ):
+            with self.subTest(reason=reason):
+                self.assertUndecided(self.satisfaction(body), reason, *needles)
+
+    def test_the_first_fault_is_the_reason_and_all_are_described(self):
+        self.assertUndecided(
+            self.satisfaction(f"{BAD}\n\n{OK}\n"), INVALID_FORMAT, BAD, OK
+        )
+
+    def test_a_section_that_is_not_decided_or_is_a_document(self):
+        self.assertUndecided(self.satisfaction("", A), RESULT_NOT_FOUND, A)
+        self.assertUndecided(self.satisfaction("", C), NOT_SECTION, C, "a.md")
+        self.assertUndecided(
+            self.satisfaction(f"## 子<!-- {self.SECTION} -->\n"),
+            RESULT_DUPLICATED,
+            "a.md:4",
+            "a.md:6",
+        )
 
 
 class ConfirmationTest(unittest.TestCase):

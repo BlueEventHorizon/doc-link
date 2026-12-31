@@ -1,7 +1,9 @@
 """結果の全件（明細）を作業ファイルへ書く共通モジュール。
 
 要件 D-059・D-061 を実装する。検査（`check-dlid`・`check-links`・`check-toc`・`check-impact`）、検索前検査
-（`query-docs`）、構築（`index-docs`）、参照している箇所の照会（`find-referrers`）、節と直書きの照会（`list-sections`）の入口 script が使う。入口 script ではないので、PEP 723 とロックは持たない。
+（`query-docs`）、構築（`index-docs`）、参照している箇所の照会（`find-referrers`）、節と直書きの照会（`list-sections`）、
+満たす先の照会（`get-satisfies`）、節の内容の取り出し（`read-sections`）、対応の照会（`check-satisfies`）の入口 script が
+使う。入口 script ではないので、PEP 723 とロックは持たない。
 
 標準出力には、呼び出し元（[プロジェクト管理 AI]）の判断に要る項目と件数だけを返し、件数に比例して大きくなる明細
 （検出事項、変更のある文書とセクション、変更影響候補など）は、ここで作業ファイルへ書く。文書を大量に移動・変更
@@ -10,8 +12,8 @@
 ## 置き場と名前
 
 `.temp/doc-link/<SKILL の名前>/detail-<符号化した[ToC 識別キー]>.json`。SKILL と[ToC 識別キー]の組ごとに 1 つで、
-同じ組の次の実行が置き換える。`list-sections` だけは、呼び出しごとに別のファイル
-（`detail-<時刻>-<乱数>.json`。`emit_with_new_detail`）とし、置き換えない（要件 FR-034）。符号化は `state_store.encode_name`、直列化は `state_store.serialize`
+同じ組の次の実行が置き換える。`list-sections`・`get-satisfies`・`read-sections`・`check-satisfies` は、呼び出しごとに別のファイル
+（`detail-<時刻>-<乱数>.json`。`emit_with_new_detail`）とし、置き換えない（要件 FR-034・REQ-009）。符号化は `state_store.encode_name`、直列化は `state_store.serialize`
 （同じ内容から同じバイト列）、置き換えは `state_store.write_if_changed`（一時ファイルへ書き終えてから 1 回）を使う。
 
 ## 仕様の解釈

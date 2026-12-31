@@ -37,16 +37,19 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 | `check-dlid-index` | [DLID 索引]の鮮度（未構築・最新・更新が必要・判定できない）                                                        |
 | `check-impact`     | 参照先が変わった参照の列挙、索引が古いときに返さないこと、[ToC]を読まないこと                                      |
 | `check-links`      | 参照の検出事項の種別ごとの判定、添える情報、検出後の案内                                                           |
+| `check-satisfies`  | 節どうしの対応、変わった満たす先と未確認の区別、宣言の誤りの種類、索引に依らないこと                               |
 | `check-toc`        | [ToC]の鮮度と、再構築の規模                                                                                        |
 | `config-backend`   | 設定の表示と書き込み、受理できない設定ファイルを上書きしないこと                                                   |
 | `embed-dlid`       | [DLID]の付与、重複の原本の確定、書き込みの範囲、[文書スコープ]の記録                                               |
 | `find-referrers`   | 渡した[DLID]を参照する箇所の列挙                                                                                   |
+| `get-satisfies`    | 節の満たす先の照会、決められない理由、索引に依らないこと                                                           |
 | `index-dlid`       | [ToC]を使わない[DLID 索引]の構築、複数のキー、途中の失敗と再実行                                                   |
 | `index-docs`       | [ToC]の構築、[DLID 索引]を最初に完成させること、検索基盤の切り替え、`toc-updater` との受け渡し、作業ファイルの破損 |
 | `issue-dlid`       | 書き込まない[DLID]の発行、既存の値との照合                                                                         |
 | `list-sections`    | 節と[直書き]の照会                                                                                                 |
 | `migrate`          | 移行の試行・承認・適用の入口                                                                                       |
 | `query-docs`       | 検索前検査、二択の確認、検索基盤の切り替え、`query-worker` との受け渡し、結果ファイル                              |
+| `read-sections`    | 節と文書の原文の取り出し、満たす先の取り出し、パスだけの取り出し、索引に依らないこと                               |
 | `resolve-dlid`     | [DLID]の解決、[ToC]の有無・状態に依らないこと、結果ファイル                                                        |
 | `update-links`     | リンク定義の書き直し、返す理由、書き込みの検証と取り消し                                                           |
 | `query-worker`     | カスタム Agent の定義                                                                                              |
@@ -58,7 +61,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 | 分野               | テスト                                                                                                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文書の読み取り     | `markdown_reader`・`markdown_files`・`document_reading`・`content_hash`・`definition_position`・`satisfies`                                                           |
+| 文書の読み取り     | `markdown_reader`・`markdown_files`・`document_reading`・`named_documents`・`project_documents`・`section_lookup`・`content_hash`・`definition_position`・`satisfies` |
 | 対象の確定         | `target_spec`・`scope_registry`                                                                                                                                       |
 | [DLID]の発行と付与 | `dlid`・`embed_plan`・`embed_state_machine`・`dlid_writer`・`document_replace`                                                                                        |
 | [DLID 索引]        | `dlid_index`・`dlid_change`・`dlid_index_check`・`state_store`・`change_set`                                                                                          |

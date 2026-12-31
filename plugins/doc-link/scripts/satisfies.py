@@ -4,8 +4,11 @@ DES-019 §8.3 と REQ-009「宣言の書式」を実装する。宣言を読む�
 ここだけが持つ。入口 script ではないので、PEP 723 とロックは持たない。
 コメントの位置は `markdown_reader.read_document` の結果を使うので、コードの中の例示は候補にならない。
 
-このモジュールが持たないもの（別の部品の範囲）: 並んだ[DLID]が実在するか・節か文書かの確認、宣言を文書へ書く位置、
-原本への書き込み。
+節の[満たす先]か、決められない理由を決める処理（`satisfaction_of`）も、ここに 1 つだけ置く。節を探した結果は、使う側から
+受け取る。このモジュールは、節を探す部品（`section_lookup`）に依存しない。
+
+このモジュールが持たないもの（別の部品の範囲）: 節を探すこと、並んだ[DLID]が実在するか・節か文書かの確認、宣言を文書へ
+書く位置、原本への書き込み。
 
 中身が `satisfies:` で始まるコメントを、宣言の候補とする。書式と置き場が正しい候補だけを宣言とし、ほかは、誤りの種類と
 ともに返す。例外にしない。
@@ -36,6 +39,16 @@ MULTIPLE = "multiple"
 MISPLACED = "misplaced"
 INVALID_FORMAT = "invalid_format"
 FAULT_KINDS = (MULTIPLE, MISPLACED, INVALID_FORMAT)
+
+_FAULT_DESCRIPTIONS = {
+    MULTIPLE: "同じ節に、先に宣言がある",
+    MISPLACED: "見出しの直後の、それだけの行に置かれていない",
+    INVALID_FORMAT: "書式に合わない",
+}
+
+#: 宣言の誤りでない理由。節の代わりに[文書 ID]を渡したこと、[満たす先]に[文書 ID]を並べたこと
+NOT_SECTION = "not_section"
+DOCUMENT_ID = "document_id"
 
 CONFIRMATION_LENGTH = 6
 _CONFIRMATION_PATTERN = re.compile(r"[0-9a-f]{%d}" % CONFIRMATION_LENGTH)
@@ -84,6 +97,10 @@ class DeclarationFault:
         """候補の文字列。"""
         return self.comment.text
 
+    def describe(self) -> str:
+        """誤りの説明（自然文）。行は 1 始まりで示す。"""
+        return f"{self.line + 1} 行目: {_FAULT_DESCRIPTIONS[self.kind]}: {self.text}"
+
 
 @dataclass(frozen=True)
 class Declarations:
@@ -91,6 +108,35 @@ class Declarations:
 
     declarations: tuple[Declaration, ...]
     faults: tuple[DeclarationFault, ...]
+
+    def of_section(
+        self, heading: Heading
+    ) -> tuple[Declaration | None, tuple[DeclarationFault, ...]]:
+        """`heading`（この文書の見出し）の節の宣言（無ければ `None`）と誤り。子の節のものは含まない。"""
+        line = heading.start_line
+        return (
+            next((d for d in self.declarations if d.heading.start_line == line), None),
+            tuple(
+                fault
+                for fault in self.faults
+                if fault.heading is not None and fault.heading.start_line == line
+            ),
+        )
+
+
+@dataclass(frozen=True)
+class Satisfaction:
+    """節 1 つの[満たす先]か、決められない理由。
+
+    - `targets`: 書かれた順の[満たす先]。宣言が無ければ空。決められなければ `None`
+    - `declaration`: `targets` を得た宣言。宣言が無いときと、決められないときは `None`
+    - `reason`・`message`: 決められない理由と、その説明（自然文）。決まれば `None`
+    """
+
+    targets: tuple[SatisfiedTarget, ...] | None = None
+    declaration: Declaration | None = None
+    reason: str | None = None
+    message: str | None = None
 
 
 def confirmation_of(content_hash: str) -> str:
@@ -136,6 +182,32 @@ def read_declarations(document: MarkdownDocument) -> Declarations:
             continue
         faults.append(DeclarationFault(kind, heading, comment))
     return Declarations(tuple(declarations), tuple(faults))
+
+
+def satisfaction_of(dlid: str, lookup) -> Satisfaction:
+    """`dlid` の節の[満たす先]か、決められない理由を返す。`lookup` は、それを探した結果（`section_lookup.Lookup`）。
+
+    節に誤りが 1 つでもあれば決められない。正しい宣言の後に 2 つ目がある（`multiple`）ときも、どちらを使うかが
+    決まらない。誤りが 2 つ以上あれば、理由は最初の誤りの種類とし、説明にはすべてを書く。
+    """
+    located = lookup.located
+    if located is None:
+        return Satisfaction(reason=lookup.result, message=lookup.describe_failure(dlid))
+    if located.heading is None:
+        return Satisfaction(
+            reason=NOT_SECTION,
+            message=f"{dlid} は文書 ID である（{located.path}）。節のセクション ID を渡す",
+        )
+    declaration, faults = located.document.declarations.of_section(located.heading)
+    if faults:
+        described = "、".join(fault.describe() for fault in faults)
+        return Satisfaction(
+            reason=faults[0].kind,
+            message=f"{located.path} の充足の宣言に誤りがある: {described}",
+        )
+    if declaration is None:
+        return Satisfaction(targets=())
+    return Satisfaction(targets=declaration.targets, declaration=declaration)
 
 
 def _follows_heading(

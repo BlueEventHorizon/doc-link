@@ -13,7 +13,7 @@
 管理状態（`.doc-link/`）へは書き込まない。書くのは、結果の明細の作業ファイル（`.temp/doc-link/list-sections/`）だけである。
 [ToC]と[文書スコープ]の記録は読まない。文書の解析と[直書き]の取り出しは `markdown_reader`、[正式な参照]と
 数えなかった[DLID]の取り出しは `references`、[直書き]から除く[充足の宣言]の行（DES-019 §8.5）は `satisfies`、
-名指しされたパスを読んでよいかの判断は `markdown_files` を使い、再実装しない。
+名指しされた文書を決めることと節の一覧は `named_documents` を使い、再実装しない。[文書 ID]は、[DLID 記録]で解決する。
 
 調べるのは、名指しされた、プロジェクトルートの下の Markdown である。索引に入れていない文書と、`--exclude` に当たる文書も
 調べる。名指しされていない文書は読まない。
@@ -84,7 +84,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import detail_file  # noqa: E402
-import markdown_files  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
 import state_store  # noqa: E402
@@ -93,145 +92,55 @@ from clock import utc_now  # noqa: E402
 from document_reading import Problem, read_text  # noqa: E402
 from markdown_reader import (  # noqa: E402
     MarkdownDocument,
-    is_dlid,
     read_direct_mentions,
     read_document,
+)
+
+# `CHECK_REASONS`・`MAX_DOCUMENTS` は、この script の理由の対応と上限として、テストが読む
+from named_documents import (  # noqa: E402
+    CHECK_REASONS,  # noqa: F401
+    MAX_DOCUMENTS,  # noqa: F401
+    NOT_FOUND,
+    REASONS,
+    UNRESOLVED_ID,
+    NamedDocuments,
+    Unexamined,
+    locate_all,
+    requested_documents,
+    sections_of,
 )
 from references import extract_uncounted_mentions, extract_uses  # noqa: E402
 from satisfies import read_declarations  # noqa: E402
 
 SKILL = "list-sections"
-MAX_DOCUMENTS = 500
 
 #: 文書ごとの結果が持つ配列。標準出力は、それぞれの件数の合計を持つ
 ITEM_ARRAYS = ("sections", "direct_mentions", "reference_uses", "uncounted_mentions")
 
-NOT_FOUND = "not_found"
-UNRESOLVED_ID = "unresolved_id"
-NOT_PROJECT_MARKDOWN = "not_project_markdown"
-UNREADABLE = "unreadable"
-REASONS = (NOT_FOUND, UNRESOLVED_ID, NOT_PROJECT_MARKDOWN, UNREADABLE)
 
-#: パスの確認の理由（`markdown_files`）ごとの、結果の理由と、状態の説明
-CHECK_REASONS = {
-    markdown_files.REASON_NOT_FOUND: (NOT_FOUND, "パスに何も無い"),
-    markdown_files.REASON_CASE_MISMATCH: (
-        NOT_FOUND,
-        "実際の名前と、大文字小文字だけが違う",
-    ),
-    markdown_files.REASON_OUTSIDE_ROOT: (
-        NOT_PROJECT_MARKDOWN,
-        "プロジェクトルートの外のパスなので、読まない",
-    ),
-    markdown_files.REASON_FIXED_EXCLUDED: (
-        NOT_PROJECT_MARKDOWN,
-        "固定の除外の名前のディレクトリの配下（リンクの実体を含む）なので、読まない",
-    ),
-    markdown_files.REASON_NOT_MARKDOWN: (
-        NOT_PROJECT_MARKDOWN,
-        "Markdown のファイルでないので、読まない",
-    ),
-    markdown_files.REASON_OUTSIDE_LINK: (
-        NOT_PROJECT_MARKDOWN,
-        "プロジェクトルートの外の実体を指すシンボリックリンクで、設定 `symlinks` が `follow` でないので、読まない",
-    ),
-    markdown_files.REASON_UNREADABLE_DIRECTORY: (
-        UNREADABLE,
-        "途中のディレクトリかリンクの先を読めない",
-    ),
-}
-
-
-class _Unexamined(Exception):
-    """指定された文書を調べられない。照会は続ける。"""
-
-    def __init__(self, reason: str, message: str):
-        super().__init__(message)
-        self.reason = reason
-
-
-class _Documents:
-    """名指しされた文書。確かめたパスの文書だけを読み、同じ実体は 1 回だけ読む。"""
-
-    def __init__(self, root: Path, follow_outside: bool) -> None:
-        self._root = root
-        self._follow_outside = follow_outside
-        self._real_paths = target_spec.RealPaths(str(root))
-        self._cache: dict[str, MarkdownDocument] = {}
-
-    def confirm(self, path: str) -> None:
-        """プロジェクトルートの下の Markdown であることを確かめる。文書は読まない。"""
-        check = markdown_files.check_path(self._root, path, self._follow_outside)
-        if check.reason is None:
-            return
-        reason, state = CHECK_REASONS[check.reason]
-        message = f"{state}: {path}"
-        if check.actual_paths:
-            message += f"（実際のパス: {', '.join(check.actual_paths)}）"
-        raise _Unexamined(reason, message)
-
-    def entity(self, path: str) -> str:
-        """実体を見分ける値。"""
-        return self._real_paths.path(str(self._root / path))
-
-    def read(self, path: str) -> MarkdownDocument:
-        entity = self.entity(path)
-        if entity not in self._cache:
-            text = read_text(self._root, path)
-            if isinstance(text, Problem):
-                raise _Unexamined(UNREADABLE, f"文書を読めない: {text.describe()}")
-            self._cache[entity] = read_document(text)
-        return self._cache[entity]
-
-
-def _locate_by_path(root: Path, value: str, documents: _Documents) -> str:
-    if value == "":
-        raise _Unexamined(NOT_FOUND, "空のパスが指定されている")
-    documents.confirm(value)
-    return target_spec.normalize_path(str(root), value)
-
-
-def _locate_by_id(root: Path, dlid: str, documents: _Documents) -> str:
+def _locate_by_id(root: Path, dlid: str, documents: NamedDocuments) -> str:
     """[DLID 記録]のパスの現物で、[文書 ID]を解決する。"""
     try:
         recorded = state_store.load_dlid_record(root, dlid)["path"]
     except state_store.StateStoreError as exc:
         if exc.kind != state_store.KIND_MISSING:
             raise
-        raise _Unexamined(
+        raise Unexamined(
             UNRESOLVED_ID, f"文書 ID の記録が DLID 索引に無い: {dlid}"
         ) from exc
     try:
         documents.confirm(recorded)
-    except _Unexamined as exc:
+    except Unexamined as exc:
         reason = UNRESOLVED_ID if exc.reason == NOT_FOUND else exc.reason
-        raise _Unexamined(
+        raise Unexamined(
             reason, f"{dlid} の記録されたパスの文書を調べられない: {exc}"
         ) from exc
     if documents.read(recorded).frontmatter.doc_link_id != dlid:
-        raise _Unexamined(
+        raise Unexamined(
             UNRESOLVED_ID,
             f"記録されたパスの文書の文書 ID が一致しない: {dlid}（{recorded}）",
         )
     return recorded
-
-
-def _sections_of(document: MarkdownDocument) -> list[dict]:
-    headings = document.headings
-    following = [heading.start_line for heading in headings[1:]]
-    return [
-        {
-            "section_id": heading.section_id,
-            "heading": heading.text_without_id,
-            "level": heading.level,
-            "start_line": heading.start_line + 1,
-            # 0 始まりで終わりを含まない行は、1 始まりで終わりを含む行と同じ値である
-            "end_line": heading.section_end_line,
-            "is_leaf": index >= len(following)
-            or following[index] >= heading.section_end_line,
-        }
-        for index, heading in enumerate(headings)
-    ]
 
 
 def _place_of(document: MarkdownDocument, dlid: str, line: int) -> dict:
@@ -274,32 +183,28 @@ def examine(
     root: Path, values: list[str], follow_outside: bool
 ) -> tuple[list[dict], list[dict]]:
     """（文書ごとの結果、調べられなかった指定）を返す。[DLID 記録]を読めないときは `StateStoreError`。"""
-    documents = _Documents(root, follow_outside)
-    results: dict[str, dict] = {}
-    unexamined: list[dict] = []
-    for value in values:
-        locate = _locate_by_id if is_dlid(value) else _locate_by_path
-        try:
-            path = locate(root, value, documents)
-            document = documents.read(path)
-        except _Unexamined as exc:
-            unexamined.append(
-                {"requested": value, "reason": exc.reason, "message": str(exc)}
-            )
-            continue
-        entity = documents.entity(path)
-        if entity not in results:
-            results[entity] = {
-                "path": path,
-                "doc_link_id": document.frontmatter.doc_link_id,
-                "requested": [],
-                "sections": _sections_of(document),
-                "direct_mentions": _direct_mentions_of(document),
-                "reference_uses": _reference_uses_of(document),
-                "uncounted_mentions": _uncounted_mentions_of(document),
-            }
-        results[entity]["requested"].append(value)
-    return list(results.values()), unexamined
+
+    def read(path: str) -> MarkdownDocument | Problem:
+        text = read_text(root, path)
+        return text if isinstance(text, Problem) else read_document(text)
+
+    documents = NamedDocuments(root, follow_outside, read)
+    named, unexamined = locate_all(
+        values, documents, lambda dlid: _locate_by_id(root, dlid, documents)
+    )
+    results = [
+        {
+            "path": item.path,
+            "doc_link_id": item.document.frontmatter.doc_link_id,
+            "requested": item.requested,
+            "sections": sections_of(item.document),
+            "direct_mentions": _direct_mentions_of(item.document),
+            "reference_uses": _reference_uses_of(item.document),
+            "uncounted_mentions": _uncounted_mentions_of(item.document),
+        }
+        for item in named
+    ]
+    return results, unexamined
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -310,40 +215,10 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _requested_values(args: argparse.Namespace) -> list[str]:
-    """重複を除いた、指定された値。受理できないときは `TargetSpecError`。"""
-    joined = [value for value in args.documents if script_args.is_joined_option(value)]
-    if joined:
-        raise target_spec.TargetSpecError(
-            [script_args.joined_option_message(value) for value in joined]
-        )
-    values = list(args.documents)
-    if args.documents_file is not None:
-        values += target_spec.load_string_list_file(
-            args.documents_file, "--documents-file"
-        )
-    values = list(dict.fromkeys(values))
-    if not values:
-        raise target_spec.TargetSpecError(
-            [
-                "文書が 1 つも指定されていない。`--documents` か `--documents-file` で、"
-                "文書 ID かファイルのパスを渡す"
-            ]
-        )
-    if len(values) > MAX_DOCUMENTS:
-        raise target_spec.TargetSpecError(
-            [
-                f"1 回に指定できる文書は {MAX_DOCUMENTS} 件までである（指定: {len(values)} 件）。"
-                f"1 件も調べていない。{MAX_DOCUMENTS} 件以下に分けて呼ぶ"
-            ]
-        )
-    return values
-
-
 def execute(args: argparse.Namespace) -> int:
     root = Path(os.path.abspath(args.project_root))
     try:
-        values = _requested_values(args)
+        values = requested_documents(args.documents, args.documents_file)
         follow_outside = target_spec.load_follow_symlinks(root)
         checked_at = utc_now()
         documents, unexamined = examine(root, values, follow_outside)

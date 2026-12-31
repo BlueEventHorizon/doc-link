@@ -12,7 +12,8 @@ title に記録するのは、その先頭 12 文字（REQ-001 D-058）。title 
 の直前までの原文を対象にする。
 
 除く範囲は文書全体に対して 1 回だけ求め、文書とすべてのセクションの値を、同じ結果から求める。セクションごとに求めると、
-同じ行の扱いが親と子のセクションで違うおそれがある。
+同じ行の扱いが親と子のセクションで違うおそれがある。解析済みの文書から、必要な節の値だけを求めるときは
+`ContentHashes` を使う。
 
 除く範囲 1: リファレンスリンクの定義（DES-008 §3）
 
@@ -34,9 +35,11 @@ title に記録するのは、その先頭 12 文字（REQ-001 D-058）。title 
 
 import hashlib
 import re
+from functools import cached_property
 
 from markdown_reader import (
     Comment,
+    Heading,
     MarkdownDocument,
     ReferenceDefinition,
     is_blank_line,
@@ -73,19 +76,37 @@ def hash_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+class ContentHashes:
+    """解析済みの文書 1 件の[内容ハッシュ]。値は、求められたものだけを計算する。
+
+    除いた後の行は、最初に求められたときに 1 回だけ作り、文書とすべてのセクションで使う。
+    """
+
+    def __init__(self, document: MarkdownDocument) -> None:
+        self._document = document
+
+    @cached_property
+    def _lines(self) -> list[str]:
+        return _hashed_lines(self._document)
+
+    def of_document(self) -> str:
+        return _hash_lines(self._lines)
+
+    def of_section(self, heading: Heading) -> str:
+        """`heading`（この文書の見出し）のセクションの値。"""
+        return _hash_lines(self._lines[heading.start_line : heading.section_end_line])
+
+
 def document_content_hash(text: str) -> str:
     """文書全体の[内容ハッシュ]。"""
-    return _hash_lines(_hashed_lines(read_document(text)))
+    return ContentHashes(read_document(text)).of_document()
 
 
 def section_content_hashes(text: str) -> list[str]:
     """文書の見出しごと（出現順）のセクションの[内容ハッシュ]。"""
     document = read_document(text)
-    lines = _hashed_lines(document)
-    return [
-        _hash_lines(lines[heading.start_line : heading.section_end_line])
-        for heading in document.headings
-    ]
+    hashes = ContentHashes(document)
+    return [hashes.of_section(heading) for heading in document.headings]
 
 
 def _hash_lines(lines: list[str]) -> str:

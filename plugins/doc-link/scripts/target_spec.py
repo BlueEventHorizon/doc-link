@@ -350,11 +350,7 @@ def load_target_file(path: str | Path, root: str | Path) -> TargetSpec:
     受理できない内容は `TargetSpecError` で拒否する。
     """
     label = f"--target-file の内容 ({path})"
-    try:
-        text = Path(path).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as error:
-        raise TargetSpecError([f"--target-file を読めない: {path}: {error}"]) from error
-    data = _parse_json(text, "--target-file", path)
+    data = load_json_file(path, "--target-file")
     if not isinstance(data, dict):
         raise TargetSpecError([f"{label} は対象指定のオブジェクトでなければならない"])
 
@@ -436,12 +432,18 @@ def _load_json_list(text: str | None, option: str) -> list[str]:
 
 def load_string_list_file(path: str, option: str) -> list[str]:
     """`option` が示すファイルから、JSON の文字列の配列を読む。読めない・形が違うときは `TargetSpecError`。"""
+    return _require_string_list(
+        load_json_file(path, option), f"{option} の内容 ({path})"
+    )
+
+
+def load_json_file(path: str | Path, option: str) -> object:
+    """`option` が示すファイルから、JSON の値を読む。値の形は問わない。読めないときは `TargetSpecError`。"""
     try:
         text = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as error:
         raise TargetSpecError([f"{option} を読めない: {path}: {error}"]) from error
-    value = _parse_json(text, option, path)
-    return _require_string_list(value, f"{option} の内容 ({path})")
+    return _parse_json(text, option, path)
 
 
 def _parse_json(text: str, subject: str, path: str | None = None) -> object:

@@ -120,6 +120,13 @@ class SitesTest(FindTestBase):
         self.assertEqual(code, 0)
         self.assertEqual([site["line"] for site in self.sites(detail, TARGET)], [3])
 
+    def test_dlids_in_a_satisfies_declaration_are_not_sites(self):
+        self.write("docs/a.md", f"# A\n\n<!-- satisfies: {TARGET}(72167b) -->\n")
+        code, result, detail = self.run_main("--dlids", TARGET)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.sites(detail, TARGET), [])
+        self.assertEqual(result["summary"]["sites"], 0)
+
     def test_exact_match_only_and_unreferenced_dlids_are_empty(self):
         code, result, detail = self.run_main(
             "--dlids", OTHER, SEC_1, DOC_A, "--key", "k", "--dirs", "."

@@ -37,18 +37,22 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 | `check-dlid-index` | [DLID 索引]の鮮度（未構築・最新・更新が必要・判定できない）                                                        |
 | `check-impact`     | 参照先が変わった参照の列挙、索引が古いときに返さないこと、[ToC]を読まないこと                                      |
 | `check-links`      | 参照の検出事項の種別ごとの判定、添える情報、検出後の案内                                                           |
+| `check-satisfies`  | 節どうしの対応、変わった満たす先と未確認の区別、宣言の誤りの種類、索引に依らないこと                               |
 | `check-toc`        | [ToC]の鮮度と、再構築の規模                                                                                        |
 | `config-backend`   | 設定の表示と書き込み、受理できない設定ファイルを上書きしないこと                                                   |
 | `embed-dlid`       | [DLID]の付与、重複の原本の確定、書き込みの範囲、[文書スコープ]の記録                                               |
 | `find-referrers`   | 渡した[DLID]を参照する箇所の列挙                                                                                   |
+| `get-satisfies`    | 節の満たす先の照会、決められない理由、索引に依らないこと                                                           |
 | `index-dlid`       | [ToC]を使わない[DLID 索引]の構築、複数のキー、途中の失敗と再実行                                                   |
 | `index-docs`       | [ToC]の構築、[DLID 索引]を最初に完成させること、検索基盤の切り替え、`toc-updater` との受け渡し、作業ファイルの破損 |
 | `issue-dlid`       | 書き込まない[DLID]の発行、既存の値との照合                                                                         |
 | `list-sections`    | 節と[直書き]の照会                                                                                                 |
 | `migrate`          | 移行の試行・承認・適用の入口                                                                                       |
 | `query-docs`       | 検索前検査、二択の確認、検索基盤の切り替え、`query-worker` との受け渡し、結果ファイル                              |
+| `read-sections`    | 節と文書の原文の取り出し、満たす先の取り出し、パスだけの取り出し、索引に依らないこと                               |
 | `resolve-dlid`     | [DLID]の解決、[ToC]の有無・状態に依らないこと、結果ファイル                                                        |
 | `update-links`     | リンク定義の書き直し、返す理由、書き込みの検証と取り消し                                                           |
+| `update-satisfies` | 充足の宣言の書き込みと確認の記録の更新、何も書かない失敗の条件、書き込みの検証と取り消し、結果ファイル             |
 | `query-worker`     | カスタム Agent の定義                                                                                              |
 | `toc-updater`      | カスタム Agent の定義                                                                                              |
 
@@ -58,7 +62,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 | 分野               | テスト                                                                                                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文書の読み取り     | `markdown_reader`・`markdown_files`・`document_reading`・`content_hash`・`definition_position`                                                                        |
+| 文書の読み取り     | `markdown_reader`・`markdown_files`・`document_reading`・`named_documents`・`project_documents`・`section_lookup`・`content_hash`・`definition_position`・`satisfies` |
 | 対象の確定         | `target_spec`・`scope_registry`                                                                                                                                       |
 | [DLID]の発行と付与 | `dlid`・`embed_plan`・`embed_state_machine`・`dlid_writer`・`document_replace`                                                                                        |
 | [DLID 索引]        | `dlid_index`・`dlid_change`・`dlid_index_check`・`state_store`・`change_set`                                                                                          |
@@ -72,22 +76,23 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 複数のスキルの入口 script を、利用者が使う順に通す。
 
-| ファイル                                    | 確かめる内容                                                                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `test_dlid_first.py`                        | [DLID]の解決が、[ToC]の生成前・完成後・破損後、検索基盤の設定が不正なときも動くこと              |
-| `test_index_docs_e2e_fixture.py`            | 移動・本文変更・中断・複数のキーでの、構築の完了結果（版、[確定 ToC]を書き換えたか、変更の件数） |
-| `test_sample_project.py`                    | 実体のテスト用プロジェクトに、全スキルを通すこと                                                 |
-| `test_scenario_1_first_time.py`             | 初回の付与・検査・構築                                                                           |
-| `test_scenario_2_3_move_and_change.py`      | 文書の移動と内容の変更                                                                           |
-| `test_scenario_4_failure.py`                | 構築の失敗と、旧版の保持                                                                         |
-| `test_scenario_5_multiple_keys.py`          | 複数の[ToC 識別キー]                                                                             |
-| `test_scenario_6_out_of_scope_reference.py` | 対象の範囲の外への参照                                                                           |
-| `test_scenario_7_later_reference.py`        | 後から書かれた参照                                                                               |
-| `test_scenario_8_docdb_backend.py`          | 検索基盤に依らず、検査と解決が同じ結果を返すこと                                                 |
-| `test_reference_update_flow.py`             | 参照の検査から書き直しまで                                                                       |
-| `test_reference_results_agree.py`           | 参照の検査と索引の構築が、同じ参照に同じ結果を返すこと                                           |
-| `test_input_boundaries.py`                  | 不正な引数を、どの入口もエラーの JSON で拒否すること                                             |
-| `test_external_config_absent.py`            | 呼び出し元の設定ファイルが無くても動くこと                                                       |
+| ファイル                                    | 確かめる内容                                                                                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `test_dlid_first.py`                        | [DLID]の解決が、[ToC]の生成前・完成後・破損後、検索基盤の設定が不正なときも動くこと                                                                                                        |
+| `test_index_docs_e2e_fixture.py`            | 移動・本文変更・中断・複数のキーでの、構築の完了結果（版、[確定 ToC]を書き換えたか、変更の件数）                                                                                           |
+| `test_sample_project.py`                    | 実体のテスト用プロジェクトに、全スキルを通すこと                                                                                                                                           |
+| `test_scenario_1_first_time.py`             | 初回の付与・検査・構築                                                                                                                                                                     |
+| `test_scenario_2_3_move_and_change.py`      | 文書の移動と内容の変更                                                                                                                                                                     |
+| `test_scenario_4_failure.py`                | 構築の失敗と、旧版の保持                                                                                                                                                                   |
+| `test_scenario_5_multiple_keys.py`          | 複数の[ToC 識別キー]                                                                                                                                                                       |
+| `test_scenario_6_out_of_scope_reference.py` | 対象の範囲の外への参照                                                                                                                                                                     |
+| `test_scenario_7_later_reference.py`        | 後から書かれた参照                                                                                                                                                                         |
+| `test_scenario_8_docdb_backend.py`          | 検索基盤に依らず、検査と解決が同じ結果を返すこと                                                                                                                                           |
+| `test_reference_update_flow.py`             | 参照の検査から書き直しまで                                                                                                                                                                 |
+| `test_reference_results_agree.py`           | 参照の検査と索引の構築が、同じ参照に同じ結果を返すこと                                                                                                                                     |
+| `test_satisfies_flow.py`                    | 充足の宣言を書いた後も、索引と[ToC]の更新が要らないこと。読み出しの結果が、索引の有無で変わらないこと。HTML コメントのある文書が、[内容ハッシュ]の決まりの変更の後に一度だけ検出されること |
+| `test_input_boundaries.py`                  | 不正な引数を、どの入口もエラーの JSON で拒否すること                                                                                                                                       |
+| `test_external_config_absent.py`            | 呼び出し元の設定ファイルが無くても動くこと                                                                                                                                                 |
 
 ### 配布物の規約（`doc-link/distribution/`）
 
@@ -105,6 +110,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 - `doc-link/project_support.py`: 一時ディレクトリをプロジェクトにするテストの土台と、入口 script の呼び出し
 - `doc-link/state_fixtures.py`: 管理状態を作る・読む部品
+- `doc-link/markdown_samples.py`: 部品を無作為に並べた文書（乱数の種は固定）と、見出しの直後への行の追加
 - `doc-link/scenarios/scenario_support.py`: 通しの流れで使う呼び出し。AI の生成は固定値で差し込む
 - `doc-link/distribution/distribution_support.py`: 配布物の走査
 
@@ -120,10 +126,10 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 ## 手動確認（`doc-link/manual/`）
 
-| ファイル                    | 確かめる内容                                                                       | 行うとき                                                |
-| --------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `repository-docs_manual.md` | テスト用のブランチで本リポジトリの実際の文書を操作し、SKILL が期待どおりに動くこと | 文書を読む・書く SKILL か、その script を変えたとき     |
-| `index-docs_manual.md`      | 実際の SKILL と Agent を通した、[DLID]の解決と[ToC]の構築・検査・検索              | `index-docs`・`index-dlid`・`resolve-dlid` を変えたとき |
-| `toc-updater_manual.md`     | `toc-updater` が生成する[文書情報]の品質                                           | `toc-updater` の定義か、依頼の中身を変えたとき          |
-| `query-worker_manual.md`    | `query-worker` の、関連するかの判断の品質                                          | `query-worker` の定義か、依頼の中身を変えたとき         |
-| `docdb_manual.md`           | 実際の[doc-db]の起動・同期・検索と、[ToC]への切り替え                              | [doc-db]との接続を変えたとき                            |
+| ファイル                    | 確かめる内容                                                                                              | 行うとき                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `repository-docs_manual.md` | テスト用のブランチで本リポジトリの実際の文書を操作し、参照と充足の宣言を扱う SKILL が期待どおりに動くこと | 文書を読む・書く SKILL か、その script を変えたとき     |
+| `index-docs_manual.md`      | 実際の SKILL と Agent を通した、[DLID]の解決と[ToC]の構築・検査・検索                                     | `index-docs`・`index-dlid`・`resolve-dlid` を変えたとき |
+| `toc-updater_manual.md`     | `toc-updater` が生成する[文書情報]の品質                                                                  | `toc-updater` の定義か、依頼の中身を変えたとき          |
+| `query-worker_manual.md`    | `query-worker` の、関連するかの判断の品質                                                                 | `query-worker` の定義か、依頼の中身を変えたとき         |
+| `docdb_manual.md`           | 実際の[doc-db]の起動・同期・検索と、[ToC]への切り替え                                                     | [doc-db]との接続を変えたとき                            |

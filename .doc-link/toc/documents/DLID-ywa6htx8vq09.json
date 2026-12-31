@@ -1,33 +1,33 @@
 {
-  "applied_hash": "7f7d2ba07a3d0ec830f0b6bba263a0e970aeba44477a6ecd3434f089e27d8eab",
-  "content_hash": "7f7d2ba07a3d0ec830f0b6bba263a0e970aeba44477a6ecd3434f089e27d8eab",
+  "applied_hash": "ad003be8878774ddc46a914406d3c72a7808f54fb7df89d9bdea5388464a1a51",
+  "content_hash": "ad003be8878774ddc46a914406d3c72a7808f54fb7df89d9bdea5388464a1a51",
   "doc_link_id": "DLID-ywa6htx8vq09",
   "keywords": [
-    "DLID",
-    "frontmatter",
+    "文書 ID",
     "セクション ID",
-    "内容ハッシュ",
-    "リンク定義",
+    "frontmatter",
     "markdown-it-py",
+    "リンク定義",
     "アンカー",
-    "正式な参照",
+    "内容ハッシュ",
+    "SHA-256",
     "AI 生成フィールド",
     "toc-updater"
   ],
-  "purpose": "文書 ID・セクション ID の読み書き、Markdown の参照解析、内容ハッシュの計算、AI 生成フィールドの検証について、実現上の規則を定める。",
+  "purpose": "文書 ID の読み書き、Markdown の参照と見出しの解析、内容ハッシュの算出、AI 生成フィールドの生成と検証の規則を定める設計書。",
   "summary": [
-    "frontmatter の区切り判定と doc_link_id の読取り、DLID の発行と認識の規則",
-    "DLID の書き込み位置と、markdown-it-py による再解析検証、os.replace による原本の安全な置き換え",
-    "markdown-it-py を使うリンク定義・見出し・リンクの解析規則と、正式な参照の判定",
-    "見出しから GitHub と同じアンカーを作る規則と、付与前のアンカーの扱い",
-    "リンク定義の行を除いて SHA-256 で内容ハッシュを計算する規則と、テストで試す事項",
-    "AI 生成フィールドの対象、上限 L と内部許容上限 H による検証、生成値の見直し"
+    "frontmatter の区切りの判定と、doc_link_id やセクション ID を DLID として認識する条件",
+    "frontmatter と見出し末尾への DLID の書き込み位置と、markdown-it-py の再解析による検証や取り消しの規則",
+    "markdown-it-py を使うブロック構造とリンクの解析規則、リンク定義の title からの正式な参照の抽出",
+    "GitHub の規則に合わせた見出しのアンカーの作り方と、付与前のアンカーの扱い",
+    "リンク定義の行と見出し以外の HTML コメントを除く、SHA-256 の内容ハッシュの算出規則とテストで試す項目",
+    "タイトル・目的・内容概要・適用作業・キーワードの生成と、上限 L と拒否境界 H による検証、toc-updater の見直し"
   ],
   "tasks": [
-    "DLID の読み取り・発行・文書への書き込み処理の実装とレビュー",
-    "Markdown のリンク定義・見出し・アンカーの解析処理の実装",
-    "内容ハッシュの計算とそのテストの作成",
-    "AI 生成フィールドの検証器と生成指示の実装"
+    "DLID の読み取りと書き込みの処理の実装と修正",
+    "Markdown の見出し・リンク・アンカーの解析の変更",
+    "内容ハッシュの算出の実装とテストベクトルの作成",
+    "AI 生成フィールドの上限検証や toc-updater の指示の変更"
   ],
   "title": "DES-008 Markdown 解析・比較値・生成情報の規則"
 }

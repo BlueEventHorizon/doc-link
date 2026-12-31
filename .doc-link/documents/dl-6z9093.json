@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-6z9093",
-  "indexed_hash": "5b2493e7261987d10f4fe093fad77ec0ee9857397b855cec803af6d2711482ad",
+  "indexed_hash": "68bcbb397ac4b2d1b3338799eac938dc2ed83dc425f57ba1fd2ee7db272cc67a",
   "last_check": {
     "result": "success"
   },
@@ -44,6 +44,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/design"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#3-クラス定義",
+      "source_section_id": null,
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": "dl-b7scjc"
     }
   ],
   "sections": [
@@ -60,28 +73,22 @@
       "section_id": "dl-tbwjk4"
     },
     {
-      "content_hash": "0eac2226369ce29cec42867a1b724bbbde0ea71b766b0fee819518fa39715a01",
-      "heading": "3. クラス定義",
-      "position": 3,
-      "section_id": "dl-rmdbyc"
+      "content_hash": "21bf8776651cb9325b333a5de34953310bedb9b461d62fa9a1246eb3487153b2",
+      "heading": "1. 概要",
+      "position": 1,
+      "section_id": "dl-bjchjf"
     },
     {
-      "content_hash": "5f56f4b102c94e8940cfb50984af72e96c6ef195d811c013c9c24f7c41b2d49a",
-      "heading": "DES-017 確かめるために読む文書 設計",
-      "position": 0,
-      "section_id": "dl-1kscth"
-    },
-    {
-      "content_hash": "97b3ad7501485cdab435699d5450651190713eeb79890995289e871ba9f64d39",
+      "content_hash": "422bbd4e3e81119c43573d5ca14725257259c76d512ab8c18f322d0a2fdd3d4f",
       "heading": "6. 共有データ定義",
       "position": 6,
       "section_id": "dl-q369bd"
     },
     {
-      "content_hash": "b90c6d2e115eb3451caf8563458aabb423fce1aa72debab288cfe0f7eb979f0d",
-      "heading": "1. 概要",
-      "position": 1,
-      "section_id": "dl-bjchjf"
+      "content_hash": "a4449237ca04291d19a498e2916bd3645f7bcb98f36f1a29b2783837a8bff79d",
+      "heading": "3. クラス定義",
+      "position": 3,
+      "section_id": "dl-rmdbyc"
     },
     {
       "content_hash": "e12c5b2d5dfcf8d4115db984b15afe086ef25d4d75f61c2f5eb4b016429ba0c1",
@@ -94,6 +101,12 @@
       "heading": "7. モジュール表",
       "position": 7,
       "section_id": "dl-adcrj2"
+    },
+    {
+      "content_hash": "f6688257c477acda0c8e1b91cf897416073cfcdf82276e4ab71fcf718b81ed16",
+      "heading": "DES-017 確かめるために読む文書 設計",
+      "position": 0,
+      "section_id": "dl-1kscth"
     }
   ]
 }

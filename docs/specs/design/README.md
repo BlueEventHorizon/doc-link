@@ -24,20 +24,24 @@ doc_link_id: DLID-zvepba87h7zk
 
 参照の書き直しの設計は、独立した機能の文書として[DES-015][des-015]・[DES-016][des-016]に置く。参照の検査の照合の規則と結果の構造も、書き直しと共通なので、DES-016 が持つ。
 
+[充足の宣言][dl-gkbe9n]（ある節が満たす節の記録）の設計も、独立した機能の文書として[DES-019][des-019]に置く。[内容ハッシュ]から除くコメントの範囲も、DES-019 が持つ。
+
 各図は理解用の表示であり、許可遷移の規範は DES-004 の遷移表とする。各処理の詳細は当該文書だけに置き、全体設計には重複して記載しない。
 
-[des-001]: DES-001_system-overview.md "b281edd9ac3a DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "7d91ed585128 DLID-anz9vack2xzt"
-[des-003]: DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
-[des-004]: DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
-[des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
-[des-006]: DES-006_search.md "de4e00adac0c DLID-nnbgpzkkm5vq"
-[des-007]: DES-007_references-impact.md "bbe859c7b5fb DLID-pr3jp4hzb8js"
-[des-008]: DES-008_content-rules.md "7f7d2ba07a3d DLID-ywa6htx8vq09"
-[des-009]: DES-009_verification.md "97aee5adddbc DLID-xmg0jcmep2h2"
-[des-010]: DES-010_skill-composition.md "cc806bcce052 DLID-7e90gq3sdncc"
-[des-011]: DES-011_backend-switch.md "1c8b0b8fdb47 DLID-dwtbdwda6d0e"
-[des-017]: DES-017_markdown_files_design.md "5b2493e72619 dl-6z9093"
-[des-018]: DES-018_markdown_files_detail_design.md "97f456b53356 dl-2b404c"
+[des-001]: DES-001_system-overview.md "15409827e0e6 DLID-3da82gspdp44"
+[des-002]: DES-002_execution-responsibilities.md "a25eb461ccd5 DLID-anz9vack2xzt"
+[des-003]: DES-003_data-model.md "b18f17afb5d8 DLID-yqqrwtycr379"
+[des-004]: DES-004_state-machines.md "b6beb7129899 DLID-3f92k3tz4rew"
+[des-005]: DES-005_indexing.md "bd605c732dfe DLID-dgphqw70rkpz"
+[des-006]: DES-006_search.md "3985f430635c DLID-nnbgpzkkm5vq"
+[des-007]: DES-007_references-impact.md "9813287dd46d DLID-pr3jp4hzb8js"
+[des-008]: DES-008_content-rules.md "ad003be88787 DLID-ywa6htx8vq09"
+[des-009]: DES-009_verification.md "e5cc3724dd5c DLID-xmg0jcmep2h2"
+[des-010]: DES-010_skill-composition.md "b893de4df91e DLID-7e90gq3sdncc"
+[des-011]: DES-011_backend-switch.md "f268df76f482 DLID-dwtbdwda6d0e"
+[des-017]: DES-017_markdown_files_design.md "68bcbb397ac4 dl-6z9093"
+[des-018]: DES-018_markdown_files_detail_design.md "97a9acd05777 dl-2b404c"
 [des-015]: ../reference-update/design/DES-015_reference_update_design.md "9ef43fd76401 dl-rvbz5p"
-[des-016]: ../reference-update/design/DES-016_reference_update_detail_design.md "b47d6bf1cd3f dl-xvkxzt"
+[des-016]: ../reference-update/design/DES-016_reference_update_detail_design.md "96e9da8f857c dl-xvkxzt"
+[dl-gkbe9n]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書式 "4ee05d7da070 dl-gkbe9n"
+[des-019]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md "e7bd38e85ab6 dl-2d12a8"

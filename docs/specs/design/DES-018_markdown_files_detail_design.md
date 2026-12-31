@@ -15,12 +15,13 @@ spec_type: design_detail
 
 手段はすべて script とする。AI の判断が要らないためである。パスは `plugins/doc-link/` からの相対である。
 
-| アクター               | 手段                                                                                                                                  | 置き場の理由                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| 文書一覧               | `scripts/markdown_files.py`                                                                                                           | 5 つの SKILL と、索引の構築が使う   |
-| DLID 発行              | `scripts/dlid.py`                                                                                                                     | `embed-dlid` と `issue-dlid` が使う |
-| 節の照会               | `skills/list-sections/scripts/list_sections.py`                                                                                       | `list-sections` だけが使う          |
-| 発行・付与・照会の入口 | `skills/issue-dlid/scripts/issue_dlid.py`、`skills/embed-dlid/scripts/embed_dlid.py`、`skills/list-sections/scripts/list_sections.py` | SKILL の入口 script である          |
+| アクター               | 手段                                                                                                                                  | 置き場の理由                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 文書一覧               | `scripts/markdown_files.py`                                                                                                           | 9 つの SKILL と、索引の構築が使う           |
+| DLID 発行              | `scripts/dlid.py`                                                                                                                     | `embed-dlid` と `issue-dlid` が使う         |
+| 節の照会               | `skills/list-sections/scripts/list_sections.py`                                                                                       | `list-sections` だけが使う                  |
+| 名指しされた文書の決定 | `scripts/named_documents.py`                                                                                                          | `list-sections` と `check-satisfies` が使う |
+| 発行・付与・照会の入口 | `skills/issue-dlid/scripts/issue_dlid.py`、`skills/embed-dlid/scripts/embed_dlid.py`、`skills/list-sections/scripts/list_sections.py` | SKILL の入口 script である                  |
 
 - 固定の除外の名前と、Markdown の判定は、対象の指定の展開と同じ 1 つの定義を使う。2 か所に持つと、索引に入る文書と、確かめるために読む文書の規則が食い違うためである
 
@@ -59,6 +60,7 @@ spec_type: design_detail
 - [文書スコープ]の記録を読まない
 - パスで名指しされたときは、そのパスを確かめて読む。[文書 ID]で名指しされたときは、[DLID 記録]のパスを確かめて読み、現物の `doc_link_id` が一致することを確かめる
 - 同じ実体を指す 2 つ目以降の値は、最初の値の結果にまとめ、`requested` に加える
+- 名指しされた文書を決める処理は、対応の照会（[DES-019 §10.5][dl-fbcytd]）と共通の部品が持つ。[文書 ID]からパスを得る方法だけは照会ごとに違うので、使う側が渡す
 - 調べられなかった理由は、次の順に確かめ、最初に当たったものを 1 つ付ける。文書を読むのは、4 番目からである
 
 | 順 | 理由                   | 状態                                                                                                                                                                     |
@@ -97,8 +99,9 @@ spec_type: design_detail
 - 発行が要らない DLID 付与操作が、対象の外の文書を読まないこと
 - 旧形式の[セクション ID]の再発行でアンカーが変わっても、リンクの警告を返さないこと
 
-[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "e76b530b1a4a DLID-4g10ekjssxdx"
+[DLID-4g10ekjssxdx]: ../requirement/REQ-001_overview.md#4-用語- "44d85cc4c65c DLID-4g10ekjssxdx"
 [dl-adcrj2]: DES-017_markdown_files_design.md#7-モジュール表 "e7d75c171be3 dl-adcrj2"
-[DLID-wbhn4w2y4sw8]: ../requirement/REQ-002_document-id.md#ac-054-発行時の衝突回避- "48396f103c31 DLID-wbhn4w2y4sw8"
-[dl-v0c7cz]: ../requirement/REQ-002_document-id.md#ac-057-書き込まないdlidの発行- "78fe1677f94c dl-v0c7cz"
-[dl-2qpjc4]: ../requirement/REQ-005_references.md#ac-067-節と直書きの照会 "d6619dd04bd6 dl-2qpjc4"
+[DLID-wbhn4w2y4sw8]: ../requirement/REQ-002_document-id.md#ac-054-発行時の衝突回避- "70c259a8fd26 DLID-wbhn4w2y4sw8"
+[dl-v0c7cz]: ../requirement/REQ-002_document-id.md#ac-057-書き込まないdlidの発行- "fae2669078cc dl-v0c7cz"
+[dl-2qpjc4]: ../requirement/REQ-005_references.md#ac-067-節と直書きの照会 "831a7a86dd39 dl-2qpjc4"
+[dl-fbcytd]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#105-check-satisfies "06cd9ef0fec3 dl-fbcytd"

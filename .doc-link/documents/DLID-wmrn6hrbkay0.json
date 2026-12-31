@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-wmrn6hrbkay0",
-  "indexed_hash": "e6b2932a219a5ff1c5c25339b9d61be93d64503c2082083d4f6c32bd67d63ba8",
+  "indexed_hash": "e97de14ded2c94036dd2f64eb985238cd4869b58f93242cc49f9041508214875",
   "last_check": {
     "result": "success"
   },
@@ -8,29 +8,16 @@
   "references": [
     {
       "check": {
-        "found_path": "docs/rules/doc-link_implementation_rules.md",
-        "result": "match",
-        "scope": "docs/rules"
-      },
-      "kind": "document",
-      "position": 2,
-      "recorded_path": "../../../rules/doc-link_implementation_rules.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-tq1tc0r4nnpn",
-      "target_section_id": null
-    },
-    {
-      "check": {
         "found_path": "docs/specs/design/DES-006_search.md",
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
+      "kind": "section",
       "position": 1,
-      "recorded_path": "../../design/DES-006_search.md",
+      "recorded_path": "../../design/DES-006_search.md#2-検索結果の契約-",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
-      "target_section_id": null
+      "target_section_id": "DLID-p07g3hc4e4xd"
     },
     {
       "check": {
@@ -38,50 +25,50 @@
         "result": "match",
         "scope": "docs/specs/requirement"
       },
-      "kind": "document",
+      "kind": "section",
       "position": 0,
-      "recorded_path": "../../requirement/REQ-004_search.md",
+      "recorded_path": "../../requirement/REQ-004_search.md#fr-006-文書検索-",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
-      "target_section_id": null
+      "target_section_id": "DLID-481cwc8365a3"
     }
   ],
   "sections": [
     {
-      "content_hash": "1c48501cdc35d8795ba60c0788119731bd28350de23dd8f37ad46ceb011a5d21",
-      "heading": "ADR-013 search の決定記録",
-      "position": 0,
-      "section_id": "DLID-3hna1zdysy89"
-    },
-    {
-      "content_hash": "4d6689d6b845bfbff48ef37a0931cd9e71fb95e3e0491b9d20f6334eaf94b198",
-      "heading": "1.1 コンテキスト",
-      "position": 2,
-      "section_id": "DLID-wb29t0nes10a"
-    },
-    {
-      "content_hash": "6772ab8d544355bcd0ee8ade64c7bf9f21c47a1d9b005381a1beae808e84c7e7",
+      "content_hash": "130291683c5c0c2a62a16427974122d7cf9f807e9433b768ebd8f823e48f47c8",
       "heading": "1. タスクの語を本文と照合し、結果を検索 AI の判断の材料にする（絞り込みには使わない）",
       "position": 1,
       "section_id": "DLID-bd32wh1wd0jd"
     },
     {
-      "content_hash": "73f8fb79646375f049b0aedd2759f43d3292b4abd46e577d34e41bab6fbb8f82",
+      "content_hash": "158f5fde5deb00e06b090e3cf0c1b13251725d5758ec42fba1f7d8f37594ea35",
       "heading": "1.4 影響",
       "position": 5,
       "section_id": "DLID-cqr10wtddhg6"
     },
     {
-      "content_hash": "9d3ee44fd15078490d0b648664b0fea6ccde96566a3bfa30c0e08a0fc53bb955",
+      "content_hash": "2fccd90c0f31293b96bd4ad55918d32ffc01d4e22be2a2e6dfe801063c6f3a5d",
       "heading": "1.2 決定",
       "position": 3,
       "section_id": "DLID-zzwg41hnpap8"
     },
     {
-      "content_hash": "a5255e75988dcf4b2ed663f6e9c5ec3ed1c76dbbb79258a3986fd6b7ccdd9345",
+      "content_hash": "2fd119e1899118e57e88b45524f4ba56f6ad120212ad8e6cefbd60d75c687f3d",
+      "heading": "ADR-013 search の決定記録",
+      "position": 0,
+      "section_id": "DLID-3hna1zdysy89"
+    },
+    {
+      "content_hash": "3f05e628f5f6deee6c8753518f8b59f6727408a5087a3a3e45efa7d2a80f3b92",
       "heading": "1.3 検討した代替案",
       "position": 4,
       "section_id": "DLID-309kw24zyeht"
+    },
+    {
+      "content_hash": "6611ff049b92ec336c42632abf01cc644ca22c01c0f0faf0567e94ecaed3b811",
+      "heading": "1.1 コンテキスト",
+      "position": 2,
+      "section_id": "DLID-wb29t0nes10a"
     }
   ]
 }

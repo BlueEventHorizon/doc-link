@@ -41,18 +41,20 @@ markdown-it-py の解析結果を使い、独自の正規表現で判定しな�
   結果のとおり）。2 つ目以降は `duplicate_definitions` に、原文の表記のラベルで返す
 - 明示アンカーは、`<a id="…">` と `<a name="…">` のどちらも認識する（HTML ブロックと行内 HTML の `a` 要素の属性。
   コードブロックの中は除く）
+- HTML コメントは、`<!--` から最初の `-->` までとする。`<!-->` と `<!--->` も、CommonMark と同じく 1 つのコメントとする。
+  閉じる `-->` が無ければ、その HTML ブロックの最後の行の終わり（改行の前）までとする。画像の説明の中のコメントも含む
 - スキーム付き宛先の判定は、英字で始まり英数字・`+`・`.`・`-` が続いて `:` で終わる接頭辞の有無で行う
 """
 
 import re
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from urllib.parse import unquote
 
 from markdown_it import MarkdownIt
-from markdown_it.rules_inline import autolink, backtick, image, link
+from markdown_it.rules_inline import autolink, backtick, html_inline, image, link
 from markdown_it.token import Token
 
 # [DLID]の書式の定義は、ここだけが持つ（要件 REQ-002 FR-001）。認識・末尾の語の取り出し・本文からの除去は、
@@ -77,11 +79,13 @@ DOC_LINK_ID_KEY = "doc_link_id"
 FRONTMATTER_DELIMITER = "---"
 
 _LINE_PATTERN = re.compile(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+")
+_BLANK_LINE_PATTERN = re.compile(r"[ \t>]*(?:\r\n|\r|\n)?")
 _SCHEME_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*:")
 _TOP_LEVEL_KEY_PATTERN = re.compile(
     r"(?:\"([^\"]*)\"|'([^']*)'|([^\s#\-:'\"\[\]{}][^:]*?))[ \t]*(:)(?:[ \t]+(.*))?$"
 )
 _COMMENT_PATTERN = re.compile(r"[ \t]#")
+_HTML_COMMENT_PATTERN = re.compile(r"<!---?>|<!--[\s\S]*?(?:-->|\Z)")
 _NON_SCALAR_STARTS = "|>[{&*!%@`"
 _NULL_WORDS = frozenset({"null", "Null", "NULL", "~"})
 
@@ -239,6 +243,22 @@ class Link:
 
 
 @dataclass(frozen=True)
+class Comment:
+    """HTML コメント 1 件。コードの中の例示は含まない。
+
+    範囲は、開始の位置から終わりの位置の直前までである。行は文書全体の 0 始まりの行、桁は行の中の文字の位置を表す。
+    `text` は、その範囲の原文である。`in_heading` は、見出しの行（下線の形では、見出しの文字の行）にあるか。
+    """
+
+    text: str
+    start_line: int
+    start_column: int
+    end_line: int
+    end_column: int
+    in_heading: bool
+
+
+@dataclass(frozen=True)
 class MarkdownDocument:
     lines: tuple[str, ...]
     frontmatter: Frontmatter
@@ -247,6 +267,7 @@ class MarkdownDocument:
     links: tuple[Link, ...]
     duplicate_definitions: tuple[DuplicateDefinition, ...]
     explicit_anchors: frozenset[str]
+    comments: tuple[Comment, ...]
 
     def heading_at(self, line: int) -> Heading | None:
         """行を範囲に含む、最も内側の節の見出し。最初の見出しより前なら `None`。
@@ -288,6 +309,11 @@ class UncountedMention:
 def split_lines(text: str) -> list[str]:
     """改行を保ったまま行に分ける。"""
     return _LINE_PATTERN.findall(text)
+
+
+def is_blank_line(line: str) -> bool:
+    """空行か。空白だけの行のほか、引用の記号 `>` と空白だけの行も空行とする（DES-019 §8.1）。"""
+    return _BLANK_LINE_PATTERN.fullmatch(line) is not None
 
 
 def read_frontmatter(lines: list[str]) -> Frontmatter:
@@ -412,6 +438,7 @@ def _markdown_parser() -> MarkdownIt:
         ("autolink", autolink, "link_open"),
         ("image", image, "image"),
         ("backticks", backtick, "code_inline"),
+        ("html_inline", html_inline, "html_inline"),
     ):
         parser.inline.ruler.at(name, _recording_position(rule, token_type))
     return parser
@@ -448,7 +475,7 @@ def parse_markdown(text: str) -> tuple[list[Token], dict]:
 
 
 def read_document(text: str) -> MarkdownDocument:
-    """文書を読み、frontmatter・見出し・リファレンスリンクの定義・リンクを返す。"""
+    """文書を読み、frontmatter・見出し・リファレンスリンクの定義・リンク・HTML コメントを返す。"""
     lines = split_lines(text)
     frontmatter = read_frontmatter(lines)
     offset = frontmatter.body_start_line if frontmatter.present else 0
@@ -461,6 +488,7 @@ def read_document(text: str) -> MarkdownDocument:
         links=_read_links(tokens, offset),
         duplicate_definitions=_read_duplicate_definitions(tokens, env, offset),
         explicit_anchors=_read_explicit_anchors(tokens),
+        comments=_read_comments(tokens, lines, offset),
     )
 
 
@@ -518,8 +546,10 @@ def _read_mentions(
             text = text[: len(text) - len(markup)]
         covered = 0
         for child in token.children or ():
+            if child.type not in ("link_open", "image", "code_inline"):
+                continue
             # 外側の範囲のトークンが先に並ぶ。その中の範囲（リンクの中のコードなど）は、外側に含まれる
-            if "end" not in child.meta or child.meta["pos"] < covered:
+            if child.meta["pos"] < covered:
                 continue
             start, covered = child.meta["pos"], child.meta["end"]
             line = first_line + text.count("\n", 0, start)
@@ -568,6 +598,89 @@ def _read_explicit_anchors(tokens: list[Token]) -> frozenset[str]:
                 collector.feed(child.content)
     collector.close()
     return frozenset(collector.anchors)
+
+
+def _read_comments(
+    tokens: list[Token], lines: list[str], offset: int
+) -> tuple[Comment, ...]:
+    comments = []
+    for index, token in enumerate(tokens):
+        if token.type == "html_block":
+            # ブロックの最後の改行は、行の終わりであって、閉じていないコメントの一部ではない
+            content = token.content.removesuffix("\n")
+            spans = [found.span() for found in _HTML_COMMENT_PATTERN.finditer(content)]
+        elif token.type == "inline":
+            content = token.content
+            spans = list(_inline_comment_spans(token.children))
+        else:
+            continue
+        if not spans:
+            continue
+        first, last = token.map
+        locate = _source_locator(content, lines[first + offset : last + offset])
+        in_heading = index > 0 and tokens[index - 1].type == "heading_open"
+        for start, end in spans:
+            start_line, start_column = locate(start)
+            end_line, end_column = locate(end)
+            start_line += first + offset
+            end_line += first + offset
+            source = "".join(lines[start_line : end_line + 1])
+            tail = len(lines[end_line]) - end_column
+            comments.append(
+                Comment(
+                    text=source[start_column : len(source) - tail],
+                    start_line=start_line,
+                    start_column=start_column,
+                    end_line=end_line,
+                    end_column=end_column,
+                    in_heading=in_heading,
+                )
+            )
+    return tuple(comments)
+
+
+def _inline_comment_spans(
+    children: list[Token] | None, base: int = 0
+) -> Iterator[tuple[int, int]]:
+    """インラインのコメントの、段落のソースの中の（開始、終了）。`base` は、`children` のソースの始まりの位置。"""
+    for child in children or ():
+        if child.type == "html_inline" and child.content.startswith("<!--"):
+            yield base + child.meta["pos"], base + child.meta["end"]
+        elif child.type == "image":
+            # 画像の説明は別に解析されるので、位置は説明の始まり（`![` の次）から数えてある
+            yield from _inline_comment_spans(
+                child.children, base + child.meta["pos"] + len("![")
+            )
+
+
+def _source_locator(
+    content: str, source: list[str]
+) -> Callable[[int], tuple[int, int]]:
+    """ブロックのソース `content` の中の位置を、原文の行 `source` の中の（行、桁）に変える関数を返す。
+
+    解析器は、ブロックのソースから、引用とリストの記号・字下げ・見出しの記号を除き、前後の空白を落とす。どの行も、残った
+    文字は原文の行に続けて現れるので、行の中のその場所を基準に桁を求める。除かれた部分は後ろに空白と `#` しか
+    残さないので、同じ文字列が 2 か所にあっても、最後のものが求める場所である。
+    """
+    rows = content.split("\n")
+    # 解析器は、改行をそろえ、NUL を U+FFFD に替える
+    source = [line.rstrip("\r\n").replace("\0", "\ufffd") for line in source]
+    # 前の空白を落とすときに、空白だけの行がまるごと落ちることがある
+    skipped = 0
+    while rows[0].strip() not in source[skipped]:
+        skipped += 1
+
+    def locate(position: int) -> tuple[int, int]:
+        row = content.count("\n", 0, position)
+        line = source[row + skipped]
+        visible = rows[row].strip()
+        if not visible:
+            return row + skipped, len(line)
+        column = position - (content.rfind("\n", 0, position) + 1)
+        indent = len(rows[row]) - len(rows[row].lstrip())
+        return row + skipped, line.rfind(visible) + column - indent
+
+    return locate
 
 
 def _read_headings(

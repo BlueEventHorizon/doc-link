@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-bk29x4s8tadq",
-  "indexed_hash": "541101c32e6671cf0f5b66de8a4f4274d5883b19978b1741e39bad83d67729df",
+  "indexed_hash": "72dc54e18dd5287197131e99c7fb7d11f959edff0965a2d8d6ff7f3b6bde287e",
   "last_check": {
     "result": "success"
   },
@@ -13,20 +13,7 @@
         "scope": "docs/specs/reference-update/requirement"
       },
       "kind": "section",
-      "position": 21,
-      "recorded_path": "../reference-update/requirement/REQ-008_reference-update.md#書き直す参照",
-      "source_section_id": null,
-      "target_doc_id": "dl-kp6sdt",
-      "target_section_id": "dl-3wzrxg"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
-        "result": "match",
-        "scope": "docs/specs/reference-update/requirement"
-      },
-      "kind": "section",
-      "position": 22,
+      "position": 5,
       "recorded_path": "../reference-update/requirement/REQ-008_reference-update.md#起動と対象",
       "source_section_id": null,
       "target_doc_id": "dl-kp6sdt",
@@ -39,7 +26,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 4,
+      "position": 1,
       "recorded_path": "REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
@@ -52,72 +39,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 0,
-      "recorded_path": "REQ-002_document-id.md#9-文書-idの付与確認解決-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-dbs4rjzstadr"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 1,
-      "recorded_path": "REQ-002_document-id.md#91-文書-id確認処理-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-5ht9ebyeq2m3"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 14,
-      "recorded_path": "#fr-030-書き込まないdlidの発行-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-87eg0z"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 15,
-      "recorded_path": "#6110-確かめるために読む文書",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-wkx0ry"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 16,
-      "recorded_path": "#6111-プロジェクトルートの下の-markdown",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "dl-k8ayw5"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 17,
+      "position": 3,
       "recorded_path": "#93-dlidを発行するときの照合",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -130,7 +52,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 18,
+      "position": 4,
       "recorded_path": "#613-固定の除外-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -138,159 +60,16 @@
     },
     {
       "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 2,
-      "recorded_path": "REQ-002_document-id.md#8-index-対象リストの確定-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-ephpayqvh78w"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 5,
-      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-z0g4zx0wr0cn"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 6,
-      "recorded_path": "REQ-002_document-id.md#fr-002-文書-idの検証-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-edwjjf150svm"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 7,
-      "recorded_path": "REQ-002_document-id.md#fr-018-dlidの解決-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-8vajyevfatkv"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 8,
-      "recorded_path": "REQ-002_document-id.md#92-dlid-付与操作-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-mkcvqte59nvc"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-004_search.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 12,
-      "recorded_path": "REQ-004_search.md#fr-006-文書検索-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-h96208rqr773",
-      "target_section_id": "DLID-481cwc8365a3"
-    },
-    {
-      "check": {
         "found_path": "docs/specs/requirement/REQ-005_references.md",
         "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 10,
-      "recorded_path": "REQ-005_references.md#fr-016-不整合検査-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-jhkngqtfdnhn"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 11,
-      "recorded_path": "REQ-005_references.md#131-セクション参照-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-5p5ms6a74w73"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 19,
-      "recorded_path": "REQ-005_references.md#調べられる文書",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "dl-kd0xnm"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 20,
-      "recorded_path": "REQ-005_references.md#fr-031-参照している箇所の照会-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "dl-ahkgtb"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 3,
+      "position": 0,
       "recorded_path": "REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-zacf5tmy6x4x"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 9,
-      "recorded_path": "REQ-005_references.md#fr-007-文書-idを使用した参照-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-p7t2pht6h17a"
     },
     {
       "check": {
@@ -299,19 +78,50 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 13,
+      "position": 2,
       "recorded_path": "REQ-006_backend-switch.md#fr-020-強制スイッチ-",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
       "target_section_id": "DLID-5xay6r1be1c5"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 6,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-3e9m78"
     }
   ],
   "sections": [
+    {
+      "content_hash": "07d8fe91b7abb8442b63231745d90a152166843a3658be152396515c8d44bf80",
+      "heading": "6.2 Markdown への[文書 ID]記載",
+      "position": 14,
+      "section_id": "DLID-5h2et5v540gs"
+    },
+    {
+      "content_hash": "09518f680ae8ac64f2d5145ba14c35f9172c9fa2e6fc30018051215b898de568",
+      "heading": "FR-002 [文書 ID]の検証",
+      "position": 19,
+      "section_id": "DLID-edwjjf150svm"
+    },
     {
       "content_hash": "0b4562cbe3dfeb5e741d2047fc05f35eb2a469a07f588b5f6eec77037fd103e9",
       "heading": "AC-059 シンボリックリンクの扱い",
       "position": 46,
       "section_id": "dl-wtpyjr"
+    },
+    {
+      "content_hash": "0ef3f7fd2e485fda5ed9e4ba8781400a009d6bab7c14d9b96fa26f9a384533ea",
+      "heading": "AC-060 [文書スコープ]の記録",
+      "position": 47,
+      "section_id": "dl-75zdfp"
     },
     {
       "content_hash": "13af5babb7417a03b3aa8d895781d7d9c30bb199612abc7ec4b85c6b818d9410",
@@ -320,16 +130,16 @@
       "section_id": "dl-sx6g9f"
     },
     {
+      "content_hash": "1508e7096bdda5bf9543ea8d6b72e8900d3c2f65f2e64cd0afb429731a8bbce7",
+      "heading": "6.1.9 [文書スコープ]の記録",
+      "position": 11,
+      "section_id": "dl-qt4h75"
+    },
+    {
       "content_hash": "15f5fed3a91e9cb1e752991495698553b9a31dad30a66b0d6f143301a81efaea",
       "heading": "6.1.7 Forge との連携",
       "position": 9,
       "section_id": "DLID-kttjht05n1yv"
-    },
-    {
-      "content_hash": "1c3d21d8d48de41e7b97fbb4582317e3b43af0ba502e605d915f2477822bfd7a",
-      "heading": "AC-022 呼び出し元から対象指定を受け取る基本インターフェース",
-      "position": 34,
-      "section_id": "DLID-kkb6ga09dz1g"
     },
     {
       "content_hash": "228e87b38683082e208ded476c844891b574bbc2dd7f4c2ed31f780cefefcad6",
@@ -344,16 +154,16 @@
       "section_id": "DLID-dxz2fxfybpqc"
     },
     {
-      "content_hash": "3c09246b0c66dc906b668a1176f0c15ef7f50a7f06c8c11a9fd357c19113fa7e",
-      "heading": "6.1.10 確かめるために読む文書",
-      "position": 12,
-      "section_id": "dl-wkx0ry"
+      "content_hash": "384a710ea1d221b5856f9eb424e947a8962353e878180c465e6b3e1e39291ab3",
+      "heading": "AC-053 [DLID]の書式と発行形式",
+      "position": 41,
+      "section_id": "DLID-k8ddtfw22qpv"
     },
     {
-      "content_hash": "3caf29a67ab60ab05007f26d9b9ee12cb89bb880d75c76a11002f305ce41024d",
-      "heading": "9.2 DLID 付与操作",
-      "position": 25,
-      "section_id": "DLID-mkcvqte59nvc"
+      "content_hash": "3a89ed731db28ed35c57f71177cf0249ed1f78a6ab1c034519d63e92c1b997dc",
+      "heading": "8. [Index 対象リスト]の確定",
+      "position": 15,
+      "section_id": "DLID-ephpayqvh78w"
     },
     {
       "content_hash": "3d881f01b7d66a594eda2b761d5c31030848b72beeb15009118594c89f4a1595",
@@ -362,10 +172,10 @@
       "section_id": "dl-5pvbdj"
     },
     {
-      "content_hash": "48396f103c311549cadcdb95a53e6f189ec7a9eb3fd25da6b3fef427434046ef",
-      "heading": "AC-054 発行時の衝突回避",
-      "position": 42,
-      "section_id": "DLID-wbhn4w2y4sw8"
+      "content_hash": "45deebb36681f15312210192370bdc08e2ec269cf00e4564ba514cdf8dcb49e8",
+      "heading": "9.1 [文書 ID]確認処理",
+      "position": 24,
+      "section_id": "DLID-5ht9ebyeq2m3"
     },
     {
       "content_hash": "4a5848484fe32db0a5df255884405e43d6fc0f825468d577926c372578ce98fe",
@@ -386,12 +196,6 @@
       "section_id": "DLID-hyzqg277rppv"
     },
     {
-      "content_hash": "510a59ad1957d5872fd22a1857434ba9a3e0dd5aa85652ea497e88bc5024415a",
-      "heading": "9.1 [文書 ID]確認処理",
-      "position": 24,
-      "section_id": "DLID-5ht9ebyeq2m3"
-    },
-    {
       "content_hash": "5377560d5ddfb1483107412263b71e9b5598abb7579d32cddebaea8bc0f0d8b9",
       "heading": "AC-025 [文書 ID]確認の段階完了",
       "position": 37,
@@ -404,10 +208,10 @@
       "section_id": "dl-t1xqkc"
     },
     {
-      "content_hash": "5432162d7d638b4025a8551031e9192398f721dc2cebd557869b1e5f2d527721",
-      "heading": "6.1.1 [ToC 識別キー]と[Index 対象指定]",
-      "position": 3,
-      "section_id": "DLID-pa6dtbgxa7hf"
+      "content_hash": "5a75c369b911346ae9d711b2eadd413ecf3e8eb8e60b523ed36c7f235121e0d8",
+      "heading": "FR-030 書き込まない[DLID]の発行",
+      "position": 20,
+      "section_id": "dl-87eg0z"
     },
     {
       "content_hash": "6172074ed52981c68fec233fc4a336ca3aa949639259d03443dd41fb06bed73b",
@@ -416,52 +220,46 @@
       "section_id": "dl-80m5ne"
     },
     {
-      "content_hash": "617ac5351f10b829fe370a07bf00cccfa13e55479ca64777da0af5b0983f6957",
-      "heading": "6.1.6 対象指定の必須と、廃止した全件指定",
-      "position": 8,
-      "section_id": "DLID-p5sfgw1f0x7w"
-    },
-    {
-      "content_hash": "6329be2013697e0df2cfc4730903a2e74aafcaf6f7e2f728c2b98c313c0c72f6",
-      "heading": "6.1.5 完全な desired state と Index 対象からの離脱",
-      "position": 7,
-      "section_id": "DLID-fq51hbd8srpz"
-    },
-    {
-      "content_hash": "65327da9aaa78f47876d0980ca2af3d0298b198c857288521eae6ba339c1229d",
-      "heading": "6.1.4 シンボリックリンク",
-      "position": 6,
-      "section_id": "DLID-99p6p9nf7npz"
-    },
-    {
-      "content_hash": "65ab0ed4ddcf722fd05c1d945d039b3c43e3e74c087721ff4420e7b17046884f",
-      "heading": "FR-002 [文書 ID]の検証",
-      "position": 19,
-      "section_id": "DLID-edwjjf150svm"
-    },
-    {
       "content_hash": "6d7b2ecc985e0cb84e6766b4b86eabbc27fea3bee3a3d4ee926b4e8df80bed9b",
       "heading": "AC-023 [文書 ID]と[ToC 識別キー]の独立性",
       "position": 35,
       "section_id": "DLID-jamc383avdg2"
     },
     {
-      "content_hash": "71adc9d7f6ddaeaa959c8335eba2efb7a5dbc6b32dafec3f71ef3b9cd4e33e7d",
-      "heading": "FR-017 [ToC 識別キー]と[Index 対象指定]の受領",
-      "position": 16,
-      "section_id": "DLID-3wc02prwb6x7"
+      "content_hash": "70c259a8fd26a36b1ab372b81b37324e56bbaeb8ce0addecb24b6aff68a4ba2e",
+      "heading": "AC-054 発行時の衝突回避",
+      "position": 42,
+      "section_id": "DLID-wbhn4w2y4sw8"
     },
     {
-      "content_hash": "78fe1677f94c9a2eb5fe1f3b79f675379ad4b9e07e2d8bef7fda51de56acdb58",
-      "heading": "AC-057 書き込まない[DLID]の発行",
-      "position": 44,
-      "section_id": "dl-v0c7cz"
+      "content_hash": "71ce9c738323c6c5bed3cd2ceb165d1971f0803e7398962c2bc5347cb6198a52",
+      "heading": "6. [Index 対象文書]",
+      "position": 1,
+      "section_id": "DLID-pwtjzpywnyjt"
     },
     {
-      "content_hash": "836f5b4a5a690e96f3d2f0db97cdbc4a54105ddd9a4475f778b54cb0f48ffa09",
+      "content_hash": "78dc079d7549e52be26a768e8833eccabb9807efdd5e89d21bb821863830f3c1",
       "heading": "FR-018 [DLID]の解決",
       "position": 21,
       "section_id": "DLID-8vajyevfatkv"
+    },
+    {
+      "content_hash": "7d3aa081458b2ee724d779c987ab067dc77b897ddd579567416701886ccf7a5e",
+      "heading": "9.3 [DLID]を発行するときの照合",
+      "position": 26,
+      "section_id": "dl-e6fkwz"
+    },
+    {
+      "content_hash": "7dff990efa3212e4187c050a0f4f741d9d3783b6620a95bc0ed8ebf8ec351696",
+      "heading": "FR-001 [文書 ID]の発行と読み取り",
+      "position": 18,
+      "section_id": "DLID-z0g4zx0wr0cn"
+    },
+    {
+      "content_hash": "853d982b2867e6236d7e55dc020a708ed8e4bf5bcd77489286a333430e31626c",
+      "heading": "AC-022 呼び出し元から対象指定を受け取る基本インターフェース",
+      "position": 34,
+      "section_id": "DLID-kkb6ga09dz1g"
     },
     {
       "content_hash": "895cf17ba9c965d5134d557854a94bad247631666eed9169e51422f687c06c34",
@@ -470,40 +268,52 @@
       "section_id": "dl-afvp1m"
     },
     {
+      "content_hash": "8b4ec500bf4d3643d59061ac709155118b87f7c31b2ba428e176c87f3e2b95e5",
+      "heading": "FR-017 [ToC 識別キー]と[Index 対象指定]の受領",
+      "position": 16,
+      "section_id": "DLID-3wc02prwb6x7"
+    },
+    {
+      "content_hash": "8bccf765ccecfc3459bf2493d95787a6ef3945b33f95368575172e03f3b0fd9a",
+      "heading": "6.1.5 完全な desired state と Index 対象からの離脱",
+      "position": 7,
+      "section_id": "DLID-fq51hbd8srpz"
+    },
+    {
       "content_hash": "8c8d66bf75f50508e9b6698deabb3f7b3693a76f817ea15ef2cc9c8a928728ec",
       "heading": "AC-024 外部設定との責務境界",
       "position": 36,
       "section_id": "DLID-cj6pye1ntfkh"
     },
     {
-      "content_hash": "8fe24cf5a30313053ecd7cf578a7d4ea9317a3da46d7d62d51be7d577f29065a",
-      "heading": "FR-001 [文書 ID]の発行と読み取り",
-      "position": 18,
-      "section_id": "DLID-z0g4zx0wr0cn"
+      "content_hash": "8e5a84b77d02d12e3eb85ee06a2b30906dc8a5b2602b0eaea9e69713782a32cd",
+      "heading": "6.1.10 確かめるために読む文書",
+      "position": 12,
+      "section_id": "dl-wkx0ry"
     },
     {
-      "content_hash": "93f6d33e9ab48927a2eaffe0bf84130fab04a405f8f8360087a35429d682f761",
+      "content_hash": "90f85b79d7e59880d55dcacf13020f246b9b5d405304da9dc88d553cc674f6f7",
+      "heading": "9. [文書 ID]の付与・確認・解決",
+      "position": 17,
+      "section_id": "DLID-dbs4rjzstadr"
+    },
+    {
+      "content_hash": "916b57df4d1ccacb6d35479935b139a2926aba7fc7ea9754551f841ef106b74b",
+      "heading": "6.1 Index 対象範囲",
+      "position": 2,
+      "section_id": "DLID-aggqjh0wkhe9"
+    },
+    {
+      "content_hash": "948825a23eb4e549ceb79836baea444989db1b88b703c49d3b7de28996c46892",
+      "heading": "受け入れ条件",
+      "position": 27,
+      "section_id": "DLID-7esw884a1c3p"
+    },
+    {
+      "content_hash": "96ba4df45aa48ce35bf3e0d9d88c59d453b59fadfc4b5500b349883470a6d1f5",
       "heading": "AC-030 構築・検索による[Index 対象文書]の不変",
       "position": 39,
       "section_id": "DLID-tb9dhkw65t4m"
-    },
-    {
-      "content_hash": "a0abd63c5d0d40fc7173a1ed4c76cd73c7867825e209a57b9076cc069de422da",
-      "heading": "6.1.3 固定の除外",
-      "position": 5,
-      "section_id": "DLID-ag3rwsh3paj1"
-    },
-    {
-      "content_hash": "a0d33f645b958b5308c6338c31daad47d5b997a3632f7dfd3da451bcc8a97d4c",
-      "heading": "6. [Index 対象文書]",
-      "position": 1,
-      "section_id": "DLID-pwtjzpywnyjt"
-    },
-    {
-      "content_hash": "a0e08c83ae0d9f870a668da96cbe60b607d948e56f3ff55f968a02a3f37be751",
-      "heading": "6.1.9 [文書スコープ]の記録",
-      "position": 11,
-      "section_id": "dl-qt4h75"
     },
     {
       "content_hash": "a5db722775905172c0334cc6941a22f278d0fe4292925b504b75a3db95db7928",
@@ -518,34 +328,40 @@
       "section_id": "DLID-tkzqxa76jrs3"
     },
     {
+      "content_hash": "a773ec4a32d724b93b6b78a5e40bf6885fd9c79932e226cffe76f2e7d41884aa",
+      "heading": "6.1.3 固定の除外",
+      "position": 5,
+      "section_id": "DLID-ag3rwsh3paj1"
+    },
+    {
       "content_hash": "a94ea618cecb6d39a44cf6b37e249214896f638314cccdfdf955e218425f4a84",
       "heading": "AC-064 読み取りだけの検査の `--key` だけの実行",
       "position": 52,
       "section_id": "dl-7f8be3"
     },
     {
-      "content_hash": "af53a259734145c7eb8b88b947111636fa74b0a871c4470013dcd548b15c9210",
-      "heading": "AC-031 [DLID]の解決",
-      "position": 40,
-      "section_id": "DLID-3yrk3sey2krp"
+      "content_hash": "aec20cfd781eaf617c54d9acad27815aeb646f9f9d834ace2d9d281b927c9501",
+      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
+      "position": 0,
+      "section_id": "DLID-rqcgktp23k3p"
     },
     {
-      "content_hash": "b016d8a5e55d1edd8299ead3ceb85a96004ca00aefc7e9f6504746ae04580b3e",
-      "heading": "8. [Index 対象リスト]の確定",
-      "position": 15,
-      "section_id": "DLID-ephpayqvh78w"
+      "content_hash": "aec94f0b3df44741031a1bf009ade0ca57ecd7a7bfd52f485397e601c1f0b7fa",
+      "heading": "6.1.4 シンボリックリンク",
+      "position": 6,
+      "section_id": "DLID-99p6p9nf7npz"
     },
     {
-      "content_hash": "bdbd70f2b23986546674b819340ef61f2bd9686b7a371db85c436a64289b82b4",
-      "heading": "9.3 [DLID]を発行するときの照合",
-      "position": 26,
-      "section_id": "dl-e6fkwz"
+      "content_hash": "b9aabfa9c2a7d68aa3a4b3d7f3d682392898855ec2af8a2d4edd30a74667f952",
+      "heading": "9.2 DLID 付与操作",
+      "position": 25,
+      "section_id": "DLID-mkcvqte59nvc"
     },
     {
-      "content_hash": "be5c84b3cb7fc894a2e588f4b60176c9e2a928037a61286606cee818e1ecb69b",
-      "heading": "AC-060 [文書スコープ]の記録",
-      "position": 47,
-      "section_id": "dl-75zdfp"
+      "content_hash": "c3ad03c4bba835e150c3837c5c1c9e5a476fde55a5b437b3943d066c7ecbf525",
+      "heading": "6.1.6 対象指定の必須と、廃止した全件指定",
+      "position": 8,
+      "section_id": "DLID-p5sfgw1f0x7w"
     },
     {
       "content_hash": "c3cfe518d75270c88e2789137de267fc9b9454ebf6908007550e37f637abdb6c",
@@ -566,28 +382,22 @@
       "section_id": "dl-k8ayw5"
     },
     {
-      "content_hash": "c9f114b18fad57b8796099f7c68126057c0437f1ecf346a837cc790fcb867407",
-      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
-      "position": 0,
-      "section_id": "DLID-rqcgktp23k3p"
-    },
-    {
-      "content_hash": "d471598e2d815068250a4eab130c70c01586e074bc745de59a1a9766687a4d00",
-      "heading": "AC-053 [DLID]の書式と発行形式",
-      "position": 41,
-      "section_id": "DLID-k8ddtfw22qpv"
-    },
-    {
       "content_hash": "d5313902c42a1dce0d9f90c7db7f4509432c850879949990853a842e97a9b3d2",
       "heading": "AC-061 [DLID 索引]の構築",
       "position": 48,
       "section_id": "dl-xbee9a"
     },
     {
-      "content_hash": "d911e21c42d7cbc6b54bef7b9108c146a7aaeb3eaf243e55d8ad12994c8cc951",
-      "heading": "6.2 Markdown への[文書 ID]記載",
-      "position": 14,
-      "section_id": "DLID-5h2et5v540gs"
+      "content_hash": "d874d369b5d6f28a086c51ae9526c1debbfac1ee6746495e2e45d1fc9aee5eb6",
+      "heading": "AC-031 [DLID]の解決",
+      "position": 40,
+      "section_id": "DLID-3yrk3sey2krp"
+    },
+    {
+      "content_hash": "dd77d3767e96d58b58958dd57bcd38cef10c03a0fcce48fe523863b29ef794b8",
+      "heading": "6.1.1 [ToC 識別キー]と[Index 対象指定]",
+      "position": 3,
+      "section_id": "DLID-pa6dtbgxa7hf"
     },
     {
       "content_hash": "dff4a1c1e57f4f212544b04601a8ab2cb23f29fb6ac5fab78eceb5964c63a82c",
@@ -596,40 +406,22 @@
       "section_id": "dl-1vp44e"
     },
     {
-      "content_hash": "e3b6763b00f27abedc0b1a54654f37aa0c5a21f258d4a1e59429303c4e61bb08",
-      "heading": "FR-030 書き込まない[DLID]の発行",
-      "position": 20,
-      "section_id": "dl-87eg0z"
-    },
-    {
-      "content_hash": "e86c50f0b7ad75d956fa62433576f5c9487398575aa5a24585307847bdd801f6",
-      "heading": "受け入れ条件",
-      "position": 27,
-      "section_id": "DLID-7esw884a1c3p"
-    },
-    {
-      "content_hash": "edb23412ad9d22ec911651a43d07b83c463cb6513b445af6ec2cbbe3e7a074fe",
-      "heading": "9. [文書 ID]の付与・確認・解決",
-      "position": 17,
-      "section_id": "DLID-dbs4rjzstadr"
-    },
-    {
       "content_hash": "f3d5f4922a034693581641d7d7f2846181584f81f652a8a95d8d2ad048d2bb90",
       "heading": "6.1.8 [文書 ID]と[ToC 識別キー]の独立",
       "position": 10,
       "section_id": "DLID-9wsts3wcmvxs"
     },
     {
-      "content_hash": "fa8f52af9e9178e833d452da367c875a2cc4f6a1d07fdd57f0d731d3bd292328",
-      "heading": "6.1 Index 対象範囲",
-      "position": 2,
-      "section_id": "DLID-aggqjh0wkhe9"
-    },
-    {
       "content_hash": "fab43dec11bb46845f9c0f572742e4a8679b20270fb577bdc044c6e79d2972cb",
       "heading": "AC-029 同一文書の複数キー所属",
       "position": 38,
       "section_id": "DLID-e8a6v5b9qwnw"
+    },
+    {
+      "content_hash": "fae2669078cc3291616cae3f9ac8b49122fa339023123506c4a1a075351a3778",
+      "heading": "AC-057 書き込まない[DLID]の発行",
+      "position": 44,
+      "section_id": "dl-v0c7cz"
     }
   ]
 }

@@ -221,6 +221,6 @@ sequenceDiagram
 | M6  | 結果記録・記録する（契約）             | 書き込み結果、返す参照、読めなかったもの、探せなかった文書、読めない記録、文書の誤り、使った[Index 対象指定] | 明細ファイル、そのパス                                                                                                                                                                 | M5 が成功している                                      | 全件が明細にある                                                                                                                                                             | 原因を返す。書き込んだ文書は戻さない                                                                                                                                                                       |
 | M7  | 検査案内・案内を作る（契約）           | 検出事項、判定材料、読めなかったもの、探せなかった文書                                                       | 書き直しで直せるものがあるときの案内と、判断が要るものがあるときの案内と、参照先を読めなかったものがあるときの案内と、見つからない[正式な参照]と探せなかった文書の両方があるときの案内 | 検出事項か、参照先を読めなかったリンクが、1 件以上ある | 直せるものの範囲が、M3 の判定と一致している（M3 を呼んで決める）                                                                                                             | 失敗しない                                                                                                                                                                                                 |
 
-[dl-rmdbyc]: ../../design/DES-017_markdown_files_design.md#3-クラス定義 "0eac2226369c dl-rmdbyc"
-[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "e76b530b1a4a DLID-4g10ekjssxdx"
+[dl-rmdbyc]: ../../design/DES-017_markdown_files_design.md#3-クラス定義 "a4449237ca04 dl-rmdbyc"
+[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "44d85cc4c65c DLID-4g10ekjssxdx"
 [dl-fxv0k4]: ../../requirement/REQ-005_references.md#基本の考え方 "bc09ee740ce6 dl-fxv0k4"

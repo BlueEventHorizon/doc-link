@@ -1180,6 +1180,22 @@ doc_link_id: {DOC_MAIN}
         self.assertEqual(self.saved_files(), before)
 
 
+class SatisfiesDeclarationTest(CheckLinksTestBase):
+    def test_dlids_in_a_declaration_are_not_references(self):
+        self.write("ref/a.md", REF_A)
+        self.write(
+            "src/m.md",
+            f"---\ndoc_link_id: {DOC_MAIN}\n---\n# M\n\n"
+            f"<!-- satisfies: {SEC_A1}(72167b) {SEC_GONE} -->\n",
+        )
+        code, result = self.run_main("--key", "k", "--paths", "src/m.md")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["findings"], [])
+        self.assertEqual(result["summary"]["matched_references"], 0)
+        for dlid in (SEC_A1, SEC_GONE):
+            self.assertNotIn(dlid, json.dumps(result))
+
+
 class DocumentErrorTest(CheckLinksTestBase):
     """文書の誤りと読めなかったものは、検出事項でなく、件数の警告と明細になる。"""
 

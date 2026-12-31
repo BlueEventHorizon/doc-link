@@ -1,0 +1,288 @@
+{
+  "doc_link_id": "dl-2d12a8",
+  "indexed_hash": "e7bd38e85ab6945b8fa3a62b11973aa5cfc2564f6ef0b2e332f0547027164632",
+  "last_check": {
+    "result": "success"
+  },
+  "path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-007_references-impact.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../../design/DES-007_references-impact.md#6-節と直書きの照会",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pr3jp4hzb8js",
+      "target_section_id": "dl-gbgdcr"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-008_content-rules.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "../../design/DES-008_content-rules.md#3-比較値とハッシュ-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-ywa6htx8vq09",
+      "target_section_id": "DLID-2f452e4mna91"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_path": "../../design/DES-018_markdown_files_detail_design.md#42-節の照会",
+      "source_section_id": null,
+      "target_doc_id": "dl-2b404c",
+      "target_section_id": "dl-byjhpk"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-001_overview.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../../requirement/REQ-001_overview.md#4-用語-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-veg2nsjk8zw1",
+      "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 1,
+      "recorded_path": "../requirement/REQ-009_satisfies-metadata.md#用語",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-brpa4d"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "../requirement/REQ-009_satisfies-metadata.md#受け入れ条件",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-ecsetr"
+    }
+  ],
+  "sections": [
+    {
+      "content_hash": "022a491072f5fdfb4e31bca54b4e71220b5dfeb076562d0706b0a4f98fb707bf",
+      "heading": "6.1 共有データ定義",
+      "position": 11,
+      "section_id": "dl-bmmcfa"
+    },
+    {
+      "content_hash": "06cd9ef0fec3c162ef8cba51d997c63d0fbabbe3b6e0d542589fceeff2d0ece5",
+      "heading": "10.5 check-satisfies",
+      "position": 31,
+      "section_id": "dl-fbcytd"
+    },
+    {
+      "content_hash": "0e91bff4fbc267e9eaae4de966a7b2390bf310a9b9eddd57020ea3090508fb5f",
+      "heading": "10.1 共通の決まり",
+      "position": 27,
+      "section_id": "dl-es1d0j"
+    },
+    {
+      "content_hash": "10caf5d2a12f4235389ed62bf7a327f3b1e648f086b08f78d7bbb66c50ca6e79",
+      "heading": "7.2 修正せずに使う部品",
+      "position": 15,
+      "section_id": "dl-hbxgqq"
+    },
+    {
+      "content_hash": "1ddd0d4dc25e0f84a30893642fa696aec348b32fbb9fcf2fdeace20593eb82d9",
+      "heading": "10.3 get-satisfies",
+      "position": 29,
+      "section_id": "dl-gbppyq"
+    },
+    {
+      "content_hash": "209c2e0fcf7ff858c34b32e063cba1066c580086e4ac4cd6de9f8c013a0d6e11",
+      "heading": "9.2 書く位置と消す範囲",
+      "position": 24,
+      "section_id": "dl-p55r9j"
+    },
+    {
+      "content_hash": "3087aca89c5f904a176b2f24f51684ceedfaca1b22915e6bef37fc8ad264bbe4",
+      "heading": "DES-019 充足の宣言 設計書",
+      "position": 0,
+      "section_id": "dl-jmp5dm"
+    },
+    {
+      "content_hash": "33a4ada4551fc7f6b44bd98c457738fc861ac3f2141361af1f730a3c5b0de6e9",
+      "heading": "1. 概要",
+      "position": 1,
+      "section_id": "dl-vkfzez"
+    },
+    {
+      "content_hash": "40dc8176d6831d13000ae2e9efa1acc850004f9c23afe88bc640e5dd9eeb4d3f",
+      "heading": "11. テスト",
+      "position": 32,
+      "section_id": "dl-ge189c"
+    },
+    {
+      "content_hash": "4f428e80757a986478017f682d806876282aa1aea8cdc6cd8100f2b50a9bba79",
+      "heading": "5.1 宣言の書き込みと確認の記録の更新",
+      "position": 6,
+      "section_id": "dl-qd0adw"
+    },
+    {
+      "content_hash": "5f44aa929b60e4abbb08cb4ad9dbf99c578fd60816d4d6253f859167b753871e",
+      "heading": "7. 手段と部品",
+      "position": 13,
+      "section_id": "dl-xjn8pe"
+    },
+    {
+      "content_hash": "643e6a77265466dc8425db68aa5f3e9186900b7c9b19e0d3c2882995271f4fbf",
+      "heading": "7.1 責務を実現する手段",
+      "position": 14,
+      "section_id": "dl-tyr2rv"
+    },
+    {
+      "content_hash": "6677be90c32ae9ffd416d614fec07e8073f77a07a5cf7e68562fdfa0ed04d6ab",
+      "heading": "3. クラス定義",
+      "position": 3,
+      "section_id": "dl-b7scjc"
+    },
+    {
+      "content_hash": "67e79f022c7c7432053698a76ba955088b0beceaa457606accd952ed3d1f2541",
+      "heading": "10. 操作の入出力",
+      "position": 26,
+      "section_id": "dl-jjvcpx"
+    },
+    {
+      "content_hash": "685a485b8c235934ccec6143b673c76e712952b323ae4010e90fbd9c53e07f23",
+      "heading": "9. 書き込み",
+      "position": 22,
+      "section_id": "dl-wbn3fw"
+    },
+    {
+      "content_hash": "71930e1566a2a7b2bfea6f2b2f858ff6aaecf8aae26483069414b462226a29f3",
+      "heading": "8.1 コメントの読み取り",
+      "position": 17,
+      "section_id": "dl-bpkn78"
+    },
+    {
+      "content_hash": "799cf75150ed344e0e973a6bd761f71edcaa71132580cf127b216bc67d10eba5",
+      "heading": "8.3 宣言の読み取り",
+      "position": 19,
+      "section_id": "dl-mz0pc8"
+    },
+    {
+      "content_hash": "93b51f0abeb5daa94a13a73ba3d7e1756d20fb03fe580b7f463e1ac162ecb1cf",
+      "heading": "5.2 満たす先の照会",
+      "position": 7,
+      "section_id": "dl-m0b2j0"
+    },
+    {
+      "content_hash": "9414626be5b49047e65bdc0467e3aef15b2b667938e12c2dbdc0ebce7444b4fe",
+      "heading": "4. クラス図",
+      "position": 4,
+      "section_id": "dl-6f980d"
+    },
+    {
+      "content_hash": "946975d9ba2296ed871bcfba65d807318995a6bcea4c3a92fd045f8e49e0e957",
+      "heading": "5.4 対応の照会",
+      "position": 9,
+      "section_id": "dl-7yy1ar"
+    },
+    {
+      "content_hash": "99f28b9e2ca174ddbe243e003071789234918ecaacb87ed59bcf921e6122188b",
+      "heading": "10.2 update-satisfies",
+      "position": 28,
+      "section_id": "dl-btnpe6"
+    },
+    {
+      "content_hash": "9c3b5e9f737461fa48f69fe09088c2dc70b821200a19cb8f5d4f40431c27f928",
+      "heading": "8. 読み取り",
+      "position": 16,
+      "section_id": "dl-xq5dqp"
+    },
+    {
+      "content_hash": "a3a22c41cee694c451a92f47b1a77c8a074324356c7ca90fbde42809157b5472",
+      "heading": "8.5 直書きの照会から除く",
+      "position": 21,
+      "section_id": "dl-3654y9"
+    },
+    {
+      "content_hash": "aacd2c482e6fabdbd6fce234bdf385ad83db348e633bae8477b0faaf7b7d157b",
+      "heading": "8.2 内容ハッシュから除く範囲",
+      "position": 18,
+      "section_id": "dl-6tjmv6"
+    },
+    {
+      "content_hash": "b1c28b72e7b68c21d387eaf995339eb4c04ffa0c4551e96b198b365fca81b3a5",
+      "heading": "8.4 節の探索",
+      "position": 20,
+      "section_id": "dl-fty6ny"
+    },
+    {
+      "content_hash": "b2443b7f04ce3a36a3c8847df205017dc6e58eadf0486d09d9ea3efa3dbb536d",
+      "heading": "5.3 節の内容の取り出し",
+      "position": 8,
+      "section_id": "dl-3zx467"
+    },
+    {
+      "content_hash": "b3a0a74c62b7e7baf3c670ccf6d3d0f26fef485543941a0ff14b77b5e5c6c82e",
+      "heading": "2. シナリオ表",
+      "position": 2,
+      "section_id": "dl-zm9hcy"
+    },
+    {
+      "content_hash": "bc1c72d740d37e0992eb179a480c40055a8680f1c78b107ed53733614a5c217c",
+      "heading": "6. 契約",
+      "position": 10,
+      "section_id": "dl-c2fc9y"
+    },
+    {
+      "content_hash": "ec90f6eb5abc57cda68c15ba8e61f01d0566b4ad226ec3845542c171574c3c45",
+      "heading": "9.3 書いた後の検証",
+      "position": 25,
+      "section_id": "dl-t01t58"
+    },
+    {
+      "content_hash": "ef9a196a3f0785d69d04621d48a21b0560a220cb82a53a63e717ebbce573c0ee",
+      "heading": "5. シーケンス図",
+      "position": 5,
+      "section_id": "dl-tja2c9"
+    },
+    {
+      "content_hash": "f198310b1bc90d80c070a34bf1b75f90c34cc7515acb6e3f8e9039f9a1a4dcde",
+      "heading": "6.2 モジュール表",
+      "position": 12,
+      "section_id": "dl-n0are5"
+    },
+    {
+      "content_hash": "f3277367ee76c8144de6c3057dab65263c7813b754a5216ab56f62e7b83d56f2",
+      "heading": "9.1 計画の作り方",
+      "position": 23,
+      "section_id": "dl-tphrqh"
+    },
+    {
+      "content_hash": "f67c4209ad5642813b9ed38eb23d82d3cbd65711b4eae453258e77ae4fc0637b",
+      "heading": "10.4 read-sections",
+      "position": 30,
+      "section_id": "dl-6441jk"
+    }
+  ]
+}

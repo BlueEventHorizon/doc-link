@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dwtbdwda6d0e",
-  "indexed_hash": "1c8b0b8fdb474f0f50099b833cb20e48cc3cbaf568009867de058eb20a8e8c4d",
+  "indexed_hash": "f268df76f4820851283442c7a1acefac491d704c5b45b1ab117fddf3e314da55",
   "last_check": {
     "result": "success"
   },
@@ -12,12 +12,12 @@
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 2,
-      "recorded_path": "DES-001_system-overview.md",
+      "kind": "section",
+      "position": 8,
+      "recorded_path": "DES-001_system-overview.md#1-システム境界-",
       "source_section_id": null,
       "target_doc_id": "DLID-3da82gspdp44",
-      "target_section_id": null
+      "target_section_id": "DLID-gzrbkxrazr3s"
     },
     {
       "check": {
@@ -25,12 +25,12 @@
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 3,
-      "recorded_path": "DES-002_execution-responsibilities.md",
+      "kind": "section",
+      "position": 9,
+      "recorded_path": "DES-002_execution-responsibilities.md#4-保留と後続設計-",
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
-      "target_section_id": null
+      "target_section_id": "DLID-8ck587eq1qnd"
     },
     {
       "check": {
@@ -38,25 +38,12 @@
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 4,
-      "recorded_path": "DES-003_data-model.md",
+      "kind": "section",
+      "position": 10,
+      "recorded_path": "DES-003_data-model.md#2-情報と識別子-",
       "source_section_id": null,
       "target_doc_id": "DLID-yqqrwtycr379",
-      "target_section_id": null
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-004_state-machines.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "document",
-      "position": 5,
-      "recorded_path": "DES-004_state-machines.md",
-      "source_section_id": null,
-      "target_doc_id": "DLID-3f92k3tz4rew",
-      "target_section_id": null
+      "target_section_id": "DLID-m8vs7s3gahbx"
     },
     {
       "check": {
@@ -65,7 +52,7 @@
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 9,
+      "position": 1,
       "recorded_path": "DES-004_state-machines.md#6-doc-dbの同期の実行-",
       "source_section_id": null,
       "target_doc_id": "DLID-3f92k3tz4rew",
@@ -73,16 +60,42 @@
     },
     {
       "check": {
+        "found_path": "docs/specs/design/DES-004_state-machines.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "DES-004_state-machines.md#3-toc構築再構築の実行-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-3f92k3tz4rew",
+      "target_section_id": "DLID-kz06g0w7tsvs"
+    },
+    {
+      "check": {
         "found_path": "docs/specs/design/DES-005_indexing.md",
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 6,
-      "recorded_path": "DES-005_indexing.md",
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "DES-005_indexing.md#32-tocの構築の前にdlid-索引を完成させる",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
-      "target_section_id": null
+      "target_section_id": "dl-3xnx46"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 4,
+      "recorded_path": "DES-005_indexing.md#4-必要情報の取得と候補確定-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": "DLID-dfsegbf7p2q9"
     },
     {
       "check": {
@@ -90,12 +103,25 @@
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 7,
-      "recorded_path": "DES-006_search.md",
+      "kind": "section",
+      "position": 6,
+      "recorded_path": "DES-006_search.md#1-検索前の判定-",
       "source_section_id": null,
       "target_doc_id": "DLID-nnbgpzkkm5vq",
-      "target_section_id": null
+      "target_section_id": "DLID-ksmh21dbz9zv"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-006_search.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 7,
+      "recorded_path": "DES-006_search.md#2-検索結果の契約-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-nnbgpzkkm5vq",
+      "target_section_id": "DLID-p07g3hc4e4xd"
     },
     {
       "check": {
@@ -103,38 +129,38 @@
         "result": "match",
         "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 8,
-      "recorded_path": "DES-010_skill-composition.md",
+      "kind": "section",
+      "position": 11,
+      "recorded_path": "DES-010_skill-composition.md#1-構成-",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
-      "target_section_id": null
+      "target_section_id": "DLID-154xfxg7rkzy"
     },
     {
       "check": {
-        "found_path": "docs/specs/design/DES-017_markdown_files_design.md",
+        "found_path": "docs/specs/design/DES-010_skill-composition.md",
         "result": "match",
         "scope": "docs/specs/design"
       },
       "kind": "section",
-      "position": 10,
-      "recorded_path": "DES-017_markdown_files_design.md#7-モジュール表",
+      "position": 12,
+      "recorded_path": "DES-010_skill-composition.md#32-index-docs-",
       "source_section_id": null,
-      "target_doc_id": "dl-6z9093",
-      "target_section_id": "dl-adcrj2"
+      "target_doc_id": "DLID-7e90gq3sdncc",
+      "target_section_id": "DLID-ryhengxjsv39"
     },
     {
       "check": {
-        "found_path": "docs/specs/requirement/REQ-004_search.md",
+        "found_path": "docs/specs/design/DES-010_skill-composition.md",
         "result": "match",
-        "scope": "docs/specs/requirement"
+        "scope": "docs/specs/design"
       },
-      "kind": "document",
-      "position": 0,
-      "recorded_path": "../requirement/REQ-004_search.md",
+      "kind": "section",
+      "position": 13,
+      "recorded_path": "DES-010_skill-composition.md#33-query-docs-",
       "source_section_id": null,
-      "target_doc_id": "DLID-h96208rqr773",
-      "target_section_id": null
+      "target_doc_id": "DLID-7e90gq3sdncc",
+      "target_section_id": "DLID-88bfc282eve1"
     },
     {
       "check": {
@@ -143,14 +169,46 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "document",
-      "position": 1,
+      "position": 0,
       "recorded_path": "../requirement/REQ-006_backend-switch.md",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 14,
+      "recorded_path": "../requirement/REQ-006_backend-switch.md#189-既存の要件との関係-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-emxm9mx5a4d2",
+      "target_section_id": "DLID-cxeygdg5k5f5"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-006_backend-switch.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 2,
+      "recorded_path": "../requirement/REQ-006_backend-switch.md#fr-028-doc-dbに求める契約-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-emxm9mx5a4d2",
+      "target_section_id": "DLID-w17kedmxgr9s"
     }
   ],
   "sections": [
+    {
+      "content_hash": "03cdc3b869ae1dfe8dbf3436a776fcc6e1a02564c489b0d371e88b795af2a24d",
+      "heading": "10. 導入・起動・OpenAI の認証情報",
+      "position": 26,
+      "section_id": "DLID-qw5hyw9agt2s"
+    },
     {
       "content_hash": "06268c83bf83a69ca383e41acdeaf6225043458b2021789ce1f948a7f0fbc413",
       "heading": "2.4 設定の読み書き（`config-backend`）",
@@ -158,40 +216,28 @@
       "section_id": "DLID-ftcbyr80cezt"
     },
     {
-      "content_hash": "0d92a309f486f3ee9880c2d0dcbd5d3ae8af317ef0fda50d59491df37eddc28f",
-      "heading": "8. 失敗の報告と通知",
-      "position": 20,
-      "section_id": "DLID-dgcb7xq6remn"
-    },
-    {
-      "content_hash": "15bf18c6663504433ef093e8db2c10e638004d3e4b54003134e8b6fb4b872174",
-      "heading": "8.4 報告への添え方",
-      "position": 24,
-      "section_id": "dl-14fxms"
-    },
-    {
-      "content_hash": "180269839dcdfe0ec1208f2bb1d2dda4e0ccaea2ab6dd924b340567955bd6702",
-      "heading": "7. 検索（`query-docs`）",
-      "position": 15,
-      "section_id": "DLID-2g8yj5b314bg"
-    },
-    {
-      "content_hash": "1dae536c27fde68cfddf56320b84b2f4abb07bb40220fc87b4d533e47ddff07b",
-      "heading": "12. 未決事項と未確認",
-      "position": 28,
-      "section_id": "DLID-qjv0z5ns32e2"
-    },
-    {
-      "content_hash": "23377e567f6baec95fd19d0608c3791fc2e42b2246a935706a86fcf6b70ffcb1",
-      "heading": "5.3 完了の判定",
-      "position": 12,
-      "section_id": "DLID-ta6dd1atk12j"
-    },
-    {
-      "content_hash": "244be8aa5a77f4ec98d762af39e848248a85f17876f92f5e260c1c68d1eca388",
+      "content_hash": "1073f4e5b03aeeef16fab40c8a6efdfed6c59638f5e2cd65e197a3241fad7527",
       "heading": "DES-011 検索基盤の切り替え設計",
       "position": 0,
       "section_id": "DLID-xvm8ab2ag0te"
+    },
+    {
+      "content_hash": "1dc18db4a62a19e549138a15a269bce8b76a8a40087d84bfe38f4fca063572c9",
+      "heading": "7.1 検索前検査",
+      "position": 16,
+      "section_id": "DLID-h87td10ebpf7"
+    },
+    {
+      "content_hash": "225b5a38ac49419f42e3dd9ae36d193a9ed8705fcfa2b4df02984e0df8a796f1",
+      "heading": "8.3 [doc-db]が返した文の取り出し",
+      "position": 23,
+      "section_id": "dl-9672mm"
+    },
+    {
+      "content_hash": "235dae42174a94746556bd68c00bf9726adfd112f9468214febfc6ce1748a40a",
+      "heading": "6. 構築（`index-docs`）",
+      "position": 14,
+      "section_id": "DLID-bxb28mdy9mv6"
     },
     {
       "content_hash": "273ba9bbbd65b43841f22aa50b4d2ae78246e2f869ae8c346f57b306ca7d1dc2",
@@ -206,16 +252,10 @@
       "section_id": "DLID-gtfn20gdckza"
     },
     {
-      "content_hash": "34dbee54b604dbbd0d59e74015d6998a8d521cc3f993e5ecd0c992f1590a926e",
-      "heading": "2.3 失敗の分類",
-      "position": 5,
-      "section_id": "DLID-2fn0zmfkgx72"
-    },
-    {
-      "content_hash": "3809d930b1a6e5d496794f85f8fde42f8f581118d3e7c0636cecf77287483711",
-      "heading": "7.1 検索前検査",
-      "position": 16,
-      "section_id": "DLID-h87td10ebpf7"
+      "content_hash": "36b94f16718af638a9cbd639a939b43be5e4b964dedee7a9d8b11e1af67c0635",
+      "heading": "7. 検索（`query-docs`）",
+      "position": 15,
+      "section_id": "DLID-2g8yj5b314bg"
     },
     {
       "content_hash": "394e3522aa70663ad6636f82b33faa72c69b63372a4b85f91cca4c93172cab14",
@@ -224,46 +264,70 @@
       "section_id": "DLID-xr38wnx30z05"
     },
     {
-      "content_hash": "417b78a6a9e6e2294a53e6a827542702827b27c14c0360b055b15c2e4c961209",
+      "content_hash": "3ba4a5a2f01dcd37fbd747d804312c886cdd492b52cbcea96775a5c8e1bb6ccf",
+      "heading": "8.2 [ToC]で続けるときの通知",
+      "position": 22,
+      "section_id": "DLID-kj953y91qvgb"
+    },
+    {
+      "content_hash": "410c283dca5f1af3dc18891d64c825b1907999dececba06c9baeb7a64a5566f1",
+      "heading": "11. 既存の設計との関係",
+      "position": 27,
+      "section_id": "DLID-6j0cdp7b5cs4"
+    },
+    {
+      "content_hash": "465a9372664e6252359bd67b64a07c6031a51c380f5b3d9cfb5bf372cbf4f9b8",
+      "heading": "2.1 強制スイッチの設定ファイル",
+      "position": 3,
+      "section_id": "DLID-mrgdxghyajjc"
+    },
+    {
+      "content_hash": "4e00c66dff8433af32d2e5e9238610fb060604f4b24d770c3fb2cf0f54e1cdd7",
+      "heading": "12. 未決事項と未確認",
+      "position": 28,
+      "section_id": "DLID-qjv0z5ns32e2"
+    },
+    {
+      "content_hash": "54a8f34990163a9f37814113e4cd21ba6442fc3214238e0070cef8714daadd39",
+      "heading": "8.4 報告への添え方",
+      "position": 24,
+      "section_id": "dl-14fxms"
+    },
+    {
+      "content_hash": "59ba720fd00697eda6f6f63654ffe2dbc5588bfd7c4dd2b8fa07acf05958e33d",
+      "heading": "3. 管理状態",
+      "position": 7,
+      "section_id": "DLID-k163mb7mp4bt"
+    },
+    {
+      "content_hash": "6c796c60133797ead9b00a5a7e2c9ddb154a88a5fa50c59e352678987aea82ce",
+      "heading": "2.2 [doc-db]への接続と起動",
+      "position": 4,
+      "section_id": "DLID-c065g6m6p3zk"
+    },
+    {
+      "content_hash": "7b3e087b31795edce60211461c68cf498cdf4a89db8a799a2dface6ed039f60d",
       "heading": "2. 基盤判定",
       "position": 2,
       "section_id": "DLID-1m0mz21ac6eg"
     },
     {
-      "content_hash": "445ce701f1e69dc195b8e135b18868abe5a51aa31c1eca5bb15bd43718542516",
-      "heading": "8.3 [doc-db]が返した文の取り出し",
-      "position": 23,
-      "section_id": "dl-9672mm"
+      "content_hash": "7cf607ba24e5e5b2efb1ecce555ec3f53829780d27cfc70a71ceb27cb6da449e",
+      "heading": "5.3 完了の判定",
+      "position": 12,
+      "section_id": "DLID-ta6dd1atk12j"
     },
     {
-      "content_hash": "5c8fc1465832673bf5f99b4cc6aa00641b6f93c4211904b3fb8b28092cb08462",
-      "heading": "6. 構築（`index-docs`）",
-      "position": 14,
-      "section_id": "DLID-bxb28mdy9mv6"
+      "content_hash": "80794e6652ac9cc12c3d7fc431840051dc1d524b3384a821458172b52d75dad0",
+      "heading": "8. 失敗の報告と通知",
+      "position": 20,
+      "section_id": "DLID-dgcb7xq6remn"
     },
     {
-      "content_hash": "6edc9f731e9704ea65237955763db09a290adc21a974d85da80c706209bfc382",
-      "heading": "5. [doc-db]の同期",
-      "position": 9,
-      "section_id": "DLID-d7rhtwt0669r"
-    },
-    {
-      "content_hash": "70a980fb6843a61bba9a6701c1d2b759da2e55e96ece7791f5715c69c5fa0c39",
-      "heading": "7.4 検索結果の契約",
-      "position": 19,
-      "section_id": "DLID-tg62wwpqbmsy"
-    },
-    {
-      "content_hash": "7ad19f354269fa06a57324b4b0718dffd864e6c167312786e645872fb8e9d57e",
-      "heading": "1. 境界と構成",
-      "position": 1,
-      "section_id": "DLID-313cqdcx2dhv"
-    },
-    {
-      "content_hash": "8c3963d83f01017db956f23ee508d80e1f45a576666eca528ac946450927fade",
-      "heading": "8.2 [ToC]で続けるときの通知",
-      "position": 22,
-      "section_id": "DLID-kj953y91qvgb"
+      "content_hash": "85934b855b53dea27c6aa84ea851519bceb2df48694bc8d6225320fc19f4dd65",
+      "heading": "9. 検査・解決の SKILL",
+      "position": 25,
+      "section_id": "DLID-fa8b68px7c38"
     },
     {
       "content_hash": "9358be17193f6a0671ef7138b5fe7ddd18750f871de9182095902d0a381b77fd",
@@ -272,10 +336,10 @@
       "section_id": "DLID-4ejebw3d2t3m"
     },
     {
-      "content_hash": "94268b47822e8dea113d5442b883fcca012f0f47e6ce6387b387454e1b146eb5",
-      "heading": "2.1 強制スイッチの設定ファイル",
-      "position": 3,
-      "section_id": "DLID-mrgdxghyajjc"
+      "content_hash": "9c755ad2446f934d3d361306197c99470944eb1aa6f34120c4a396fbcca7aa2b",
+      "heading": "7.4 検索結果の契約",
+      "position": 19,
+      "section_id": "DLID-tg62wwpqbmsy"
     },
     {
       "content_hash": "a9fa7f12c38dc3dcd506306c9989bc62e4f1b8660ff06dc354b3acb8b2e09928",
@@ -284,34 +348,10 @@
       "section_id": "DLID-fc6kgceyfk8e"
     },
     {
-      "content_hash": "b01e9b662fcf78e3b912f69623c8e6138349ea70ebe12d57d82f3faf9bd57ab3",
-      "heading": "3. 管理状態",
-      "position": 7,
-      "section_id": "DLID-k163mb7mp4bt"
-    },
-    {
-      "content_hash": "b09ff690adb3d950aeb23c0a80329c85a3ff36d4166b29c00776526f055ab4cf",
-      "heading": "11. 既存の設計との関係",
-      "position": 27,
-      "section_id": "DLID-6j0cdp7b5cs4"
-    },
-    {
-      "content_hash": "b54e9fcce46a126ac1f379df167c436e0c20bca187582d60db17164deb2712a8",
-      "heading": "9. 検査・解決の SKILL",
-      "position": 25,
-      "section_id": "DLID-fa8b68px7c38"
-    },
-    {
-      "content_hash": "b7c4afa442964fa8a9ddad309e24c90a7c72ce7b6b5fe0ddc2572b38531b871e",
-      "heading": "10. 導入・起動・OpenAI の認証情報",
-      "position": 26,
-      "section_id": "DLID-qw5hyw9agt2s"
-    },
-    {
-      "content_hash": "ba34850ad6960f7cb69d4fb3e7a6880482f3a0d6990ed6d691133457cf27c6a1",
-      "heading": "2.2 [doc-db]への接続と起動",
-      "position": 4,
-      "section_id": "DLID-c065g6m6p3zk"
+      "content_hash": "bafeb3d0b6bfdc2ac8888535bed03c46a6267f421f21bff6ec163dfffe9ecfa5",
+      "heading": "2.3 失敗の分類",
+      "position": 5,
+      "section_id": "DLID-2fn0zmfkgx72"
     },
     {
       "content_hash": "cdda3a35cdd3505da4acd3531897dde68a01ff9675d37c6e1c1b65af4994b961",
@@ -320,10 +360,22 @@
       "section_id": "DLID-kgetcnfk06tn"
     },
     {
+      "content_hash": "cfeec0b4971d62c2a6af9fc42a2b667b6ae1c074e6decf6c89d220e978619218",
+      "heading": "5. [doc-db]の同期",
+      "position": 9,
+      "section_id": "DLID-d7rhtwt0669r"
+    },
+    {
       "content_hash": "dd653fbeafbe43c8ab927efa2e4f96ccad15d1ea433b51f202f1e701c82f1a9d",
       "heading": "4. [doc-db]での識別",
       "position": 8,
       "section_id": "DLID-h0y83t7mgczc"
+    },
+    {
+      "content_hash": "f31de90a6c5ebe7b83957118118263624cc4247581fbb2e74d36b339158c3201",
+      "heading": "1. 境界と構成",
+      "position": 1,
+      "section_id": "DLID-313cqdcx2dhv"
     }
   ]
 }

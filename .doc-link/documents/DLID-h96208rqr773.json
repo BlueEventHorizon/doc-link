@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-h96208rqr773",
-  "indexed_hash": "189f64129f1f788ebb22f867e66e4a01e26e8009689d9ac784a2bb805b3c4945",
+  "indexed_hash": "2be3ce3d1d0fb6ae4d27be3091261b6df977bd8aef8be614d53d80ddf0bc1461",
   "last_check": {
     "result": "success"
   },
@@ -14,19 +14,6 @@
       },
       "kind": "section",
       "position": 0,
-      "recorded_path": "REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-bk29x4s8tadq",
-      "target_section_id": "DLID-3wc02prwb6x7"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 1,
       "recorded_path": "REQ-002_document-id.md#fr-018-dlidの解決-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -34,29 +21,16 @@
     },
     {
       "check": {
-        "found_path": "docs/specs/requirement/REQ-003_toc.md",
+        "found_path": "docs/specs/requirement/REQ-006_backend-switch.md",
         "result": "match",
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 3,
-      "recorded_path": "REQ-003_toc.md#fr-004-tocの構築と再構築-",
+      "position": 1,
+      "recorded_path": "REQ-006_backend-switch.md#fr-024-doc-dbの更新-",
       "source_section_id": null,
-      "target_doc_id": "DLID-kxe3nxfgk491",
-      "target_section_id": "DLID-7hjmngynv8sb"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/requirement/REQ-005_references.md",
-        "result": "match",
-        "scope": "docs/specs/requirement"
-      },
-      "kind": "section",
-      "position": 4,
-      "recorded_path": "REQ-005_references.md#fr-016-不整合検査-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-pc44gkb54821",
-      "target_section_id": "DLID-jhkngqtfdnhn"
+      "target_doc_id": "DLID-emxm9mx5a4d2",
+      "target_section_id": "DLID-z0yzq2wwxee1"
     },
     {
       "check": {
@@ -64,20 +38,26 @@
         "result": "match",
         "scope": "docs/specs/requirement"
       },
-      "kind": "document",
+      "kind": "section",
       "position": 2,
-      "recorded_path": "REQ-006_backend-switch.md",
+      "recorded_path": "REQ-006_backend-switch.md#fr-025-doc-dbを使うときの検索結果-",
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
-      "target_section_id": null
+      "target_section_id": "DLID-j457th355zzz"
     }
   ],
   "sections": [
     {
-      "content_hash": "0c77ab9df95a8dfadf0fbb4e8e40cdc9e445dbeb6b4c4be355cab094175dae0b",
-      "heading": "FR-006 文書検索",
-      "position": 2,
-      "section_id": "DLID-481cwc8365a3"
+      "content_hash": "010222dd39c0fa04c93d4b931182c770b6a7d976a98c7bf48b6d30607e35753c",
+      "heading": "doc-link 要件定義書 — 文書検索",
+      "position": 0,
+      "section_id": "DLID-tc02dcf51xb4"
+    },
+    {
+      "content_hash": "03f2e4a8ac0d2cb645282e9b0c347248f53ffed8252c53055965c311ea867d63",
+      "heading": "12. 文書検索",
+      "position": 1,
+      "section_id": "DLID-r6j09pswcpzg"
     },
     {
       "content_hash": "2c78f72d1d1f2527dac4cc0366e03066cf584e79898c43bc5629356a51c08092",
@@ -92,22 +72,16 @@
       "section_id": "DLID-cmd4kkw7c34y"
     },
     {
-      "content_hash": "313fe97409ef83836b31ac29d44d4997f80f2961a6bcf963a4033a3b9f7b758f",
-      "heading": "doc-link 要件定義書 — 文書検索",
-      "position": 0,
-      "section_id": "DLID-tc02dcf51xb4"
-    },
-    {
-      "content_hash": "4cf09e7d95780ef79ae757eaf6ac9171daf04697272ec4f1859a11234a48534f",
-      "heading": "12. 文書検索",
-      "position": 1,
-      "section_id": "DLID-r6j09pswcpzg"
-    },
-    {
       "content_hash": "6ef4e80cab71bbfbcfce4e7d57354287af29aeb0d752e68f68e931d49b0b9c05",
       "heading": "AC-069 検索結果の結果ファイル",
       "position": 6,
       "section_id": "dl-ee83m6"
+    },
+    {
+      "content_hash": "b2c167b082f971037048c20aea20d71e4d8acf85ecfc5328cfbd44ff343c6472",
+      "heading": "FR-006 文書検索",
+      "position": 2,
+      "section_id": "DLID-481cwc8365a3"
     },
     {
       "content_hash": "f27d574b428f8a15d263c202606eb5ef9aa4331d16f8fe4e50385419445f2c69",

@@ -15,7 +15,8 @@
 - 項目が挙げるテストのファイルは、必ず `<ファイル>::<クラス>::<テスト名>` の形で書く
 - 「対応なし」の項目は、AC の下かどうかによらず、`KNOWN_GAPS` と一致する。抜けが埋まったとき、または増えたときに、記録と
   この一覧を同時に直す（抜けは利用者へ報告する）
-- 参照の書き直しの要件（REQ-008）の受け入れ条件が、入れ子の項目を含めて、同じ文・同じ順で 1 項目ずつ載っている
+- 受け入れ条件を ID の無い項目の並びで持つ要件（REQ-008・REQ-009）は、その「受け入れ条件」の節の項目が、入れ子の項目を
+  含めて、同じ文・同じ順で 1 項目ずつ載っている
 """
 
 import ast
@@ -34,10 +35,18 @@ from markdown_reader import read_document  # noqa: E402
 COVERAGE_MAP = Path(__file__).resolve().parent / "coverage_map.md"
 DESIGN = PROJECT_ROOT / "docs" / "specs" / "design" / "DES-009_verification.md"
 REQUIREMENTS_DIR = PROJECT_ROOT / "docs" / "specs" / "requirement"
-REFERENCE_UPDATE = (
-    PROJECT_ROOT / "docs/specs/reference-update/requirement/REQ-008_reference-update.md"
-)
-REFERENCE_UPDATE_SECTION = "REQ-008 受け入れ条件"
+CONDITIONS_HEADING = "受け入れ条件"
+#: 受け入れ条件を ID の無い項目の並びで持つ要件。`coverage_map.md` の見出しから、（文書、読み取れるはずの項目の数の下限）への対応
+CONDITION_LISTS = {
+    "REQ-008 受け入れ条件": (
+        "docs/specs/reference-update/requirement/REQ-008_reference-update.md",
+        20,
+    ),
+    "REQ-009 受け入れ条件": (
+        "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        19,
+    ),
+}
 MANUAL_DIR = TESTS_ROOT / "manual"
 
 NO_COUNTERPART = "対応なし"
@@ -107,6 +116,23 @@ def requirement_acceptance_criteria():
             re.findall(r"^### (AC-\d+)\b", path.read_text(encoding="utf-8"), re.M)
         )
     return found
+
+
+def listed_conditions(text):
+    """要件の文書の「受け入れ条件」の節の項目。見出しの[セクション ID]の書式に依らず、節の範囲の中だけを読む。"""
+    document = read_document(text)
+    (heading,) = (
+        heading
+        for heading in document.headings
+        if heading.text_without_id == CONDITIONS_HEADING
+    )
+    lines = "".join(document.lines[heading.end_line : heading.section_end_line])
+    # 入れ子の項目をまとめる行（「…次を満たすこと」）は、項目として数えない
+    return [
+        displayed(line.strip().removeprefix("- "))
+        for line in lines.splitlines()
+        if line.lstrip().startswith("- ") and not line.endswith("次を満たすこと")
+    ]
 
 
 def parse_map():
@@ -245,21 +271,31 @@ class CoverageMapTest(unittest.TestCase):
             sorted(found.group(1) for found in items if found), sorted(expected)
         )
 
-    def test_every_condition_of_the_reference_update_has_its_own_item(self):
-        text = REFERENCE_UPDATE.read_text(encoding="utf-8")
-        _before, _mark, conditions = text.partition("\n## 受け入れ条件")
-        # 入れ子の項目をまとめる行（「…次を満たすこと」）は、項目として数えない
-        expected = [
-            displayed(line.strip().removeprefix("- "))
-            for line in conditions.splitlines()
-            if line.lstrip().startswith("- ") and not line.endswith("次を満たすこと")
-        ]
-        self.assertGreaterEqual(len(expected), 20)
-        written = [
-            item.removeprefix("- ").split(" → ")[0]
-            for item in self.sections[REFERENCE_UPDATE_SECTION]["items"]
-        ]
-        self.assertEqual(written, expected)
+    def test_every_condition_of_a_list_has_its_own_item(self):
+        for section, (path, minimum) in CONDITION_LISTS.items():
+            with self.subTest(section=section):
+                text = (PROJECT_ROOT / path).read_text(encoding="utf-8")
+                expected = listed_conditions(text)
+                self.assertGreaterEqual(len(expected), minimum)
+                written = [
+                    item.removeprefix("- ").split(" → ")[0]
+                    for item in self.sections[section]["items"]
+                ]
+                self.assertEqual(written, expected)
+
+    def test_only_the_items_of_the_conditions_section_are_read(self):
+        for section_id in ("", "<!-- dl-0123ab -->", " <!-- DLID-0123456789ab -->"):
+            text = (
+                f"# 要件\n\n- 前の節\n\n## 受け入れ条件{section_id}\n\n"
+                "- [用語]と[表示][r]の条件\n- 次を満たすこと\n  - 入れ子の条件\n\n"
+                "## 後の節\n\n- 後の項目\n\n[r]: a.md\n"
+            )
+            for source in (text, text.replace("## 後の節\n\n- 後の項目\n\n", "")):
+                with self.subTest(source=source):
+                    self.assertEqual(
+                        listed_conditions(source),
+                        ["[用語]と表示の条件", "入れ子の条件"],
+                    )
 
     def test_every_test_file_is_written_with_its_class_and_test(self):
         for section in self.sections.values():

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
@@ -97,6 +98,31 @@ class WriteTest(Base):
         target.write_text("x", encoding="utf-8")
         with self.assertRaises(state_store.StateStoreError):
             detail_file.write_detail(target, SKILL, "k", {})
+
+
+class WriteToTest(Base):
+    """決めたパスへの、同じ呼び出しの中での 2 度の書き込み。"""
+
+    def test_the_second_write_replaces_the_same_file(self):
+        target = detail_file.new_detail_path(self.root, SKILL)
+        for state in ("in_progress", "completed"):
+            path = detail_file.write_detail_to(
+                self.root, SKILL, target, {"state": state}
+            )
+            self.assertEqual(Path(path), target)
+            self.assertEqual(
+                target.read_bytes(), state_store.serialize({"state": state})
+            )
+            self.assertEqual(self.files(), [str(target.relative_to(self.root))])
+
+    def test_what_cannot_be_written_raises_and_keeps_the_first_write(self):
+        target = detail_file.new_detail_path(self.root, SKILL)
+        detail_file.write_detail_to(self.root, SKILL, target, {"n": 1})
+        with mock.patch.object(state_store.os, "replace", side_effect=OSError("x")):
+            with self.assertRaises(state_store.StateStoreError):
+                detail_file.write_detail_to(self.root, SKILL, target, {"n": 2})
+        self.assertEqual(json.loads(target.read_bytes()), {"n": 1})
+        self.assertEqual(len(self.files()), 1)
 
 
 class EmitTest(Base):

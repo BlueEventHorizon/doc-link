@@ -28,7 +28,7 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 
 外から見た動作の変更は 2 点である。`check-impact` の前提を「ToC が最新」から「DLID 索引が最新」に変える（出力の `scope.toc_version` は廃止する）。`resolve-dlid` は、どの ToC にも入っていない文書の節も解決する。
 
-管理状態の配置は [DES-003 §2][des-003-sec-2]、状態遷移は [DES-004 §7][des-004-sec-7]、SKILL の入出力は [DES-010 §1][des-010-sec-1] が定める。
+管理状態の配置は [DES-003 §2][des-003-sec-2]、状態遷移は [DES-004 §7][des-004-sec-7]、SKILL の入出力は [DES-010 §3.13][des-010-sec-3-13]・[§3.14][des-010-sec-3-14] が定める。
 
 ### 1.3 検討した代替案<!-- dl-mnpmwb -->
 
@@ -77,4 +77,5 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 
 [des-003-sec-2]: ../../design/DES-003_data-model.md#2-情報と識別子- "504f87849231 DLID-m8vs7s3gahbx"
 [des-004-sec-7]: ../../design/DES-004_state-machines.md#7-dlid-索引の構築の実行- "e357bc679e2d dl-1486v8"
-[des-010-sec-1]: ../../design/DES-010_skill-composition.md#1-構成- "040873a7cda0 DLID-154xfxg7rkzy"
+[des-010-sec-3-13]: ../../design/DES-010_skill-composition.md#313-index-dlid- "956c2faf98c3 dl-kexxmq"
+[des-010-sec-3-14]: ../../design/DES-010_skill-composition.md#314-check-dlid-index- "c436976cfdfd dl-52zc67"

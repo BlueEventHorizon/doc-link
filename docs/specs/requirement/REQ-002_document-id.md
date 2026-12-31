@@ -596,7 +596,7 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "3dee9b74c14c DLID-zacf5tmy6x4x"
 [req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
-[req-006-fr-020]: REQ-006_backend-switch.md#fr-020-強制スイッチ- "15e37fd36da0 DLID-5xay6r1be1c5"
+[req-006-fr-020]: REQ-006_backend-switch.md#fr-020-強制スイッチ- "4dc7850b536c DLID-5xay6r1be1c5"
 [dl-e6fkwz]: #93-dlidを発行するときの照合 "7d3aa081458b dl-e6fkwz"
 [DLID-ag3rwsh3paj1]: #613-固定の除外- "a773ec4a32d7 DLID-ag3rwsh3paj1"
 [dl-m1va8c]: ../reference-update/requirement/REQ-008_reference-update.md#起動と対象 "f465438b2514 dl-m1va8c"

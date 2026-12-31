@@ -432,8 +432,8 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 - 契約を実装した[doc-db]の、リリース版での動作（確かめたのは、未 merge のブランチのビルド）
 - [doc-db]が返す文に認証情報を含めないこと（契約）の、実機の失敗の応答での確認。[doc-db]の実装を読んで確かめたのは、次の点である。推論 API のエラーの文言は状態コードだけを示す。再順位付けの失敗の警告には、OpenAI の応答の本文から取り出した要点（`error.type`・`error.code`・`error.message`）が添えられ、API キーと、`sk-` で始まるキーらしい文字列は伏せられる。本文の生の文字列は載らない
 
-[req-006]: ../requirement/REQ-006_backend-switch.md "b514bd38caf6 DLID-emxm9mx5a4d2"
-[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "4bf41d45fd1e DLID-qxveh3z6rq85"
+[req-006]: ../requirement/REQ-006_backend-switch.md "bea04b648cbb DLID-emxm9mx5a4d2"
+[des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "972bc692c443 DLID-qxveh3z6rq85"
 [req-006-fr-028]: ../requirement/REQ-006_backend-switch.md#fr-028-doc-dbに求める契約- "8d56fc7aa0f0 DLID-w17kedmxgr9s"
 [des-005-sec-3-2]: DES-005_indexing.md#32-tocの構築の前にdlid-索引を完成させる "d2b96cf0d6b8 dl-3xnx46"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "5b25a3cad4b0 DLID-dfsegbf7p2q9"

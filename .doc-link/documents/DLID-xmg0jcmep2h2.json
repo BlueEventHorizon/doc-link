@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-xmg0jcmep2h2",
-  "indexed_hash": "e38703b113eb54ad094f21afc05da767b28dc84d24bf58daace34aac13bae6c3",
+  "indexed_hash": "6f42a9dc9badb20048230e8a9134b444082ecc75eb22f9ae4b718c0e602385a3",
   "last_check": {
     "result": "success"
   },
@@ -31,6 +31,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-anz9vack2xzt",
       "target_section_id": "DLID-gjwba2n3mq4v"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 76,
+      "recorded_path": "DES-002_execution-responsibilities.md#4-保留と後続設計-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-anz9vack2xzt",
+      "target_section_id": "DLID-8ck587eq1qnd"
     },
     {
       "check": {
@@ -174,6 +187,32 @@
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
       "target_section_id": "DLID-y2hq26s4zws0"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 77,
+      "recorded_path": "DES-005_indexing.md#21-dlid-付与操作-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": "DLID-kxx8fczbwref"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-005_indexing.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 78,
+      "recorded_path": "DES-005_indexing.md#32-tocの構築の前にdlid-索引を完成させる",
+      "source_section_id": null,
+      "target_doc_id": "DLID-dgphqw70rkpz",
+      "target_section_id": "dl-3xnx46"
     },
     {
       "check": {
@@ -997,28 +1036,28 @@
   ],
   "sections": [
     {
-      "content_hash": "3f1d1ff8013c4a1caa8bd2b435b5fcbf724bf0b55bf83396674802c83bc9cabd",
-      "heading": "2. 要件から設計・受け入れ検証への対応",
-      "position": 2,
-      "section_id": "DLID-m4ccp38zt37g"
-    },
-    {
       "content_hash": "402f1c31a13cc66eec3750cee67c0ea941b83bd16a76bb2cd883e629040ae178",
       "heading": "3. 横断シナリオ",
       "position": 3,
       "section_id": "DLID-7ppw4fp92v08"
     },
     {
+      "content_hash": "48bb7fad14e8f88b9c2c2683c7d72bd6748f17ad1ee29e29f1a5b4e8dade5212",
+      "heading": "2. 要件から設計・受け入れ検証への対応",
+      "position": 2,
+      "section_id": "DLID-m4ccp38zt37g"
+    },
+    {
+      "content_hash": "76560f2d4e9e02b84f1cdce253e91f9d21fcdca507b41e1efd61cf5c4bdd70f4",
+      "heading": "DES-009 要件対応と設計検証",
+      "position": 0,
+      "section_id": "DLID-7e6sqa5ehfep"
+    },
+    {
       "content_hash": "b4c23002e228d1a521b506f517eb3ffa1a1d946eba741f20332251ada17d9f95",
       "heading": "1. テストの規範",
       "position": 1,
       "section_id": "DLID-13qfqbvamwny"
-    },
-    {
-      "content_hash": "e003a101f13f45cb06fbf64fff6d3a56cccc258f6d13fd55eff291c48f0207f9",
-      "heading": "DES-009 要件対応と設計検証",
-      "position": 0,
-      "section_id": "DLID-7e6sqa5ehfep"
     }
   ]
 }

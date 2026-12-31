@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-emxm9mx5a4d2",
-  "indexed_hash": "b514bd38caf677d0c00c70d28a0bd8f574b98139ffcac3a5257ef51739fc1b36",
+  "indexed_hash": "bea04b648cbb80be663d02eec29153979ad17a84929aec02f27dadc2076eb389",
   "last_check": {
     "result": "success"
   },
@@ -31,6 +31,19 @@
       "source_section_id": null,
       "target_doc_id": "DLID-veg2nsjk8zw1",
       "target_section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-002_document-id.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 6,
+      "recorded_path": "REQ-002_document-id.md#fr-001-文書-idの発行と読み取り-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-bk29x4s8tadq",
+      "target_section_id": "DLID-z0g4zx0wr0cn"
     },
     {
       "check": {
@@ -87,6 +100,12 @@
   ],
   "sections": [
     {
+      "content_hash": "05b0e41fe3aa4cf5923bc8b618c6b574d9d313f8af50e6bc2b8e7ff1f0c819e7",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
+    },
+    {
       "content_hash": "08ea62fb677896eee93de54d0f29fef2b9b980c0f00087117fed15862c84c5fb",
       "heading": "FR-025 [doc-db]を使うときの検索結果",
       "position": 9,
@@ -111,12 +130,6 @@
       "section_id": "DLID-rdjxpkgzdx06"
     },
     {
-      "content_hash": "15e37fd36da0ef817df6b425aa04f4c5fe63a1435378b29641396b841905a812",
-      "heading": "FR-020 強制スイッチ",
-      "position": 4,
-      "section_id": "DLID-5xay6r1be1c5"
-    },
-    {
       "content_hash": "16fc4ff269f7de5e264dd60c708a48203db16e7147e9360640823eeeba33e8b7",
       "heading": "FR-021 [doc-db]が使えないときの扱い",
       "position": 5,
@@ -127,6 +140,12 @@
       "heading": "AC-039 OpenAI の失敗の報告",
       "position": 20,
       "section_id": "DLID-1g954jhz9wwv"
+    },
+    {
+      "content_hash": "20ca31dd36552eb4a5bc0b2102275dd9db918561a47c5e41bcae1d9250c6070d",
+      "heading": "18. 検索基盤の切り替え",
+      "position": 1,
+      "section_id": "DLID-06wcf22rjcdy"
     },
     {
       "content_hash": "36ee9c7176c7c45ee4fd845ae6522f0218386383ddd1c731063144598ed13cce",
@@ -153,16 +172,16 @@
       "section_id": "DLID-w5by9qqq3a04"
     },
     {
+      "content_hash": "4dc7850b536ca369e9112811dc2afcffb92380924a478a7ae0a6db5a2e056b3d",
+      "heading": "FR-020 強制スイッチ",
+      "position": 4,
+      "section_id": "DLID-5xay6r1be1c5"
+    },
+    {
       "content_hash": "70f63eac9cfdc113e7d7df7a28cf7cc0284a239c78a0894bb5573063af0245ae",
       "heading": "AC-040 再試行できない失敗の扱い",
       "position": 21,
       "section_id": "DLID-527hbjx06rxq"
-    },
-    {
-      "content_hash": "752eb946258abeb925f9c0185025655bcd8293d80ecfc76c60a7e8614cc48847",
-      "heading": "18. 検索基盤の切り替え",
-      "position": 1,
-      "section_id": "DLID-06wcf22rjcdy"
     },
     {
       "content_hash": "8d56fc7aa0f0d7d3ab1ed2b5563085a24e9cfb919d6dfd00f0c194a788ec4b26",
@@ -235,12 +254,6 @@
       "heading": "AC-045 [DLID]の管理状態の独立",
       "position": 26,
       "section_id": "DLID-h42g381vakwp"
-    },
-    {
-      "content_hash": "ce50ad8c365693efa2c2dca802fcc10566a33c26f93c231837f97edc12bddada",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
     },
     {
       "content_hash": "ce8ff9062bcfeb21537a3cd86ae1fc2d3820a212acee0e8dbf084295ff7561d0",

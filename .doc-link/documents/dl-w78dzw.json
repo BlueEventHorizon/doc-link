@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-w78dzw",
-  "indexed_hash": "56d3cb8753d001f65bcf1ecba4d121a2cd59a64b2f0304c5833c28cbb45ced23",
+  "indexed_hash": "4f21e1bb9d2432583f646a269ca4e3a7b108b70d1eb831de25bd570da7c537d1",
   "last_check": {
     "result": "success"
   },
@@ -40,19 +40,26 @@
       },
       "kind": "section",
       "position": 2,
-      "recorded_path": "../../design/DES-010_skill-composition.md#1-構成-",
+      "recorded_path": "../../design/DES-010_skill-composition.md#313-index-dlid-",
       "source_section_id": null,
       "target_doc_id": "DLID-7e90gq3sdncc",
-      "target_section_id": "DLID-154xfxg7rkzy"
+      "target_section_id": "dl-kexxmq"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-010_skill-composition.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 3,
+      "recorded_path": "../../design/DES-010_skill-composition.md#314-check-dlid-index-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-7e90gq3sdncc",
+      "target_section_id": "dl-52zc67"
     }
   ],
   "sections": [
-    {
-      "content_hash": "093dcbd23b55393098f8d07d39a97f16b95c1438b02b5fde0c94b7e34920622a",
-      "heading": "1. DLID 索引を ToC から独立した管理状態にする",
-      "position": 1,
-      "section_id": "dl-x28cvr"
-    },
     {
       "content_hash": "10e0475ac0fb1fd9db996fd2cd2e557c5083d7cffa8fc0625c06cee74ab4d582",
       "heading": "1.3 検討した代替案",
@@ -72,13 +79,25 @@
       "section_id": "dl-zhvkad"
     },
     {
+      "content_hash": "57592b0406efc7a52d75e032b2e2170d11adb98083904273946233f4d24fbab1",
+      "heading": "1. DLID 索引を ToC から独立した管理状態にする",
+      "position": 1,
+      "section_id": "dl-x28cvr"
+    },
+    {
+      "content_hash": "6ccb32cb89f667958fe391c0f3e80e174be1d20a31f87603bc9b1d23e3b4e790",
+      "heading": "ADR-014 dlid_index の決定記録",
+      "position": 0,
+      "section_id": "dl-t2c30w"
+    },
+    {
       "content_hash": "7c87ba9ad1cbb49b4ae0b1f56cade2f1ed5da07d03e96c9963125f1d75e780d6",
       "heading": "1.1 コンテキスト",
       "position": 2,
       "section_id": "dl-3k9k0m"
     },
     {
-      "content_hash": "d36b888c5c138bdd95caa53183faf2eb6093489474d3ba24be87f522bca9c145",
+      "content_hash": "af1bd8e3f0285b537622d5f8140d6a24df6a36567adbaa12e528035a087d718a",
       "heading": "1.2 決定",
       "position": 3,
       "section_id": "dl-42hbpv"
@@ -88,12 +107,6 @@
       "heading": "2.2 決定",
       "position": 8,
       "section_id": "dl-qd4ja7"
-    },
-    {
-      "content_hash": "e8abe7120401b56598a7542cc67e1835c99ee438bc4806fa8e73ce40c267bfdf",
-      "heading": "ADR-014 dlid_index の決定記録",
-      "position": 0,
-      "section_id": "dl-t2c30w"
     },
     {
       "content_hash": "f7eacb380f2340c6a0b963c426a85ec4fa1f3b86c077550d65b73f6d7a015b33",

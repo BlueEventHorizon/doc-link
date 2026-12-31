@@ -9,6 +9,10 @@ sys.path.insert(0, str(SKILL_DIR / "scripts"))
 
 import list_sections  # noqa: E402
 
+sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
+
+from markdown_reader import UNCOUNTED_REASONS  # noqa: E402
+
 COMMAND_PREFIX = 'uv run --locked "${CLAUDE_SKILL_DIR}/scripts/'
 
 
@@ -64,6 +68,15 @@ class SkillMdTest(unittest.TestCase):
     def test_the_table_has_every_reason(self):
         _header, *reasons = re.findall(r"^\| `(\w+)` ", self.body, flags=re.MULTILINE)
         self.assertEqual(sorted(reasons), sorted(list_sections.REASONS))
+
+    def test_every_array_and_every_uncounted_reason_is_explained(self):
+        for name in list_sections.ITEM_ARRAYS:
+            with self.subTest(name=name):
+                self.assertIn(f"（`{name}`）", self.body)
+                self.assertIn(f"\n- `{name}`: ", self.body)
+        for reason in UNCOUNTED_REASONS:
+            with self.subTest(reason=reason):
+                self.assertIn(f"`{reason}`（", self.body)
 
 
 if __name__ == "__main__":

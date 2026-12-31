@@ -26,16 +26,23 @@ script が import して使う。入口 script ではないので、PEP 723 と�
 - title の最後の語が[DLID]で、宛先にスキームが無いものだけを返す（[正式な参照]と同じ条件）
 - 画像、コードの中、定義の無いラベル、frontmatter、見出しの行の末尾の[DLID]は、パーサーがリンクにしないので返らない
 - `line` は、リンクを含むブロックの開始行に、リンクより前の改行の数を足したもの（0 始まり。文書全体）
+
+[直書き]に数えなかった[DLID]（`extract_uncounted_mentions`。DES-007 §6）
+
+- コードの中と、リンク・画像の中の[DLID]を返す（`markdown_reader.read_uncounted_mentions`）
+- [正式な参照]を使うリンクの中の、その参照先と同じ[DLID]は除く。`extract_uses` が返すためである
 """
 
 from dataclasses import dataclass
 
 from content_hash import read_recorded_hash
 from markdown_reader import (
+    Link,
     MarkdownDocument,
     find_dlid_at_end,
     has_scheme,
     read_document,
+    read_uncounted_mentions,
 )
 
 
@@ -98,13 +105,40 @@ class ReferenceUse:
     line: int
 
 
+def _used_dlid(link: Link) -> str | None:
+    """リンクが[正式な参照]の定義を使うなら、参照先の[DLID]。使わなければ `None`。"""
+    if not link.uses_definition or link.title is None or has_scheme(link.href):
+        return None
+    return find_dlid_at_end(link.title)
+
+
 def extract_uses(document: MarkdownDocument) -> tuple[ReferenceUse, ...]:
     """解析済みの文書から、[正式な参照]の定義を使う本文のリンクを、出現の順に取り出す。"""
     found = []
     for link in document.links:
-        if not link.uses_definition or link.title is None or has_scheme(link.href):
-            continue
-        dlid = find_dlid_at_end(link.title)
+        dlid = _used_dlid(link)
         if dlid is not None:
             found.append(ReferenceUse(dlid=dlid, line=link.line))
     return tuple(found)
+
+
+@dataclass(frozen=True)
+class UncountedDlid:
+    """[直書き]に数えなかった[DLID] 1 件。`reason` は `markdown_reader.UNCOUNTED_REASONS` の値、`line` は 0 始まり。"""
+
+    dlid: str
+    line: int
+    reason: str
+
+
+def extract_uncounted_mentions(
+    document: MarkdownDocument,
+) -> tuple[UncountedDlid, ...]:
+    """解析済みの文書から、[直書き]に数えなかった[DLID]を、出現の順に取り出す。同じ行の同じ[DLID]・理由は 1 件にまとめる。"""
+    return tuple(
+        dict.fromkeys(
+            UncountedDlid(dlid=found.dlid, line=found.line, reason=found.reason)
+            for found in read_uncounted_mentions(document)
+            if found.link is None or _used_dlid(found.link) != found.dlid
+        )
+    )

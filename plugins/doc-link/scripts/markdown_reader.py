@@ -46,6 +46,7 @@ markdown-it-py の解析結果を使い、独自の正規表現で判定しな�
 
 import re
 import unicodedata
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from urllib.parse import unquote
@@ -267,6 +268,23 @@ class DirectMention:
     line: int
 
 
+#: [直書き]に数えなかった理由
+UNCOUNTED_INLINE_CODE = "inline_code"
+UNCOUNTED_CODE_BLOCK = "code_block"
+UNCOUNTED_LINK = "link"
+UNCOUNTED_REASONS = (UNCOUNTED_INLINE_CODE, UNCOUNTED_CODE_BLOCK, UNCOUNTED_LINK)
+
+
+@dataclass(frozen=True)
+class UncountedMention:
+    """[直書き]に数えなかった[DLID]の出現 1 件。`link` は、それを含むリンク（画像とコードでは `None`）。"""
+
+    dlid: str
+    line: int
+    reason: str
+    link: Link | None
+
+
 def split_lines(text: str) -> list[str]:
     """改行を保ったまま行に分ける。"""
     return _LINE_PATTERN.findall(text)
@@ -452,10 +470,45 @@ def read_direct_mentions(document: MarkdownDocument) -> tuple[DirectMention, ...
     インライン要素の原文から、リンク・画像・インラインコードが占める範囲と、見出しの末尾の[セクション ID]を除き、
     残りから探す。HTML ブロックは、原文の全体から探す。frontmatter・定義・コードブロックは、どちらにも当たらない。
     """
+    return tuple(
+        dict.fromkeys(
+            found
+            for found in _read_mentions(document)
+            if isinstance(found, DirectMention)
+        )
+    )
+
+
+def read_uncounted_mentions(
+    document: MarkdownDocument,
+) -> tuple[UncountedMention, ...]:
+    """[直書き]に数えなかった、コードの中とリンク・画像の中の[DLID]の出現を、出現の順にすべて返す。
+
+    範囲が重なるときは、外側の範囲の理由とする。見出しの末尾の[セクション ID]・frontmatter・定義は返さない。
+    [正式な参照]の参照先と同じかは区別しない（`references.extract_uncounted_mentions` が除く）。
+    """
+    return tuple(
+        found
+        for found in _read_mentions(document)
+        if isinstance(found, UncountedMention)
+    )
+
+
+def _read_mentions(
+    document: MarkdownDocument,
+) -> Iterator[DirectMention | UncountedMention]:
     offset = document.frontmatter.body_start_line if document.frontmatter.present else 0
     tokens, _env = parse_markdown("".join(document.lines[offset:]))
-    mentions: dict[DirectMention, None] = {}
     for index, token in enumerate(tokens):
+        first_line = (token.map[0] if token.map else 0) + offset
+        if token.type in ("fence", "code_block"):
+            # フェンスの内容は、開始行（言語名などを書く行）の次の行から始まる
+            text = token.content
+            if token.type == "fence":
+                text = f"{token.info}\n{text}"
+            for dlid, line in _find_dlids(text, first_line):
+                yield UncountedMention(dlid, line, UNCOUNTED_CODE_BLOCK, None)
+            continue
         if token.type not in ("inline", "html_block"):
             continue
         text = token.content
@@ -463,18 +516,33 @@ def read_direct_mentions(document: MarkdownDocument) -> tuple[DirectMention, ...
             _section_id, markup = _heading_id(token)
             text = text.rstrip()
             text = text[: len(text) - len(markup)]
-        for child in token.children or []:
-            if "end" in child.meta:
-                start, end = child.meta["pos"], child.meta["end"]
-                # 行を数えられるように、改行を残して空白に置き換える
-                text = (
-                    text[:start] + re.sub(r"[^\n]", " ", text[start:end]) + text[end:]
-                )
-        first_line = (token.map[0] if token.map else 0) + offset
-        for match in _DLID_STRIP_PATTERN.finditer(text):
-            line = first_line + text.count("\n", 0, match.start())
-            mentions[DirectMention(dlid=match[0], line=line)] = None
-    return tuple(mentions)
+        covered = 0
+        for child in token.children or ():
+            # 外側の範囲のトークンが先に並ぶ。その中の範囲（リンクの中のコードなど）は、外側に含まれる
+            if "end" not in child.meta or child.meta["pos"] < covered:
+                continue
+            start, covered = child.meta["pos"], child.meta["end"]
+            line = first_line + text.count("\n", 0, start)
+            reason = (
+                UNCOUNTED_INLINE_CODE if child.type == "code_inline" else UNCOUNTED_LINK
+            )
+            enclosing = _link(child, line) if child.type == "link_open" else None
+            for dlid, found_line in _find_dlids(text[start:covered], line):
+                yield UncountedMention(dlid, found_line, reason, enclosing)
+            # 行を数えられるように、改行を残して空白に置き換える
+            text = (
+                text[:start]
+                + re.sub(r"[^\n]", " ", text[start:covered])
+                + text[covered:]
+            )
+        for dlid, line in _find_dlids(text, first_line):
+            yield DirectMention(dlid, line)
+
+
+def _find_dlids(text: str, first_line: int) -> Iterator[tuple[str, int]]:
+    """文字列の中の（[DLID]、行）。前後が英数字のものは、語の一部なので探さない。"""
+    for match in _DLID_STRIP_PATTERN.finditer(text):
+        yield match[0], first_line + text.count("\n", 0, match.start())
 
 
 class _AnchorCollector(HTMLParser):
@@ -635,17 +703,18 @@ def _read_links(tokens: list[Token], offset: int) -> tuple[Link, ...]:
             if child.type != "link_open":
                 continue
             line = first_line + token.content.count("\n", 0, child.meta["pos"])
-            kind = "autolink" if child.markup == "autolink" else "link"
-            links.append(
-                Link(
-                    kind=kind,
-                    href=str(child.attrGet("href") or ""),
-                    title=_title(child),
-                    line=line,
-                    uses_definition="label" in child.meta,
-                )
-            )
+            links.append(_link(child, line))
     return tuple(links)
+
+
+def _link(token: Token, line: int) -> Link:
+    return Link(
+        kind="autolink" if token.markup == "autolink" else "link",
+        href=str(token.attrGet("href") or ""),
+        title=_title(token),
+        line=line,
+        uses_definition="label" in token.meta,
+    )
 
 
 def _title(token: Token) -> str | None:

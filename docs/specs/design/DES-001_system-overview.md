@@ -25,7 +25,7 @@ doc-link が[Index 対象文書]に書き込めるのは、[DLID]と、[リン�
 | [DLID]の解決          | [DLID]の並び、[DLID 記録]、記録されたパスの現物                                                                                                 | [DLID]ごとのパスと記録した[内容ハッシュ]（セクションは見出しとアンカー）、記録されたパスに無いこと、記録が無いこと           | 何も書き換えない（要件 [FR-018][req-002-fr-018]）                                                                                                     |
 | 書き込まない発行      | 個数、設定の発行形式、[プロジェクトルートの下の Markdown]の[DLID]                                                                               | 発行した[DLID]の配列。文書へは呼び出し元が書く                                                                               | 何も書き換えない。発行した値を記録しない（要件 [FR-030][req-002-fr-030]）                                                                             |
 | 参照箇所の照会        | [DLID]の並び、[Index 対象指定]、現物                                                                                                            | [DLID]ごとの参照している箇所（パス・行・節の[DLID]）の件数と、全件を収めた明細のファイル                                     | [Index 対象文書]と管理状態を書き換えない。[ToC]と管理状態を読まない（要件 [FR-031][req-005-fr-031]）                                                  |
-| 節と直書きの照会      | [文書 ID]・パスの並び、[DLID 記録]のパス、現物                                                                                                  | 文書ごとの節と[直書き]の件数と、全件を収めた明細のファイル                                                                   | [Index 対象文書]と管理状態を書き換えない。[ToC]を読まない（要件 [FR-034][req-005-fr-034]）                                                            |
+| 節と直書きの照会      | [文書 ID]・パスの並び、[DLID 記録]のパス、現物                                                                                                  | 文書ごとの節・[直書き]・[正式な参照]・数えなかった[DLID]の件数と、全件を収めた明細のファイル                                 | [Index 対象文書]と管理状態を書き換えない。[ToC]を読まない（要件 [FR-034][req-005-fr-034]）                                                            |
 | 参照検査              | 参照記述、[プロジェクトルートの下の Markdown]                                                                                                   | 検査範囲・時点を伴う、一致／パスの不一致／フラグメントの不一致／見つからない／重複                                           | [Index 対象文書]のリンクは変更しない                                                                                                                  |
 | 参照の書き直し        | [ToC 識別キー]と[Index 対象指定]、参照検査と同じ照合の結果、[文書スコープ]                                                                      | 書き直した[リンク定義]と、書かずに返した参照の件数、全件を収めた明細のファイル                                               | 候補が 1 つに決まる[リンク定義]の title・パス・フラグメントだけを書く（要件 [書き直す参照][dl-3wzrxg]）。管理状態は書き換えない                       |
 | [変更影響候補の通知]  | 参照元の title に記録した[内容ハッシュ]、参照先の[現在ハッシュ]、[DLID 記録]の参照                                                              | 変更文書と参照元の件数、検査範囲、全件を収めた明細のファイル                                                                 | [Index 対象文書]と管理状態を書き換えない（要件 [D-038][req-005-fr-015]）                                                                              |
@@ -94,10 +94,10 @@ sequenceDiagram
 
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
-[des-002]: DES-002_execution-responsibilities.md "86f1feebd1e8 DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
+[des-002]: DES-002_execution-responsibilities.md "e29543bbaeae DLID-anz9vack2xzt"
+[des-010]: DES-010_skill-composition.md "46bd048990aa DLID-7e90gq3sdncc"
 [des-004]: DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
-[des-007]: DES-007_references-impact.md "022341fa7386 DLID-pr3jp4hzb8js"
+[des-007]: DES-007_references-impact.md "bbe859c7b5fb DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
 [des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
 [des-003]: DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
@@ -114,6 +114,6 @@ sequenceDiagram
 [req-005-fr-015]: ../requirement/REQ-005_references.md#fr-015-変更報告の管理- "af90698a6186 DLID-8btcs80840gr"
 [req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "53be938f5732 dl-t1xqkc"
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
-[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
+[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "1830bc65c402 dl-467bn4"
 [dl-pzaj26]: ../reference-update/design/DES-015_reference_update_design.md#1-概要 "f95596c507c8 dl-pzaj26"
 [dl-3wzrxg]: ../reference-update/requirement/REQ-008_reference-update.md#書き直す参照 "c366b169366a dl-3wzrxg"

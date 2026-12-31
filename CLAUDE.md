@@ -51,7 +51,8 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python -m un
 - 利用者に「`claude --plugin-dir plugins/doc-link` で起動して `/reload-plugins` してください」と依頼する
 - `Skill` で SKILL を起動し、`Base directory` が作業ツリーなら変更後が読み込まれている。SKILL.md の手順どおり実行する
 - 確認に `cache/` や `installed_plugins.json` を見ない（インストール版の情報）
-- 検証用の文書は `tests/doc-link/fixtures/` のものを使う。足りなければ足し、恒久的に残す（作って捨てない）
+- 実際の文書での確認は、テスト用のブランチを作り、`.doc_structure.yaml` の対象の文書を操作して行う（手順は `tests/doc-link/manual/repository-docs_manual.md`）
+- 検証用に文書を作るときは、`tests/doc-link/fixtures/` のものを使う。足りなければ足し、恒久的に残す（作って捨てない）
 - 確かめた手順は、自動テストにするか、`tests/doc-link/manual/` に残す
 
 ## ドキュメント構成

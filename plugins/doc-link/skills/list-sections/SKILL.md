@@ -1,6 +1,6 @@
 ---
 name: list-sections
-description: 指定した Markdown 文書（文書 ID かファイルのパス）の、すべての節（セクション ID・見出し・階層・行の範囲・子の見出しの有無）と、リンクにせず本文に直接書かれた DLID（直書き）の位置を、文書ごとに返す。件数を返し、全件は呼び出しごとに別の作業ファイル（JSON）に書く。読むのは、指定された、プロジェクトルートの下の Markdown だけで、索引に入れていない文書と除外した文書も調べられる。文書スコープの記録は要らない。文書にも管理状態にも書き込まない。見出しの解釈や DLID の書式を自分で持たずに、節の一覧を得たいとき、直書きによる節どうしの対応を script で組み立てたいときに使う。DLID を参照しているリンクを探すときは find-referrers を使う。
+description: 指定した Markdown 文書（文書 ID かファイルのパス）の、すべての節（セクション ID・見出し・階層・行の範囲・子の見出しの有無）と、リンクにせず本文に直接書かれた DLID（直書き）の位置と、本文のリンクが指す DLID の位置と、コードやリンクの中にあるため直書きに数えなかった DLID の位置を、文書ごとに返す。件数を返し、全件は呼び出しごとに別の作業ファイル（JSON）に書く。読むのは、指定された、プロジェクトルートの下の Markdown だけで、索引に入れていない文書と除外した文書も調べられる。文書スコープの記録は要らない。文書にも管理状態にも書き込まない。見出しの解釈や DLID の書式を自分で持たずに、節の一覧を得たいとき、直書きによる節どうしの対応を script で組み立てたいとき、節が参照する文書を集めたいときに使う。DLID を参照しているリンクを探すときは find-referrers を使う。
 argument-hint: "--documents <文書 ID かパス> [...] | --documents-file <JSON ファイル>"
 ---
 
@@ -30,13 +30,13 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/list_sections.py" --project-root "$
 ```
 
 - 終了コードが 0 のときは、照会を完了した。調べられなかった文書があっても 0 である。手順 2 へ進む
-- 終了コードが 0 以外のときは、標準出力の `errors` をそのまま呼び出し元へ報告して終える。節や直書きを推測で補わない。上限を超えたときは、呼び出し元が分けて呼ぶ
+- 終了コードが 0 以外のときは、標準出力の `errors` をそのまま呼び出し元へ報告して終える。節や DLID を推測で補わない。上限を超えたときは、呼び出し元が分けて呼ぶ
 
 ### 2. 結果を返す
 
 標準出力の JSON から、次を呼び出し元へ返す。
 
-- `summary`: 調べた文書（`documents`）・節（`sections`）・直書き（`direct_mentions`）の件数、調べられなかった文書の件数（`unexamined_documents`）と理由ごとの内訳（`unexamined_by_reason`）
+- `summary`: 調べた文書（`documents`）・節（`sections`）・直書き（`direct_mentions`）・本文のリンクが指す DLID（`reference_uses`）・直書きに数えなかった DLID（`uncounted_mentions`）の件数、調べられなかった文書の件数（`unexamined_documents`）と理由ごとの内訳（`unexamined_by_reason`）
 - `detail_path`: 明細ファイル（JSON）の絶対パス
 
 明細ファイルの全体を読み込まない。集計や突き合わせは、呼び出し元の script が明細ファイルを読んで行う。`unexamined_documents` が 1 以上のときは、結果が指定した文書のすべてではないことを、必ず伝える。
@@ -48,6 +48,14 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/list_sections.py" --project-root "$
 - `path`・`doc_link_id`（無ければ null）・`requested`（この文書を指した値）。同じ文書を指す複数の値は、1 件にまとまる。`path` は最初に指定したパス（文書 ID なら、記録されたパス）で、シンボリックリンクを実体のパスに置き換えない
 - `sections`: すべての見出しの、`section_id`（無ければ null）・`heading`（セクション ID を除く）・`level`・`start_line`・`end_line`（節の最後の行。子の節を含む）・`is_leaf`（子の見出しを持たないか）
 - `direct_mentions`: 直書きの、`dlid`・`line`・`section_id`（その行を含む最も内側の節。最初の見出しより前なら文書 ID。無ければ null）。同じ行の同じ DLID は 1 件にまとまる
+- `reference_uses`: 本文のリンクが指す DLID の、`dlid`・`line`（定義の行でなく、本文のリンクの行）・`section_id`（`direct_mentions` と同じ）。同じ行の同じ DLID は 1 件にまとまる
+  - 数えるのは、title の最後の語が DLID のリファレンスリンクの定義を使うリンクである。条件は `find-referrers` と同じで、インラインリンクは title に DLID があっても含めない
+  - 節の `start_line`〜`end_line` で絞ると、子の節を含めて、その節が参照する DLID が分かる
+- `uncounted_mentions`: 直書きに数えなかった DLID の、`dlid`・`line`・`section_id`（`direct_mentions` と同じ）・`reason`。同じ行の同じ DLID で同じ理由のものは 1 件にまとまる
+  - `reason` は、`inline_code`（インラインコードの中）・`code_block`（コードブロックの中）・`link`（リンクか画像の中。リンクの中のインラインコードを含む）である
+  - `reference_uses` に入るリンクの中の、参照先と同じ DLID は含めない。表示文字列などに書かれた別の DLID は含める
+  - 見出しの行の末尾のその節自身のセクション ID、frontmatter、定義の行の DLID は含めない
+  - 書き手の誤りとは限らない。例示としてコードに書いた DLID も入る
 
 `unexamined_documents` は、調べられなかった指定の、`requested`・`reason`・`message` である。
 
@@ -60,5 +68,5 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/list_sections.py" --project-root "$
 
 - `unresolved_id` は、`index-dlid` で DLID 索引を更新するか、パスで指定すると調べられる
 - 直書きに数えないものは、見出しの行の末尾のその節自身のセクション ID、frontmatter、リファレンスリンクの定義の行、リンク（表示文字列・ラベル・リンク先・title）、コードブロックとインラインコードの中である
-- 直書きの DLID が実在するかは確かめていない
+- 返す DLID が実在するかは、どれも確かめていない
 - 明細ファイルは呼び出しごとに別で、次の実行で置き換わらない。使い終えたら、呼び出し元が削除する

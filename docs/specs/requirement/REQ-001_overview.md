@@ -396,7 +396,7 @@ doc-link が[Index 対象文書]へ書き込めるのは、次の 2 つだけと
 [req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "4a66937e9726 DLID-5p5ms6a74w73"
 [req-002-fr-032]: REQ-002_document-id.md#fr-032-dlid-索引の構築- "53be938f5732 dl-t1xqkc"
 [req-005-fr-013]: REQ-005_references.md#fr-013-変更影響候補の特定- "ef89c2dbe39b DLID-cnw6h5pzv3wz"
-[req-005-fr-034]: REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
+[req-005-fr-034]: REQ-005_references.md#fr-034-節と直書きの照会 "1830bc65c402 dl-467bn4"
 [dl-3wzrxg]: ../reference-update/requirement/REQ-008_reference-update.md#書き直す参照 "c366b169366a dl-3wzrxg"
 [dl-ra4hnc]: ../reference-update/requirement/REQ-008_reference-update.md#書き直さずに返す参照 "07bf680fd90d dl-ra4hnc"
 [dl-83jpv9]: ../reference-update/requirement/REQ-008_reference-update.md#エラーケース "918dc0137eff dl-83jpv9"

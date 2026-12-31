@@ -41,7 +41,10 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/update_links.py" --project-root "${
 
 標準出力の JSON は件数までを持つ。全件は、`detail_path` のファイル（明細ファイル）にある。件数が多いときは、一度に全部を読まず、参照元の文書ごとに分けて扱う。
 
-- `summary` の、書き直したリンク定義の件数（`rewritten`）と文書の件数（`rewritten_documents`）、書かずに返した参照の件数（`returned`）と理由ごとの内訳（`returned_by_reason`）を、必ず報告に含める。書き直したものは、明細ファイルの `rewritten` に、書き直す前と後のリンク先（`target_before`・`target_after`）と書いた title とともにある
+- `summary` の、書き直したリンク定義の件数（`rewritten`）と文書の件数（`rewritten_documents`）、書かずに返した参照の件数（`returned`）と理由ごとの内訳（`returned_by_reason`）を、必ず報告に含める。書き直したものは、明細ファイルの `rewritten` にある
+  - 書き直したリンク定義は、参照元のパス（`source_path`）・行（`line`。frontmatter を含む文書全体の、1 始まりの行）・原文の表記のラベル（`label`）で特定できる
+  - 書き直した内容は、書き直す前と後のリンク先（`target_before`・`target_after`）と、書いた title（`title`。title を書いていなければ null）である
+  - 指し先の文書は、直した後のパス（`resolved_path`。プロジェクトルートからの相対パス）で開く。リンク先の文字列からパスを組み立てない
 - 書いた title は、参照の追跡を始めた時点の、参照先の内容を表す。参照元と参照先の内容が合っていることを確かめたという意味は持たない。このことを伝える
 - `duplicate_definitions` が 0 でなければ、同じラベルのリンク定義が 1 つの文書に 2 つ以上ある。明細ファイルの `duplicate_definitions` から、文書（`source_path`）・行（`line`）・ラベル（`label`）を利用者に報告する。2 つ目以降はどのリンクからも使われず、書き直していない。不要なリンク定義を消すか、別のラベルに変える
 - `failed_documents` が 0 でなければ、明細ファイルから、文書（`path`）・箇所（`location`）・原因（`reason`）と、元に戻したか（`reverted`。null は書いていないこと、false は書いた内容か利用者の編集が残っていることを示す）を報告する。false の文書は、内容を確かめるように伝える

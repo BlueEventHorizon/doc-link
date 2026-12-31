@@ -76,6 +76,21 @@ class SkillMdTest(unittest.TestCase):
             self.assertIn(item, self.body)
         self.assertIn("必ず報告に含める", self.body)
 
+    def test_the_items_that_identify_a_rewritten_definition_are_stated(self):
+        start = self.body.index("書き直したものは、明細ファイルの `rewritten` にある")
+        stated = self.body[start : self.body.index("\n- ", start)]
+        for item in (
+            "source_path",
+            "line",
+            "label",
+            "target_before",
+            "target_after",
+            "title",
+            "resolved_path",
+        ):
+            with self.subTest(item=item):
+                self.assertIn(f"`{item}`", stated)
+
     def test_later_definitions_of_a_label_are_reported_with_their_place(self):
         (line,) = [
             line

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pc44gkb54821",
-  "indexed_hash": "0d2f8d5ba3e7ff280edc207f9ea0fb9093001886ebca5cfcee10770b89352295",
+  "indexed_hash": "e972d98b870ccf953ad85b9d9015fa7763c870ba39648add877fd49705e4a5d0",
   "last_check": {
     "result": "success"
   },
@@ -13,7 +13,7 @@
         "scope": "docs/specs/reference-update/requirement"
       },
       "kind": "section",
-      "position": 12,
+      "position": 13,
       "recorded_path": "../reference-update/requirement/REQ-008_reference-update.md#書き直す参照",
       "source_section_id": null,
       "target_doc_id": "dl-kp6sdt",
@@ -52,7 +52,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 11,
+      "position": 12,
       "recorded_path": "REQ-002_document-id.md#fr-018-dlidの解決-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -65,7 +65,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 16,
+      "position": 17,
       "recorded_path": "REQ-002_document-id.md#6111-プロジェクトルートの下の-markdown",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -157,6 +157,19 @@
       },
       "kind": "section",
       "position": 10,
+      "recorded_path": "#fr-031-参照している箇所の照会-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pc44gkb54821",
+      "target_section_id": "dl-ahkgtb"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/requirement/REQ-005_references.md",
+        "result": "match",
+        "scope": "docs/specs/requirement"
+      },
+      "kind": "section",
+      "position": 11,
       "recorded_path": "#fr-034-節と直書きの照会",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -169,7 +182,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 13,
+      "position": 14,
       "recorded_path": "#title-の内容ハッシュの意味",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -182,7 +195,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 14,
+      "position": 15,
       "recorded_path": "#調べられる文書",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -195,7 +208,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 15,
+      "position": 16,
       "recorded_path": "#基本の考え方",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -236,6 +249,12 @@
       "section_id": "DLID-1g7ec6b0rtyv"
     },
     {
+      "content_hash": "1830bc65c402d5f8712318be3b9d2177d733656b1e8a2a1432f2ec7761e20776",
+      "heading": "FR-034 節と直書きの照会",
+      "position": 8,
+      "section_id": "dl-467bn4"
+    },
+    {
       "content_hash": "1ba6ae736fde36e8f4f4ac75452b96d754f71e5d64b768649387197fe185d14f",
       "heading": "FR-016 不整合検査",
       "position": 16,
@@ -248,22 +267,16 @@
       "section_id": "DLID-4wyyhbdg1we0"
     },
     {
-      "content_hash": "2d7bf4f7f717f1c6a8de4e255a147083da38992a14d1e825abde303d474cac0b",
-      "heading": "FR-034 節と直書きの照会",
-      "position": 8,
-      "section_id": "dl-467bn4"
-    },
-    {
-      "content_hash": "3b469f3f54d13925c307d2a2e5d7ce3a61f2f8391dc309d79716230182400c93",
-      "heading": "受け入れ条件",
-      "position": 17,
-      "section_id": "DLID-dytexmpjnbxv"
-    },
-    {
       "content_hash": "3d899d6d55648524c777fc30e88938de32a10d53fe1e7f14ab8436cdfa0b499e",
       "heading": "FR-007 [文書 ID]を使用した参照",
       "position": 3,
       "section_id": "DLID-p7t2pht6h17a"
+    },
+    {
+      "content_hash": "43422fc47597b29b2c56c23bc1403ad9a5290ae7f5796f8a5a9687498589128d",
+      "heading": "doc-link 要件定義書 — 参照と変更通知",
+      "position": 0,
+      "section_id": "DLID-yv3r915903qx"
     },
     {
       "content_hash": "47915562a6e3942966e55e8567cf3456e639e78ac3501b2f95bd9d934bd89970",
@@ -308,6 +321,12 @@
       "section_id": "DLID-q6z4hhkyvpna"
     },
     {
+      "content_hash": "8466f85ce6d3c5f0e8890edebe7cc8176525ab3557d39b3e1997ce8bf16fc920",
+      "heading": "13. 文書参照とリンク検査",
+      "position": 1,
+      "section_id": "DLID-9nc60w1jj966"
+    },
+    {
       "content_hash": "91de87ca87ea555ea2a37fd55d35c347ef879dce1968674e60cf457421bf150d",
       "heading": "15. 不整合検査",
       "position": 15,
@@ -336,12 +355,6 @@
       "heading": "AC-008 Index 対象から外れた文書への参照",
       "position": 22,
       "section_id": "DLID-3tk5yc6qm05w"
-    },
-    {
-      "content_hash": "a7d00fe5e81c79edd7e5c95cfd7ce6676bf5938c3011f5efc962fc4e774a8ddc",
-      "heading": "doc-link 要件定義書 — 参照と変更通知",
-      "position": 0,
-      "section_id": "DLID-yv3r915903qx"
     },
     {
       "content_hash": "ab584ac365582cae2b5bc39a5f5db9b940e6139f355b2dbdaaf9eb0974eb5d49",
@@ -386,16 +399,22 @@
       "section_id": "dl-xa4rds"
     },
     {
+      "content_hash": "d6619dd04bd6f06230c1cb912ed12555d2d29d2ebcd9e402afb32f190e065f47",
+      "heading": "AC-067 節と直書きの照会",
+      "position": 31,
+      "section_id": "dl-2qpjc4"
+    },
+    {
       "content_hash": "de7b1829436b2171b5318f9d84a2a20db52aa10865000c3566d5510bb6116874",
       "heading": "FR-009 ID 付きリンクの検査",
       "position": 4,
       "section_id": "DLID-zacf5tmy6x4x"
     },
     {
-      "content_hash": "e07cbcfd1bfd049a2aa07048ab1eac9be1c502ab6418237e3b47583ee5d60fe7",
-      "heading": "13. 文書参照とリンク検査",
-      "position": 1,
-      "section_id": "DLID-9nc60w1jj966"
+      "content_hash": "de927ed25c8d5bd988225d0f6942083ce7770191ee3f62a72b70ae2cd0a7430a",
+      "heading": "受け入れ条件",
+      "position": 17,
+      "section_id": "DLID-dytexmpjnbxv"
     },
     {
       "content_hash": "ec8302e118664b1782c63619c366b999eedbd6ef4b8b4fb829c1f2a36c92db23",
@@ -414,12 +433,6 @@
       "heading": "FR-031 参照している箇所の照会",
       "position": 7,
       "section_id": "dl-ahkgtb"
-    },
-    {
-      "content_hash": "f1860827faf35d3a3b4247a6a9d8340496d81b2731bbc4e75a1688b6edf78066",
-      "heading": "AC-067 節と直書きの照会",
-      "position": 31,
-      "section_id": "dl-2qpjc4"
     }
   ]
 }

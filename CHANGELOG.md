@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.2] - 2026-12-31
+
+### doc-link
+
+- **feat**: `list-sections` は、本文のリンクが指す DLID の位置（`reference_uses`）も返す。節ごとに、参照している DLID が分かる。(#76)
+- **feat**: `list-sections` は、直書きに数えなかった DLID の位置を、理由（`inline_code`・`code_block`・`link`）とともに返す（`uncounted_mentions`）。`summary` に両方の件数を加えた。節と直書きの数え方と、既存の項目は変わらない。(#77)
+- **docs**: `update-links` の SKILL.md に、書き直した参照の明細 `rewritten` の項目（`source_path`・`line`・`label`・`target_before`・`target_after`・`title`・`resolved_path`）の意味を書いた。出力は変わらない。(#83)
+- **docs**: `list-sections` の要件・設計・README に、加えた項目を反映した。本リポジトリの文書を操作する手動確認の手順を加えた。(#76, #77)
+
+### marketplace
+
+- **chore**: doc-link 0.3.2 のリリースに伴い marketplace バージョンをバンプ。
+
 ## [0.3.1] - 2026-12-30
 
 ### doc-link

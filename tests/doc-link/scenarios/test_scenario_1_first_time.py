@@ -250,9 +250,10 @@ class SameRecordsTest(ScenarioBase):
         )
 
     def stdout_of(self, module, *args):
-        """入口 script の（終了コード、標準出力の JSON）。実行ごとに変わる時点だけを除く。"""
+        """入口 script の（終了コード、標準出力の JSON）。実行ごとに変わる、時点と明細・結果ファイルの名前だけを除く。"""
         code, result = run_json(module.main, ["--project-root", str(self.root), *args])
         result.get("scope", {}).pop("checked_at", None)
+        self.assertIsNotNone(result.pop("detail_path"))
         return code, result
 
     def test_impact_and_resolution_do_not_depend_on_the_state_of_the_toc(self):

@@ -195,7 +195,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 標準出力は、文書と、上の 4 つの配列の件数、調べられなかった文書の件数と理由ごとの内訳、警告、明細ファイルのパスとする。調べられなかった文書の一覧は、明細ファイルに書く。
 - [Index 対象文書]と管理状態を書き換えない。
 
-[des-010]: DES-010_skill-composition.md "46bd048990aa DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "cc806bcce052 DLID-7e90gq3sdncc"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "fded56ab6492 DLID-h9bg56gdypm5"
 [des-010-sec-3-7]: DES-010_skill-composition.md#37-check-impact- "bb62009fb334 DLID-1nny3y551m4v"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "e5346f721074 DLID-7d2f9n4a3vry"
@@ -218,7 +218,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "78b2340bc473 DLID-dfsegbf7p2q9"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
 [req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "1830bc65c402 dl-467bn4"
-[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
+[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "836f5b4a5a69 DLID-8vajyevfatkv"
 [dl-a3srrf]: DES-018_markdown_files_detail_design.md#3-一覧の作り方 "3815a6c949f3 dl-a3srrf"
 [dl-byjhpk]: DES-018_markdown_files_detail_design.md#42-節の照会 "34ca29f88470 dl-byjhpk"
 [dl-7ent83]: ../reference-update/design/DES-016_reference_update_detail_design.md#42-現物の値と参照先を探す範囲 "b4cab98c4170 dl-7ent83"

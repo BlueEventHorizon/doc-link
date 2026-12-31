@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-anz9vack2xzt",
-  "indexed_hash": "e29543bbaeae097ac42604be8d22e60dfed63eaed3bfa93865baed59b8aa711b",
+  "indexed_hash": "7d91ed585128fe1c4db38446ae560a0cbc5adb5d5032b19ab63ee8153beb5402",
   "last_check": {
     "result": "success"
   },
@@ -269,22 +269,16 @@
   ],
   "sections": [
     {
-      "content_hash": "2d07d7253481ef66eb307875016e1fba26533df757d404edf31f29887a28d790",
-      "heading": "DES-002 実行主体と処理責務",
-      "position": 0,
-      "section_id": "DLID-fwe832jzywcp"
-    },
-    {
       "content_hash": "358777c9072edad84f9f989c83bce7abf4669687a1c8180cd14d0682654b583b",
       "heading": "1. 責務と権限",
       "position": 1,
       "section_id": "DLID-zex778vtfhtg"
     },
     {
-      "content_hash": "47c6d08c2915eb87b16c4b993ee434f206b254061d6ab2208e43b0431a1ff54f",
-      "heading": "2. script が提供する論理的な操作",
-      "position": 2,
-      "section_id": "DLID-4wf0pqpj2rzc"
+      "content_hash": "8b2da9b3763127cec2ee15603d6b9a567915901a4582d7f944a23d5e5aa8a3aa",
+      "heading": "DES-002 実行主体と処理責務",
+      "position": 0,
+      "section_id": "DLID-fwe832jzywcp"
     },
     {
       "content_hash": "bc49263045f0a05d558974d4d1097d44643a6d4c9405a09d240943ae7af69236",
@@ -297,6 +291,12 @@
       "heading": "3. Skill と script の接続規則",
       "position": 3,
       "section_id": "DLID-gjwba2n3mq4v"
+    },
+    {
+      "content_hash": "facbd6df392ba1e7a087199d2b2ebdce7816a527c2fa3ccbeccdc6903b20f0fe",
+      "heading": "2. script が提供する論理的な操作",
+      "position": 2,
+      "section_id": "DLID-4wf0pqpj2rzc"
     }
   ]
 }

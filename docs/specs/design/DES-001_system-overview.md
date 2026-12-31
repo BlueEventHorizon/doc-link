@@ -94,18 +94,18 @@ sequenceDiagram
 
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである（[DES-002][des-002]、[DES-003][des-003]、[DES-005][des-005]、[DES-006][des-006]、[DES-007][des-007]）。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めないことは、要件 [D-025][req-005-fr-009] が定める。
 
-[des-002]: DES-002_execution-responsibilities.md "e29543bbaeae DLID-anz9vack2xzt"
-[des-010]: DES-010_skill-composition.md "46bd048990aa DLID-7e90gq3sdncc"
+[des-002]: DES-002_execution-responsibilities.md "7d91ed585128 DLID-anz9vack2xzt"
+[des-010]: DES-010_skill-composition.md "cc806bcce052 DLID-7e90gq3sdncc"
 [des-004]: DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
 [des-007]: DES-007_references-impact.md "bbe859c7b5fb DLID-pr3jp4hzb8js"
 [req-005-fr-031]: ../requirement/REQ-005_references.md#fr-031-参照している箇所の照会- "f13e081120e1 dl-ahkgtb"
 [des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
 [des-003]: DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
-[des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
+[des-006]: DES-006_search.md "de4e00adac0c DLID-nnbgpzkkm5vq"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "417b78a6a9e6 DLID-1m0mz21ac6eg"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "94268b47822e DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
-[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
+[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "836f5b4a5a69 DLID-8vajyevfatkv"
 [req-001-nfr-004]: ../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: ../requirement/REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-fr-030]: ../requirement/REQ-002_document-id.md#fr-030-書き込まないdlidの発行- "e3b6763b00f2 dl-87eg0z"

@@ -37,7 +37,7 @@ doc_link_id: DLID-anz9vack2xzt
 | AI 出力の検証         | 生成結果、公開する記述上限、内部検証基準                                   | 受理した[文書情報]または拒否理由                                                           | [情報生成 AI]に内部許容上限を開示しない                                                                                                                                                                                                                                                           |
 | 候補の検査・確定      | [確定 Index 対象リスト]、比較値、[文書情報]、参照検査結果                  | 検査済みの新しい[ToC]版                                                                    | 途中状態を公開せず、失敗時は最後の[確定 ToC]を維持する                                                                                                                                                                                                                                            |
 | 検索・逆引きの読取り  | キー、[確定 ToC]、検索条件                                                 | 文書・参照元の候補と使用版                                                                 | 現物を見ずに現在の参照の正しさを断定しない                                                                                                                                                                                                                                                        |
-| [DLID]の解決          | [DLID]の並び、[DLID 索引]                                                  | [DLID]ごとの現在パスと記録した[内容ハッシュ]、または記録されたパスに無いこと               | 書き込まない。記録されたパスの文書がその[DLID]を持つことを確かめてから返し、ほかの場所を探索しない（[DES-006 §3][des-006-sec-3]）                                                                                                                                                                 |
+| [DLID]の解決          | [DLID]の並び、[DLID 索引]                                                  | [DLID]ごとの現在パスと記録した[内容ハッシュ]、または記録されたパスに無いこと               | 書き込まない（結果ファイルだけを書く）。記録されたパスの文書がその[DLID]を持つことを確かめてから返し、ほかの場所を探索しない（[DES-006 §3][des-006-sec-3]）                                                                                                                                       |
 | 書き込まない発行      | 個数、設定の発行形式                                                       | 既存の[DLID]と一致しない[DLID]の配列                                                       | 書き込まない。発行した値を記録しない。[プロジェクトルートの下の Markdown]と照合する（[DES-018 §4.1][dl-s934ks]）                                                                                                                                                                                  |
 | 参照箇所の照会        | [DLID]の並び、対象指定、現物                                               | [DLID]ごとの参照している箇所の件数と、全件を収めた明細ファイル                             | 書き込まない（明細ファイルだけを書く）。[ToC]と管理状態を読まず、[Index 対象リスト]の外を探索しない。参照関係をたどらない（[DES-007 §5][des-007-sec-5]）                                                                                                                                          |
 | 節と直書きの照会      | [文書 ID]・パスの並び、[DLID 記録]のパス、現物                             | 文書ごとの節・[直書き]・[正式な参照]・数えなかった[DLID]の件数と、全件を収めた明細ファイル | 書き込まない（明細ファイルだけを書く）。[ToC]を読まない。[プロジェクトルートの下の Markdown]のうち、指定された文書だけを読む（[DES-007 §6][des-007-sec-6]）                                                                                                                                       |
@@ -80,12 +80,12 @@ doc-link の管理状態は、プロジェクトルート直下の `.doc-link/` 
 
 script は同じ内容から常に同じバイト列を出力する（UTF-8、オブジェクトのキーの並べ替え、インデントの固定）。内容が変わらないファイルは書き換えない。[DLID 記録]と[ToC]のファイルが衝突した場合は、どちらかの内容を採って構築を再実行すれば、[内容ハッシュ]が変わった文書だけの AI 生成で収束する。書き込みの単位は[DES-005 §5][des-005-sec-5]に定める。
 
-[des-010]: DES-010_skill-composition.md "46bd048990aa DLID-7e90gq3sdncc"
+[des-010]: DES-010_skill-composition.md "cc806bcce052 DLID-7e90gq3sdncc"
 [des-012-sec-1]: ../dlid-comment/design/DES-012_dlid-comment.md#移行の構成 "790d8debbbd2 dl-gmwqy4"
 [des-011-sec-2-1]: DES-011_backend-switch.md#21-強制スイッチの設定ファイル- "94268b47822e DLID-mrgdxghyajjc"
 [des-011-sec-2-4]: DES-011_backend-switch.md#24-設定の読み書きconfig-backend- "06268c83bf83 DLID-ftcbyr80cezt"
-[des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "8a57de6a4d25 DLID-p07g3hc4e4xd"
-[des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"
+[des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "0f2213f09aba DLID-p07g3hc4e4xd"
+[des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4957a2ac34b5 DLID-m0xegzfyhc3k"
 [des-005-sec-5]: DES-005_indexing.md#5-書き込みの単位- "81a1b21f58e5 DLID-hs82xgzwkpyz"
 [des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知- "0ad2245def0d DLID-mjeyc85ak4w3"
 [des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "b7406ba0bfee dl-q3cvmy"

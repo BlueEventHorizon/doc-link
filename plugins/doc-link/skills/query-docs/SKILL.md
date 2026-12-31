@@ -8,7 +8,7 @@ argument-hint: "<検索のタスク> --key <キー> [--dirs <ディレクトリ>
 
 このスキルは文書の検索のみを行う。親が依頼している他の作業を引き継いではならない。自身を Skill ツールで呼ばない。
 
-検索は ToC・管理状態・Index 対象文書を書き換えない。「既存の ToC のまま検索する」を選んでも、ToC を現在の状態として再確定しない。
+検索は ToC・管理状態・Index 対象文書を書き換えない。書くのは、作業ファイルと結果ファイル（`.temp/doc-link/query-docs/`）だけである。「既存の ToC のまま検索する」を選んでも、ToC を現在の状態として再確定しない。
 
 ## 検索基盤
 
@@ -127,4 +127,14 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/query_docs.py" collect --project-ro
 - 使用した ToC 識別キー（`toc_key`）と ToC の版（`toc_version`）
 - 鮮度（`freshness`・`freshness_notice`）。パスの注意（`path_notice`）と、並びの注意（`order_notice`。`documents` の並びは関連度の順ではない）も添える。記録されたパスを現在の実体パスとして断定しない
 - 「既存の ToC のまま検索する」を選んだときは、その版が現在の Index 対象リストを反映していない可能性を、結果全体に明示する
+- 結果ファイルのパス（`detail_path`）。`warnings` があれば、そのまま添える。`detail_path` が `null` のときは、結果ファイルを書けていない。検索は成功しているので、結果はそのまま使える
 - 結果の文書を読み、作業に使うのは呼び出し元である。このスキルは文書を読まず、編集しない
+
+### 6. 結果ファイルの使い方（呼び出し元向け）
+
+検索結果を自分の script へ渡すときは、標準出力の JSON を書き写さず、`detail_path` のファイルを渡す。`confirm_rebuild`・`rebuild_required` が返す `detail_path` は、変更の明細のファイルであり、検索結果ではない。
+
+- 内容は、標準出力の JSON から `detail_path` を除いたものである。検索基盤によらず、次の項目を持つ
+  - `documents`: 検索結果の全件（0 件なら空の配列）。`doc_link_id`・`recorded_path`・`relevance`・`reason`・`sections`（`section_id`・`heading` の配列）を持つ。意味は手順 5 と同じである。doc-db のときは `rank`（doc-db が返した順位）も持つ
+  - `toc_key`・`toc_version`・`freshness`・`freshness_notice`・`path_notice`・`order_notice`・`backend`・`backend_switch`・`warnings`
+- 呼び出しごとに別のファイルで、次の検索で置き換わらず、作業ファイルの削除でも消えない。使ったかどうかによらず、呼び出し元が削除する

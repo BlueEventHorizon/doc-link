@@ -280,7 +280,8 @@ sequenceDiagram
 | `unmapped`                            | 対応づけられなかった結果の件数                                                                                     |
 | `order_notice`                        | `documents` の並びは、[doc-db]が返した順位の順である                                                               |
 | `limit_notice`                        | 上位の結果に限られ、関連する文書を取りこぼしうる                                                                   |
-| `warnings`                            | 契約を満たさない[doc-db]を使ったときの、その旨（§2.3）                                                             |
+| `detail_path`                         | 結果ファイルのパス（[DES-006 §2][des-006]）。書けないときは `null`                                                 |
+| `warnings`                            | 契約を満たさない[doc-db]を使ったときの、その旨（§2.3）と、結果ファイルを書けないときの原因                         |
 
 `toc` のときの結果は、現在の契約に `backend`（`toc`）を加える。利用者の選択で `toc` へ切り替えて続けたときは、両方の結果に、切り替えの情報（§8）を加える。
 
@@ -431,14 +432,14 @@ doc-db のリランクが失敗したため、検索結果を返さなかった�
 - 契約を実装した[doc-db]の、リリース版での動作（確かめたのは、未 merge のブランチのビルド）
 - [doc-db]が返す文に認証情報を含めないこと（要件 [FR-028][req-006] の契約）の、実機の失敗の応答での確認。[doc-db]の実装を読んで確かめたのは、次の点である。推論 API のエラーの文言は状態コードだけを示す。再順位付けの失敗の警告には、OpenAI の応答の本文から取り出した要点（`error.type`・`error.code`・`error.message`）が添えられ、API キーと、`sk-` で始まるキーらしい文字列は伏せられる。本文の生の文字列は載らない
 
-[req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
-[req-006]: ../requirement/REQ-006_backend-switch.md "4e483f79ff47 DLID-emxm9mx5a4d2"
+[req-004]: ../requirement/REQ-004_search.md "189f64129f1f DLID-h96208rqr773"
+[req-006]: ../requirement/REQ-006_backend-switch.md "647bb1abf1b8 DLID-emxm9mx5a4d2"
 [des-001]: DES-001_system-overview.md "b281edd9ac3a DLID-3da82gspdp44"
-[des-002]: DES-002_execution-responsibilities.md "e29543bbaeae DLID-anz9vack2xzt"
+[des-002]: DES-002_execution-responsibilities.md "7d91ed585128 DLID-anz9vack2xzt"
 [des-003]: DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
 [des-004]: DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
 [des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
-[des-006]: DES-006_search.md "1e3529391b20 DLID-nnbgpzkkm5vq"
-[des-010]: DES-010_skill-composition.md "46bd048990aa DLID-7e90gq3sdncc"
+[des-006]: DES-006_search.md "de4e00adac0c DLID-nnbgpzkkm5vq"
+[des-010]: DES-010_skill-composition.md "cc806bcce052 DLID-7e90gq3sdncc"
 [des-004-sec-6]: DES-004_state-machines.md#6-doc-dbの同期の実行- "7ec60192b88f DLID-qxveh3z6rq85"
 [dl-adcrj2]: DES-017_markdown_files_design.md#7-モジュール表 "e7d75c171be3 dl-adcrj2"

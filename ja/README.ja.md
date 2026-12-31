@@ -108,7 +108,7 @@ SKILL は `/doc-link:<名前>` で呼ぶ。多くの SKILL は、文書の集ま
 | `check-dlid`   | 文書 ID・セクション ID が無い箇所と、重複を検査する（文書を書き換えない）                                                                                                             |
 | `embed-dlid`   | 文書の frontmatter と見出し行の末尾へ DLID を付与する。同じ DLID が複数の箇所にあるときは、利用者に原本を選んでもらい、原本以外を新しい DLID に置き換える。文書のほかの部分は変えない |
 | `issue-dlid`   | 新しい DLID を、文書にも管理状態にも書き込まずに発行して返す。文書を書くときに、見出しへ DLID を付けるのに使う（書くのは呼び出し元）                                                  |
-| `resolve-dlid` | DLID から、文書の現在のパスと内容ハッシュを得る（何も書き込まない）                                                                                                                   |
+| `resolve-dlid` | DLID から、文書の現在のパスと内容ハッシュを得る（文書と管理状態には書き込まない）                                                                                                     |
 
 #### DLID 索引（ToC なし）
 
@@ -221,7 +221,7 @@ SKILL は `/doc-link:<名前>` で呼ぶ。多くの SKILL は、文書の集ま
 必要に応じて、次の SKILL をこの流れに加える。
 
 - `issue-dlid`: 新しい文書を書くときに DLID を受け取り、見出しと frontmatter へ自分で書く
-- `resolve-dlid`: DLID から、文書や節の現在のパスと内容ハッシュを得る
+- `resolve-dlid`: DLID から、文書や節の現在のパスと内容ハッシュを得る。結果の全件はファイル（`detail_path`）にも書くので、呼び出し元の SKILL は、ファイルを自分の script へ渡せる。ファイルは呼び出し元が削除する
 - `find-referrers`: 節が参照されているかを調べる
 - `list-sections`: 見出しや DLID の書式を自分で解析せずに、節の一覧、直書き、節ごとのリンク先の DLID を script で使う
 
@@ -253,11 +253,12 @@ ToC の構築と文書の検索の裏側（検索基盤）は、doc-db と ToC �
 - `embed-dlid`: 文書スコープ
 - `index-dlid`: DLID 索引と文書スコープ、結果の明細
 - `index-docs`: ToC・DLID 索引・文書スコープ、結果の明細と作業ファイル。検索基盤が doc-db のときは、doc-db への同期も行う
-- `query-docs`: 結果の明細と作業ファイル、`index-docs` へ渡す対象指定ファイル。検索基盤が doc-db のときは、doc-db への同期も行う
+- `query-docs`: 結果の明細と作業ファイル、検索ごとの結果ファイル（呼び出し元が削除する）、`index-docs` へ渡す対象指定ファイル。検索基盤が doc-db のときは、doc-db への同期も行う
 - `migrate`: 管理状態、結果の明細と作業ファイル
 - `config-backend`: 設定ファイル `.doc-link/config.json` だけ
 - `update-links`・検査の SKILL・`find-referrers`・`list-sections`: 結果の明細だけ
-- `issue-dlid`・`resolve-dlid`: 何も書かない（`issue-dlid` が返した DLID は、呼び出し元が書く）
+- `resolve-dlid`: 呼び出しごとの結果ファイルだけ（呼び出し元が削除する）
+- `issue-dlid`: 何も書かない（`issue-dlid` が返した DLID は、呼び出し元が書く）
 
 結果の明細と作業ファイルの置き場は `.temp/doc-link/` である。
 

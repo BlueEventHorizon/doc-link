@@ -134,6 +134,7 @@ class DocdbSearchTest(Base):
         code, result = self.prepare()
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_result")
+        self.assert_result_file(result)
         self.assertEqual(result["backend"], "doc-db")
         self.assertIsNone(result["backend_switch"])
         self.assertEqual(result["freshness"], "current")
@@ -190,7 +191,19 @@ class DocdbSearchTest(Base):
         before = self.snapshot()
         code, result = self.prepare()
         self.assertEqual((code, result["action"]), (0, "docdb_result"))
-        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.saved_files(), before)
+        self.assertEqual(len(self.work_files()), 1)  # 書くのは結果ファイルだけ
+        self.assert_result_file(result)  # AC-069
+
+    def test_an_unwritable_result_file_does_not_lose_the_result(self):
+        self.build()
+        self.write(".temp/doc-link/query-docs", "not a directory")
+        self.use_docdb(FakeDocDb(query={"results": [hit("a.md")]}))
+        code, result = self.prepare()
+        self.assertEqual((code, result["action"]), (0, "docdb_result"))
+        self.assertEqual(len(result["documents"]), 1)
+        self.assertIsNone(result["detail_path"])
+        self.assertIn("結果ファイルを書けない", "".join(result["warnings"]))
 
     def test_no_working_files_are_left_for_a_doc_db_search(self):
         self.build()
@@ -236,6 +249,7 @@ class DocdbSearchTest(Base):
         code, result = self.prepare_empty()
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_result")
+        self.assert_result_file(result)
         self.assertEqual(result["documents"], [])
         self.assertEqual(result["unmapped"], 0)
         self.assertEqual(result["sync"]["listed"], 0)
@@ -322,6 +336,7 @@ class DocdbAutomaticUpdateTest(Base):
         )
         self.assertEqual(code, 0, result)
         self.assertEqual(result["action"], "docdb_result")
+        self.assert_result_file(result)
 
     def test_a_rebuild_that_did_not_bring_the_toc_up_to_date_is_an_error(self):
         self.build()

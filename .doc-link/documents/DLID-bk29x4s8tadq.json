@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-bk29x4s8tadq",
-  "indexed_hash": "874a903897d3f6cf35ccbb04bfb5953a236de1e806d2a0274bd3151294b46bd9",
+  "indexed_hash": "541101c32e6671cf0f5b66de8a4f4274d5883b19978b1741e39bad83d67729df",
   "last_check": {
     "result": "success"
   },
@@ -308,12 +308,6 @@
   ],
   "sections": [
     {
-      "content_hash": "0028fe36b132a9ac561e81dd281ea12376bd302d8cff24916235b64a6b9a1f69",
-      "heading": "受け入れ条件",
-      "position": 27,
-      "section_id": "DLID-7esw884a1c3p"
-    },
-    {
       "content_hash": "0b4562cbe3dfeb5e741d2047fc05f35eb2a469a07f588b5f6eec77037fd103e9",
       "heading": "AC-059 シンボリックリンクの扱い",
       "position": 46,
@@ -330,12 +324,6 @@
       "heading": "6.1.7 Forge との連携",
       "position": 9,
       "section_id": "DLID-kttjht05n1yv"
-    },
-    {
-      "content_hash": "1bb1d21d5e84a6883271a2409cd23e4aaad83e0ec0499508ed65db7a22757620",
-      "heading": "9. [文書 ID]の付与・確認・解決",
-      "position": 17,
-      "section_id": "DLID-dbs4rjzstadr"
     },
     {
       "content_hash": "1c3d21d8d48de41e7b97fbb4582317e3b43af0ba502e605d915f2477822bfd7a",
@@ -374,12 +362,6 @@
       "section_id": "dl-5pvbdj"
     },
     {
-      "content_hash": "43c40cd23d9a78dc833bc025295a7368122e025e1a3c99018edd0f4ad2184ea5",
-      "heading": "FR-018 [DLID]の解決",
-      "position": 21,
-      "section_id": "DLID-8vajyevfatkv"
-    },
-    {
       "content_hash": "48396f103c311549cadcdb95a53e6f189ec7a9eb3fd25da6b3fef427434046ef",
       "heading": "AC-054 発行時の衝突回避",
       "position": 42,
@@ -390,6 +372,12 @@
       "heading": "AC-021 [ToC 識別キー]ごとの desired state",
       "position": 33,
       "section_id": "DLID-rrhdkcqvbmgt"
+    },
+    {
+      "content_hash": "4b7db55b21ca5690574af0348dd97ef88d4c2de1d97919fa6b6b4e57a2c0de30",
+      "heading": "AC-068 [DLID]の解決の結果ファイル",
+      "position": 51,
+      "section_id": "dl-xxyfjk"
     },
     {
       "content_hash": "4ba7755f72659a7aa0e6de60712fa59fe8a6dc3896baaf63f930b700ffc30c06",
@@ -424,7 +412,7 @@
     {
       "content_hash": "6172074ed52981c68fec233fc4a336ca3aa949639259d03443dd41fb06bed73b",
       "heading": "AC-065 [文書スコープ]が唯一の定義であることと、変更の警告",
-      "position": 52,
+      "position": 53,
       "section_id": "dl-80m5ne"
     },
     {
@@ -468,6 +456,12 @@
       "heading": "AC-057 書き込まない[DLID]の発行",
       "position": 44,
       "section_id": "dl-v0c7cz"
+    },
+    {
+      "content_hash": "836f5b4a5a690e96f3d2f0db97cdbc4a54105ddd9a4475f778b54cb0f48ffa09",
+      "heading": "FR-018 [DLID]の解決",
+      "position": 21,
+      "section_id": "DLID-8vajyevfatkv"
     },
     {
       "content_hash": "895cf17ba9c965d5134d557854a94bad247631666eed9169e51422f687c06c34",
@@ -526,7 +520,7 @@
     {
       "content_hash": "a94ea618cecb6d39a44cf6b37e249214896f638314cccdfdf955e218425f4a84",
       "heading": "AC-064 読み取りだけの検査の `--key` だけの実行",
-      "position": 51,
+      "position": 52,
       "section_id": "dl-7f8be3"
     },
     {
@@ -540,12 +534,6 @@
       "heading": "8. [Index 対象リスト]の確定",
       "position": 15,
       "section_id": "DLID-ephpayqvh78w"
-    },
-    {
-      "content_hash": "b4d277c9dc37ddd8f38a8fe9ec46e8cc5f59943e8a03511340bb55e6c0b316ae",
-      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
-      "position": 0,
-      "section_id": "DLID-rqcgktp23k3p"
     },
     {
       "content_hash": "bdbd70f2b23986546674b819340ef61f2bd9686b7a371db85c436a64289b82b4",
@@ -578,6 +566,12 @@
       "section_id": "dl-k8ayw5"
     },
     {
+      "content_hash": "c9f114b18fad57b8796099f7c68126057c0437f1ecf346a837cc790fcb867407",
+      "heading": "doc-link 要件定義書 — Index 対象と[文書 ID]",
+      "position": 0,
+      "section_id": "DLID-rqcgktp23k3p"
+    },
+    {
       "content_hash": "d471598e2d815068250a4eab130c70c01586e074bc745de59a1a9766687a4d00",
       "heading": "AC-053 [DLID]の書式と発行形式",
       "position": 41,
@@ -606,6 +600,18 @@
       "heading": "FR-030 書き込まない[DLID]の発行",
       "position": 20,
       "section_id": "dl-87eg0z"
+    },
+    {
+      "content_hash": "e86c50f0b7ad75d956fa62433576f5c9487398575aa5a24585307847bdd801f6",
+      "heading": "受け入れ条件",
+      "position": 27,
+      "section_id": "DLID-7esw884a1c3p"
+    },
+    {
+      "content_hash": "edb23412ad9d22ec911651a43d07b83c463cb6513b445af6ec2cbbe3e7a074fe",
+      "heading": "9. [文書 ID]の付与・確認・解決",
+      "position": 17,
+      "section_id": "DLID-dbs4rjzstadr"
     },
     {
       "content_hash": "f3d5f4922a034693581641d7d7f2846181584f81f652a8a95d8d2ad048d2bb90",

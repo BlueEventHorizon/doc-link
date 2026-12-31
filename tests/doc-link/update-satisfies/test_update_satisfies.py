@@ -43,6 +43,7 @@ REQ, DOC_A, DOC_B = "dl-00000a", "dl-00000b", "dl-00000c"
 R1, R2 = "dl-aaaaa1", "dl-aaaaa2"
 D1, D2, D3 = "dl-ddddd1", "dl-ddddd2", "dl-ddddd3"
 GONE, GONE_2 = "dl-zzzzz1", "dl-zzzzz2"
+TWICE = "dl-eeeee2"
 OLD = "000000"
 
 REQUIREMENT = (
@@ -197,6 +198,31 @@ class WriteTest(Base):
             ],
         )
 
+    def test_only_the_declaration_and_the_blank_line_change_in_the_file(self):
+        """見出し・本文・リンクのある文書への、加える・置き換える・消す書き込みを、改行の種類ごとに確かめる。"""
+        head = f"---\ndoc_link_id: {DOC_B}\n---\n\n# 節<!-- {D3} -->\n\n"
+        body = (
+            f'本文 [要件][r]と [r] と [直](../req.md#一 "題")  \n\n'
+            f"## 子\n\n{R1} <!-- memo -->\n\n"
+            f'[r]: ../req.md#一 "{OLD * 2} {R1}"\n'
+        )
+        for line_end in ("\n", "\r\n"):
+
+            def on_disk(line):
+                return (head + line + body).replace("\n", line_end).encode("utf-8")
+
+            self.write("design/b.md", on_disk(""))
+            for args, line in (
+                (("--set", D3, R1), f"{declared(f'{R1}({RECORD_1})')}\n\n"),
+                (("--set", D3, R1, R2), f"{BOTH}\n\n"),
+                (("--clear", D3), ""),
+            ):
+                with self.subTest(line_end=line_end, args=args):
+                    self.updated(*args)
+                    self.assertEqual(
+                        (self.root / "design/b.md").read_bytes(), on_disk(line)
+                    )
+
     def test_confirm_updates_only_the_given_records(self):
         self.updated("--confirm", D1, R2, "--confirm", D2, R1)
         self.assertEqual(
@@ -334,6 +360,20 @@ class RejectedPlanTest(Base):
             with self.subTest(dlid=dlid):
                 self.assertTrue([text for text in errors if dlid in text])
         self.assertEqual(len(errors), 4)
+
+    def test_a_wrong_dlid_in_one_request_stops_the_good_ones(self):
+        self.write("twice.md", section(TWICE) + "\n" + section(TWICE))
+        for dlid, needle in (
+            (GONE, "どこにも無い"),
+            (TWICE, "2 か所以上"),
+            (REQ, "文書 ID"),
+        ):
+            for wrong in (("--set", D3, R1, dlid), ("--set", dlid, R1)):
+                with self.subTest(wrong=wrong):
+                    # `req.md` は、文書スコープに入っていないことも返る
+                    first, *_rest = self.assert_nothing_written("--set", D1, R1, *wrong)
+                    self.assertIn(dlid, first)
+                    self.assertIn(needle, first)
 
     def test_the_section_of_a_wrong_declaration_is_named(self):
         self.write("design/b.md", doc(DOC_B, section(D3, declared("要件"))))

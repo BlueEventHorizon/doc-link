@@ -92,7 +92,7 @@ doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する�
 
 `list-sections`
 
-- 指定された文書（[文書 ID]かパス）ごとに、すべての節と[直書き]を返す。[ToC 識別キー]も[Index 対象指定]も受け取らない。読むのは、[プロジェクトルートの下の Markdown]のうち、指定された文書だけである（要件: [FR-034][req-005-fr-034]／設計: [DES-007 §6][des-007-sec-6]）
+- 指定された文書（[文書 ID]かパス）ごとに、すべての節、[直書き]、本文で使われた[正式な参照]、[直書き]として数えなかった[DLID]を返す。[ToC 識別キー]も[Index 対象指定]も受け取らない。読むのは、[プロジェクトルートの下の Markdown]のうち、指定された文書だけである（要件: [FR-034][req-005-fr-034]／設計: [DES-007 §6][des-007-sec-6]）
 - 件数を標準出力に返し、全件は、呼び出しごとに別の明細ファイル（`.temp/doc-link/list-sections/`）に書く。明細ファイルは呼び出し元の script が読む。SKILL は、全体を読み込まず、漏れも判定しない
 
 `config-backend`
@@ -711,9 +711,9 @@ sequenceDiagram
     else 受理した
         loop プロジェクトルートの下の Markdown である文書ごと
             Script->>Docs: 読む
-            Script->>Script: 節と直書きを取り出す
+            Script->>Script: 節・直書き・正式な参照・数えなかった DLID を取り出す
         end
-        Script->>Detail: 文書ごとの節・直書きと、調べられなかった文書を書く
+        Script->>Detail: 文書ごとの取り出した結果と、調べられなかった文書を書く
         alt 明細ファイルを書けない
             Script-->>Skill: 失敗と原因
             Skill-->>Caller: 失敗と原因を返す
@@ -746,7 +746,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "3caf29a67ab6 DLID-mkcvqte59nvc"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-004-sec-12]: ../requirement/REQ-004_search.md#12-文書検索- "83cc1f2199bb DLID-r6j09pswcpzg"
-[req-005-sec-13]: ../requirement/REQ-005_references.md#13-文書参照とリンク検査- "e07cbcfd1bfd DLID-9nc60w1jj966"
+[req-005-sec-13]: ../requirement/REQ-005_references.md#13-文書参照とリンク検査- "8466f85ce6d3 DLID-9nc60w1jj966"
 [req-003-sec-10]: ../requirement/REQ-003_toc.md#10-既存tocとの比較による変更検出- "e3247f33a154 DLID-djxbs1zd8bwk"
 [req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限- "dca816a48467 DLID-afs68x15mq0n"
 [req-003-sec-11-2-2]: ../requirement/REQ-003_toc.md#1122-文書情報の取得と生成- "d4f2adc9bd26 DLID-6vjpqdstr90y"
@@ -804,8 +804,8 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
 [des-005-sec-3-1]: DES-005_indexing.md#31-dlid-索引の構築と鮮度の検査- "a06d7e9bd8e3 dl-2rwdbw"
 [des-004-sec-7]: DES-004_state-machines.md#7-dlid-索引の構築の実行- "4164458a121e dl-1486v8"
-[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "2d7bf4f7f717 dl-467bn4"
-[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "438fdf6c5b53 dl-gbgdcr"
+[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "1830bc65c402 dl-467bn4"
+[des-007-sec-6]: DES-007_references-impact.md#6-節と直書きの照会 "52b185f09dd9 dl-gbgdcr"
 [dl-m1va8c]: ../reference-update/requirement/REQ-008_reference-update.md#起動と対象 "6623b3a17666 dl-m1va8c"
 [dl-3wzrxg]: ../reference-update/requirement/REQ-008_reference-update.md#書き直す参照 "c366b169366a dl-3wzrxg"
 [dl-e6fkwz]: ../requirement/REQ-002_document-id.md#93-dlidを発行するときの照合 "bdbd70f2b239 dl-e6fkwz"

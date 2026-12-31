@@ -106,17 +106,17 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 
 #### References
 
-| Skill            | What it does                                                                                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check-links`    | Checks references and reports suggested paths or missing title values without editing them.                                                  |
-| `update-links`   | Rewrites link definitions when the new title, path, or fragment can be determined from the target document. Returns the rest with a reason.  |
-| `check-impact`   | Compares the content hash recorded in each reference title with the current target hash. Reads the DLID index.                               |
-| `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a detail file (JSON).                                                     |
-| `list-sections`  | Lists every section and every directly written DLID in the documents you name. Writes the full list to a new detail file (JSON) on each run. |
+| Skill            | What it does                                                                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-links`    | Checks references and reports suggested paths or missing title values without editing them.                                                                 |
+| `update-links`   | Rewrites link definitions when the new title, path, or fragment can be determined from the target document. Returns the rest with a reason.                 |
+| `check-impact`   | Compares the content hash recorded in each reference title with the current target hash. Reads the DLID index.                                              |
+| `find-referrers` | Finds direct uses of a DLID and writes the full list of matches to a detail file (JSON).                                                                    |
+| `list-sections`  | Lists every section, directly written DLID and DLID used by a link in the documents you name. Writes the full list to a new detail file (JSON) on each run. |
 
 `find-referrers` counts full, collapsed, and shortcut reference links whose definition title contains the exact target DLID. The label does not matter. It does not count definition lines, headings, frontmatter, inline links, undefined labels, code, or a bare DLID. It reads the documents themselves, not the index or managed state. You can use it to check whether a spec section is referenced; the caller decides whether a missing reference is a problem.
 
-`list-sections` takes document IDs or file paths and returns each section (section ID, heading, level, line range, whether it has child headings) and each DLID written directly in the body, with its line and enclosing section. It does not count a heading's own section ID, frontmatter, definition lines, links, or code. It reads only the documents you name, which can be any Markdown under the project root (see [What doc-link reads](#what-doc-link-reads)). No recorded document scope is needed, and a document named by its path does not need to be indexed. Documents it could not examine are listed with a reason. You can name up to 500 documents per run; a larger request fails without reading any document, so split it. Its detail files are not replaced by later runs, so delete them when you are done.
+`list-sections` takes document IDs or file paths and returns each section (section ID, heading, level, line range, whether it has child headings) and each DLID written directly in the body, with its line and enclosing section. It does not count a heading's own section ID, frontmatter, definition lines, links, or code. It also returns each DLID that a reference link in the body points to (under the same conditions as `find-referrers`), and each DLID it did not count because it is inside inline code, a code block, or a link or image, with the reason. A link's own target is not repeated among the uncounted DLIDs. It reads only the documents you name, which can be any Markdown under the project root (see [What doc-link reads](#what-doc-link-reads)). No recorded document scope is needed, and a document named by its path does not need to be indexed. Documents it could not examine are listed with a reason. You can name up to 500 documents per run; a larger request fails without reading any document, so split it. Its detail files are not replaced by later runs, so delete them when you are done.
 
 #### Migration
 
@@ -205,7 +205,7 @@ Other skills fit into this flow when you need them:
 - `issue-dlid`: get DLIDs while writing a new document, then write them into headings and frontmatter yourself.
 - `resolve-dlid`: get the current path and content hash of a document or section from its DLID.
 - `find-referrers`: check whether a section is referenced.
-- `list-sections`: get section lists and directly written DLIDs for your own scripts, without parsing headings or DLIDs yourself.
+- `list-sections`: get section lists, directly written DLIDs and the DLIDs each section links to for your own scripts, without parsing headings or DLIDs yourself.
 
 ![After an edit, doc-link identifies affected references so your project agent can decide what to update.](docs/images/change-impact.en.svg)
 

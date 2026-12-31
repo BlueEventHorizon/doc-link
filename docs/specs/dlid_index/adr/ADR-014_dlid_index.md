@@ -77,4 +77,4 @@ DLID 索引（文書ごとの DLID 記録の集まり）を、ToC・検索基盤
 
 [des-003]: ../../design/DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
 [des-004]: ../../design/DES-004_state-machines.md "1bc8a5389e81 DLID-3f92k3tz4rew"
-[des-010]: ../../design/DES-010_skill-composition.md "72c631d60d05 DLID-7e90gq3sdncc"
+[des-010]: ../../design/DES-010_skill-composition.md "46bd048990aa DLID-7e90gq3sdncc"

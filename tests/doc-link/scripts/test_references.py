@@ -7,7 +7,11 @@ sys.path.insert(0, str(PROJECT_ROOT / "plugins" / "doc-link" / "scripts"))
 
 from content_hash import RECORD_LENGTH  # noqa: E402
 from markdown_reader import read_document  # noqa: E402
-from references import extract_references, extract_uses  # noqa: E402
+from references import (  # noqa: E402
+    extract_references,
+    extract_uncounted_mentions,
+    extract_uses,
+)
 
 ID_A = "DLID-0123456789ab"
 ID_B = "DLID-abcdefghjkmn"
@@ -156,6 +160,92 @@ class ExtractUsesTest(unittest.TestCase):
     def test_order_follows_the_text(self):
         text = f'[a][q] [b][r]\n\n[c][q]\n\n[q]: a.md "{ID_A}"\n[r]: b.md "{ID_B}"\n'
         self.assertEqual(uses(text), [(ID_A, 0), (ID_B, 0), (ID_A, 2)])
+
+
+def uncounted(text):
+    return [
+        (found.dlid, found.line, found.reason)
+        for found in extract_uncounted_mentions(read_document(text))
+    ]
+
+
+class ExtractUncountedMentionsTest(unittest.TestCase):
+    """[直書き]に数えなかった[DLID]（DES-007 §6）。"""
+
+    def test_the_reasons_are_distinguished(self):
+        for text, expected in (
+            (f"a\n`{ID_A}`\n", [(ID_A, 1, "inline_code")]),
+            (f"``a\n{ID_A}``\n", [(ID_A, 1, "inline_code")]),
+            (f"```\nx\n{ID_A}\n```\n", [(ID_A, 2, "code_block")]),
+            (
+                f"~~~ {ID_A}\n{ID_B}\n",
+                [(ID_A, 0, "code_block"), (ID_B, 1, "code_block")],
+            ),
+            (f"a\n\n    x\n\n    {ID_A}\n", [(ID_A, 4, "code_block")]),
+            (f"- a\n\n  ```\n  {ID_A}\n  ```\n", [(ID_A, 3, "code_block")]),
+            (f"> ```\n> {ID_A}\n", [(ID_A, 1, "code_block")]),
+            (f"[{ID_A}](b.md)\n", [(ID_A, 0, "link")]),
+            (f"[x\n](b.md\n'{ID_A}')\n", [(ID_A, 2, "link")]),
+            (f"![{ID_A}](x.png)\n", [(ID_A, 0, "link")]),
+            (f"<https://example.com/{ID_A}>\n", [(ID_A, 0, "link")]),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(uncounted(text), expected)
+
+    def test_a_code_in_a_link_is_in_the_link(self):
+        self.assertEqual(uncounted(f"[`{ID_A}`](b.md)\n"), [(ID_A, 0, "link")])
+        self.assertEqual(
+            uncounted(f"[![{ID_A}](x.png) `{ID_B}`](b.md) `{ID_A}`\n"),
+            [(ID_A, 0, "link"), (ID_B, 0, "link"), (ID_A, 0, "inline_code")],
+        )
+
+    def test_the_target_of_a_formal_reference_is_not_returned(self):
+        definition = f'\n[{ID_B}]: b.md "{H1} {ID_B}"\n'
+        for link in (f"[x][{ID_B}]", f"[{ID_B}][]", f"[{ID_B}]", f"[`{ID_B}`][{ID_B}]"):
+            with self.subTest(link=link):
+                self.assertEqual(uncounted(f"{link}\n{definition}"), [])
+
+    def test_another_dlid_in_a_formal_reference_is_returned(self):
+        definition = f'\n[r]: b.md "{ID_B}"\n\n[{ID_A}]: b.md "{ID_B}"\n'
+        for link in (f"[{ID_A} の節][r]", f"[`{ID_A}`][r]", f"[{ID_B}][{ID_A}]"):
+            with self.subTest(link=link):
+                self.assertEqual(
+                    uncounted(f"{link}\n{definition}"), [(ID_A, 0, "link")]
+                )
+
+    def test_the_target_is_returned_when_the_link_is_not_a_formal_reference(self):
+        for text in (
+            f'[x](b.md "{ID_B}")\n',
+            f'![{ID_B}][r]\n\n[r]: x.png "{ID_B}"\n',
+            f'[{ID_B}][r]\n\n[r]: https://example.com/ "{ID_B}"\n',
+            f"[{ID_B}][r]\n\n[r]: b.md\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(uncounted(text), [(ID_B, 0, "link")])
+
+    def test_normal_places_and_direct_mentions_are_not_returned(self):
+        for text in (
+            f"---\ndoc_link_id: {ID_A}\n---\n",
+            f"# h<!-- {ID_A} -->\n",
+            f"# h {ID_A}\n",
+            f'[r]: b.md "{ID_A}"\n[{ID_B}]: b.md\n[R]: c.md "{ID_B}"\n',
+            f"{ID_A} <!-- {ID_B} -->\n",
+            f"[x][{ID_A}]\n",
+            f"`x{ID_A}`\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(uncounted(text), [])
+
+    def test_the_place_is_counted_from_the_start_of_the_document(self):
+        text = f"---\ntitle: t\n---\n\n# `{ID_A}` h<!-- {ID_B} -->\n"
+        self.assertEqual(uncounted(text), [(ID_A, 4, "inline_code")])
+
+    def test_the_same_dlid_and_reason_on_a_line_is_returned_once(self):
+        text = f"`{ID_A}` `{ID_A}` [{ID_A}](b.md)\n`{ID_A}`\n"
+        self.assertEqual(
+            uncounted(text),
+            [(ID_A, 0, "inline_code"), (ID_A, 0, "link"), (ID_A, 1, "inline_code")],
+        )
 
 
 if __name__ == "__main__":

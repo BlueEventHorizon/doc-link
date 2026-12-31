@@ -1,10 +1,4 @@
 ---
-feature_type: temporary-feature
-feature_note:
-  - この文書が、この文書の対象範囲における現在の内容である。旧仕様（ソースコード・要件定義書・設計書・計画書）の記述は現在の内容ではなく、矛盾の有無に関わらずこの文書へ置き換わっている。
-  - 旧仕様ファイルは本 feature 実装完了まで書き換えない。新規ファイル / 新規ディレクトリとして切り出すこと。
-  - 本 feature 実装完了後、旧仕様との齟齬を解消する（merge）。merge は意味の統合であり、文書の物理的な結合ではない。
-  - 旧仕様と同一スコープの内容は旧仕様側へ移す。スコープが異なる内容は分離したまま維持し、この文書を残す。
 doc_link_id: dl-gaxmtv
 ---
 
@@ -23,7 +17,7 @@ doc-link は、この関係を、節に置いた、表示されないコメン�
 - 要件のどの節が、どの節にも満たされていないかを調べる
 - 要件の節が変わったときに、見直しが要る設計の節を見つける
 
-文章の中で、根拠・由来・前提として別の文書を参照するときは、これまでどおり Markdown のリンクを使う。
+文章の中で、根拠・由来・前提として別の文書を参照するときは、Markdown のリンクを使う。
 
 ## 用語<!-- dl-brpa4d -->
 
@@ -111,11 +105,7 @@ doc-link は、この関係を、節に置いた、表示されないコメン�
 
 ## 書き込みの境界<!-- dl-yzbq4f -->
 
-[REQ-001 NFR-004][DLID-kp2w32mbpdb8] が doc-link に許す書き込みに、[充足の宣言]を加える。doc-link が[Index 対象文書]へ書き込めるのは、次の 3 つになる。
-
-- [DLID]と、その表記に必要なコメント記号・区切り
-- [リンク定義]の title・パス・フラグメントのうち、候補が 1 つに決まるもの
-- [充足の宣言]の行と、その前後の空行。書くのは、[宣言の書き込み][dl-3e9m78]だけである
+doc-link が[Index 対象文書]へ書き込めるものは、[REQ-001 NFR-004][DLID-kp2w32mbpdb8] が定める。[宣言の書き込み][dl-3e9m78]が書けるのは、そのうち、[充足の宣言]の行と、その前後の空行だけである。
 
 書き込んだ後に文書を再解析し、差分が、その節の[充足の宣言]の行（確認の記録を含む）と前後の空行だけであることを確かめる。それ以外の差分があれば、その文書への書き込みを取り消して報告する。改行の種類と文字コードは変えない。
 
@@ -206,10 +196,10 @@ doc-link は、この関係を、節に置いた、表示されないコメン�
 - [DLID 索引]と[ToC]が無くても、読み出しの操作が同じ結果を返すこと。書き込みは、[文書スコープ]の記録があれば動くこと
 - 読み出しの操作の前後で、[Index 対象文書]と管理状態が変わらないこと
 
-[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "0f19c7ca2b4e DLID-4g10ekjssxdx"
-[DLID-kp2w32mbpdb8]: ../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
-[DLID-c3prh9y4nbzw]: ../../requirement/REQ-003_toc.md#1012-内容ハッシュ- "9622248dee25 DLID-c3prh9y4nbzw"
-[dl-467bn4]: ../../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "72167b161220 dl-467bn4"
+[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "44d85cc4c65c DLID-4g10ekjssxdx"
+[DLID-kp2w32mbpdb8]: ../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "511aab0d0f60 DLID-kp2w32mbpdb8"
+[DLID-c3prh9y4nbzw]: ../../requirement/REQ-003_toc.md#1012-内容ハッシュ- "6fd8eb02ead1 DLID-c3prh9y4nbzw"
+[dl-467bn4]: ../../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "bf33e67a17b3 dl-467bn4"
 [dl-3e9m78]: #宣言の書き込み "170b00846f81 dl-3e9m78"
 [dl-708cz1]: #節の内容の取り出し "809313da499e dl-708cz1"
 [dl-ka1b4p]: #対応の照会 "a284cd462bb8 dl-ka1b4p"

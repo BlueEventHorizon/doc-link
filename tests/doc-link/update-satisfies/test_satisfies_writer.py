@@ -140,7 +140,7 @@ class RenderTest(unittest.TestCase):
 
 
 class RandomDocumentsTest(unittest.TestCase):
-    """部品を無作為に並べた文書に、書いて読む・変える・消す（DES-019 §12）。"""
+    """部品を無作為に並べた文書に、書いて読む・変える・消す（DES-019 §11）。"""
 
     def assert_same_hashes(self, text, original):
         self.assertEqual(

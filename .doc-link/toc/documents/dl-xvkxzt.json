@@ -1,38 +1,38 @@
 {
-  "applied_hash": "b47d6bf1cd3f04a7a0eb879e6fbd232be414efc8969e6a478e2bd860a26f3895",
-  "content_hash": "b47d6bf1cd3f04a7a0eb879e6fbd232be414efc8969e6a478e2bd860a26f3895",
+  "applied_hash": "96e9da8f857c6fe64f92a3f93e6d938cff5686ab768a742754fc81faab282d41",
+  "content_hash": "96e9da8f857c6fe64f92a3f93e6d938cff5686ab768a742754fc81faab282d41",
   "doc_link_id": "dl-xvkxzt",
   "keywords": [
+    "参照の書き直し",
     "update-links",
-    "詳細設計",
-    "link_check.py",
-    "link_rewrite_plan.py",
+    "check-links",
+    "リンク定義",
+    "DLID",
+    "内容ハッシュ",
     "path_mismatch",
     "fragment_mismatch",
-    "link_without_dlid",
-    "終了コード",
     "明細ファイル",
-    "内容ハッシュ"
+    "終了コード"
   ],
-  "purpose": "参照の書き直し基本設計のモジュール契約を実現する手段・構造・手順を定める詳細設計。script の配置、照合、判定、書き込み、結果出力、検査の案内、テストを扱う。",
+  "purpose": "参照の書き直し(DES-015 §7)の契約を、契約の意味を変えずに実現する手段・構造・手順を定める詳細設計。",
   "summary": [
-    "アクターごとの script の配置、共通部品（document_replace.py、definition_position.py、markdown_files.py）と既存部品の利用",
-    "引数と対象の確定の場合分け、拒否条件、SKILL update-links の責務",
-    "リンク定義の原文の位置の取得と、参照先をプロジェクトルートの下の Markdown から探す照合の規則",
-    "検出事項の種別（duplicate、path_mismatch、fragment_mismatch、link_without_dlid など）と判定材料の構造",
-    "種別ごとに書き直し計画へ加える title・パス・フラグメントの決め方と、書かずに返す理由の優先順",
-    "書く文字列の形式、percent-encode の範囲、書き込み後の検証と原文への取り消し",
-    "標準出力の項目、終了コード 0〜5 の意味、明細ファイルの項目",
-    "参照の検査と索引の構築への結果の返し方、返された参照の扱いの案内、書き直しが 1 回で収束する理由",
-    "リンク定義の原文の位置、判定、書き込み、明細ファイル、参照の検査などのテストで確かめること"
+    "手段はすべて script とし、入口は SKILL update-links。update_links.py、link_check.py、link_rewrite_plan.py、link_writer.py などのアクター配置と、共通の処理の分担を定める",
+    "起動時の --project-root・--key と対象の指定の扱い。記録された文書スコープとの組み合わせごとの拒否条件と SKILL の責務を定める",
+    "リンク定義の原文の位置は解析器の読み取り位置から得る。同じラベルの重複は最初だけを扱い、インラインリンクの判別方法も定める",
+    "参照先はプロジェクトルートの下の Markdown の一覧から title の DLID で照合する。パス・フラグメントの一致判定、重複、シンボリックリンクと大文字小文字の扱いを定める",
+    "検出事項の種別(duplicate、path_mismatch、fragment_mismatch、link_without_dlid など)と判定材料の構造",
+    "検出事項ごとに書く title・パス・フラグメントの決め方と、書かずに返す理由(path_ambiguous、anchor_undetermined など)の優先順",
+    "書く文字列の percent-encode 規則と、書き込み権限・原文一致の確認、一時ファイルからの置き換え、読み直し検証、取り消し",
+    "標準出力、終了コード(0 から 5)、明細ファイルの項目、参照の検査と索引の構築の結果の形式",
+    "参照の検査が返す案内の分け方と、書き直しが書く順序に依らず 1 回で収束する理由",
+    "リンク定義の位置、判定、書き込み、明細ファイル、参照の検査などのテスト項目と作り方"
   ],
   "tasks": [
-    "update_links.py、link_check.py、link_rewrite_plan.py、link_writer.py を実装・修正するとき",
-    "参照の検査の検出事項の種別や判定材料の構造を確認するとき",
-    "書き直さずに返す理由や書く値の決め方を確認するとき",
-    "update-links の標準出力・終了コード・明細ファイルを扱うとき",
-    "参照の書き直し・検査のテストを作成するとき",
-    "索引の構築の中の参照の検査の結果や DLID 記録の書き方を確認するとき"
+    "参照の書き直し(update-links)の script や SKILL の実装・修正",
+    "参照の検査(check-links)の照合・検出事項・案内の実装や修正",
+    "索引の構築で行う参照の照合と DLID 記録への書き込みの実装",
+    "書き直しの終了コード・標準出力・明細ファイルを利用する処理の作成",
+    "参照の書き直し・検査に関するテストの作成と確認"
   ],
   "title": "DES-016 参照の書き直し 詳細設計"
 }

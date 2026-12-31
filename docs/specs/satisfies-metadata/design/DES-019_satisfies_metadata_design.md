@@ -1,10 +1,4 @@
 ---
-feature_type: temporary-feature
-feature_note:
-  - この文書が、この文書の対象範囲における現在の内容である。旧仕様（ソースコード・要件定義書・設計書・計画書）の記述は現在の内容ではなく、矛盾の有無に関わらずこの文書へ置き換わっている。
-  - 旧仕様ファイルは本 feature 実装完了まで書き換えない。新規ファイル / 新規ディレクトリとして切り出すこと。
-  - 本 feature 実装完了後、旧仕様との齟齬を解消する（merge）。merge は意味の統合であり、文書の物理的な結合ではない。
-  - 旧仕様と同一スコープの内容は旧仕様側へ移す。スコープが異なる内容は分離したまま維持し、この文書を残す。
 doc_link_id: dl-2d12a8
 ---
 
@@ -282,16 +276,16 @@ sequenceDiagram
 
 すべて Python の script とする。結果が機械的に 1 つに決まり、AI の判断が要らないためである。
 
-| 責務     | 手段                                                                                             |
-| -------- | ------------------------------------------------------------------------------------------------ |
-| 宣言読取 | 共通モジュール `scripts/satisfies.py`（新規）                                                    |
-| 内容計算 | 共通モジュール `scripts/content_hash.py`（除く範囲を加える）                                     |
-| 節探索   | 共通モジュール `scripts/section_lookup.py`（新規）                                               |
-| 宣言計画 | `skills/update-satisfies/scripts/satisfies_plan.py`（新規。この SKILL だけが使う）               |
-| 宣言書込 | `skills/update-satisfies/scripts/satisfies_writer.py`（新規。この SKILL だけが使う）             |
-| 対応集計 | `skills/check-satisfies/scripts/satisfies_trace.py`（新規。この SKILL だけが使う）               |
-| 結果保存 | 共通モジュール `scripts/detail_file.py`（同じ結果ファイルを、書く前と後の 2 度書く関数を加える） |
-| 操作受付 | SKILL ごとの入口の script（新規）。引数・呼び出しの順・結果の組み立てだけを持つ                  |
+| 責務     | 手段                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------- |
+| 宣言読取 | 共通モジュール `scripts/satisfies.py`                                                          |
+| 内容計算 | 共通モジュール `scripts/content_hash.py`                                                       |
+| 節探索   | 共通モジュール `scripts/section_lookup.py`                                                     |
+| 宣言計画 | `skills/update-satisfies/scripts/satisfies_plan.py`（この SKILL だけが使う）                   |
+| 宣言書込 | `skills/update-satisfies/scripts/satisfies_writer.py`（この SKILL だけが使う）                 |
+| 対応集計 | `skills/check-satisfies/scripts/satisfies_trace.py`（この SKILL だけが使う）                   |
+| 結果保存 | 共通モジュール `scripts/detail_file.py`（同じ結果ファイルを、書く前と後の 2 度書く関数を持つ） |
+| 操作受付 | SKILL ごとの入口の script。引数・呼び出しの順・結果の組み立てだけを持つ                        |
 
 SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、内容を返すもの、調べるものを、名前で区別する。
 
@@ -324,7 +318,7 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 
 <!-- satisfies: dl-gkbe9n(4ee05d) dl-tk19rg(9fe155) -->
 
-内容計算と宣言読取は、同じ「コメントの一覧」を使う。一覧は `markdown_reader` に加える関数が、文書の解析の結果から作る。
+内容計算と宣言読取は、同じ「コメントの一覧」を使う。一覧は `markdown_reader` の関数が、文書の解析の結果から作る。
 
 - コメントは、`<!--` から最初の `-->` までとする。閉じる `-->` が無ければ、その HTML ブロックの終わりまでとする
 - HTML ブロックの中のコメントと、段落などのインラインのコメント（`html_inline`）を集める。コードブロックとインラインコードは、解析器が別の種類として返すので、入らない
@@ -402,9 +396,9 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 
 節と直書きの照会（[DES-007 §6][dl-gbgdcr]）は、宣言の行にある[DLID]を、[直書き]から除く。宣言は 1 行を占めるので、行で除ける。`satisfies.py` が返す宣言の行を使い、宣言の書式を別に判定しない。
 
-書式の誤った候補の中の[DLID]は、宣言ではないので、これまでどおり[直書き]とする。
+書式の誤った候補の中の[DLID]は、宣言ではないので、[直書き]とする。
 
-参照の検査・書き直し・参照している箇所の照会・[変更影響候補の通知]は、リンクだけを対象にするので、変えない。
+参照の検査・書き直し・参照している箇所の照会・[変更影響候補の通知]は、リンクだけを対象にするので、宣言の影響を受けない。
 
 ## 9. 書き込み<!-- dl-wbn3fw -->
 
@@ -429,7 +423,7 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 
 ### 9.2 書く位置と消す範囲<!-- dl-p55r9j -->
 
-<!-- satisfies: dl-3e9m78(170b00) dl-yzbq4f(44da94) -->
+<!-- satisfies: dl-3e9m78(170b00) dl-yzbq4f(cbeeac) -->
 
 | 場合                   | すること                                                              |
 | ---------------------- | --------------------------------------------------------------------- |
@@ -447,7 +441,7 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 
 ### 9.3 書いた後の検証<!-- dl-t01t58 -->
 
-<!-- satisfies: dl-yzbq4f(44da94) -->
+<!-- satisfies: dl-yzbq4f(cbeeac) -->
 
 `satisfies_writer.py` は、文書ごとに次を行う。
 
@@ -566,23 +560,7 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 
 `changed` があるときは、呼び出し元が、[満たす先]と、それを満たす節の両方を読み、必要なら節を直してから、`update-satisfies` の `--confirm` で記録を更新する。読まずに更新すると、変更を見落とす。SKILL は、この手順を案内する。
 
-## 11. 既存の設計から変わること<!-- dl-m6ejz0 -->
-
-この機能は、既存の設計の次のところを変える。変えるのは、実装を終えて仕様を統合するときである。
-
-| 既存の設計                                                                     | 変わること                                                                          |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| [内容ハッシュ]の計算（[DES-008 §3][DLID-2f452e4mna91]）                        | 見出しの行以外のコメントを除く（「内容ハッシュから除く範囲」）                      |
-| 節と直書きの照会（[DES-007 §6][dl-gbgdcr]）                                    | 宣言の行の[DLID]を、[直書き]にしない（「直書きの照会から除く」）                    |
-| システム境界（[DES-001 §1][DLID-gzrbkxrazr3s]）                                | 利用者の文書へ書き込めるものに、宣言を加える（「書き込み」）                        |
-| SKILL の構成（[DES-010 §1][DLID-154xfxg7rkzy]）                                | SKILL を 4 つ加える（「責務を実現する手段」）                                       |
-| 要件と設計の対応表（[DES-009 §2][DLID-m4ccp38zt37g]）                          | この機能の要件と検証を加える                                                        |
-| 操作の一覧（[DES-001 §2][DLID-xw8rpzytg31z]、[DES-002 §2][DLID-4wf0pqpj2rzc]） | 宣言の書き込み・照会、節の内容の取り出し、対応の照会を加える                        |
-| 実行主体の書き込み権限（[DES-002 §1][DLID-zex778vtfhtg]）                      | script が書けるものに、宣言を加える                                                 |
-| 節の照会の部品の置き場（[DES-018 §2][dl-99wdq7]）                              | 名指しされた文書を決める処理を、対応の照会と共通の部品にする（「check-satisfies」） |
-| 検索基盤によらない SKILL の一覧（[DES-011 §9][DLID-fa8b68px7c38]）             | SKILL を 4 つ加える                                                                 |
-
-## 12. テスト<!-- dl-ge189c -->
+## 11. テスト<!-- dl-ge189c -->
 
 <!-- satisfies: dl-ecsetr(1e7fd4) -->
 
@@ -595,17 +573,9 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 - **書き込みの失敗:** 読み取り専用の文書、計画の後に編集された文書、書いた後に編集された文書、検証を通らない内容のそれぞれで、文書と結果が「書いた後の検証」のとおりになることを確かめる
 - **索引に頼らないこと:** `.doc-link/` の無いプロジェクトで、読み出す 3 つの操作が動くことを確かめる
 
-[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "0f19c7ca2b4e DLID-4g10ekjssxdx"
+[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "44d85cc4c65c DLID-4g10ekjssxdx"
 [dl-brpa4d]: ../requirement/REQ-009_satisfies-metadata.md#用語 "55f1af5e9383 dl-brpa4d"
-[DLID-2f452e4mna91]: ../../design/DES-008_content-rules.md#3-比較値とハッシュ- "10146bbd43bb DLID-2f452e4mna91"
-[dl-gbgdcr]: ../../design/DES-007_references-impact.md#6-節と直書きの照会 "f9daf6d5d89c dl-gbgdcr"
-[dl-byjhpk]: ../../design/DES-018_markdown_files_detail_design.md#42-節の照会 "34ca29f88470 dl-byjhpk"
-[DLID-gzrbkxrazr3s]: ../../design/DES-001_system-overview.md#1-システム境界- "09d0756d9660 DLID-gzrbkxrazr3s"
-[DLID-154xfxg7rkzy]: ../../design/DES-010_skill-composition.md#1-構成- "040873a7cda0 DLID-154xfxg7rkzy"
+[DLID-2f452e4mna91]: ../../design/DES-008_content-rules.md#3-比較値とハッシュ- "56fb85bd201b DLID-2f452e4mna91"
+[dl-gbgdcr]: ../../design/DES-007_references-impact.md#6-節と直書きの照会 "0dd421858d49 dl-gbgdcr"
+[dl-byjhpk]: ../../design/DES-018_markdown_files_detail_design.md#42-節の照会 "736110938e30 dl-byjhpk"
 [dl-ecsetr]: ../requirement/REQ-009_satisfies-metadata.md#受け入れ条件 "1e7fd4db6339 dl-ecsetr"
-[DLID-m4ccp38zt37g]: ../../design/DES-009_verification.md#2-要件から設計受け入れ検証への対応- "48bb7fad14e8 DLID-m4ccp38zt37g"
-[DLID-xw8rpzytg31z]: ../../design/DES-001_system-overview.md#2-全体の操作と接続- "0cdeccadb7e0 DLID-xw8rpzytg31z"
-[DLID-4wf0pqpj2rzc]: ../../design/DES-002_execution-responsibilities.md#2-script-が提供する論理的な操作- "cf2825bebdfa DLID-4wf0pqpj2rzc"
-[DLID-zex778vtfhtg]: ../../design/DES-002_execution-responsibilities.md#1-責務と権限- "366c79fa7c2a DLID-zex778vtfhtg"
-[dl-99wdq7]: ../../design/DES-018_markdown_files_detail_design.md#2-手段と配置 "b6695a9e8a58 dl-99wdq7"
-[DLID-fa8b68px7c38]: ../../design/DES-011_backend-switch.md#9-検査解決の-skill- "344e69edaf31 DLID-fa8b68px7c38"

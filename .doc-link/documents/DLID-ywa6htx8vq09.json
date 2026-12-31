@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-ywa6htx8vq09",
-  "indexed_hash": "f6c8bfd168e689975650404a9e551bad7a3a63300cb5978b4de407e84202ce22",
+  "indexed_hash": "ad003be8878774ddc46a914406d3c72a7808f54fb7df89d9bdea5388464a1a51",
   "last_check": {
     "result": "success"
   },
@@ -67,13 +67,19 @@
       "section_id": "DLID-7et3ryybpbag"
     },
     {
+      "content_hash": "56fb85bd201b616b249e0a4c15f80d889ff4ecbf98a02c32cf3ad7cfb04174e6",
+      "heading": "3. 比較値とハッシュ",
+      "position": 3,
+      "section_id": "DLID-2f452e4mna91"
+    },
+    {
       "content_hash": "67773ef73fffe73711f5e43cf8b924394828df23f676fdee59d274ef69139e40",
       "heading": "1. [文書 ID]の読取りと書込み",
       "position": 1,
       "section_id": "DLID-cf1n0ndmf0fe"
     },
     {
-      "content_hash": "9f5e0be00cfe0fdd7210ad3eb7d3065b56fa8f8fb3fc6c5624ec45c8d01c5c75",
+      "content_hash": "b6399e64735a983394b0e1ae97549582ff1afc4bd6d167b7b7a4187b759ca1d1",
       "heading": "DES-008 Markdown 解析・比較値・生成情報の規則",
       "position": 0,
       "section_id": "DLID-mmbyse75p9rr"
@@ -83,12 +89,6 @@
       "heading": "2. Markdown 参照と位置",
       "position": 2,
       "section_id": "DLID-7d2f9n4a3vry"
-    },
-    {
-      "content_hash": "ffda5bf2adf6fc54a45bccc865ab609affa034a26acf5c3bbbca3c6f4ff6adc7",
-      "heading": "3. 比較値とハッシュ",
-      "position": 3,
-      "section_id": "DLID-2f452e4mna91"
     }
   ]
 }

@@ -197,7 +197,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - [Index 対象文書]と管理状態を書き換えない。
 
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "fe3cbaf865ca DLID-7d2f9n4a3vry"
-[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "ffda5bf2adf6 DLID-2f452e4mna91"
+[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "56fb85bd201b DLID-2f452e4mna91"
 [req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "6fd8eb02ead1 DLID-c3prh9y4nbzw"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "240425dfbd2d DLID-5p5ms6a74w73"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "5b25a3cad4b0 DLID-dfsegbf7p2q9"
@@ -206,4 +206,4 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 [dl-7ent83]: ../reference-update/design/DES-016_reference_update_detail_design.md#42-現物の値と参照先を探す範囲 "b4cab98c4170 dl-7ent83"
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "454ebf75747f DLID-h9bg56gdypm5"
-[dl-3654y9]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#85-直書きの照会から除く "3da1853c3ae6 dl-3654y9"
+[dl-3654y9]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#85-直書きの照会から除く "a3a22c41cee6 dl-3654y9"

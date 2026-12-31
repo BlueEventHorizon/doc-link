@@ -1,63 +1,11 @@
 {
   "doc_link_id": "dl-2d12a8",
-  "indexed_hash": "87871a34318fa7a7f63b3bd9db050629b4d32ebb244b8080fde4bf0061af2c4c",
+  "indexed_hash": "e7bd38e85ab6945b8fa3a62b11973aa5cfc2564f6ef0b2e332f0547027164632",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
   "references": [
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-001_system-overview.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 5,
-      "recorded_path": "../../design/DES-001_system-overview.md#1-システム境界-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-3da82gspdp44",
-      "target_section_id": "DLID-gzrbkxrazr3s"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-001_system-overview.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 9,
-      "recorded_path": "../../design/DES-001_system-overview.md#2-全体の操作と接続-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-3da82gspdp44",
-      "target_section_id": "DLID-xw8rpzytg31z"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 10,
-      "recorded_path": "../../design/DES-002_execution-responsibilities.md#2-script-が提供する論理的な操作-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-anz9vack2xzt",
-      "target_section_id": "DLID-4wf0pqpj2rzc"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-002_execution-responsibilities.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 11,
-      "recorded_path": "../../design/DES-002_execution-responsibilities.md#1-責務と権限-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-anz9vack2xzt",
-      "target_section_id": "DLID-zex778vtfhtg"
-    },
     {
       "check": {
         "found_path": "docs/specs/design/DES-007_references-impact.md",
@@ -83,58 +31,6 @@
       "source_section_id": null,
       "target_doc_id": "DLID-ywa6htx8vq09",
       "target_section_id": "DLID-2f452e4mna91"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-009_verification.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 8,
-      "recorded_path": "../../design/DES-009_verification.md#2-要件から設計受け入れ検証への対応-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-xmg0jcmep2h2",
-      "target_section_id": "DLID-m4ccp38zt37g"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-010_skill-composition.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 6,
-      "recorded_path": "../../design/DES-010_skill-composition.md#1-構成-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-7e90gq3sdncc",
-      "target_section_id": "DLID-154xfxg7rkzy"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-011_backend-switch.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 13,
-      "recorded_path": "../../design/DES-011_backend-switch.md#9-検査解決の-skill-",
-      "source_section_id": null,
-      "target_doc_id": "DLID-dwtbdwda6d0e",
-      "target_section_id": "DLID-fa8b68px7c38"
-    },
-    {
-      "check": {
-        "found_path": "docs/specs/design/DES-018_markdown_files_detail_design.md",
-        "result": "match",
-        "scope": "docs/specs/design"
-      },
-      "kind": "section",
-      "position": 12,
-      "recorded_path": "../../design/DES-018_markdown_files_detail_design.md#2-手段と配置",
-      "source_section_id": null,
-      "target_doc_id": "dl-2b404c",
-      "target_section_id": "dl-99wdq7"
     },
     {
       "check": {
@@ -182,7 +78,7 @@
         "scope": "docs/specs/satisfies-metadata/requirement"
       },
       "kind": "section",
-      "position": 7,
+      "position": 5,
       "recorded_path": "../requirement/REQ-009_satisfies-metadata.md#受け入れ条件",
       "source_section_id": null,
       "target_doc_id": "dl-gaxmtv",
@@ -195,12 +91,6 @@
       "heading": "6.1 共有データ定義",
       "position": 11,
       "section_id": "dl-bmmcfa"
-    },
-    {
-      "content_hash": "037aa9257a4b20edaafaa0f5b4f9724a60c972f993780550c1ad76b681fd25c0",
-      "heading": "8. 読み取り",
-      "position": 16,
-      "section_id": "dl-xq5dqp"
     },
     {
       "content_hash": "06cd9ef0fec3c162ef8cba51d997c63d0fbabbe3b6e0d542589fceeff2d0ece5",
@@ -233,10 +123,10 @@
       "section_id": "dl-p55r9j"
     },
     {
-      "content_hash": "2a446e9213b6a490132f20f1677bd76476544f592c5dd7ccce5b5908c5cdb61d",
-      "heading": "12. テスト",
-      "position": 33,
-      "section_id": "dl-ge189c"
+      "content_hash": "3087aca89c5f904a176b2f24f51684ceedfaca1b22915e6bef37fc8ad264bbe4",
+      "heading": "DES-019 充足の宣言 設計書",
+      "position": 0,
+      "section_id": "dl-jmp5dm"
     },
     {
       "content_hash": "33a4ada4551fc7f6b44bd98c457738fc861ac3f2141361af1f730a3c5b0de6e9",
@@ -245,22 +135,28 @@
       "section_id": "dl-vkfzez"
     },
     {
-      "content_hash": "3da1853c3ae629e8cf4ea95b3b32a62e6585750bfa9e113f6827811171b7f910",
-      "heading": "8.5 直書きの照会から除く",
-      "position": 21,
-      "section_id": "dl-3654y9"
-    },
-    {
-      "content_hash": "42528b0cd3c50d92c65fc2fcf8c6a3c410a9eadcd07c286204fd171e334396c1",
-      "heading": "8.1 コメントの読み取り",
-      "position": 17,
-      "section_id": "dl-bpkn78"
+      "content_hash": "40dc8176d6831d13000ae2e9efa1acc850004f9c23afe88bc640e5dd9eeb4d3f",
+      "heading": "11. テスト",
+      "position": 32,
+      "section_id": "dl-ge189c"
     },
     {
       "content_hash": "4f428e80757a986478017f682d806876282aa1aea8cdc6cd8100f2b50a9bba79",
       "heading": "5.1 宣言の書き込みと確認の記録の更新",
       "position": 6,
       "section_id": "dl-qd0adw"
+    },
+    {
+      "content_hash": "5f44aa929b60e4abbb08cb4ad9dbf99c578fd60816d4d6253f859167b753871e",
+      "heading": "7. 手段と部品",
+      "position": 13,
+      "section_id": "dl-xjn8pe"
+    },
+    {
+      "content_hash": "643e6a77265466dc8425db68aa5f3e9186900b7c9b19e0d3c2882995271f4fbf",
+      "heading": "7.1 責務を実現する手段",
+      "position": 14,
+      "section_id": "dl-tyr2rv"
     },
     {
       "content_hash": "6677be90c32ae9ffd416d614fec07e8073f77a07a5cf7e68562fdfa0ed04d6ab",
@@ -281,16 +177,16 @@
       "section_id": "dl-wbn3fw"
     },
     {
+      "content_hash": "71930e1566a2a7b2bfea6f2b2f858ff6aaecf8aae26483069414b462226a29f3",
+      "heading": "8.1 コメントの読み取り",
+      "position": 17,
+      "section_id": "dl-bpkn78"
+    },
+    {
       "content_hash": "799cf75150ed344e0e973a6bd761f71edcaa71132580cf127b216bc67d10eba5",
       "heading": "8.3 宣言の読み取り",
       "position": 19,
       "section_id": "dl-mz0pc8"
-    },
-    {
-      "content_hash": "884e74ae2d9210d26d4b5a9c616ee02413ce5993bf058c3f88047a0636136811",
-      "heading": "7. 手段と部品",
-      "position": 13,
-      "section_id": "dl-xjn8pe"
     },
     {
       "content_hash": "93b51f0abeb5daa94a13a73ba3d7e1756d20fb03fe580b7f463e1ac162ecb1cf",
@@ -315,6 +211,18 @@
       "heading": "10.2 update-satisfies",
       "position": 28,
       "section_id": "dl-btnpe6"
+    },
+    {
+      "content_hash": "9c3b5e9f737461fa48f69fe09088c2dc70b821200a19cb8f5d4f40431c27f928",
+      "heading": "8. 読み取り",
+      "position": 16,
+      "section_id": "dl-xq5dqp"
+    },
+    {
+      "content_hash": "a3a22c41cee694c451a92f47b1a77c8a074324356c7ca90fbde42809157b5472",
+      "heading": "8.5 直書きの照会から除く",
+      "position": 21,
+      "section_id": "dl-3654y9"
     },
     {
       "content_hash": "aacd2c482e6fabdbd6fce234bdf385ad83db348e633bae8477b0faaf7b7d157b",
@@ -347,18 +255,6 @@
       "section_id": "dl-c2fc9y"
     },
     {
-      "content_hash": "c7d6b77b3088cbdbcdcdc4525f8321c902209b0c4f00ec0d907e051163452cf9",
-      "heading": "11. 既存の設計から変わること",
-      "position": 32,
-      "section_id": "dl-m6ejz0"
-    },
-    {
-      "content_hash": "d9aba6e7fe9a320995f1c4ac698e1955dec796915825e90b368dc1e584dd4a82",
-      "heading": "7.1 責務を実現する手段",
-      "position": 14,
-      "section_id": "dl-tyr2rv"
-    },
-    {
       "content_hash": "ec90f6eb5abc57cda68c15ba8e61f01d0566b4ad226ec3845542c171574c3c45",
       "heading": "9.3 書いた後の検証",
       "position": 25,
@@ -387,12 +283,6 @@
       "heading": "10.4 read-sections",
       "position": 30,
       "section_id": "dl-6441jk"
-    },
-    {
-      "content_hash": "fa9fe70e10c5007afcde781d898784eeb9d7552286d940c67c5c7fa25272aa92",
-      "heading": "DES-019 充足の宣言 設計書",
-      "position": 0,
-      "section_id": "dl-jmp5dm"
     }
   ]
 }

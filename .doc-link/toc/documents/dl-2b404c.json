@@ -1,34 +1,33 @@
 {
-  "applied_hash": "97f456b53356331ec7fd7c13d0b1df031235a514591581da95a97b473398040a",
-  "content_hash": "97f456b53356331ec7fd7c13d0b1df031235a514591581da95a97b473398040a",
+  "applied_hash": "97a9acd057770af9d8847ec81f3e04a17142edec77881d7f2b50dd7cd8ac9fcf",
+  "content_hash": "97a9acd057770af9d8847ec81f3e04a17142edec77881d7f2b50dd7cd8ac9fcf",
   "doc_link_id": "dl-2b404c",
   "keywords": [
     "markdown_files.py",
     "dlid.py",
     "list_sections.py",
+    "named_documents.py",
     "シンボリックリンク",
-    "symlinks",
     "固定の除外",
     "not_project_markdown",
     "unresolved_id",
-    "DLID 発行",
-    "節の照会"
+    "DLID 付与操作",
+    "詳細設計"
   ],
-  "purpose": "DES-017 の確かめるために読む文書の契約を実現する手段・構造・手順を定める詳細設計。",
+  "purpose": "DES-017 §7の契約を、意味を変えずに実現する手段・構造・手順（文書一覧の作り方、DLIDの発行、節の照会、SKILLの案内、テスト）を定める詳細設計。",
   "summary": [
-    "手段はすべて script とし、scripts/markdown_files.py、scripts/dlid.py、list_sections.py などに配置する",
-    "一覧の作り方。固定の除外、シンボリックリンクと symlinks の設定、循環、読めないディレクトリ、大文字小文字の扱い",
-    "DLID の発行の実現。doc_link_id と見出しの末尾のセクション ID から使用済みの DLID を集め、付与操作では対象の指定を文書スコープに記録する",
-    "節の照会の実現。パスと文書 ID による名指しの扱いと、調べられなかった理由を付ける順序",
+    "手段はすべて script とし、scripts/markdown_files.py や scripts/dlid.py などのアクターごとの配置と置き場の理由を定める",
+    "固定の除外、シンボリックリンク、symlinks の follow、循環、大文字小文字の違いを扱う一覧の作り方",
+    "DLIDの発行で使用済みのDLIDを集める方法と、DLID 付与操作の文書スコープや重複検出の扱い",
+    "節の照会で名指しされた文書を決める処理と、unresolved_id・not_found・not_project_markdown・unreadable の理由の判定順",
     "list-sections・issue-dlid・check-links・embed-dlid の SKILL に書く案内",
-    "受け入れ条件を入口 script で確かめるテストと、一覧・1 つのパスの確認・発行・節の照会の確認項目"
+    "一覧、1 つのパスの確認、発行、節の照会のテストで確かめる内容と対応する受け入れ条件"
   ],
   "tasks": [
-    "markdown_files.py の文書一覧の作成とパスの確認を実装する",
-    "embed-dlid と issue-dlid の DLID 発行を実装・修正する",
-    "list-sections の節の照会と理由の区別を実装する",
-    "文書一覧・発行・節の照会のテストを作成する",
-    "list-sections などの SKILL の案内を書く"
+    "文書一覧（markdown_files.py）の実装・修正",
+    "list-sections・issue-dlid・embed-dlid の実装・修正",
+    "節の照会の調べられなかった理由の判定の実装",
+    "DLID発行と節の照会のテストの作成"
   ],
   "title": "DES-018 確かめるために読む文書 詳細設計"
 }

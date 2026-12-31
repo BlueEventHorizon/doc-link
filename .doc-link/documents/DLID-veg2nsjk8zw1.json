@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-veg2nsjk8zw1",
-  "indexed_hash": "41907f1d4b7ea1d1d618a8206aa074a22ab24e1cbec0fdc4caf6e8942abf133f",
+  "indexed_hash": "d2ba6cfbd88a52c5a48037878c84b8cd1bcbd91d183c5035b7054e3dacea619d",
   "last_check": {
     "result": "success"
   },
@@ -135,6 +135,32 @@
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "dl-fxv0k4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 10,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書式",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-gkbe9n"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 11,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-3e9m78"
     }
   ],
   "sections": [
@@ -145,10 +171,10 @@
       "section_id": "DLID-8t5e2ddjq3b3"
     },
     {
-      "content_hash": "0f19c7ca2b4e44aca65c5ad22394ed75c1bc89f5765078e5eb2c3e3df9acbbdd",
-      "heading": "4. 用語",
-      "position": 8,
-      "section_id": "DLID-4g10ekjssxdx"
+      "content_hash": "1b5d7255e825d62b90cdd3e63b51657587f2d9e4f9648d1352f7c00e7391c01f",
+      "heading": "5.3 責務境界",
+      "position": 12,
+      "section_id": "DLID-1eq5zz8q9cnd"
     },
     {
       "content_hash": "1fbfc79f4a6f85bd79ddda4fd897d7d073afb4d6cad6492dbf4b0a47b9392caf",
@@ -157,16 +183,16 @@
       "section_id": "DLID-89jss0ty2c7m"
     },
     {
+      "content_hash": "29825601d91e23e78afabac7f2f38d7b0c167d8a12b48f32c7ad80bbf8b3c27d",
+      "heading": "doc-link 要件定義書 — 総論",
+      "position": 0,
+      "section_id": "DLID-75ja6a0cja5m"
+    },
+    {
       "content_hash": "2a5313f029d51870e798ed6ccf1176007693a8cfd37ccae1156abe39713a2bfa",
       "heading": "3.1 システム全体フロー",
       "position": 5,
       "section_id": "DLID-5e8mpztyp4me"
-    },
-    {
-      "content_hash": "415ac41114be126f1f8de64869d310be1b13eb0554a192a742a936f50d0bd853",
-      "heading": "5.1 対象に含むもの",
-      "position": 10,
-      "section_id": "DLID-mhwc8t5mn230"
     },
     {
       "content_hash": "4490c5b61f0c30eb640f4449b97b34b8a0c30dabdab1e4e79a989b97d48735af",
@@ -175,19 +201,25 @@
       "section_id": "DLID-60kcbxa4yzy6"
     },
     {
+      "content_hash": "44d85cc4c65c78726a0bb2feadc0784358282d5aff9f1555bf06e743fabfbfbb",
+      "heading": "4. 用語",
+      "position": 8,
+      "section_id": "DLID-4g10ekjssxdx"
+    },
+    {
+      "content_hash": "511aab0d0f60befabe8967518fbdfd0ab79a3b36bf204477b3c23a610757f40a",
+      "heading": "NFR-004 [Index 対象文書]への書き込み境界",
+      "position": 17,
+      "section_id": "DLID-kp2w32mbpdb8"
+    },
+    {
       "content_hash": "53c030a6e43d2521f337b14910b714112961574c9cbdafa8bdb1ac7ff9722e24",
       "heading": "文書構成",
       "position": 1,
       "section_id": "DLID-mf1pxc9fkj0k"
     },
     {
-      "content_hash": "5884bb5d0f4e18875eb948aaff67ff59630ae72430f4aee5dc6514abfb5ec138",
-      "heading": "5.3 責務境界",
-      "position": 12,
-      "section_id": "DLID-1eq5zz8q9cnd"
-    },
-    {
-      "content_hash": "6d4186e007a2507f1753b993b7e94556c7659335b58f2c6f82ebc3f6a8b353ef",
+      "content_hash": "54488b323608398a1f981c435891c8a5f8bf23dc833cb5d7ef3ecb2e2fb17629",
       "heading": "17. エラーおよび警告",
       "position": 22,
       "section_id": "DLID-g9dhzhr5v566"
@@ -199,10 +231,10 @@
       "section_id": "DLID-fc5e4s6nctp9"
     },
     {
-      "content_hash": "7276a31d8fad6bc6671dd99cdc33ee9f5f174542f7cab97ac0c7fefa29fa26e1",
-      "heading": "16. 非機能要件",
-      "position": 13,
-      "section_id": "DLID-hbbgn0ntymfb"
+      "content_hash": "6f37f393352916c9f0a26db61fc47040eb9cda09229aae4a18817d4d3904e9a4",
+      "heading": "5. 対象範囲",
+      "position": 9,
+      "section_id": "DLID-wsdmwtxdbjv8"
     },
     {
       "content_hash": "8e0d37e6e61cda92775fa507df360fb1544c36a7b1f100496e261ba1eaf1f7cb",
@@ -211,10 +243,16 @@
       "section_id": "DLID-as804n622psf"
     },
     {
-      "content_hash": "9a009878966a10ad119f8cbf5110b1491e8b6f48a74c62127297d690e869a8bb",
-      "heading": "doc-link 要件定義書 — 総論",
-      "position": 0,
-      "section_id": "DLID-75ja6a0cja5m"
+      "content_hash": "8ec7f507bbcaacaae067982300761fd4b9775b1dbf87ac1c005064f768fc1c3a",
+      "heading": "16. 非機能要件",
+      "position": 13,
+      "section_id": "DLID-hbbgn0ntymfb"
+    },
+    {
+      "content_hash": "967a6958466e520ea0d7470ee66a15b2915aaf4ffdd9c2c4128f416ba7a4963e",
+      "heading": "17.1 エラー候補",
+      "position": 23,
+      "section_id": "DLID-8crwqpf21hbe"
     },
     {
       "content_hash": "9d100babcdbc078235284f8d03f69cb4b2b5d782882ba90da547a306acc4984f",
@@ -235,22 +273,10 @@
       "section_id": "DLID-y8grft64a0qp"
     },
     {
-      "content_hash": "a8b572ab45e77c448ef2fb062607f4e810e8399d3fd9b12ab1304d5d2340485e",
-      "heading": "NFR-004 [Index 対象文書]への書き込み境界",
-      "position": 17,
-      "section_id": "DLID-kp2w32mbpdb8"
-    },
-    {
       "content_hash": "ae63c1da603ee89edc37fee149a3b09306d2fd71f6a02dab13f65bda76aba204",
       "heading": "参照の検査から書き直しまでの流れ",
       "position": 6,
       "section_id": "dl-7p4qpk"
-    },
-    {
-      "content_hash": "b5fe1b95d30eb651c4708ec6b09e38c7823419d64e9759e00df665586e80631b",
-      "heading": "17.1 エラー候補",
-      "position": 23,
-      "section_id": "DLID-8crwqpf21hbe"
     },
     {
       "content_hash": "b9605b84aa731e1a6f9320f96df83198d57087b4a235de5912416ff9bd93d942",
@@ -263,6 +289,12 @@
       "heading": "1. 文書の目的",
       "position": 2,
       "section_id": "DLID-rfk4m7ftwvmr"
+    },
+    {
+      "content_hash": "bf8eafa4672bd279fb5f212c94a12782c72f8f85d0bde643c7871c084a872b78",
+      "heading": "5.1 対象に含むもの",
+      "position": 10,
+      "section_id": "DLID-mhwc8t5mn230"
     },
     {
       "content_hash": "d8b07f9bd325981651bb581a483ab7060f15d0dbfb3de3574338af555feeaec3",
@@ -281,12 +313,6 @@
       "heading": "NFR-002 決定性",
       "position": 15,
       "section_id": "DLID-a15zpxfdm683"
-    },
-    {
-      "content_hash": "fc9b5d0b6c036a23029bf640d2f9100888f1cf90e756b603bb1259bb5098df53",
-      "heading": "5. 対象範囲",
-      "position": 9,
-      "section_id": "DLID-wsdmwtxdbjv8"
     }
   ]
 }

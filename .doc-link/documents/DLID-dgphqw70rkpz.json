@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dgphqw70rkpz",
-  "indexed_hash": "70d2e224a73b909d307d98a4b5359f7db2c5f41ae668ef5e12a964837a96e21c",
+  "indexed_hash": "bd605c732dfe3d32def286481430ca57931314b7f6834590681e43e1a0a6ee72",
   "last_check": {
     "result": "success"
   },
@@ -106,6 +106,12 @@
       "section_id": "dl-2rwdbw"
     },
     {
+      "content_hash": "2bb08a0719678bd98cd33f4413f39912efd71b8c4eb09fd3e187410b010e9dc5",
+      "heading": "2. 対象確定・ID 確認と DLID 付与",
+      "position": 2,
+      "section_id": "DLID-6b3d2nqzpw75"
+    },
+    {
       "content_hash": "39a2b4c6045920a3c13b74e738a4d550d7e88d6ecf98260696f405c5d897a867",
       "heading": "2.1 DLID 付与操作",
       "position": 3,
@@ -124,10 +130,10 @@
       "section_id": "DLID-hs82xgzwkpyz"
     },
     {
-      "content_hash": "53df922437b83af42df0171651d273475960dc75697931200b2a531306a3e6a2",
-      "heading": "2.3 [文書スコープ]の記録",
-      "position": 5,
-      "section_id": "dl-aaqmhe"
+      "content_hash": "5374f0fdd20bf0cba245313c8b0a274f4788b23337d25b86e2153afcb4a4bb04",
+      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
+      "position": 0,
+      "section_id": "DLID-yhb7552z92k6"
     },
     {
       "content_hash": "5b25a3cad4b0f42ea75da21333b1696743882c4ba29b0e7deaeddb16dcc9d250",
@@ -136,28 +142,22 @@
       "section_id": "DLID-dfsegbf7p2q9"
     },
     {
-      "content_hash": "acb15ddd9d4982e1692d663fe451f0523f593bae53cea7793f05bda6454e8512",
-      "heading": "2. 対象確定・ID 確認と DLID 付与",
-      "position": 2,
-      "section_id": "DLID-6b3d2nqzpw75"
-    },
-    {
       "content_hash": "c2c5c96baab5826a70dbf5b6a8047367e4c98dfea32d8e37036d84234344f338",
       "heading": "1. 入出力と実行境界",
       "position": 1,
       "section_id": "DLID-racs51864j70"
     },
     {
-      "content_hash": "c97dea56682a2d49e12b7680de51e3a81b579a97be44e58e702919bf1dbcd299",
-      "heading": "DES-005 対象確定・DLID 付与・[ToC]構築設計",
-      "position": 0,
-      "section_id": "DLID-yhb7552z92k6"
-    },
-    {
       "content_hash": "d2b96cf0d6b88459a78139bba05302b91ae59083c3c4ad945414ca8011fa2f7b",
       "heading": "3.2 [ToC]の構築の前に[DLID 索引]を完成させる",
       "position": 8,
       "section_id": "dl-3xnx46"
+    },
+    {
+      "content_hash": "e6a6b82ba7ce21c6492c446d20f379fdb40a57036d6f3323238857a58abac247",
+      "heading": "2.3 [文書スコープ]の記録",
+      "position": 5,
+      "section_id": "dl-aaqmhe"
     },
     {
       "content_hash": "ed3acc63bec8435f4acfeb9e6519fdda7d255c3f79313f6a5eb4b02f2138ffb7",

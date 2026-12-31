@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-kxe3nxfgk491",
-  "indexed_hash": "ef4ca55f40cb1efec94521eb90b4afb6b04377f52eddd7d503f7282dd1cbe151",
+  "indexed_hash": "3824bfa8442f6d7c48adf4aa66b65bffdf0270b28921677c1e79d2e8c4631340",
   "last_check": {
     "result": "success"
   },
@@ -113,12 +113,6 @@
   ],
   "sections": [
     {
-      "content_hash": "06de783ff7c4756edfc8f83f2c30e8f5c1cf0a07d644b160b7fc0f776863e6c2",
-      "heading": "7. [ToC]の情報要件",
-      "position": 1,
-      "section_id": "DLID-3x56epwte9qn"
-    },
-    {
       "content_hash": "07101a7ce228ae6d45ff50fc46dcb1f671820db36cfcddb6982a1b7d8f4a500b",
       "heading": "AC-011 内部許容上限の非提示",
       "position": 30,
@@ -191,6 +185,12 @@
       "section_id": "DLID-w98czrs0hts9"
     },
     {
+      "content_hash": "3cdc02fd7c7b39afb9edd41674a40b40c817e0ddf973d237c8d2c392213638d5",
+      "heading": "7. [ToC]の情報要件",
+      "position": 1,
+      "section_id": "DLID-3x56epwte9qn"
+    },
+    {
       "content_hash": "449152164f97f38318842e2b6a558781f9fd48b1a8ec44bcb31b044761d7b3d8",
       "heading": "AC-010 [AI 生成フィールド]の許容余白",
       "position": 29,
@@ -221,6 +221,18 @@
       "section_id": "DLID-dyqq1wmrry2m"
     },
     {
+      "content_hash": "5a633d1f1a503389951a496c758f3c58e6c56e198fae33da3fa8882387101026",
+      "heading": "10.1 変更検出に使用するハッシュ",
+      "position": 11,
+      "section_id": "DLID-dmkbxbz5ph81"
+    },
+    {
+      "content_hash": "6fd8eb02ead13878461ed3640354ea79c7c8bf5141c7925f5dfc2ebcb40f7e67",
+      "heading": "10.1.2 [内容ハッシュ]",
+      "position": 13,
+      "section_id": "DLID-c3prh9y4nbzw"
+    },
+    {
       "content_hash": "73e79ea0707495d069b4b36be4ddd6cdd3f3343f410f464b8353c66ee1b6bacf",
       "heading": "AC-017 [ToC]の再構築",
       "position": 31,
@@ -231,24 +243,6 @@
       "heading": "10.1.3 [反映済みハッシュ]の更新時点",
       "position": 14,
       "section_id": "DLID-5grnsnsn6vpp"
-    },
-    {
-      "content_hash": "79e52ace8ef24f1ad715bfc3045ac362c9d8e32271e9e6a6c5d8f0a524db83d2",
-      "heading": "10.1 変更検出に使用するハッシュ",
-      "position": 11,
-      "section_id": "DLID-dmkbxbz5ph81"
-    },
-    {
-      "content_hash": "7e402bb4299afa33a463daad0d269727306aa46d1a145583062dc40ceac1b534",
-      "heading": "doc-link 要件定義書 — [ToC]管理",
-      "position": 0,
-      "section_id": "DLID-4pgmjg3my8bn"
-    },
-    {
-      "content_hash": "9622248dee252b42f5305df6f5b9472862c784f774c64e4fc9318a083d0e4b02",
-      "heading": "10.1.2 [内容ハッシュ]",
-      "position": 13,
-      "section_id": "DLID-c3prh9y4nbzw"
     },
     {
       "content_hash": "99812510ba9dcfb40bf28602d65ade9d2262218f00cd2763181381e9859b272a",
@@ -263,16 +257,16 @@
       "section_id": "DLID-eba00rv8bg66"
     },
     {
+      "content_hash": "a9ce0cc4c90f03e8046400a716d9183494b2af93b1bd924a910b69cd0980e0de",
+      "heading": "10. 既存[ToC]との比較による変更検出",
+      "position": 7,
+      "section_id": "DLID-djxbs1zd8bwk"
+    },
+    {
       "content_hash": "aefaad5029eb2124079a7ab43eace4622e8d87b7d0a611829217fbb3f219a08a",
       "heading": "11.2.3 参照関係と処理状態の再構成",
       "position": 24,
       "section_id": "DLID-p34dr3pjy0dv"
-    },
-    {
-      "content_hash": "ba7282a2215f4e7c3630f906705bb9e155bf2061e6778452d05ce4d08751c76c",
-      "heading": "10. 既存[ToC]との比較による変更検出",
-      "position": 7,
-      "section_id": "DLID-djxbs1zd8bwk"
     },
     {
       "content_hash": "bc14a182ee4d1b23a5cc24afefcd96a1330c2574db022480a738668eb2e650d7",
@@ -285,6 +279,12 @@
       "heading": "11. 必要情報の取得と[ToC]の更新",
       "position": 16,
       "section_id": "DLID-772hg7hs84em"
+    },
+    {
+      "content_hash": "c7c81b8ec1aa3c76970d31b5aee074402cbd04e99e3b5ef4bfebd35fa337d2cb",
+      "heading": "doc-link 要件定義書 — [ToC]管理",
+      "position": 0,
+      "section_id": "DLID-4pgmjg3my8bn"
     },
     {
       "content_hash": "cb1700cdede681658dc8871fea8c44b9f4d337cf7d5e151fb5c5a47e88704f51",

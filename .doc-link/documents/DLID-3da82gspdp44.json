@@ -1,29 +1,31 @@
 {
   "doc_link_id": "DLID-3da82gspdp44",
-  "indexed_hash": "617b410f8373aeb604f27d5244f181b21d4c81029a2d86fd41c2275fc67831e0",
+  "indexed_hash": "15409827e0e68054809ca3329953e11fcaeb312917c8eeebdf6221d80a9a72a8",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-001_system-overview.md",
-  "references": [],
+  "references": [
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/design"
+      },
+      "kind": "section",
+      "position": 0,
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#9-書き込み",
+      "source_section_id": null,
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": "dl-wbn3fw"
+    }
+  ],
   "sections": [
     {
-      "content_hash": "09d0756d966055e81bddd4647375c413b48336bbe56be851ab82afae99dbce0a",
-      "heading": "1. システム境界",
-      "position": 1,
-      "section_id": "DLID-gzrbkxrazr3s"
-    },
-    {
-      "content_hash": "0cdeccadb7e0cdd79afaded32a617de040331c2ad1b86e757a3a112a5f21c392",
+      "content_hash": "0a82624930f3a5f84aa7dc6246a0a1150d4dce6a8f1f81ff94c8fe2cde7e7553",
       "heading": "2. 全体の操作と接続",
       "position": 2,
       "section_id": "DLID-xw8rpzytg31z"
-    },
-    {
-      "content_hash": "671122ac88e2c10f57a5d0b8f1dd466a0e8a3e1f6630e82f319b9c984f144e4d",
-      "heading": "DES-001 システム全体設計",
-      "position": 0,
-      "section_id": "DLID-he599f4215xq"
     },
     {
       "content_hash": "7313ddd05d176cbeb42453444bb26c8fcf39834eb7c2b447d0c0f6b88ad381b1",
@@ -32,13 +34,25 @@
       "section_id": "DLID-wa3zfxxced6j"
     },
     {
+      "content_hash": "8c08117f833a9d20ffb1e329fae0ae1d0a78d6116eeda50683e93d9e91133e33",
+      "heading": "DES-001 システム全体設計",
+      "position": 0,
+      "section_id": "DLID-he599f4215xq"
+    },
+    {
       "content_hash": "8d29722f549e28048288ce980baa8d32206bdfada3576c91e556165b4ac4cfe9",
       "heading": "4. 共通不変条件",
       "position": 4,
       "section_id": "DLID-9wx7mkwga40b"
     },
     {
-      "content_hash": "c5b79736cbf48b1e164440f31275acfe9e8061c651ed8cd569f173df72fff434",
+      "content_hash": "a9fd2c3741bc7ba72447fc901e32c47db36663dd9710b080cd8e998e69105c1a",
+      "heading": "1. システム境界",
+      "position": 1,
+      "section_id": "DLID-gzrbkxrazr3s"
+    },
+    {
+      "content_hash": "c7172864808d6aff3b46042309c0c7396c1a25142067137a78d0e0855d9b893f",
       "heading": "5. 本書で確定しないこと",
       "position": 5,
       "section_id": "DLID-mzr6cep22ym1"

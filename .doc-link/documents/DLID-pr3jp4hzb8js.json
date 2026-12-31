@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-pr3jp4hzb8js",
-  "indexed_hash": "5ecd5d4facae7924ce8cf8068640944597ed3542d8c29677bf4f6e1ad4fabcb8",
+  "indexed_hash": "9813287dd46ddb4ebaea30b66db2f15f911f73a6c9343aec69a5b0ef3521f4f1",
   "last_check": {
     "result": "success"
   },
@@ -135,9 +135,34 @@
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "DLID-5p5ms6a74w73"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/design"
+      },
+      "kind": "section",
+      "position": 10,
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#85-直書きの照会から除く",
+      "source_section_id": null,
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": "dl-3654y9"
     }
   ],
   "sections": [
+    {
+      "content_hash": "0a4cfe7737608ea25e2908c99b26f0756525bd7854f52d534914aeb90ab57ff9",
+      "heading": "DES-007 参照検査と[変更影響候補の通知]",
+      "position": 0,
+      "section_id": "DLID-37c14e215jqb"
+    },
+    {
+      "content_hash": "0dd421858d491e9d685c52e40eb371a32f003c6de2f7bd4f024a47819a1cbff0",
+      "heading": "6. 節と直書きの照会",
+      "position": 6,
+      "section_id": "dl-gbgdcr"
+    },
     {
       "content_hash": "1b9149fbc322f4ba4a21964a46215f32dd9216477e96f4beddc3cb7a342ca52c",
       "heading": "1. [正式な参照]と検査根拠",
@@ -163,22 +188,10 @@
       "section_id": "DLID-9chw5bzdm8zm"
     },
     {
-      "content_hash": "afd04ba970923ad13443667a4812f17de506217ef16a53fb954869dd7566a8bd",
-      "heading": "DES-007 参照検査と[変更影響候補の通知]",
-      "position": 0,
-      "section_id": "DLID-37c14e215jqb"
-    },
-    {
       "content_hash": "dcfd517152a2a2ab96b01991fbf146f9c494ae283f464fc8be497b8e178dde30",
       "heading": "5. 参照している箇所の照会",
       "position": 5,
       "section_id": "dl-q3cvmy"
-    },
-    {
-      "content_hash": "f9daf6d5d89ceeec53d555cc29b9f752ef4e243d95c2c47a83aa6866c378ff7f",
-      "heading": "6. 節と直書きの照会",
-      "position": 6,
-      "section_id": "dl-gbgdcr"
     }
   ]
 }

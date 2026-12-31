@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-zvepba87h7zk",
-  "indexed_hash": "d180b153476e12b9c700fe3da7c6e7868d54904d35af801ac5c878f931d0281d",
+  "indexed_hash": "994d534d9db7dc32288e6fefc0631a429a865f3750ac4cdbcfc1f500284b79a5",
   "last_check": {
     "result": "success"
   },
@@ -200,11 +200,37 @@
       "source_section_id": null,
       "target_doc_id": "dl-xvkxzt",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/design"
+      },
+      "kind": "document",
+      "position": 16,
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+      "source_section_id": null,
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 15,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書式",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-gkbe9n"
     }
   ],
   "sections": [
     {
-      "content_hash": "fff4853e10ed9f44c8c46349723966378343f6383a6214f6aa53579a0e00ad4d",
+      "content_hash": "aef52387e01fc5199a454c026ab2d33756804d45a1151377de594219e79f9073",
       "heading": "doc-link 設計書の構成",
       "position": 0,
       "section_id": "DLID-2f3q114x45q6"

@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-7e90gq3sdncc",
-  "indexed_hash": "caec0e122bf068e068970ebad72a91aeaec1650e00a2b1f5f301d9b79ad22d41",
+  "indexed_hash": "b893de4df91e86af3cdf03b465c94b30b35e45da91c4058423a4a5e4d9de80d8",
   "last_check": {
     "result": "success"
   },
@@ -460,15 +460,87 @@
       "source_section_id": null,
       "target_doc_id": "DLID-emxm9mx5a4d2",
       "target_section_id": "DLID-xynjbv7vfa57"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/design"
+      },
+      "kind": "section",
+      "position": 39,
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#10-操作の入出力",
+      "source_section_id": null,
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": "dl-jjvcpx"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/design"
+      },
+      "kind": "section",
+      "position": 40,
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#5-シーケンス図",
+      "source_section_id": null,
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": "dl-tja2c9"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 35,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-3e9m78"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 36,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#満たす先の照会",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-e2wrde"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 37,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#節の内容の取り出し",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-708cz1"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/requirement/REQ-009_satisfies-metadata.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/requirement"
+      },
+      "kind": "section",
+      "position": 38,
+      "recorded_path": "../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#対応の照会",
+      "source_section_id": null,
+      "target_doc_id": "dl-gaxmtv",
+      "target_section_id": "dl-ka1b4p"
     }
   ],
   "sections": [
-    {
-      "content_hash": "040873a7cda0eee2d799413476e0b38e046a096a621e8b70fd891c46c5d9ca40",
-      "heading": "1. 構成",
-      "position": 1,
-      "section_id": "DLID-154xfxg7rkzy"
-    },
     {
       "content_hash": "103565c676703cf180f50140ec09bb2557c3fa52a0ccfd156e959fe3f16a9943",
       "heading": "3.7 check-impact",
@@ -482,16 +554,16 @@
       "section_id": "DLID-8h32wka90zzk"
     },
     {
-      "content_hash": "3732073e87ac1a766de4862aa64f17ff0bc77b98a999c6100944b1159484d20c",
-      "heading": "DES-010 SKILL と Agent の構成",
-      "position": 0,
-      "section_id": "DLID-gf7dehdq4tpd"
-    },
-    {
       "content_hash": "454ebf75747f187549abeaddec5a47647f9d1f6c35cff9fd719022f07b3abf48",
       "heading": "1.2 検査の SKILL の責務",
       "position": 3,
       "section_id": "DLID-h9bg56gdypm5"
+    },
+    {
+      "content_hash": "4e81ce53b48a9b5ba3096d70fd43663df2c26615bfe7ed3169cac94f2de27c30",
+      "heading": "DES-010 SKILL と Agent の構成",
+      "position": 0,
+      "section_id": "DLID-gf7dehdq4tpd"
     },
     {
       "content_hash": "5fd08a2dd8d90a28e3accc277cb47f3cf0344e0f46c7a4a0cbe9a132118b6f7b",
@@ -548,10 +620,22 @@
       "section_id": "DLID-z9j2ys29jx12"
     },
     {
+      "content_hash": "9b6a9077cec983a41bd8bb827b0a5e915b6681b7df5a02e9b463812c6e4b348c",
+      "heading": "2. ユースケース",
+      "position": 4,
+      "section_id": "DLID-6tfvncts0q8x"
+    },
+    {
       "content_hash": "a3a961408d9c3347ba5fdaca08999ddaeb0bea2c003978e42e0266f5689b1f68",
       "heading": "3. SKILL ごとのシーケンス",
       "position": 5,
       "section_id": "DLID-av4127n5ws5j"
+    },
+    {
+      "content_hash": "b743416b65543db9d4bde6a2c26a3ec3410d66e351f1a78a5e3e704a4c4e8da9",
+      "heading": "1. 構成",
+      "position": 1,
+      "section_id": "DLID-154xfxg7rkzy"
     },
     {
       "content_hash": "b9f0609994514932d16af1818dfd41b4ba903dbc7899c91826a353745b2a0247",
@@ -572,13 +656,7 @@
       "section_id": "dl-52zc67"
     },
     {
-      "content_hash": "c5c5b959872e0f5ad5a76e7d2f23c92bcbb8a667d7c7d16a921f978313c8bf4a",
-      "heading": "2. ユースケース",
-      "position": 4,
-      "section_id": "DLID-6tfvncts0q8x"
-    },
-    {
-      "content_hash": "e613d4c6e7ab6154898cd8cc4640209cdef499ebf1d500e3eeb679bd54b5446c",
+      "content_hash": "ef5a20f02630527c16b339c6ef9f333ecba1387d80d5c4c9df37a788cf423470",
       "heading": "1.1 操作と照会の SKILL の責務",
       "position": 2,
       "section_id": "DLID-qd4t2gvpvqfw"

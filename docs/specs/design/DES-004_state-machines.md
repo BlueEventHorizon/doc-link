@@ -179,5 +179,5 @@ stateDiagram-v2
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期- "cfeec0b4971d DLID-d7rhtwt0669r"
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "fe3cbaf865ca DLID-7d2f9n4a3vry"
-[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "10146bbd43bb DLID-2f452e4mna91"
+[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "ffda5bf2adf6 DLID-2f452e4mna91"
 [des-011-sec-2-3]: DES-011_backend-switch.md#23-失敗の分類- "bafeb3d0b6bf DLID-2fn0zmfkgx72"

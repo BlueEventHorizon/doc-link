@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-2b404c",
-  "indexed_hash": "97f456b53356331ec7fd7c13d0b1df031235a514591581da95a97b473398040a",
+  "indexed_hash": "97a9acd057770af9d8847ec81f3e04a17142edec77881d7f2b50dd7cd8ac9fcf",
   "last_check": {
     "result": "success"
   },
@@ -70,32 +70,33 @@
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
       "target_section_id": "dl-2qpjc4"
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/satisfies-metadata/design/DES-019_satisfies_metadata_design.md",
+        "result": "match",
+        "scope": "docs/specs/satisfies-metadata/design"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#105-check-satisfies",
+      "source_section_id": null,
+      "target_doc_id": "dl-2d12a8",
+      "target_section_id": "dl-fbcytd"
     }
   ],
   "sections": [
     {
-      "content_hash": "34ca29f88470ee5562687bb057fc134cbb47b097c34a146d41999a85f2015772",
-      "heading": "4.2 節の照会",
-      "position": 6,
-      "section_id": "dl-byjhpk"
+      "content_hash": "0502c19dcad7a8c6ebc69474157df079b9675e77caf9100813b62dda5470bf3b",
+      "heading": "DES-018 確かめるために読む文書 詳細設計",
+      "position": 0,
+      "section_id": "dl-e9tbs9"
     },
     {
       "content_hash": "3815a6c949f3639cbd9130e6aac88a6dab8d6fce7ebffe896893cc9b8a7e5653",
       "heading": "3. 一覧の作り方",
       "position": 3,
       "section_id": "dl-a3srrf"
-    },
-    {
-      "content_hash": "402c86a9f1af4c4b17747177fd8ada8f788d9767416a6db3c4913e50c62a73a0",
-      "heading": "4. 各操作での使い方",
-      "position": 4,
-      "section_id": "dl-bw4t05"
-    },
-    {
-      "content_hash": "453c888826ac1bcfb6fa3cd122606e3b73f73c3656f03428e542bfdaa8dfcbb4",
-      "heading": "DES-018 確かめるために読む文書 詳細設計",
-      "position": 0,
-      "section_id": "dl-e9tbs9"
     },
     {
       "content_hash": "5816f4f1797368ed5a82de7661cec60aec6219f3778fcadeac17b3efd8c4ccde",
@@ -110,13 +111,19 @@
       "section_id": "dl-0mwcsy"
     },
     {
+      "content_hash": "736110938e300b8533189c0f598cd8a671bc13d60604843e9d3631edb581fae5",
+      "heading": "4.2 節の照会",
+      "position": 6,
+      "section_id": "dl-byjhpk"
+    },
+    {
       "content_hash": "869181696d1ccbee0667f26467933108d98c71134ad10cd52a92cc0549fe0d28",
       "heading": "4.1 DLID の発行",
       "position": 5,
       "section_id": "dl-s934ks"
     },
     {
-      "content_hash": "b6695a9e8a58391bf61155126731d5a562a77199c8878f76ada246832f3b8769",
+      "content_hash": "b68637e3c9543016786d79a0753c565ec13af1280c6573860708dc66b2bbdcb3",
       "heading": "2. 手段と配置",
       "position": 2,
       "section_id": "dl-99wdq7"
@@ -126,6 +133,12 @@
       "heading": "1. 概要",
       "position": 1,
       "section_id": "dl-8fy1d7"
+    },
+    {
+      "content_hash": "fd3cfe6d274bd62f77fc16d412007f00a48db52663b0175911d3b4eac8158bfc",
+      "heading": "4. 各操作での使い方",
+      "position": 4,
+      "section_id": "dl-bw4t05"
     }
   ]
 }

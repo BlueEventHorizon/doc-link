@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-dwtbdwda6d0e",
-  "indexed_hash": "a280be380953f90e17c1ad8f8aa7c8886521cfe7a3749fde98b0b0e46a927fd3",
+  "indexed_hash": "f268df76f4820851283442c7a1acefac491d704c5b45b1ab117fddf3e314da55",
   "last_check": {
     "result": "success"
   },
@@ -216,10 +216,10 @@
       "section_id": "DLID-ftcbyr80cezt"
     },
     {
-      "content_hash": "141309654e71f17f94afe222d44dd962937be2975fffc8a4416547cada08dd5f",
-      "heading": "1. 境界と構成",
-      "position": 1,
-      "section_id": "DLID-313cqdcx2dhv"
+      "content_hash": "1073f4e5b03aeeef16fab40c8a6efdfed6c59638f5e2cd65e197a3241fad7527",
+      "heading": "DES-011 検索基盤の切り替え設計",
+      "position": 0,
+      "section_id": "DLID-xvm8ab2ag0te"
     },
     {
       "content_hash": "1dc18db4a62a19e549138a15a269bce8b76a8a40087d84bfe38f4fca063572c9",
@@ -250,12 +250,6 @@
       "heading": "5.2 同期の実行",
       "position": 11,
       "section_id": "DLID-gtfn20gdckza"
-    },
-    {
-      "content_hash": "344e69edaf319c37415b2faa7cf725389ebc8c851b42114fabeb2aa9e2d408e6",
-      "heading": "9. 検査・解決の SKILL",
-      "position": 25,
-      "section_id": "DLID-fa8b68px7c38"
     },
     {
       "content_hash": "36b94f16718af638a9cbd639a939b43be5e4b964dedee7a9d8b11e1af67c0635",
@@ -312,12 +306,6 @@
       "section_id": "DLID-c065g6m6p3zk"
     },
     {
-      "content_hash": "76fa3c7403f7023e443d9528a07465025b2149a679b4800f85fc1748c8b81bc6",
-      "heading": "DES-011 検索基盤の切り替え設計",
-      "position": 0,
-      "section_id": "DLID-xvm8ab2ag0te"
-    },
-    {
       "content_hash": "7b3e087b31795edce60211461c68cf498cdf4a89db8a799a2dface6ed039f60d",
       "heading": "2. 基盤判定",
       "position": 2,
@@ -334,6 +322,12 @@
       "heading": "8. 失敗の報告と通知",
       "position": 20,
       "section_id": "DLID-dgcb7xq6remn"
+    },
+    {
+      "content_hash": "85934b855b53dea27c6aa84ea851519bceb2df48694bc8d6225320fc19f4dd65",
+      "heading": "9. 検査・解決の SKILL",
+      "position": 25,
+      "section_id": "DLID-fa8b68px7c38"
     },
     {
       "content_hash": "9358be17193f6a0671ef7138b5fe7ddd18750f871de9182095902d0a381b77fd",
@@ -376,6 +370,12 @@
       "heading": "4. [doc-db]での識別",
       "position": 8,
       "section_id": "DLID-h0y83t7mgczc"
+    },
+    {
+      "content_hash": "f31de90a6c5ebe7b83957118118263624cc4247581fbb2e74d36b339158c3201",
+      "heading": "1. 境界と構成",
+      "position": 1,
+      "section_id": "DLID-313cqdcx2dhv"
     }
   ]
 }

@@ -1,12 +1,18 @@
 {
   "doc_link_id": "DLID-yqqrwtycr379",
-  "indexed_hash": "f06a9778718c84bd4c0ec2fa86b5fac423d49493c44ef979fbde3146a7229dbb",
+  "indexed_hash": "b18f17afb5d8fcfd14e4ab81adc8f656a0f865da027c3f59b0c379415f41a9e0",
   "last_check": {
     "result": "success"
   },
   "path": "docs/specs/design/DES-003_data-model.md",
   "references": [],
   "sections": [
+    {
+      "content_hash": "0a80af46bb2ba79449d7232e4c7c8f09ace4e0a880da67ea497cf85a7483d06d",
+      "heading": "DES-003 論理データモデル",
+      "position": 0,
+      "section_id": "DLID-r0cbjnptm8qv"
+    },
     {
       "content_hash": "0efba0a2a194ad2194485bdeaed71a0547a49dfa8ec3d82de30c757dbd8a6f6c",
       "heading": "1. モデルの境界",
@@ -26,22 +32,16 @@
       "section_id": "DLID-1dsp2vtrmj3q"
     },
     {
-      "content_hash": "65a5027076ccc6f8bcfe2dbdde251fd8b2f3e83e74d9b96eb6ff7ef8468d7612",
-      "heading": "DES-003 論理データモデル",
-      "position": 0,
-      "section_id": "DLID-r0cbjnptm8qv"
-    },
-    {
-      "content_hash": "7963595564cf0302ae5710eeb31dcd664f9a4613eb604bea5ea48361e1853867",
-      "heading": "4. 値の意味と鮮度",
-      "position": 4,
-      "section_id": "DLID-61vvsqe67hht"
-    },
-    {
       "content_hash": "c2703f5a43df5d3df47913a1050e0d0f398157adc3973c8c7302fbc242edd9b1",
       "heading": "5. 未決の関係",
       "position": 5,
       "section_id": "DLID-yakr636h28ce"
+    },
+    {
+      "content_hash": "eeeaeb24cbf95b65fa452d996056acf7b5077c5566df1d05fb5960f0d70b1ce3",
+      "heading": "4. 値の意味と鮮度",
+      "position": 4,
+      "section_id": "DLID-61vvsqe67hht"
     }
   ]
 }

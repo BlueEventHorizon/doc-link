@@ -161,7 +161,8 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - 段落・見出しなどのインライン要素の原文から、リンク・画像・インラインコードが占める範囲を除き、残りから[DLID]の書式に合うものを探す。前後が英数字のものは、語の一部なので数えない。
 - 占める範囲は、パーサーのルールが一致した時点の原文の位置から求める。リンクの行を求める部品（§5）と同じ記録を使い、記法を独自の正規表現で判定しない。
 - 見出しでは、末尾の[セクション ID]の表記も除く。見出しの途中に書かれた[DLID]は、その節の[直書き]とする。
-- HTML のタグ・コメント・ブロックの中の[DLID]は、数える。要件が除くものに当たらないためである。HTML ブロックは、原文の全体から探す。
+- [充足の宣言]の行の[DLID]は、除く。行は、宣言を読む部品（`satisfies`）が返すものを使い、書式を別に判定しない（[DES-019 §8.5][dl-3654y9]）。
+- ほかの HTML のタグ・コメント・ブロックの中の[DLID]は、数える。書式の誤った宣言の中の[DLID]も同じである。要件が除くものに当たらないためである。HTML ブロックは、原文の全体から探す。
 - frontmatter、[リンク定義]、コードブロックは、インライン要素も HTML ブロックも作らないので、数えない。
 - 定義の無いラベルは、パーサーがリンクにしないので、本文の文字列として扱う。
 - 行は、インライン要素の開始行に、その位置より前の改行の数を足して求める。同じ行に同じ[DLID]が複数あるときは、1 件にまとめる。
@@ -181,7 +182,7 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
   - `link`: リンクか画像。autolink を含む
 - 範囲が重なるとき（リンクの中のインラインコードなど）は、外側の範囲の理由とする。内側だけを直しても、[直書き]にならないためである。
 - リンクが §5 の条件に合うときは、その参照先と同じ[DLID]を除く。リンクの条件の判定は、§5 と同じ部品で行う。画像は、定義を使っていても[正式な参照]にならないので、除かない。
-- 見出しの末尾の[セクション ID]・frontmatter・[リンク定義]は、除いた範囲に当たらないので、返らない。
+- 見出しの末尾の[セクション ID]・frontmatter・[リンク定義]・[充足の宣言]は、除いた範囲に当たらないので、返らない。
 - 行と、含む節の求め方は、[直書き]と同じである。同じ行に、同じ[DLID]で同じ理由のものが複数あるときは、1 件にまとめる。
 
 結果
@@ -196,12 +197,13 @@ doc-link は参照元の修正要否を判断せず、根拠や修正案を生�
 - [Index 対象文書]と管理状態を書き換えない。
 
 [des-008-sec-2]: DES-008_content-rules.md#2-markdown-参照と位置- "fe3cbaf865ca DLID-7d2f9n4a3vry"
-[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "10146bbd43bb DLID-2f452e4mna91"
-[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "9622248dee25 DLID-c3prh9y4nbzw"
+[des-008-sec-3]: DES-008_content-rules.md#3-比較値とハッシュ- "ffda5bf2adf6 DLID-2f452e4mna91"
+[req-003-sec-10-1-2]: ../requirement/REQ-003_toc.md#1012-内容ハッシュ- "6fd8eb02ead1 DLID-c3prh9y4nbzw"
 [req-005-sec-13-1]: ../requirement/REQ-005_references.md#131-セクション参照- "240425dfbd2d DLID-5p5ms6a74w73"
 [des-005-sec-4]: DES-005_indexing.md#4-必要情報の取得と候補確定- "5b25a3cad4b0 DLID-dfsegbf7p2q9"
 [dl-a3srrf]: DES-018_markdown_files_detail_design.md#3-一覧の作り方 "3815a6c949f3 dl-a3srrf"
-[dl-byjhpk]: DES-018_markdown_files_detail_design.md#42-節の照会 "34ca29f88470 dl-byjhpk"
+[dl-byjhpk]: DES-018_markdown_files_detail_design.md#42-節の照会 "736110938e30 dl-byjhpk"
 [dl-7ent83]: ../reference-update/design/DES-016_reference_update_detail_design.md#42-現物の値と参照先を探す範囲 "b4cab98c4170 dl-7ent83"
 [dl-g07j9y]: ../reference-update/design/DES-016_reference_update_detail_design.md#43-検出事項と判定材料の構造 "597e6f5a5277 dl-g07j9y"
 [des-010-sec-1-2]: DES-010_skill-composition.md#12-検査の-skill-の責務- "454ebf75747f DLID-h9bg56gdypm5"
+[dl-3654y9]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#85-直書きの照会から除く "3da1853c3ae6 dl-3654y9"

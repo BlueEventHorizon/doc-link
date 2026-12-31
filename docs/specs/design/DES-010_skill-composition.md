@@ -8,7 +8,7 @@ doc_link_id: DLID-7e90gq3sdncc
 
 ## 1. 構成 <!-- DLID-154xfxg7rkzy -->
 
-doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する。SKILL はいずれも呼び出し元（[プロジェクト管理 AI]）のコンテキストで実行する継承型とする。各 SKILL は処理を script に委ね、SKILL.md にロジックを書かない。
+doc-link は次の 19 の SKILL と 2 つのカスタム Agent で構成する。SKILL はいずれも呼び出し元（[プロジェクト管理 AI]）のコンテキストで実行する継承型とする。各 SKILL は処理を script に委ね、SKILL.md にロジックを書かない。
 
 | SKILL              | 種類 | [Index 対象文書]への書き込み                         | 管理状態の書き換え                                                             | 対応する要件                                                                                                                                                                                                          |
 | ------------------ | ---- | ---------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,6 +21,10 @@ doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する�
 | `issue-dlid`       | 照会 | なし（呼び出し元が書く）                             | なし（発行した値を記録しない）                                                 | [FR-030][req-002-fr-030]                                                                                                                                                                                              |
 | `find-referrers`   | 照会 | なし                                                 | なし                                                                           | [FR-031][req-005-fr-031]                                                                                                                                                                                              |
 | `list-sections`    | 照会 | なし                                                 | なし                                                                           | [FR-034][req-005-fr-034]                                                                                                                                                                                              |
+| `update-satisfies` | 操作 | あり（[充足の宣言]と前後の空行だけ）                 | なし                                                                           | [REQ-009 宣言の書き込み][dl-3e9m78]                                                                                                                                                                                   |
+| `get-satisfies`    | 照会 | なし                                                 | なし                                                                           | [REQ-009 満たす先の照会][dl-e2wrde]                                                                                                                                                                                   |
+| `read-sections`    | 照会 | なし                                                 | なし                                                                           | [REQ-009 節の内容の取り出し][dl-708cz1]                                                                                                                                                                               |
+| `check-satisfies`  | 照会 | なし                                                 | なし                                                                           | [REQ-009 対応の照会][dl-ka1b4p]                                                                                                                                                                                       |
 | `config-backend`   | 操作 | なし                                                 | なし（[強制スイッチ]の設定ファイルだけを書く。設定ファイルは管理状態ではない） | [REQ-006 の FR-029][req-006-fr-029]                                                                                                                                                                                   |
 | `check-dlid`       | 検査 | なし                                                 | なし                                                                           | [FR-016][req-005-fr-016]、[FR-002][req-002-fr-002]                                                                                                                                                                    |
 | `check-links`      | 検査 | なし                                                 | なし                                                                           | [FR-016][req-005-fr-016]、[FR-009][req-005-fr-009]                                                                                                                                                                    |
@@ -97,6 +101,18 @@ doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する�
 - 指定された文書（[文書 ID]かパス）ごとに、すべての節、[直書き]、本文で使われた[正式な参照]、[直書き]として数えなかった[DLID]を返す。[ToC 識別キー]も[Index 対象指定]も受け取らない。読むのは、[プロジェクトルートの下の Markdown]のうち、指定された文書だけである
 - 件数を標準出力に返し、全件は、呼び出しごとに別の明細ファイル（`.temp/doc-link/list-sections/`）に書く。明細ファイルは呼び出し元の script が読む。SKILL は、全体を読み込まず、漏れも判定しない
 
+`update-satisfies`
+
+- 渡された節の[充足の宣言]を、加える・置き換える・消す。確かめたと渡された満たす先の、確認の記録を更新する
+- 起動を書き込みの承認とし、確認を挟まない。何を満たすかは呼び出し元が決め、SKILL は判断せず、候補も示さない。節と満たす先の節の両方を読んでから渡すことを、呼び出し元へ示す
+
+`get-satisfies`・`read-sections`・`check-satisfies`
+
+- `get-satisfies` は、渡された節ごとに、満たす先の節の[DLID]を配列で返す。`read-sections` は、[DLID]が指す節・文書か、渡された節の満たす先の、パスと原文を返す。`check-satisfies` は、指定された文書のすべての節について、[充足の宣言]による対応、確認の後に変わった満たす先、宣言の誤りを返す
+- `check-satisfies` は、対応の無い節が漏れかを判定しない。変わった満たす先があるときの見直しの手順を、呼び出し元へ示す
+
+この 4 つは、[ToC 識別キー]も[Index 対象指定]も受け取らず、節を[プロジェクトルートの下の Markdown]の現物から探す。[DLID 索引]と[ToC]は読まない。結果の全件は、呼び出しごとに別の結果ファイル（`.temp/doc-link/<SKILL の名前>/`）に書き、削除するのは呼び出し元である。引数と結果は [DES-019 §10][dl-jjvcpx]、シーケンスは [DES-019 §5][dl-tja2c9] が定める。
+
 `config-backend`
 
 - `--backend`・`--dlid-format`・`--symlinks` のどれも渡されないときは、現在の設定（[強制スイッチ]と発行形式とシンボリックリンクの扱いの値と、設定ファイルの有無）を返す。`--backend` に `auto` か `toc`、`--dlid-format` に `short` か `long`、`--symlinks` に `skip` か `follow` を渡されたときは、渡された項目だけ設定を書く。書くのは、設定ファイルだけである。設定ファイルの書式は、script だけが知る
@@ -145,6 +161,10 @@ flowchart LR
     subgraph DL["doc-link"]
         UC1["文書に DLID を付与する<br>embed-dlid"]
         UC15["値が決まる参照を書き直す<br>update-links"]
+        UC16["節が満たす節を記録する<br>update-satisfies"]
+        UC17["節が満たす節を得る<br>get-satisfies"]
+        UC18["DLID から節の内容を得る<br>read-sections"]
+        UC19["節どうしの対応を調べる<br>check-satisfies"]
         UC2["ToC を構築・再構築する<br>index-docs"]
         UC12["DLID 索引を構築する<br>index-dlid"]
         UC3["文書を検索する<br>query-docs"]
@@ -190,12 +210,20 @@ flowchart LR
     PM --> UC11
   Caller --> UC14
   PM --> UC14
+  Caller --> UC16
+  PM --> UC16
+  Caller --> UC17
+  PM --> UC17
+  Caller --> UC18
+  PM --> UC18
+  Caller --> UC19
+  PM --> UC19
     Caller --> CHK
     UC3 -. "利用者が再構築を選んだとき" .-> UC2
     UC2 -. "同じ DLID 索引を確定する" .-> UC12
 ```
 
-ユーザーは `embed-dlid` で重複する ID の原本を確定し、`query-docs` で再構築の二択を選ぶ。検査の SKILL は、[プロジェクト管理 AI]と呼び出し元スキルのどちらからも呼び出せる。呼び出し元スキルは呼び出し元のコンテキストで実行されるので、検査の結果は同じ[プロジェクト管理 AI]に届く。たとえば呼び出し元スキルは、検索の前に再構築が必要かを `check-toc` で判断できる。[ToC]を使わない呼び出し元は、`index-dlid` と `check-dlid-index` で[DLID 索引]だけを保ち、`resolve-dlid` と `check-impact` を使う。呼び出し元スキルは文書を[DLID]で記録しておき、読む時点で `resolve-dlid` から現在のパスを得る。呼び出し元スキルは、設定ファイルの書式を知らずに、`config-backend` で[検索基盤]の設定を読み、利用者の意図を受けたときは書く。文書を書く呼び出し元スキルは、`issue-dlid` で得た[DLID]を、見出しを書く時点で付ける。呼び出し元スキルとプロジェクト管理 AI は、`find-referrers` で節を参照している箇所を得て、要件・設計・計画の節の対応を組み立てる。
+ユーザーは `embed-dlid` で重複する ID の原本を確定し、`query-docs` で再構築の二択を選ぶ。検査の SKILL は、[プロジェクト管理 AI]と呼び出し元スキルのどちらからも呼び出せる。呼び出し元スキルは呼び出し元のコンテキストで実行されるので、検査の結果は同じ[プロジェクト管理 AI]に届く。たとえば呼び出し元スキルは、検索の前に再構築が必要かを `check-toc` で判断できる。[ToC]を使わない呼び出し元は、`index-dlid` と `check-dlid-index` で[DLID 索引]だけを保ち、`resolve-dlid` と `check-impact` を使う。呼び出し元スキルは文書を[DLID]で記録しておき、読む時点で `resolve-dlid` から現在のパスを得る。呼び出し元スキルは、設定ファイルの書式を知らずに、`config-backend` で[検索基盤]の設定を読み、利用者の意図を受けたときは書く。文書を書く呼び出し元スキルは、`issue-dlid` で得た[DLID]を、見出しを書く時点で付ける。呼び出し元スキルとプロジェクト管理 AI は、`find-referrers` で節を参照している箇所を得て、要件・設計・計画の節の対応を組み立てる。設計の節が満たす要件の節は、`update-satisfies` で節に記録し、`check-satisfies` で、満たされていない要件と、要件が変わった後に見直す設計を調べる。
 
 <a id="sec-3"></a>
 
@@ -770,7 +798,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-001-sec-3-1]: ../requirement/REQ-001_overview.md#31-システム全体フロー- "2a5313f029d5 DLID-5e8mpztyp4me"
 [req-002-fr-032]: ../requirement/REQ-002_document-id.md#fr-032-dlid-索引の構築- "53be938f5732 dl-t1xqkc"
 [req-002-fr-033]: ../requirement/REQ-002_document-id.md#fr-033-dlid-索引の鮮度の検査- "13af5babb741 dl-sx6g9f"
-[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "72167b161220 dl-467bn4"
+[req-005-fr-034]: ../requirement/REQ-005_references.md#fr-034-節と直書きの照会 "bf33e67a17b3 dl-467bn4"
 [dl-m1va8c]: ../reference-update/requirement/REQ-008_reference-update.md#起動と対象 "f465438b2514 dl-m1va8c"
 [dl-3wzrxg]: ../reference-update/requirement/REQ-008_reference-update.md#書き直す参照 "c366b169366a dl-3wzrxg"
 [dl-mrtp9e]: ../reference-update/design/DES-015_reference_update_design.md#5-シーケンス図 "279e78b91b82 dl-mrtp9e"
@@ -778,3 +806,9 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [dl-4qr3xc]: ../reference-update/design/DES-016_reference_update_detail_design.md#8-検査の案内 "4c9e61e92fb3 dl-4qr3xc"
 [dl-nnhr9n]: ../reference-update/design/DES-016_reference_update_detail_design.md#31-引数と対象の確定 "d5b6208895f2 dl-nnhr9n"
 [req-006-fr-029]: ../requirement/REQ-006_backend-switch.md#fr-029-強制スイッチの設定の読み書き- "a9dad566f365 DLID-xynjbv7vfa57"
+[dl-3e9m78]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み "170b00846f81 dl-3e9m78"
+[dl-e2wrde]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#満たす先の照会 "d7420ba7a057 dl-e2wrde"
+[dl-708cz1]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#節の内容の取り出し "809313da499e dl-708cz1"
+[dl-ka1b4p]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#対応の照会 "a284cd462bb8 dl-ka1b4p"
+[dl-jjvcpx]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#10-操作の入出力 "67e79f022c7c dl-jjvcpx"
+[dl-tja2c9]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#5-シーケンス図 "ef9a196a3f07 dl-tja2c9"

@@ -144,9 +144,9 @@ title に記録した[内容ハッシュ]が古いことは、返す対象に含
 - [Index 対象リスト]の外の文書が書き換えられないこと。管理状態と[文書スコープ]の記録が変わらないこと
 - 対象の指定が無い実行、記録と違う対象の指定、記録の無いキーだけの実行が、何も書かずに失敗すること
 
-[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "0f19c7ca2b4e DLID-4g10ekjssxdx"
+[DLID-4g10ekjssxdx]: ../../requirement/REQ-001_overview.md#4-用語- "44d85cc4c65c DLID-4g10ekjssxdx"
 [DLID-zacf5tmy6x4x]: ../../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "3dee9b74c14c DLID-zacf5tmy6x4x"
-[DLID-kp2w32mbpdb8]: ../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
+[DLID-kp2w32mbpdb8]: ../../requirement/REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "511aab0d0f60 DLID-kp2w32mbpdb8"
 [dl-3wzrxg]: #書き直す参照 "c366b169366a dl-3wzrxg"
 [dl-ra4hnc]: #書き直さずに返す参照 "07bf680fd90d dl-ra4hnc"
 [dl-fxv0k4]: ../../requirement/REQ-005_references.md#基本の考え方 "bc09ee740ce6 dl-fxv0k4"

@@ -570,13 +570,17 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 
 この機能は、既存の設計の次のところを変える。変えるのは、実装を終えて仕様を統合するときである。
 
-| 既存の設計                                              | 変わること                                                       |
-| ------------------------------------------------------- | ---------------------------------------------------------------- |
-| [内容ハッシュ]の計算（[DES-008 §3][DLID-2f452e4mna91]） | 見出しの行以外のコメントを除く（「内容ハッシュから除く範囲」）   |
-| 節と直書きの照会（[DES-007 §6][dl-gbgdcr]）             | 宣言の行の[DLID]を、[直書き]にしない（「直書きの照会から除く」） |
-| システム境界（[DES-001 §1][DLID-gzrbkxrazr3s]）         | 利用者の文書へ書き込めるものに、宣言を加える（「書き込み」）     |
-| SKILL の構成（[DES-010 §1][DLID-154xfxg7rkzy]）         | SKILL を 4 つ加える（「責務を実現する手段」）                    |
-| 要件と設計の対応表（[DES-009 §2][DLID-m4ccp38zt37g]）   | この機能の要件と検証を加える                                     |
+| 既存の設計                                                                     | 変わること                                                                          |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [内容ハッシュ]の計算（[DES-008 §3][DLID-2f452e4mna91]）                        | 見出しの行以外のコメントを除く（「内容ハッシュから除く範囲」）                      |
+| 節と直書きの照会（[DES-007 §6][dl-gbgdcr]）                                    | 宣言の行の[DLID]を、[直書き]にしない（「直書きの照会から除く」）                    |
+| システム境界（[DES-001 §1][DLID-gzrbkxrazr3s]）                                | 利用者の文書へ書き込めるものに、宣言を加える（「書き込み」）                        |
+| SKILL の構成（[DES-010 §1][DLID-154xfxg7rkzy]）                                | SKILL を 4 つ加える（「責務を実現する手段」）                                       |
+| 要件と設計の対応表（[DES-009 §2][DLID-m4ccp38zt37g]）                          | この機能の要件と検証を加える                                                        |
+| 操作の一覧（[DES-001 §2][DLID-xw8rpzytg31z]、[DES-002 §2][DLID-4wf0pqpj2rzc]） | 宣言の書き込み・照会、節の内容の取り出し、対応の照会を加える                        |
+| 実行主体の書き込み権限（[DES-002 §1][DLID-zex778vtfhtg]）                      | script が書けるものに、宣言を加える                                                 |
+| 節の照会の部品の置き場（[DES-018 §2][dl-99wdq7]）                              | 名指しされた文書を決める処理を、対応の照会と共通の部品にする（「check-satisfies」） |
+| 検索基盤によらない SKILL の一覧（[DES-011 §9][DLID-fa8b68px7c38]）             | SKILL を 4 つ加える                                                                 |
 
 ## 12. テスト<!-- dl-ge189c -->
 
@@ -600,3 +604,8 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 [DLID-154xfxg7rkzy]: ../../design/DES-010_skill-composition.md#1-構成- "040873a7cda0 DLID-154xfxg7rkzy"
 [dl-ecsetr]: ../requirement/REQ-009_satisfies-metadata.md#受け入れ条件 "1e7fd4db6339 dl-ecsetr"
 [DLID-m4ccp38zt37g]: ../../design/DES-009_verification.md#2-要件から設計受け入れ検証への対応- "48bb7fad14e8 DLID-m4ccp38zt37g"
+[DLID-xw8rpzytg31z]: ../../design/DES-001_system-overview.md#2-全体の操作と接続- "0cdeccadb7e0 DLID-xw8rpzytg31z"
+[DLID-4wf0pqpj2rzc]: ../../design/DES-002_execution-responsibilities.md#2-script-が提供する論理的な操作- "cf2825bebdfa DLID-4wf0pqpj2rzc"
+[DLID-zex778vtfhtg]: ../../design/DES-002_execution-responsibilities.md#1-責務と権限- "366c79fa7c2a DLID-zex778vtfhtg"
+[dl-99wdq7]: ../../design/DES-018_markdown_files_detail_design.md#2-手段と配置 "b6695a9e8a58 dl-99wdq7"
+[DLID-fa8b68px7c38]: ../../design/DES-011_backend-switch.md#9-検査解決の-skill- "344e69edaf31 DLID-fa8b68px7c38"

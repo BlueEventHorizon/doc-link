@@ -120,9 +120,10 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 
 ## 手動確認（`doc-link/manual/`）
 
-| ファイル                 | 確かめる内容                                                          | 行うとき                                                |
-| ------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------- |
-| `index-docs_manual.md`   | 実際の SKILL と Agent を通した、[DLID]の解決と[ToC]の構築・検査・検索 | `index-docs`・`index-dlid`・`resolve-dlid` を変えたとき |
-| `toc-updater_manual.md`  | `toc-updater` が生成する[文書情報]の品質                              | `toc-updater` の定義か、依頼の中身を変えたとき          |
-| `query-worker_manual.md` | `query-worker` の、関連するかの判断の品質                             | `query-worker` の定義か、依頼の中身を変えたとき         |
-| `docdb_manual.md`        | 実際の[doc-db]の起動・同期・検索と、[ToC]への切り替え                 | [doc-db]との接続を変えたとき                            |
+| ファイル                    | 確かめる内容                                                                       | 行うとき                                                |
+| --------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `repository-docs_manual.md` | テスト用のブランチで本リポジトリの実際の文書を操作し、SKILL が期待どおりに動くこと | 文書を読む・書く SKILL か、その script を変えたとき     |
+| `index-docs_manual.md`      | 実際の SKILL と Agent を通した、[DLID]の解決と[ToC]の構築・検査・検索              | `index-docs`・`index-dlid`・`resolve-dlid` を変えたとき |
+| `toc-updater_manual.md`     | `toc-updater` が生成する[文書情報]の品質                                           | `toc-updater` の定義か、依頼の中身を変えたとき          |
+| `query-worker_manual.md`    | `query-worker` の、関連するかの判断の品質                                          | `query-worker` の定義か、依頼の中身を変えたとき         |
+| `docdb_manual.md`           | 実際の[doc-db]の起動・同期・検索と、[ToC]への切り替え                              | [doc-db]との接続を変えたとき                            |

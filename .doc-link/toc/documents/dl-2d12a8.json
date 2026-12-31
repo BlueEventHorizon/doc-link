@@ -1,36 +1,36 @@
 {
-  "applied_hash": "7d9cd439324d0641c838c53e84240611d11b22976f6e7160da4d198d468bb9e8",
-  "content_hash": "7d9cd439324d0641c838c53e84240611d11b22976f6e7160da4d198d468bb9e8",
+  "applied_hash": "87871a34318fa7a7f63b3bd9db050629b4d32ebb244b8080fde4bf0061af2c4c",
+  "content_hash": "87871a34318fa7a7f63b3bd9db050629b4d32ebb244b8080fde4bf0061af2c4c",
   "doc_link_id": "dl-2d12a8",
   "keywords": [
     "充足の宣言",
     "満たす先",
-    "satisfies",
-    "内容ハッシュ",
     "確認の記録",
-    "節探索",
+    "内容ハッシュ",
+    "satisfies",
     "update-satisfies",
     "check-satisfies",
     "read-sections",
-    "get-satisfies"
+    "get-satisfies",
+    "section_lookup.py"
   ],
-  "purpose": "REQ-009 が定める充足の宣言を書き込み、読み出し、対応を調べる仕組みを、節の探索・宣言の読み取り・宣言の書き込みの責務に分けて設計する",
+  "purpose": "充足の宣言（節がどの節を満たすか）を書き込み、読み出す仕組みについて、責務の分担、処理の流れ、契約、読み書きの規則、各操作の入出力、テストを設計する。",
   "summary": [
-    "シナリオ表、クラス定義・クラス図、4 つの操作のシーケンス図、共有データ定義とモジュール表による基本設計",
-    "すべて Python の script で実現し、update-satisfies・get-satisfies・read-sections・check-satisfies の 4 SKILL に分ける",
-    "コメントの読み取り規則と、見出しの行以外のコメントを内容ハッシュから除く範囲",
-    "宣言の書式と誤りの種類（multiple・misplaced・invalid_format）、確認の記録は内容ハッシュの先頭 6 桁",
-    "節の探索は DLID 索引を使わず現物の Markdown から行い、found・not_found・duplicated を区別する",
-    "書き込み計画の作り方、宣言の加除の位置と範囲、書いた後の検証と失敗時に元に戻す手順",
-    "各 SKILL の引数、結果ファイルの項目、終了コードなどの操作の入出力",
-    "この機能で変わる既存の設計の一覧と、内容ハッシュの不変などを確かめるテストの方針"
+    "節探索・宣言読取・宣言書込などの責務を分け、宣言の読み方は 1 か所だけが持ち、文書を書き換えるのは宣言書込だけとする",
+    "宣言の書き込み・確認の記録の更新、満たす先の照会、節の内容の取り出し、対応の照会のシナリオとシーケンス",
+    "共有データ定義と、モジュールごとの入出力・事前条件・事後条件・失敗時の契約",
+    "内容ハッシュから見出しの行以外の HTML コメントと直後の空行を除き、宣言の有無で値を変えない規則",
+    "satisfies: コメントの書式、宣言の誤りの種類（multiple・misplaced・invalid_format）、確認の記録（内容ハッシュの先頭 6 桁）",
+    "宣言を書く位置と消す範囲、書き込みの計画の作り方、書いた後の検証と元に戻す処理",
+    "SKILL の update-satisfies・get-satisfies・read-sections・check-satisfies の引数、結果、終了コード",
+    "実装を終えて仕様を統合するときに、既存の設計（DES-001・DES-007・DES-008 など）で変わる箇所",
+    "受け入れ条件の自動テストと、内容ハッシュの不変・書き込みの失敗・索引に頼らないことの確認方法"
   ],
   "tasks": [
-    "充足の宣言（satisfies コメント）の読み書きと確認の記録の更新の実装",
-    "update-satisfies・get-satisfies・read-sections・check-satisfies の SKILL と script の実装・レビュー",
-    "内容ハッシュの計算からコメントを除く変更",
-    "節の探索と直書きの照会の実装・修正",
-    "充足の宣言のテスト作成",
+    "充足の宣言を読み書きする script・SKILL の実装と改修",
+    "内容ハッシュの計算からコメントを除く処理の実装と確認",
+    "update-satisfies・get-satisfies・read-sections・check-satisfies の入出力と終了コードの確認",
+    "充足の宣言のテストの作成とレビュー",
     "充足の宣言の仕様を既存の設計書へ統合する作業"
   ],
   "title": "DES-019 充足の宣言 設計書"

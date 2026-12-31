@@ -275,6 +275,14 @@
 - 本文を読めない文書があっても、検索が止まらない → `scripts/test_search_prepare.py::BodyTermsTest::test_an_unreadable_body_is_marked_and_does_not_stop_the_search`、`scripts/test_search_prepare.py::BodyTermsTest::test_a_recorded_path_outside_the_project_is_not_read`
 - 本文にだけある語でタスクを書いたとき、その文書が関連する文書として返ること、囲まれた語句が本文に無い文書が `yes` で返らないことは、AI の判断なので自動実行しない → [query-worker_manual.md][manual-query-worker]、自動側の枠は `query-worker/test_agent_md.py::AgentMdTest::test_uses_the_result_of_matching_task_terms_against_the_body`
 
+### AC-069
+
+- 検索が完了したとき、結果ファイルの内容が標準出力と一致する。0 件のときも同じである。[検索基盤]によらない → `query-docs/test_query_docs.py::ExchangeTest::test_full_flow_and_cleanup`、`query-docs/test_query_docs_backend.py::DocdbSearchTest::test_up_to_date_syncs_then_searches_and_returns_mapped_documents`
+- 続けて検索しても、作業ファイルを削除しても、前の結果ファイルが残る → `query-docs/test_query_docs.py::ExchangeTest::test_the_next_search_keeps_the_previous_result_file`
+- 結果ファイルを書けないときも、検索結果と警告が返る → `query-docs/test_query_docs.py::ExchangeTest::test_an_unwritable_result_file_does_not_lose_the_result`、`query-docs/test_query_docs_backend.py::DocdbSearchTest::test_an_unwritable_result_file_does_not_lose_the_result`
+- 検索しなかったとき、失敗したとき、結果ファイルを書かない → `query-docs/test_query_docs.py::ExchangeTest::test_partly_answered_search_exits_3_and_cleans_up`、`query-docs/test_query_docs_backend.py::StartupPermissionTest::test_without_an_answer_it_asks_and_neither_checks_nor_searches`
+- 検索の前後で、[Index 対象文書]・[ToC]・管理状態が変わらない → `query-docs/test_query_docs.py::ExchangeTest::test_state_and_documents_are_unchanged`、`query-docs/test_query_docs_backend.py::DocdbSearchTest::test_a_search_changes_neither_the_state_nor_the_documents`
+
 ### 検索 Agent の判断の手動確認
 
 - `query-worker` の関連文書の選択（担当の文書を飛ばさず 1 件ずつ答える・存在しない見出しを補わない・取りこぼしを出さないことを優先し迷う文書は関連するとする）は自動実行しない（[DES-006 §2][DLID-p07g3hc4e4xd]） → [query-worker_manual.md][manual-query-worker]、自動側の枠は `query-worker/test_agent_md.py::AgentMdTest::test_answers_every_document_without_skipping_or_keyword_filtering`、`query-worker/test_agent_md.py::AgentMdTest::test_selects_with_priority_on_not_missing_documents`、`query-worker/test_agent_md.py::ManualTest::test_manual_is_separate_from_automatic_tests`
@@ -294,6 +302,14 @@
 
 - どの[ToC]にも入っていない文書でも、その[DLID 記録]があれば、文書の[DLID]と節の[セクション ID]が解決される → `resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_section_of_a_document_that_left_every_toc_is_resolved`
 - [ToC]が無くても、壊れていても、結果が変わらない → `resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_resolves_without_any_toc`、`resolve-dlid/test_resolve_dlid.py::IndependentOfTocTest::test_broken_toc_file_does_not_affect_the_result`、`scenarios/test_scenario_1_first_time.py::SameRecordsTest::test_impact_and_resolution_do_not_depend_on_the_state_of_the_toc`
+
+### AC-068
+
+- 解決が完了したとき、結果ファイルの内容が標準出力と一致する。解決できない[DLID]だけのときも同じである → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_the_file_has_the_same_content_as_the_output`
+- 続けて解決しても、前の結果ファイルが残る → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_the_next_call_keeps_the_previous_file`
+- 結果ファイルを書けないときも、解決の結果と警告が返る → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_an_unwritable_place_does_not_stop_the_resolution`
+- 解決が失敗したとき、結果ファイルを書かない → `resolve-dlid/test_resolve_dlid.py::ResultFileTest::test_a_failure_writes_no_file`
+- 解決の前後で、[Index 対象文書]・[ToC]・管理状態が変わらない → `resolve-dlid/test_resolve_dlid.py::ReadOnlyTest::test_documents_and_state_are_unchanged`
 
 ## FR-030 書き込まない[DLID]の発行
 

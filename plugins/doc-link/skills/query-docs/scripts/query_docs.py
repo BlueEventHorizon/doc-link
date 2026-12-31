@@ -55,7 +55,7 @@ command・選択肢）の結果を返す。実行ファイルが無い・[doc-db
    - `docdb_result`: [doc-db]で検索した結果。`documents`（[ToC]の検索結果と同じ項目。`relevance` は `maybe` の固定、`reason` は
      script が組み立てた文、`rank`）・`toc_key`・`toc_version`・`freshness`（`current`）・`path_notice`・`order_notice`・
      `limit_notice`（上位の結果に限る）・`unmapped`（対応づけられなかった結果の件数）・`sync`（同期の結果）・`warnings` を返す。
-     `collect` は要らない。SKILL は、この結果を呼び出し元へ返す
+     `collect` は要らない。SKILL は、この結果を呼び出し元へ返す。`detail_path`（結果ファイル）は `collect` と同じ
    - `invoke_query_worker`: 検索に使う[ToC]を固定し、文書を担当に分けた。`search_id`・`workers`（担当の識別値の並び。
      文書が無いときは空）・`toc_key`・`toc_version`（使用版）・`freshness`（`current`: 最新、`possibly_stale`: 古い可能性。
      `freshness_notice` に文言）を返す。SKILL は `workers` の 1 件ごとに `query-worker` を起動し（同時に起動する数は、
@@ -66,7 +66,9 @@ command・選択肢）の結果を返す。実行ファイルが無い・[doc-db
 2. `collect --search-id ID`: 全担当の答えを束ねて返す。SKILL は、検索結果として `documents`（`doc_link_id`・
    `recorded_path`・`relevance`（`yes`: 関連する、`maybe`: 判断がつかないが、関連するかもしれない）・`reason`・`sections`）に、`toc_key`・`toc_version`・`freshness`・`freshness_notice`・`path_notice`・
    `order_notice` を添えて呼び出し元へ返す。`documents` の並びは、担当の順と担当の中の順であり、関連度の順ではない。
-   返した後に、検索 ID の依頼・答え・固定した状態をすべて削除する（失敗を返した後も削除する）。
+   `detail_path` は、結果ファイルの絶対パスである（内容は、標準出力から `detail_path` を除いたもの。呼び出しごとに別で、
+   呼び出し元が削除する）。書けなかったときは `null` で、`warnings` に原因がある（検索は成功であり、終了コードは 0）。
+   返した後に、検索 ID の依頼・答え・固定した状態をすべて削除する（失敗を返した後も削除する。結果ファイルは消さない）。
    `query-worker` は、ID を見ず、書かない。文書を 1 件ずつ受け取って答え、セクションは見出しの文字列で答える。script が、
    答えを受け取る時点で、見出しを[セクション ID]に引き当てる（見出しに引き当てられなければ、保存せずに候補を返す）。
    担当のどれかに答えの無い文書が残っている（`query-worker` が答えを渡せなかった）ときは、関連する文書が無い正常な
@@ -109,6 +111,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import backend_config  # noqa: E402
 import backend_select  # noqa: E402
+import detail_file  # noqa: E402
 import script_args  # noqa: E402
 import script_output  # noqa: E402
 import search_prepare  # noqa: E402
@@ -188,9 +191,12 @@ def _prepare(args: argparse.Namespace, root: Path) -> int:
     if decision.pending is not None:
         # 利用者の回答を待つ。検索前検査・検索をしない（何も書き込まない）
         return script_output.emit_result(decision.pending.to_dict())
-    return script_output.emit_result(
-        search_prepare.prepare(root, toc_key, spec, args.task, args.choice, decision)
+    result = search_prepare.prepare(
+        root, toc_key, spec, args.task, args.choice, decision
     )
+    if result["action"] == search_prepare.ACTION_DOCDB_RESULT:
+        return detail_file.emit_with_result_file(root, search_prepare.SKILL, result)
+    return script_output.emit_result(result)
 
 
 def _collect(args: argparse.Namespace, root: Path) -> int:
@@ -200,9 +206,9 @@ def _collect(args: argparse.Namespace, root: Path) -> int:
         script_output.emit_result({"errors": exc.errors, "search_id": args.search_id})
         search_prepare.cleanup(root, args.search_id)
         return EXIT_SEARCH_FAILED
-    script_output.emit_result(payload)
+    code = detail_file.emit_with_result_file(root, search_prepare.SKILL, payload)
     search_prepare.cleanup(root, args.search_id)
-    return script_output.EXIT_OK
+    return code
 
 
 def execute(args: argparse.Namespace) -> int:

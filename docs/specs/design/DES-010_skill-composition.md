@@ -75,10 +75,12 @@ doc-link は次の 15 の SKILL と 2 つのカスタム Agent で構成する�
 - [検索基盤]を判定する。[doc-db]のときは、二択を示さず自動で更新し、[doc-db]で検索して、文書とセクションへ対応づけた結果を返す（要件: [REQ-006][req-006]／設計: [DES-011 §7][des-011-sec-7]）
 - [ToC]のとき、検索前に再構築の要否を検査し、必要なら再構築の規模を示して利用者に二択を確認する（要件: [REQ-004 §12][req-004-sec-12]／設計: [DES-006 §1][des-006-sec-1]）
 - [確定 ToC]から文書を検索し、使用した版と鮮度を添えて返す（要件: [REQ-004 §12][req-004-sec-12]／設計: [DES-006 §2][des-006-sec-2]）
+- 結果の全件を標準出力に返し、同じ内容を、呼び出しごとに別の結果ファイル（`.temp/doc-link/query-docs/`）に書いて、パスを返す。呼び出し元の script は、このファイルを読む。削除するのは呼び出し元である
 
 `resolve-dlid`
 
 - 渡された[DLID]ごとに、[DLID 索引]に記録されたパスを、その文書が今もその[DLID]を持つことを確かめてから返す。文書がどの[ToC]に入っているかは問わず、[ToC]を読まない。[セクション ID]には見出しとアンカーを添える。確かめられない[DLID]には記録されたパスに無いことを、記録の無い[DLID]にはそのことを返す。解決済みには、記録した[内容ハッシュ]を添える（要件: [FR-018][req-002-fr-018]／設計: [DES-006 §3][des-006-sec-3]）
+- 結果の全件を標準出力に返し、同じ内容を、呼び出しごとに別の結果ファイル（`.temp/doc-link/resolve-dlid/`）に書いて、パスを返す。呼び出し元の script は、このファイルを読む。削除するのは呼び出し元である
 
 `issue-dlid`
 
@@ -336,9 +338,9 @@ sequenceDiagram
         Worker-->>Skill: 完了
     end
     Skill->>Scripts: 結果を受け取る
-    Scripts-->>Skill: 検査済みの結果（全担当の答えが揃っていなければ失敗）
-    Skill-->>PM: 検索結果（使用版と鮮度を添える）
-    Note over PM: 検索結果の文書を読んで作業に使うのは、呼び出し元である
+    Scripts-->>Skill: 検査済みの結果と、結果ファイルのパス（全担当の答えが揃っていなければ失敗）
+    Skill-->>PM: 検索結果（使用版と鮮度を添える）と、結果ファイルのパス
+    Note over PM: 検索結果の文書を読んで作業に使うのと、結果ファイルを削除するのは、呼び出し元である
 ```
 
 <a id="sec-3-4"></a>
@@ -465,8 +467,9 @@ sequenceDiagram
         loop DLID ごと
             Scripts->>Docs: 記録されたパスの文書を読み、DLID を照合する
         end
-        Scripts-->>Skill: DLID ごとの解決結果
-        Skill-->>Caller: 解決済み（パス、内容ハッシュ、セクションは見出しとアンカー）、記録されたパスに無い、記録が無いのいずれか
+        Scripts-->>Skill: DLID ごとの解決結果と、結果ファイルのパス
+        Skill-->>Caller: 解決済み（パス、内容ハッシュ、セクションは見出しとアンカー）、記録されたパスに無い、記録が無いのいずれかと、結果ファイルのパス
+        Note over Caller: 結果ファイルを、使い終えたら削除する
     end
 ```
 
@@ -745,7 +748,7 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 
 [req-002-sec-9-2]: ../requirement/REQ-002_document-id.md#92-dlid-付与操作- "3caf29a67ab6 DLID-mkcvqte59nvc"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
-[req-004-sec-12]: ../requirement/REQ-004_search.md#12-文書検索- "83cc1f2199bb DLID-r6j09pswcpzg"
+[req-004-sec-12]: ../requirement/REQ-004_search.md#12-文書検索- "4cf09e7d9578 DLID-r6j09pswcpzg"
 [req-005-sec-13]: ../requirement/REQ-005_references.md#13-文書参照とリンク検査- "8466f85ce6d3 DLID-9nc60w1jj966"
 [req-003-sec-10]: ../requirement/REQ-003_toc.md#10-既存tocとの比較による変更検出- "e3247f33a154 DLID-djxbs1zd8bwk"
 [req-003-sec-7-4]: ../requirement/REQ-003_toc.md#74-ai-生成フィールドの上限- "dca816a48467 DLID-afs68x15mq0n"
@@ -755,8 +758,8 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [req-003-sec-11-2-4]: ../requirement/REQ-003_toc.md#1124-toc-候補の検査と確定- "b71200b47013 DLID-3mhrvbx44c87"
 [des-002-sec-3]: DES-002_execution-responsibilities.md#3-skill-と-script-の接続規則- "c0df9e910fdf DLID-gjwba2n3mq4v"
 [des-008-sec-4]: DES-008_content-rules.md#4-ai-生成フィールド- "db4f46758070 DLID-7et3ryybpbag"
-[des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "8a57de6a4d25 DLID-p07g3hc4e4xd"
-[des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4a16853016a1 DLID-m0xegzfyhc3k"
+[des-006-sec-2]: DES-006_search.md#2-検索結果の契約- "0f2213f09aba DLID-p07g3hc4e4xd"
+[des-006-sec-3]: DES-006_search.md#3-dlidの解決- "4957a2ac34b5 DLID-m0xegzfyhc3k"
 [des-005-sec-2-1]: DES-005_indexing.md#21-dlid-付与操作- "ceec2470483a DLID-kxx8fczbwref"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み- "efb3a0d1c4e2 DLID-cf1n0ndmf0fe"
 [des-005-sec-2]: DES-005_indexing.md#2-対象確定id-確認と-dlid-付与- "f2f62693600a DLID-6b3d2nqzpw75"
@@ -769,10 +772,10 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-006-sec-1]: DES-006_search.md#1-検索前の判定- "04b78714750b DLID-ksmh21dbz9zv"
 [des-007-sec-2]: DES-007_references-impact.md#2-逆参照と影響候補- "6cfe708aeaec DLID-9chw5bzdm8zm"
 [des-007-sec-3]: DES-007_references-impact.md#3-変更影響候補の通知- "0ad2245def0d DLID-mjeyc85ak4w3"
-[req-006]: ../requirement/REQ-006_backend-switch.md "4e483f79ff47 DLID-emxm9mx5a4d2"
+[req-006]: ../requirement/REQ-006_backend-switch.md "647bb1abf1b8 DLID-emxm9mx5a4d2"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "417b78a6a9e6 DLID-1m0mz21ac6eg"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "5c8fc1465832 DLID-bxb28mdy9mv6"
-[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs- "d5a87f02f513 DLID-2g8yj5b314bg"
+[des-011-sec-7]: DES-011_backend-switch.md#7-検索query-docs- "180269839dcd DLID-2g8yj5b314bg"
 [des-011-sec-9]: DES-011_backend-switch.md#9-検査解決の-skill- "b54e9fcce46a DLID-fa8b68px7c38"
 [exchange-rules]: ../../rules/agent_data_exchange_rules.md "a0265234eeb5 DLID-2g3cgnnry3bm"
 [des-002-sec-4]: DES-002_execution-responsibilities.md#4-保留と後続設計- "bc49263045f0 DLID-8ck587eq1qnd"
@@ -784,12 +787,12 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [des-007-sec-5]: DES-007_references-impact.md#5-参照している箇所の照会- "b7406ba0bfee dl-q3cvmy"
 [req-002-fr-002]: ../requirement/REQ-002_document-id.md#fr-002-文書-idの検証- "65ab0ed4ddcf DLID-edwjjf150svm"
 [req-002-fr-017]: ../requirement/REQ-002_document-id.md#fr-017-toc-識別キーとindex-対象指定の受領- "71adc9d7f6dd DLID-3wc02prwb6x7"
-[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
+[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "836f5b4a5a69 DLID-8vajyevfatkv"
 [req-003-fr-003]: ../requirement/REQ-003_toc.md#fr-003-文書の移動改名の認識- "1cd7663d13bb DLID-grzqdx81bakh"
 [req-003-fr-005]: ../requirement/REQ-003_toc.md#fr-005-文書情報の生成- "b5dc7d434a07 DLID-65nf6n2jax82"
 [req-003-fr-011]: ../requirement/REQ-003_toc.md#fr-011-文書全体の変更検出- "52a6aacc0782 DLID-a7nqc4aq8zwb"
 [req-003-fr-012]: ../requirement/REQ-003_toc.md#fr-012-セクション単位の変更検出- "9f23bd5f0f0b DLID-8kfhte6q4ywd"
-[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
+[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索- "0c77ab9df95a DLID-481cwc8365a3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
 [req-005-fr-010]: ../requirement/REQ-005_references.md#fr-010-参照パス修正情報の通知- "c50189c32c47 DLID-ev07yszprm9m"
 [req-005-fr-013]: ../requirement/REQ-005_references.md#fr-013-変更影響候補の特定- "ef89c2dbe39b DLID-cnw6h5pzv3wz"

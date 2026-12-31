@@ -46,8 +46,8 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 | `issue-dlid`       | 書き込まない[DLID]の発行、既存の値との照合                                                                         |
 | `list-sections`    | 節と[直書き]の照会                                                                                                 |
 | `migrate`          | 移行の試行・承認・適用の入口                                                                                       |
-| `query-docs`       | 検索前検査、二択の確認、検索基盤の切り替え、`query-worker` との受け渡し                                            |
-| `resolve-dlid`     | [DLID]の解決、[ToC]の有無・状態に依らないこと                                                                      |
+| `query-docs`       | 検索前検査、二択の確認、検索基盤の切り替え、`query-worker` との受け渡し、結果ファイル                              |
+| `resolve-dlid`     | [DLID]の解決、[ToC]の有無・状態に依らないこと、結果ファイル                                                        |
 | `update-links`     | リンク定義の書き直し、返す理由、書き込みの検証と取り消し                                                           |
 | `query-worker`     | カスタム Agent の定義                                                                                              |
 | `toc-updater`      | カスタム Agent の定義                                                                                              |

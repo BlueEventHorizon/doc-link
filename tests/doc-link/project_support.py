@@ -120,6 +120,16 @@ class ProjectTestCase(unittest.TestCase):
             if WORK_DIR not in Path(name).parts
         }
 
+    def assert_result_file(self, stdout):
+        """結果ファイルが、標準出力から `detail_path` を除いた内容を持つこと。ファイルのパスを返す。"""
+        path = Path(stdout["detail_path"])
+        self.assertTrue(path.is_absolute())
+        self.assertEqual(
+            read_detail(stdout),
+            {name: value for name, value in stdout.items() if name != "detail_path"},
+        )
+        return path
+
     def work_files(self):
         """`.temp/` の下に書かれた作業ファイルの、ルートからの相対パス。"""
         return sorted(name for name in self.snapshot() if WORK_DIR in Path(name).parts)

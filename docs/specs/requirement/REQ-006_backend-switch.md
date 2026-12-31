@@ -102,6 +102,7 @@ doc_link_id: DLID-emxm9mx5a4d2
 - 使った[検索基盤]（[doc-db]か[ToC]か）を結果に含める。
 - [doc-db]の検索は、上位の結果に限られる。[FR-006][req-004-fr-006]の「関連するかどうか迷う文書を結果に含める」は、満たせない。この限界を、結果に明示する。上位の件数は TBD とする。
 - [doc-db]は、意味的な関連の判定を返さない。結果の関連の強弱（`yes`・`maybe`）は、`maybe`（判断がつかないが、関連するかもしれない）とする。
+- 結果ファイル（[FR-006][req-004-fr-006]）も、同じ規則で書き、パスを返す。
 - [確定 ToC]に含まれる文書が 0 件のときも、検索は失敗せず、関連する文書が 0 件の正常な結果を返すこと。[doc-db]は、文書の紐づきが無い KEY を持たないので、0 件の検索を、KEY が無い失敗として扱わない。
 
 ### FR-026 [DLID]と管理状態の独立 <!-- DLID-jy4phq1hnd2m -->
@@ -254,10 +255,10 @@ doc_link_id: DLID-emxm9mx5a4d2
 [doc-db]の応答が待ち時間内に得られない失敗と、操作の途中の接続の断では、1 回だけ再試行すること。再試行が成功したときは、何も報告せず、[doc-db]で続けること。再試行も失敗したときは、[ToC]へ切り替えず、止まって失敗を報告し、「今回は[ToC]で続ける」と「原因を直して、もう一度[doc-db]で試す」を選べること。待ち時間を待っても応答が無かったときは、不具合の可能性が高いことを報告に含めること。[doc-db]は文を返していないので、失敗の分類だけを報告し、原因の推測を書き足さないこと。止まっている間、[ToC]の構築・検索をせず、何も書き込まないこと（止まる前に完成した[DLID 索引]・[文書スコープ]・[確定 ToC]は残る）。
 
 [req-003-fr-005]: REQ-003_toc.md#fr-005-文書情報の生成- "b5dc7d434a07 DLID-65nf6n2jax82"
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "0c77ab9df95a DLID-481cwc8365a3"
 [req-001]: REQ-001_overview.md "89a66fbe211d DLID-veg2nsjk8zw1"
 [req-003]: REQ-003_toc.md "421c567ce05a DLID-kxe3nxfgk491"
-[req-004]: REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
+[req-004]: REQ-004_search.md "189f64129f1f DLID-h96208rqr773"
 [req-001-sec-4]: REQ-001_overview.md#4-用語- "e76b530b1a4a DLID-4g10ekjssxdx"
 [req-003-sec-7]: REQ-003_toc.md#7-tocの情報要件- "9ddd3f48045b DLID-3x56epwte9qn"
 [des-001-sec-1]: ../design/DES-001_system-overview.md#1-システム境界- "59a51bbba3d0 DLID-gzrbkxrazr3s"

@@ -331,6 +331,13 @@ DLID 付与操作は、今回走査した[文書 ID]と[セクション ID]ど�
 
 [DLID]の解決は、[Index 対象文書]、[ToC]および管理状態を変更してはならない。
 
+解決の結果は、標準出力に全件を返し、同じ内容を結果ファイルにも書いて、そのパスを返すこと。呼び出し元が、結果を書き写さずに自分の script へ渡せるようにするためである。
+
+- 結果ファイルは `.temp/doc-link/<SKILL の名前>/` に、呼び出しごとに別のファイルとして置き、次の実行で置き換えない。
+- 解決できない[DLID]だけのときも書く。解決が失敗したときは書かない。
+- 結果ファイルは、使ったかどうかによらず、呼び出し元が削除する。
+- 結果ファイルを書けないときも、解決の結果を返す。パスは無いものとして返し、原因を警告する。
+
 ### FR-032 [DLID 索引]の構築 <!-- dl-t1xqkc -->
 
 プラグインは、[ToC]を作らず、[検索基盤]に依らずに、[Index 対象リスト]から[DLID 索引]を構築できること。構築は、[ToC 識別キー]と[Index 対象指定]（FR-017 と同じ形式）を受け取る。
@@ -560,6 +567,14 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - どの[ToC]にも入っていない文書でも、その[DLID 記録]があれば、文書の[DLID]と、その文書のセクションの[セクション ID]が、同じ規則で解決されること。
 - [ToC]が無くても、壊れていても、解決の結果が変わらないこと。
 
+### AC-068 [DLID]の解決の結果ファイル<!-- dl-xxyfjk -->
+
+- 解決が完了したとき、結果ファイルのパスが返り、その内容が標準出力の結果と一致すること。解決できない[DLID]だけのときも同じであること。
+- 続けて解決しても、前の結果ファイルが残ること。
+- 結果ファイルを書けないときも、解決の結果が返り、パスが無いことと、書けなかった原因の警告が返ること。
+- 解決が失敗したとき、結果ファイルが書かれないこと。
+- 解決の前後で、[Index 対象文書]、[ToC]および管理状態が変わらないこと。
+
 ### AC-064 読み取りだけの検査の `--key` だけの実行 <!-- dl-7f8be3 -->
 
 - 読み取りだけの検査が、`--key` だけで、そのキーの記録された[文書スコープ]を[Index 対象指定]として動くこと。検査した範囲が、結果に示されること。
@@ -579,19 +594,19 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 - 既存の記録と違う指定で記録したとき、結果が変更前と変更後の指定（`scope_changed`）と警告を返し、呼び出し元がそれを人間の利用者へ伝えること。初回の記録と、同じ内容の記録では返さないこと。
 - 旧配置からの移行が、旧[確定 ToC]の対象指定から、記録の無いキーの[文書スコープ]を作ること。既にある記録は書き換えないこと。
 
-[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決- "1bb1d21d5e84 DLID-dbs4rjzstadr"
+[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決- "edb23412ad9d DLID-dbs4rjzstadr"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-002-sec-8]: REQ-002_document-id.md#8-index-対象リストの確定- "b016d8a5e55d DLID-ephpayqvh78w"
 [req-005-fr-009]: REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
 [req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"
 [req-002-fr-002]: REQ-002_document-id.md#fr-002-文書-idの検証- "65ab0ed4ddcf DLID-edwjjf150svm"
-[req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
+[req-002-fr-018]: REQ-002_document-id.md#fr-018-dlidの解決- "836f5b4a5a69 DLID-8vajyevfatkv"
 [req-002-sec-9-2]: REQ-002_document-id.md#92-dlid-付与操作- "3caf29a67ab6 DLID-mkcvqte59nvc"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "3d899d6d5564 DLID-p7t2pht6h17a"
 [req-005-fr-016]: REQ-005_references.md#fr-016-不整合検査- "1ba6ae736fde DLID-jhkngqtfdnhn"
 [req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "4a66937e9726 DLID-5p5ms6a74w73"
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "0c77ab9df95a DLID-481cwc8365a3"
 [req-006-fr-020]: REQ-006_backend-switch.md#fr-020-強制スイッチ- "4dc7850b536c DLID-5xay6r1be1c5"
 [req-002-fr-030]: #fr-030-書き込まないdlidの発行- "e3b6763b00f2 dl-87eg0z"
 [dl-wkx0ry]: #6110-確かめるために読む文書 "3c09246b0c66 dl-wkx0ry"

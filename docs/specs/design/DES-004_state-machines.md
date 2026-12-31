@@ -176,9 +176,9 @@ stateDiagram-v2
 
 `開始` で対象指定を拒否した場合も D-07 の失敗結果を返す。
 
-[des-009]: DES-009_verification.md "9d1771e2ef00 DLID-xmg0jcmep2h2"
+[des-009]: DES-009_verification.md "97aee5adddbc DLID-xmg0jcmep2h2"
 [des-008]: DES-008_content-rules.md "7f7d2ba07a3d DLID-ywa6htx8vq09"
-[req-004]: ../requirement/REQ-004_search.md "d107b450cb81 DLID-h96208rqr773"
+[req-004]: ../requirement/REQ-004_search.md "189f64129f1f DLID-h96208rqr773"
 [des-011-sec-5]: DES-011_backend-switch.md#5-doc-dbの同期- "6edc9f731e97 DLID-d7rhtwt0669r"
 [des-011-sec-6]: DES-011_backend-switch.md#6-構築index-docs- "5c8fc1465832 DLID-bxb28mdy9mv6"
 [req-001-nfr-005]: ../requirement/REQ-001_overview.md#nfr-005-診断可能性- "1fbfc79f4a6f DLID-89jss0ty2c7m"

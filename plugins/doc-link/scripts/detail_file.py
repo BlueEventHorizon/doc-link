@@ -22,6 +22,13 @@
   ディレクトリを作らないためである
 - 書けないときは、既定値で代替せず、`state_store.StateStoreError` を呼び出し側へ伝える。`emit_with_detail` は、
   それをエラーの JSON（終了コード 1）にする。明細を捨てて件数だけを返すことはしない
+
+## 結果ファイル
+
+`query-docs` の検索結果と `resolve-dlid` の解決結果は、標準出力に全件を返したうえで、同じ内容をファイルにも書く
+（`emit_with_result_file`。要件 AC-068・AC-069）。呼び出し元が、結果を書き写さずに自分の script へ渡すためである。
+置き場と名前は、呼び出しごとに別の明細ファイルと同じである。書けないときも、結果は標準出力にあるので失敗にせず、
+パスを `null` にして `warnings` に原因を加える。
 """
 
 import os
@@ -34,6 +41,7 @@ import state_store
 
 DETAIL_PREFIX = "detail-"
 DETAIL_PATH_FIELD = "detail_path"
+WARNINGS_FIELD = "warnings"
 
 
 def detail_path(project_root: str | Path, skill: str, toc_key: str) -> Path:
@@ -94,6 +102,23 @@ def emit_with_new_detail(
     return _emit(
         project_root, skill, new_detail_path(project_root, skill), summary, detail
     )
+
+
+def emit_with_result_file(project_root: str | Path, skill: str, result: dict) -> int:
+    """結果の全件を標準出力へ返し、同じ内容を呼び出しごとに別のファイルへ書く。
+
+    ファイルの内容は、標準出力から `detail_path` を除いたものである。書けないときも結果を返す（終了コード 0）。
+    そのときの `detail_path` は `None` で、`warnings` に原因を加える。
+    """
+    result = {**result, WARNINGS_FIELD: list(result.get(WARNINGS_FIELD, []))}
+    path = None
+    try:
+        path = _write(
+            Path(project_root), skill, new_detail_path(project_root, skill), result
+        )
+    except state_store.StateStoreError as exc:
+        result[WARNINGS_FIELD].append(f"結果ファイルを書けない: {exc}")
+    return script_output.emit_result({**result, DETAIL_PATH_FIELD: path})
 
 
 def _emit(

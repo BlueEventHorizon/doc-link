@@ -66,6 +66,14 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 結果の文書の並びは、script が決めた担当の順と、担当の中の順であり、関連度の順ではない。[検索 AI]は順位を付けない。関連の強弱は、並びではなく、各文書の `relevance`（`yes`・`maybe`）が持つ。呼び出し元は、これで読む優先度を決める。`maybe` を `yes` に読み替えない。
 
+結果は、標準出力に全件を返し、結果ファイルにも書く（要件 [FR-006][req-004-fr-006]）。[検索基盤]によらない。
+
+- 結果ファイルは `.temp/doc-link/<SKILL の名前>/detail-<時刻>-<乱数>.json` に置く。呼び出しごとに名前が変わるので、前の結果を置き換えない。書き方は、明細ファイル（[DES-007 §4][des-007-sec-4]）と同じ部品を使う。
+- 内容は、標準出力の JSON から、結果ファイルのパス（`detail_path`）を除いたものである。
+- 書けないときは、結果を返したまま、`detail_path` を `null` にし、`warnings` に原因を加える。標準出力に全件があり、失われるものが無いためである。明細ファイルを書けないときに失敗とする検査とは、この点が異なる。
+- 検索の作業ファイル（依頼・答え・固定した状態）の削除では、結果ファイルを消さない。結果ファイルは呼び出し元が削除する。
+- 検索前検査が、検索せずに止まる・確認を返すときと、検索が失敗したときは、書かない。再構築の確認が返す `detail_path` は、変更の明細のファイル（§1）である。
+
 <a id="sec-3"></a>
 
 ## 3. [DLID]の解決 <!-- DLID-m0xegzfyhc3k -->
@@ -82,16 +90,19 @@ script は、答えを受け取った時点で検査する。形式（JSON と�
 
 [ToC]、管理状態、[Index 対象文書]には書き込まない。
 
+結果は、標準出力に全件を返し、結果ファイルにも書く。置き場・内容・書けないときの扱いは §2 と同じである。[DLID]の解決は、一時ファイルの置き場に書けなくても、止まらない。解決が失敗したときは書かない。
+
 [des-003-sec-2]: DES-003_data-model.md#2-情報と識別子- "8817da6e26aa DLID-m8vs7s3gahbx"
 [des-011-sec-2]: DES-011_backend-switch.md#2-基盤判定- "417b78a6a9e6 DLID-1m0mz21ac6eg"
 [des-011-sec-7-1]: DES-011_backend-switch.md#71-検索前検査- "3809d930b1a6 DLID-h87td10ebpf7"
-[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約- "b4bd31cdfb95 DLID-tg62wwpqbmsy"
+[des-011-sec-7-4]: DES-011_backend-switch.md#74-検索結果の契約- "70a980fb6843 DLID-tg62wwpqbmsy"
 [des-008-sec-1]: DES-008_content-rules.md#1-文書-idの読取りと書込み- "efb3a0d1c4e2 DLID-cf1n0ndmf0fe"
+[des-007-sec-4]: DES-007_references-impact.md#4-不整合検査- "8444ac0f5d3b DLID-wpjybjaee1df"
 [des-005]: DES-005_indexing.md "2eae864fbedb DLID-dgphqw70rkpz"
-[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "43c40cd23d9a DLID-8vajyevfatkv"
+[req-002-fr-018]: ../requirement/REQ-002_document-id.md#fr-018-dlidの解決- "836f5b4a5a69 DLID-8vajyevfatkv"
 [req-002-sec-9-1]: ../requirement/REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-003-fr-004]: ../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築- "3a51b62d1a5a DLID-7hjmngynv8sb"
-[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
+[req-004-fr-006]: ../requirement/REQ-004_search.md#fr-006-文書検索- "0c77ab9df95a DLID-481cwc8365a3"
 [req-005-fr-009]: ../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査- "de7b1829436b DLID-zacf5tmy6x4x"
 [req-002-sec-6-1-4]: ../requirement/REQ-002_document-id.md#614-シンボリックリンク- "65327da9aaa7 DLID-99p6p9nf7npz"
 [req-003-sec-7-5]: ../requirement/REQ-003_toc.md#75-tocのメタデータ- "7a3ff60133f2 DLID-ef9szvy6w2cj"

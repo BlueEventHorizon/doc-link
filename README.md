@@ -87,7 +87,7 @@ Run skills as `/doc-link:<name>`. Most skills take `--key` (a name for a set of 
 | `check-dlid`   | Finds missing or duplicate document and section IDs without editing documents.                                                                                                                         |
 | `embed-dlid`   | Adds DLIDs to Markdown frontmatter and headings. If a DLID appears in more than one place, it asks you which one is the original and gives the others new DLIDs. It changes nothing else in documents. |
 | `issue-dlid`   | Issues new DLIDs without writing to documents or managed state.                                                                                                                                        |
-| `resolve-dlid` | Resolves a DLID to the current path and content hash without writing anything.                                                                                                                         |
+| `resolve-dlid` | Resolves a DLID to the current path and content hash without changing documents or managed state.                                                                                                      |
 
 #### DLID index
 
@@ -203,7 +203,7 @@ New section IDs are written with no space before the comment, so adding them doe
 Other skills fit into this flow when you need them:
 
 - `issue-dlid`: get DLIDs while writing a new document, then write them into headings and frontmatter yourself.
-- `resolve-dlid`: get the current path and content hash of a document or section from its DLID.
+- `resolve-dlid`: get the current path and content hash of a document or section from its DLID. The full result is also written to a file (`detail_path`), so a calling skill can pass the file to its own script. The caller deletes the file.
 - `find-referrers`: check whether a section is referenced.
 - `list-sections`: get section lists, directly written DLIDs and the DLIDs each section links to for your own scripts, without parsing headings or DLIDs yourself.
 
@@ -235,11 +235,12 @@ Outside your documents, the skills write the following:
 - `embed-dlid`: the document scope
 - `index-dlid`: the DLID index and the document scope, plus a detail file
 - `index-docs`: the ToC, the DLID index and the document scope, plus detail and working files. With doc-db, it also syncs doc-db
-- `query-docs`: detail and working files, and the target file it hands to `index-docs`. With doc-db, it also syncs doc-db
+- `query-docs`: detail and working files, a result file for each search (the caller deletes it), and the target file it hands to `index-docs`. With doc-db, it also syncs doc-db
 - `migrate`: managed state, plus detail and working files
 - `config-backend`: only the configuration file
 - `update-links`, the inspection skills, `find-referrers` and `list-sections`: only detail files
-- `issue-dlid` and `resolve-dlid`: nothing
+- `resolve-dlid`: only a result file for each call (the caller deletes it)
+- `issue-dlid`: nothing
 
 Detail files and working files go under `.temp/doc-link/`.
 

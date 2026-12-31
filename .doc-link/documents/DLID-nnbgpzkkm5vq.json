@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-nnbgpzkkm5vq",
-  "indexed_hash": "1e3529391b207f2324da07e36b9e80e58904dc2aa9b3c18075ad85b311fc2c46",
+  "indexed_hash": "de4e00adac0caec976e27f190b0cad2b206a4aa34888679fe7c8cb3dc2d549da",
   "last_check": {
     "result": "success"
   },
@@ -26,11 +26,24 @@
         "scope": "docs/specs/design"
       },
       "kind": "document",
-      "position": 5,
+      "position": 6,
       "recorded_path": "DES-005_indexing.md",
       "source_section_id": null,
       "target_doc_id": "DLID-dgphqw70rkpz",
       "target_section_id": null
+    },
+    {
+      "check": {
+        "found_path": "docs/specs/design/DES-007_references-impact.md",
+        "result": "match",
+        "scope": "docs/specs/design"
+      },
+      "kind": "section",
+      "position": 5,
+      "recorded_path": "DES-007_references-impact.md#4-不整合検査-",
+      "source_section_id": null,
+      "target_doc_id": "DLID-pr3jp4hzb8js",
+      "target_section_id": "DLID-wpjybjaee1df"
     },
     {
       "check": {
@@ -91,7 +104,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 11,
+      "position": 12,
       "recorded_path": "../requirement/REQ-002_document-id.md#614-シンボリックリンク-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -104,7 +117,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 6,
+      "position": 7,
       "recorded_path": "../requirement/REQ-002_document-id.md#fr-018-dlidの解決-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -117,7 +130,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 7,
+      "position": 8,
       "recorded_path": "../requirement/REQ-002_document-id.md#91-文書-id確認処理-",
       "source_section_id": null,
       "target_doc_id": "DLID-bk29x4s8tadq",
@@ -130,7 +143,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 12,
+      "position": 13,
       "recorded_path": "../requirement/REQ-003_toc.md#75-tocのメタデータ-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -143,7 +156,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 8,
+      "position": 9,
       "recorded_path": "../requirement/REQ-003_toc.md#fr-004-tocの構築と再構築-",
       "source_section_id": null,
       "target_doc_id": "DLID-kxe3nxfgk491",
@@ -156,7 +169,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 9,
+      "position": 10,
       "recorded_path": "../requirement/REQ-004_search.md#fr-006-文書検索-",
       "source_section_id": null,
       "target_doc_id": "DLID-h96208rqr773",
@@ -169,7 +182,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 10,
+      "position": 11,
       "recorded_path": "../requirement/REQ-005_references.md#fr-009-id-付きリンクの検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -182,7 +195,7 @@
         "scope": "docs/specs/requirement"
       },
       "kind": "section",
-      "position": 13,
+      "position": 14,
       "recorded_path": "../requirement/REQ-005_references.md#fr-016-不整合検査-",
       "source_section_id": null,
       "target_doc_id": "DLID-pc44gkb54821",
@@ -197,22 +210,22 @@
       "section_id": "DLID-ksmh21dbz9zv"
     },
     {
-      "content_hash": "4a16853016a1f7d8b59864bf1fe1ef3bc15b1c396b83b1265da19e96e626f561",
-      "heading": "3. [DLID]の解決",
-      "position": 3,
-      "section_id": "DLID-m0xegzfyhc3k"
-    },
-    {
-      "content_hash": "8a57de6a4d250b45479c9a55d6a64385e305e180aba8a2a4f3a06c3363ecdad1",
+      "content_hash": "0f2213f09aba0c6cc678f79c1c4be52f491d274084971e298b03b061a76fc4fa",
       "heading": "2. 検索結果の契約",
       "position": 2,
       "section_id": "DLID-p07g3hc4e4xd"
     },
     {
-      "content_hash": "f9c8da6c1eff8544ee4a9a804190c1a22839df4334194cff51086b2a2beb9908",
+      "content_hash": "35b00670d367789a31ab5dde6d6a8cba44cc5d013aae00655cc7bec801a885ff",
       "heading": "DES-006 文書検索設計",
       "position": 0,
       "section_id": "DLID-wwna81gbj3jz"
+    },
+    {
+      "content_hash": "4957a2ac34b57d7ee3dbc52946108ab9de9f81e958a38171c73bc079a8bcb093",
+      "heading": "3. [DLID]の解決",
+      "position": 3,
+      "section_id": "DLID-m0xegzfyhc3k"
     }
   ]
 }

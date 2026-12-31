@@ -1,6 +1,6 @@
 {
   "doc_link_id": "DLID-emxm9mx5a4d2",
-  "indexed_hash": "4e483f79ff47209633656bb4d760d18b1338a2e106a5d20555c2dcd081ec8208",
+  "indexed_hash": "647bb1abf1b8ea7090e830cc4287cd81fafc378116ce0a912167902f74d94a57",
   "last_check": {
     "result": "success"
   },
@@ -165,6 +165,12 @@
   ],
   "sections": [
     {
+      "content_hash": "08ea62fb677896eee93de54d0f29fef2b9b980c0f00087117fed15862c84c5fb",
+      "heading": "FR-025 [doc-db]を使うときの検索結果",
+      "position": 9,
+      "section_id": "DLID-j457th355zzz"
+    },
+    {
       "content_hash": "0f2a95f2317c5768a547d3795ad30f20c55378a6ad053ce4a40ae0af273c41be",
       "heading": "AC-038 未導入のとき、起動を断ったとき",
       "position": 19,
@@ -193,12 +199,6 @@
       "heading": "AC-039 OpenAI の失敗の報告",
       "position": 20,
       "section_id": "DLID-1g954jhz9wwv"
-    },
-    {
-      "content_hash": "242a2ad63ee60fbba62ecb785168e0524b258910a2387ff7806920ddc399c9d6",
-      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
-      "position": 0,
-      "section_id": "DLID-4042ef3rdqs9"
     },
     {
       "content_hash": "27140821c5e4e169ccfd62f47c4844ba9046a3eaa2fbb0f437b6ef520f61fc2d",
@@ -243,7 +243,7 @@
       "section_id": "DLID-jy4phq1hnd2m"
     },
     {
-      "content_hash": "83a3268e68dd40a769a7cfe9560d11f419d3ac64fe29eb4a3694ba655282c0d9",
+      "content_hash": "870ac499b82884959d59f24f1c34deac4a8b42a83925373ac232b8683a4f77a7",
       "heading": "18. 検索基盤の切り替え",
       "position": 1,
       "section_id": "DLID-06wcf22rjcdy"
@@ -321,6 +321,12 @@
       "section_id": "DLID-ccq2cdrv3p11"
     },
     {
+      "content_hash": "da557456c0580fb6ba52c4a6dd2d9ef3bc9176f4b874b31246d3dba39a85d9e2",
+      "heading": "doc-link 要件定義書 — 検索基盤の切り替え",
+      "position": 0,
+      "section_id": "DLID-4042ef3rdqs9"
+    },
+    {
       "content_hash": "df611c33de6901a93847b7be1b4ff081104eafb2f9bbd4c12fc5bac1eaa01faa",
       "heading": "AC-043 [doc-db]の更新",
       "position": 24,
@@ -349,12 +355,6 @@
       "heading": "NFR-009 認証情報の非取扱い",
       "position": 14,
       "section_id": "DLID-mc29rz833cbk"
-    },
-    {
-      "content_hash": "f6d27baf71d306cb64ba2425422e6d1d55bf3a74b4011ddd9719b2edc49ba72d",
-      "heading": "FR-025 [doc-db]を使うときの検索結果",
-      "position": 9,
-      "section_id": "DLID-j457th355zzz"
     },
     {
       "content_hash": "fe1e0fc18886cc3890cca08ca10301214a9197563d67baa294237a89a0b24a4c",

@@ -480,12 +480,12 @@ Index 対象の Markdown 文書を追加、移動、改名、対象範囲から�
 
 参照情報だけが変更された文書（[内容ハッシュ]が同じもの）では参照関係を更新し、[AI 生成フィールド]を再利用すること。
 
-[req-006]: REQ-006_backend-switch.md "4e483f79ff47 DLID-emxm9mx5a4d2"
+[req-006]: REQ-006_backend-switch.md "647bb1abf1b8 DLID-emxm9mx5a4d2"
 [des-003]: ../design/DES-003_data-model.md "d467c0cf139e DLID-yqqrwtycr379"
 [req-002-sec-6-2]: REQ-002_document-id.md#62-markdown-への文書-id記載- "d911e21c42d7 DLID-5h2et5v540gs"
 [req-003-sec-10-1]: REQ-003_toc.md#101-変更検出に使用するハッシュ- "a30d56fd840e DLID-dmkbxbz5ph81"
 [req-005-sec-13-1]: REQ-005_references.md#131-セクション参照- "4a66937e9726 DLID-5p5ms6a74w73"
-[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決- "1bb1d21d5e84 DLID-dbs4rjzstadr"
+[req-002-sec-9]: REQ-002_document-id.md#9-文書-idの付与確認解決- "edb23412ad9d DLID-dbs4rjzstadr"
 [req-002-sec-9-1]: REQ-002_document-id.md#91-文書-id確認処理- "510a59ad1957 DLID-5ht9ebyeq2m3"
 [req-003-sec-10]: REQ-003_toc.md#10-既存tocとの比較による変更検出- "e3247f33a154 DLID-djxbs1zd8bwk"
 [req-003-sec-7-4]: REQ-003_toc.md#74-ai-生成フィールドの上限- "dca816a48467 DLID-afs68x15mq0n"
@@ -493,7 +493,7 @@ Index 対象の Markdown 文書を追加、移動、改名、対象範囲から�
 [req-001-sec-3-2]: REQ-001_overview.md#32-文書検索フロー- "39803d181958 DLID-eeaqehrykrje"
 [req-001-sec-3-1]: REQ-001_overview.md#31-システム全体フロー- "2602854e1c8b DLID-5e8mpztyp4me"
 [req-003-sec-10-1-2]: REQ-003_toc.md#1012-内容ハッシュ- "9622248dee25 DLID-c3prh9y4nbzw"
-[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "138f2eccc901 DLID-481cwc8365a3"
+[req-004-fr-006]: REQ-004_search.md#fr-006-文書検索- "0c77ab9df95a DLID-481cwc8365a3"
 [req-005-fr-007]: REQ-005_references.md#fr-007-文書-idを使用した参照- "3d899d6d5564 DLID-p7t2pht6h17a"
 [req-001-nfr-004]: REQ-001_overview.md#nfr-004-index-対象文書への書き込み境界- "a8b572ab45e7 DLID-kp2w32mbpdb8"
 [req-002-fr-001]: REQ-002_document-id.md#fr-001-文書-idの発行と読み取り- "8fe24cf5a303 DLID-z0g4zx0wr0cn"

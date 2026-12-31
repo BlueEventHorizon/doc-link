@@ -52,6 +52,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 | `read-sections`    | 節と文書の原文の取り出し、満たす先の取り出し、パスだけの取り出し、索引に依らないこと                               |
 | `resolve-dlid`     | [DLID]の解決、[ToC]の有無・状態に依らないこと、結果ファイル                                                        |
 | `update-links`     | リンク定義の書き直し、返す理由、書き込みの検証と取り消し                                                           |
+| `update-satisfies` | 充足の宣言の書き込みと確認の記録の更新、何も書かない失敗の条件、書き込みの検証と取り消し、結果ファイル             |
 | `query-worker`     | カスタム Agent の定義                                                                                              |
 | `toc-updater`      | カスタム Agent の定義                                                                                              |
 
@@ -89,6 +90,7 @@ uv run --python 3.15 --exclude-newer "3 days" --with markdown-it-py python tests
 | `test_scenario_8_docdb_backend.py`          | 検索基盤に依らず、検査と解決が同じ結果を返すこと                                                 |
 | `test_reference_update_flow.py`             | 参照の検査から書き直しまで                                                                       |
 | `test_reference_results_agree.py`           | 参照の検査と索引の構築が、同じ参照に同じ結果を返すこと                                           |
+| `test_satisfies_flow.py`                    | 充足の宣言を書いた後も、索引と[ToC]の更新が要らないこと                                          |
 | `test_input_boundaries.py`                  | 不正な引数を、どの入口もエラーの JSON で拒否すること                                             |
 | `test_external_config_absent.py`            | 呼び出し元の設定ファイルが無くても動くこと                                                       |
 

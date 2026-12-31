@@ -31,10 +31,12 @@ title に記録するのは、その先頭 12 文字（REQ-001 D-058）。title 
 - 複数行のコメントは、改行も除かれて前後の文字がつながる。空行になるかは、つながった 1 行で決める。`文 <!-- a` と
   `b -->` の 2 行は、`文` が残るので、改行も直後の空行も除かない
 - 文書の最後の行を改行ごと除き、その行が改行で終わっていないときは、残った最後の行の改行も除く
+- 上の行の除き方は、`remove_comment_lines` として公開する。[充足の宣言]の書き込みが、宣言を消すときに使う
 """
 
 import hashlib
 import re
+from collections.abc import Iterable, Sequence
 from functools import cached_property
 
 from markdown_reader import (
@@ -138,24 +140,40 @@ def _without_comments(document: MarkdownDocument) -> list[str]:
             lines[index] = ""
         lines[comment.end_line] = tail
 
+    comment_lines = [
+        (first, end)
+        for first, end in _joined_ranges(comments)
+        if is_blank_line("".join(lines[first:end]))
+    ]
+    remove_comment_lines(lines, source, comment_lines)
+    return lines
+
+
+def remove_comment_lines(
+    lines: list[str], source: Sequence[str], comment_lines: Iterable[tuple[int, int]]
+) -> None:
+    """コメントだけの行の範囲 `[開始, 終了)` と、直後に続く空行を、`lines` から除く（空の文字列にし、行の数は変えない）。
+
+    `source` は、文書の原文の行である。[充足の宣言]の書き込みが、宣言を消す範囲と、書いた後の検証にも使う。同じ範囲で
+    なければ、宣言を書いたり消したりしたときに、[内容ハッシュ]が変わるためである。
+    """
     removed: set[int] = set()
-    last = len(source) - 1
-    for first, end in _joined_ranges(comments):
-        if not is_blank_line("".join(lines[first:end])):
-            continue
-        while end <= last and is_blank_line(source[end]):
+    ends_with_comment = False
+    for first, end in comment_lines:
+        ends_with_comment = ends_with_comment or end == len(source)
+        while end < len(source) and is_blank_line(source[end]):
             end += 1
         removed.update(range(first, end))
     for index in removed:
         lines[index] = ""
 
     # コメントの行は、前の行の改行とともに加わる。最後の行として加わったときは、その改行も除く
-    ends_with_comment = bool(comments) and comments[-1].end_line == last
-    if ends_with_comment and last in removed and not source[last].endswith(_LINE_ENDS):
-        kept = next((i for i in range(last, -1, -1) if i not in removed), None)
+    if ends_with_comment and not source[-1].endswith(_LINE_ENDS):
+        kept = next(
+            (i for i in range(len(source) - 1, -1, -1) if i not in removed), None
+        )
         if kept is not None:
             lines[kept] = lines[kept].rstrip("\r\n")
-    return lines
 
 
 def _joined_ranges(comments: list[Comment]) -> list[tuple[int, int]]:

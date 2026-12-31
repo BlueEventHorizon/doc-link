@@ -54,8 +54,7 @@ class SkillMdTest(unittest.TestCase):
                 self.assertNotIn(needle, self.text)
 
     def test_every_named_skill_exists(self):
-        # 名前の形（小文字とハイフン）をした語のうち、SKILL の動詞で始まるもの。記録を更新する `update-satisfies` は、
-        # 名前が正しいことだけを確かめる（実在は、その SKILL のテストが確かめる）
+        # 名前の形（小文字とハイフン）をした語のうち、SKILL の動詞で始まるもの
         names = set(
             re.findall(
                 r"\b(?:get|read|resolve|list|find|check|update|index)-[a-z-]+",
@@ -63,7 +62,7 @@ class SkillMdTest(unittest.TestCase):
             )
         )
         self.assertIn("update-satisfies", names)
-        for name in names - {"update-satisfies"}:
+        for name in names:
             with self.subTest(name=name):
                 self.assertTrue((PLUGIN / "skills" / name / "SKILL.md").is_file())
 

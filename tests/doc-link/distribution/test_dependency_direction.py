@@ -54,6 +54,9 @@ DLID_ENTRIES = (
     "resolve-dlid/scripts/resolve_dlid.py",
     "update-links/scripts/link_writer.py",
     "update-links/scripts/update_links.py",
+    "update-satisfies/scripts/satisfies_plan.py",
+    "update-satisfies/scripts/satisfies_writer.py",
+    "update-satisfies/scripts/update_satisfies.py",
 )
 # [ToC]・検索の側のモジュール。`backend_config`（設定ファイル `.doc-link/config.json` の読み書き）は、DLID の形式・
 # シンボリックリンクの扱いも持つ共通の設定なので含めない

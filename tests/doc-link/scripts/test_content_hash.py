@@ -12,6 +12,7 @@ from content_hash import (  # noqa: E402
     document_content_hash,
     is_record_word,
     record_matches,
+    remove_comment_lines,
     section_content_hashes,
     title_value,
 )
@@ -465,6 +466,20 @@ class CommentTest(unittest.TestCase):
 
     def test_definitions_and_comments_are_both_removed(self):
         self.assert_hashed_as("# A\n\n<!-- a -->\n\n[r]: b.md\n\n後\n", "# A\n\n\n後\n")
+
+    def test_removing_only_the_given_comment_lines(self):
+        source = ["# A\n", "<!-- a -->\n", "\n", "<!-- b -->\n", "\n", "<!-- c -->"]
+        for ranges, remaining in (
+            ([], source),
+            ([(1, 2)], ["# A\n", "", "", "<!-- b -->\n", "\n", "<!-- c -->"]),
+            ([(5, 6)], ["# A\n", "<!-- a -->\n", "\n", "<!-- b -->\n", "", ""]),
+            ([(5, 6), (1, 2)], ["# A\n", "", "", "<!-- b -->\n", "", ""]),
+            ([(1, 2), (3, 4), (5, 6)], ["# A", "", "", "", "", ""]),
+        ):
+            with self.subTest(ranges=ranges):
+                lines = list(source)
+                remove_comment_lines(lines, source, ranges)
+                self.assertEqual(lines, remaining)
 
 
 class RandomDocumentsTest(unittest.TestCase):

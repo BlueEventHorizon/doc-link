@@ -249,7 +249,7 @@ SKILL は `/doc-link:<名前>` で呼ぶ。多くの SKILL は、文書の集ま
 次の順に使う。
 
 1. **書く。** 両方の節を読んでから、節と、その節が満たすものの全部を `update-satisfies` に渡す（`/doc-link:update-satisfies --set dl-7k3m2x dl-4w6t8z dl-9p2r5v`）。`--set` は宣言の全体を置き換える。新しい満たす先と、記録の無い満たす先に記録を付け、既にある記録は変えない。`--clear` は宣言を消す。内容ハッシュは宣言を含まないので、書いても索引は古くならず、変更影響の候補も増えない
-2. **調べる。** 要件と設計の文書を、合わせて `check-satisfies` に渡す（`/doc-link:check-satisfies --documents docs/requirements.md docs/design.md`）。誤り、まだ確かめていない満たす先、どの節にも満たされていない節の件数が返る。概要のように、もともと対応の要らない節もあるので、漏れかどうかは利用者が判断する
+2. **調べる。** 要件と設計の文書を、合わせて `check-satisfies` に渡す（`/doc-link:check-satisfies --documents docs/requirements.md docs/design.md`）。誤り、まだ確かめていない満たす先、どの節にも満たされていない節の件数が返る。概要のように、もともと対応の要らない節もあるので、漏れかどうかは利用者が判断する。対応が記録されていても、相手の節の内容がすべて満たされているとは限らない。doc-link は、満たされているかを判断しない
 3. **変わったら見直す。** 要件が変わると、`check-satisfies` がそれを `changed` として返す。要件と、それを満たす節の両方を読み（`read-sections` で両方の原文が得られる）、必要なら節を直してから、記録を更新する（`/doc-link:update-satisfies --confirm dl-7k3m2x dl-4w6t8z`）。読んでいない満たす先の記録は更新しない。更新すると、その変更は返らなくなる
 
 ### 基本の流れ

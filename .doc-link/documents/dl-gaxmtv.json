@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-gaxmtv",
-  "indexed_hash": "c347e1ec02d334da9e68dc60842134b6c96030d8fc98b5bc257aca63924b9e4a",
+  "indexed_hash": "145c17eb475e7a7e93138aca11a36b79d72394cad9339251db52565bf222beb9",
   "last_check": {
     "result": "success"
   },
@@ -130,6 +130,12 @@
       "section_id": "dl-gkbe9n"
     },
     {
+      "content_hash": "4f9727ee8fcb1bba9569b1277806c26bfd01673c75bcc01c2738a8592a7f69d9",
+      "heading": "対応の照会",
+      "position": 10,
+      "section_id": "dl-ka1b4p"
+    },
+    {
       "content_hash": "55f1af5e9383ac3cd23917f96fc94adf27c5f514107e710b7702579324700730",
       "heading": "用語",
       "position": 2,
@@ -148,7 +154,7 @@
       "section_id": "dl-708cz1"
     },
     {
-      "content_hash": "944f82eb4a17e32c82c03656159ec6b196aa5f9d10da015d3a2756a53d96d452",
+      "content_hash": "9553f800df26a1e2318deefa58bbc059405a6dfd283d16994e60fa6499477084",
       "heading": "REQ-009 充足の宣言",
       "position": 0,
       "section_id": "dl-p3n3j2"
@@ -158,12 +164,6 @@
       "heading": "通常の参照との区別",
       "position": 4,
       "section_id": "dl-tk19rg"
-    },
-    {
-      "content_hash": "a284cd462bb84dd8128c69b57d675acf90ef98feeb815dff6d5b012e04eab835",
-      "heading": "対応の照会",
-      "position": 10,
-      "section_id": "dl-ka1b4p"
     },
     {
       "content_hash": "bf958844b9fa7e0cd34da1d13f40ab402bd7c6b48a3c7e91778c2c4392ba4358",

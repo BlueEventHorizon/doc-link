@@ -231,7 +231,7 @@ Body text.
 Use the skills in this order:
 
 1. **Write.** Read both sections, then pass the section and everything it satisfies to `update-satisfies`: `/doc-link:update-satisfies --set dl-7k3m2x dl-4w6t8z dl-9p2r5v`. `--set` replaces the whole declaration. It adds a record to new targets and to targets that have none, and keeps existing records. `--clear` removes the declaration. Content hashes do not include the declaration, so writing one does not make the index stale or add impact candidates.
-2. **Check.** Pass the requirements and the designs together to `check-satisfies`: `/doc-link:check-satisfies --documents docs/requirements.md docs/design.md`. It returns the errors, the targets not confirmed yet, and the number of sections that no section satisfies. Sections such as an overview may need no counterpart, so whether one is missing is for you to decide.
+2. **Check.** Pass the requirements and the designs together to `check-satisfies`: `/doc-link:check-satisfies --documents docs/requirements.md docs/design.md`. It returns the errors, the targets not confirmed yet, and the number of sections that no section satisfies. Sections such as an overview may need no counterpart, so whether one is missing is for you to decide. A recorded match does not mean that everything in the target section is satisfied; doc-link does not judge that.
 3. **Review after a change.** When a requirement changes, `check-satisfies` returns it as `changed`. Read the requirement and the section that satisfies it (`read-sections` returns the text of both), fix the section if needed, then update the record: `/doc-link:update-satisfies --confirm dl-7k3m2x dl-4w6t8z`. Do not confirm targets you did not read; the change would no longer be returned.
 
 ### Typical workflow

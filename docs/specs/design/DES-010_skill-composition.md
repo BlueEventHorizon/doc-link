@@ -809,6 +809,6 @@ SKILL とカスタム Agent の間の依頼と結果は、[Agent とのデータ
 [dl-3e9m78]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み "170b00846f81 dl-3e9m78"
 [dl-e2wrde]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#満たす先の照会 "d7420ba7a057 dl-e2wrde"
 [dl-708cz1]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#節の内容の取り出し "809313da499e dl-708cz1"
-[dl-ka1b4p]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#対応の照会 "a284cd462bb8 dl-ka1b4p"
+[dl-ka1b4p]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#対応の照会 "4f9727ee8fcb dl-ka1b4p"
 [dl-jjvcpx]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#10-操作の入出力 "67e79f022c7c dl-jjvcpx"
 [dl-tja2c9]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#5-シーケンス図 "ef9a196a3f07 dl-tja2c9"

@@ -49,6 +49,8 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/check_satisfies.py" --project-root 
 
 `without_satisfies` と `unsatisfied` を、漏れと断定しない。概要や用語のように、もともと対応を持たない節も含む件数である。漏れかどうかは、呼び出し元が判断する。
 
+対応が記録されていても、満たす先の節の内容がすべて満たされているとは限らない。`unsatisfied` が 0 件でも、すべて満たされていると報告しない。
+
 ### 3. 見つかったものの扱い（呼び出し元向け）
 
 `changed` があるときは、1 件ずつ次の順に見直す。

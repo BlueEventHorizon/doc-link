@@ -540,7 +540,7 @@ SKILL は次の 4 つとする。書き込むもの、[DLID]を返すもの、�
 
 ### 10.5 check-satisfies<!-- dl-fbcytd -->
 
-<!-- satisfies: dl-ka1b4p(a284cd) -->
+<!-- satisfies: dl-ka1b4p(4f9727) -->
 
 `--documents`（[文書 ID]かパスの並び）か `--documents-file` を受け取る。調べられる文書の範囲・上限・調べられなかった理由は、節と直書きの照会（[DES-018 §4.2][dl-byjhpk]）と同じ部品で決める。[文書 ID]だけは、[DLID 索引]でなく、節探索で文書を決める。見つからない・2 か所以上にある[文書 ID]と、[セクション ID]を渡したときは、理由を `unresolved_id` とし、どれに当たるかを説明に書く。
 

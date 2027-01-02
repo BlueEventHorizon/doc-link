@@ -98,4 +98,4 @@ sequenceDiagram
 
 保存方式（JSON ファイル）、同一 ID の複数キー間での見え方は個別設計で決定済みである。これらの選択は対応する個別設計に理由と帰結を記録する。参照先を読めない場合も[ToC]の確定を止めない。
 
-[dl-wbn3fw]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#9-書き込み "685a485b8c23 dl-wbn3fw"
+[dl-wbn3fw]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md#9-書き込み "4e4daa212c06 dl-wbn3fw"

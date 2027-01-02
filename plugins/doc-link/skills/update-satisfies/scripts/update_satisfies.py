@@ -18,16 +18,17 @@
 
 ## 呼び出し方
 
-`update_satisfies.py [--project-root DIR] [--set SECTION TARGET ...] [--clear SECTION ...] [--confirm SECTION TARGET ...]
-[--requests-file FILE]`
+`update_satisfies.py [--project-root DIR] [--set SECTION TARGET ...] [--set-unconfirmed SECTION TARGET ...]
+[--clear SECTION ...] [--confirm SECTION TARGET ...] [--requests-file FILE]`
 
 - `--set`: 節の宣言を、渡した[満たす先]に置き換える。繰り返せる
+- `--set-unconfirmed`: `--set` と同じ。ただし、まだ確かめていないものとして書き、新しい記録を付けない。繰り返せる
 - `--clear`: 節の宣言を消す。繰り返せる
 - `--confirm`: 確かめた[満たす先]の確認の記録を更新する。繰り返せる
-- `--requests-file`: 同じ内容の JSON 配列。要素は `section` と、`satisfies`（空なら消す）か `confirm` のどちらか 1 つだけを
-  持つ。引数と合わせて使える
+- `--requests-file`: 同じ内容の JSON 配列。要素は `section` と、`satisfies`（`--set`。空なら消す）・`unconfirmed`
+  （`--set-unconfirmed`）・`confirm` のどれか 1 つだけを持つ。引数と合わせて使える
 
-`--set` と `--confirm` に[満たす先]が無いときは、書き忘れとみなして拒否する（終了コード 5）。
+`--set`・`--set-unconfirmed`・`--confirm` に[満たす先]が無いときは、書き忘れとみなして拒否する（終了コード 5）。
 
 ## 標準出力と結果ファイル
 
@@ -85,7 +86,7 @@ import script_output  # noqa: E402
 import state_store  # noqa: E402
 import target_spec  # noqa: E402
 from clock import utc_now  # noqa: E402
-from satisfies_plan import Request  # noqa: E402
+from satisfies_plan import Kind, Request  # noqa: E402
 from section_lookup import SectionLookup  # noqa: E402
 
 SKILL = satisfies_writer.SKILL_NAME
@@ -111,8 +112,9 @@ class RequestsRejected(Exception):
 def build_parser() -> argparse.ArgumentParser:
     parser = script_args.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--project-root", default=os.getcwd())
-    # 値の足りない `--set`・`--confirm` を、何も書かない失敗（終了コード 5）にするため、個数は `_requests_of` で確かめる
+    # 満たす先の足りない指定を、何も書かない失敗（終了コード 5）にするため、個数は `_requests_of` で確かめる
     parser.add_argument("--set", nargs="*", action="append", default=[])
+    parser.add_argument("--set-unconfirmed", nargs="*", action="append", default=[])
     parser.add_argument("--clear", nargs="+", action="extend", default=[])
     parser.add_argument("--confirm", nargs="*", action="append", default=[])
     parser.add_argument("--requests-file")
@@ -123,21 +125,29 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _requests_of(args: argparse.Namespace) -> list[Request]:
-    """引数とファイルの組（`--set`・`--clear`・`--confirm`・ファイルの順）。受理できなければ `RequestsRejected`。"""
+    """引数とファイルの組（`--set`・`--set-unconfirmed`・`--clear`・`--confirm`・ファイルの順）。
+
+    受理できなければ `RequestsRejected`。
+    """
+    replacing = (
+        ("--set", Kind.SET, args.set),
+        ("--set-unconfirmed", Kind.SET_UNCONFIRMED, args.set_unconfirmed),
+    )
+    confirming = (("--confirm", Kind.CONFIRM, args.confirm),)
     errors = [
         script_args.joined_option_message(value)
-        for values in (*args.set, args.clear, *args.confirm)
+        for values in (*args.set, *args.set_unconfirmed, args.clear, *args.confirm)
         for value in values
         if script_args.is_joined_option(value)
     ]
-    for option, groups in (("--set", args.set), ("--confirm", args.confirm)):
+    for option, _kind, groups in (*replacing, *confirming):
         errors += [
             _missing_targets(option, values) for values in groups if len(values) < 2
         ]
     requests = [
-        *(Request(values[0], tuple(values[1:])) for values in args.set if values),
+        *_requests_in_arguments(replacing),
         *(Request(section, ()) for section in args.clear),
-        *(Request(v[0], tuple(v[1:]), confirms=True) for v in args.confirm if v),
+        *_requests_in_arguments(confirming),
     ]
     if args.requests_file is not None:
         try:
@@ -146,18 +156,29 @@ def _requests_of(args: argparse.Namespace) -> list[Request]:
             errors += exc.errors
     if not requests and not errors:
         errors.append(
-            "書き込む節が 1 つも指定されていない。`--set`・`--clear`・`--confirm`・"
-            f"`{REQUESTS_FILE_OPTION}` のどれかで渡す"
+            "書き込む節が 1 つも指定されていない。`--set`・`--set-unconfirmed`・`--clear`・"
+            f"`--confirm`・`{REQUESTS_FILE_OPTION}` のどれかで渡す"
         )
     if errors:
         raise RequestsRejected(errors)
     return requests
 
 
+def _requests_in_arguments(
+    options: Iterable[tuple[str, Kind, list[list[str]]]],
+) -> list[Request]:
+    return [
+        Request(values[0], tuple(values[1:]), kind)
+        for _option, kind, groups in options
+        for values in groups
+        if values
+    ]
+
+
 def _missing_targets(option: str, values: list[str]) -> str:
     where = f"`{option}` の節 {values[0]} に" if values else f"`{option}` に、節と"
     message = f"{where}、満たす先が渡されていない。節の後に、満たす先を 1 つ以上並べる"
-    if option == "--set":
+    if option != "--confirm":
         message += "。宣言を消すときは `--clear` を使う"
     return message
 
@@ -174,9 +195,8 @@ def _requests_in_file(path: str) -> list[Request]:
         if fault is not None:
             errors.append(f"{label} の {number} 番目の要素を受理できない: {fault}")
             continue
-        confirms = "confirm" in item
-        targets = item["confirm" if confirms else "satisfies"]
-        requests.append(Request(item["section"], tuple(targets), confirms))
+        (kind,) = (kind for kind in Kind if kind in item)
+        requests.append(Request(item["section"], tuple(item[kind]), kind))
     if errors:
         raise RequestsRejected(errors)
     return requests
@@ -186,20 +206,20 @@ def _fault_of(item: object) -> str | None:
     """ファイルの要素を受理できない理由。受理できれば `None`。"""
     if not isinstance(item, dict):
         return "オブジェクトでない"
-    unknown = sorted(item.keys() - {"section", "satisfies", "confirm"})
+    unknown = sorted(item.keys() - {"section", *Kind})
     if unknown:
         return f"知らない項目がある: {', '.join(unknown)}"
     if not isinstance(item.get("section"), str):
         return "`section` に、節のセクション ID を文字列で書く"
-    names = [name for name in ("satisfies", "confirm") if name in item]
+    names = [kind for kind in Kind if kind in item]
     if len(names) != 1:
-        return "`satisfies` か `confirm` の、どちらか 1 つだけを書く"
+        return "`satisfies`・`unconfirmed`・`confirm` の、どれか 1 つだけを書く"
     (name,) = names
     targets = item[name]
     if not isinstance(targets, list) or not all(isinstance(v, str) for v in targets):
         return f"`{name}` は文字列の配列でなければならない"
-    if name == "confirm" and not targets:
-        return "`confirm` が空である。確かめた満たす先を 1 つ以上書く"
+    if name is not Kind.SET and not targets:
+        return f"`{name}` が空である。満たす先を 1 つ以上書く"
     return None
 
 

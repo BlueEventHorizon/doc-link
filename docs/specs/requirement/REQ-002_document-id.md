@@ -601,4 +601,4 @@ Forge が `.doc_structure.yaml` から解決した[ToC 識別キー]と対象指
 [dl-e6fkwz]: #93-dlidを発行するときの照合 "7d3aa081458b dl-e6fkwz"
 [DLID-ag3rwsh3paj1]: #613-固定の除外- "a773ec4a32d7 DLID-ag3rwsh3paj1"
 [dl-m1va8c]: ../reference-update/requirement/REQ-008_reference-update.md#起動と対象 "f465438b2514 dl-m1va8c"
-[dl-3e9m78]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み "170b00846f81 dl-3e9m78"
+[dl-3e9m78]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み "ec5544c5d919 dl-3e9m78"

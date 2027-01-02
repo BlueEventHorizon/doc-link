@@ -396,5 +396,5 @@ doc-link が[Index 対象文書]へ書き込めるのは、次の 3 つだけと
 [dl-fxv0k4]: REQ-005_references.md#基本の考え方 "bc09ee740ce6 dl-fxv0k4"
 [dl-k8ayw5]: REQ-002_document-id.md#6111-プロジェクトルートの下の-markdown "c98fd18fcb4c dl-k8ayw5"
 [dl-7p4qpk]: #参照の検査から書き直しまでの流れ "ae63c1da603e dl-7p4qpk"
-[dl-gkbe9n]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書式 "4ee05d7da070 dl-gkbe9n"
-[dl-3e9m78]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み "170b00846f81 dl-3e9m78"
+[dl-gkbe9n]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書式 "077160663989 dl-gkbe9n"
+[dl-3e9m78]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書き込み "ec5544c5d919 dl-3e9m78"

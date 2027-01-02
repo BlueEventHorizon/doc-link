@@ -138,7 +138,7 @@ class Base(ProjectTestCase):
 
 
 class WriteTest(Base):
-    """4 つの引数。"""
+    """5 つの引数。"""
 
     def setUp(self):
         super().setUp()
@@ -288,9 +288,11 @@ class RejectedRequestTest(Base):
             ("1 つも指定されていない", ()),
             ("満たす先が渡されていない", ("--set",)),
             ("`--clear` を使う", ("--set", D1)),
+            ("`--clear` を使う", ("--set-unconfirmed", D1)),
             ("満たす先が渡されていない", ("--confirm", D1)),
             ("満たす先が渡されていない", ("--set", D1, "--set", D2, R1)),
             ("別々の引数", ("--set", D1, R1, f"--clear {D2}")),
+            ("別々の引数", ("--set-unconfirmed", D1, R1, f"--clear {D2}")),
             ("別々の引数", ("--clear", D1, f"--set {D2} {R1}")),
             ("別々の引数", ("--confirm", D1, R1, "--key k")),
         ):
@@ -313,13 +315,17 @@ class RejectedRequestTest(Base):
             ("オブジェクトでない", D1),
             ("`section`", {"satisfies": [R1]}),
             ("`section`", {"section": 1, "satisfies": [R1]}),
-            ("どちらか 1 つだけ", {"section": D1}),
-            ("どちらか 1 つだけ", {"section": D1, "satisfies": [R1], "confirm": [R1]}),
+            ("どれか 1 つだけ", {"section": D1}),
+            (
+                "どれか 1 つだけ",
+                {"section": D1, "satisfies": [R1], "unconfirmed": [R1]},
+            ),
             ("知らない項目", {"section": D1, "satisfies": [R1], "path": "a.md"}),
             ("`satisfies` は文字列の配列", {"section": D1, "satisfies": R1}),
             ("`satisfies` は文字列の配列", {"section": D1, "satisfies": None}),
             ("`confirm` は文字列の配列", {"section": D1, "confirm": [1]}),
             ("`confirm` が空", {"section": D1, "confirm": []}),
+            ("`unconfirmed` が空", {"section": D1, "unconfirmed": []}),
         ):
             with self.subTest(item=item):
                 good = {"section": D3, "satisfies": [R1]}
@@ -587,6 +593,24 @@ class OtherOperationsTest(Base):
         self.assertEqual(self.checked()[0], [(D1, R2), (D1, R1), (D3, R2)])
         self.updated("--confirm", D1, R1)
         self.assertEqual(self.checked(), ([(D1, R2), (D3, R2)], []))
+
+    def test_an_unconfirmed_target_is_returned_until_it_is_confirmed(self):
+        """読む前に対応を書き、抜けを足し、読んだものから確かめる流れ。引数とファイルで同じになる。"""
+        for first in (
+            ("--set-unconfirmed", D3, R1),
+            self.requests_file([{"section": D3, "unconfirmed": [R1]}]),
+        ):
+            with self.subTest(first=first):
+                self.write("design/b.md", doc(DOC_B, section(D3)))
+                self.updated(*first)
+                written = doc(DOC_B, section(D3, declared(R1)))
+                self.assertEqual(self.read("design/b.md"), written)
+                self.assertEqual(self.checked(), ([], [(D3, R1)]))
+
+                self.updated("--set-unconfirmed", D3, R1, R2)
+                self.assertEqual(self.checked(), ([], [(D3, R1), (D3, R2)]))
+                self.updated("--confirm", D3, R2)
+                self.assertEqual(self.checked(), ([], [(D3, R1)]))
 
 
 @unittest.skipUnless(shutil.which("uv"), "uv が使えない環境では実行しない")

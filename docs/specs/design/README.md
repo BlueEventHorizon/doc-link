@@ -43,5 +43,5 @@ doc_link_id: DLID-zvepba87h7zk
 [des-018]: DES-018_markdown_files_detail_design.md "97a9acd05777 dl-2b404c"
 [des-015]: ../reference-update/design/DES-015_reference_update_design.md "9ef43fd76401 dl-rvbz5p"
 [des-016]: ../reference-update/design/DES-016_reference_update_detail_design.md "96e9da8f857c dl-xvkxzt"
-[dl-gkbe9n]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書式 "4ee05d7da070 dl-gkbe9n"
-[des-019]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md "e7bd38e85ab6 dl-2d12a8"
+[dl-gkbe9n]: ../satisfies-metadata/requirement/REQ-009_satisfies-metadata.md#宣言の書式 "077160663989 dl-gkbe9n"
+[des-019]: ../satisfies-metadata/design/DES-019_satisfies_metadata_design.md "87fecf0bfcfc dl-2d12a8"

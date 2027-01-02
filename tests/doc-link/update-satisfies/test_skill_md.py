@@ -27,7 +27,13 @@ class SkillMdTest(unittest.TestCase):
         self.assertEqual(set(self.keys), {"name", "description", "argument-hint"})
 
     def test_every_option_is_shown_and_explained(self):
-        for option in ("--set", "--clear", "--confirm", "--requests-file"):
+        for option in (
+            "--set",
+            "--set-unconfirmed",
+            "--clear",
+            "--confirm",
+            "--requests-file",
+        ):
             with self.subTest(option=option):
                 self.assertRegex(self.keys["argument-hint"], rf"{option} <")
                 self.assertRegex(self.body, rf"\n- `{option} <")
@@ -92,6 +98,8 @@ class SkillMdTest(unittest.TestCase):
             "満たす先と、それを満たす節の両方を読む",
             "`--confirm` には、読んで確かめた満たす先だけを渡す",
             "読まずにまとめて渡さない",
+            "読んでいない対応は、`--set-unconfirmed` で書く",
+            "未確認の満たす先がある節に、`--set` を使わない",
         )
 
     def test_every_exit_code_has_its_handling(self):

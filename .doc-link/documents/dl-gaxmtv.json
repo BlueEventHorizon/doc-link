@@ -1,6 +1,6 @@
 {
   "doc_link_id": "dl-gaxmtv",
-  "indexed_hash": "145c17eb475e7a7e93138aca11a36b79d72394cad9339251db52565bf222beb9",
+  "indexed_hash": "89b91bff7993d7ede02193cd0e479571ac772ee8859350ca84109538d588edd4",
   "last_check": {
     "result": "success"
   },
@@ -100,16 +100,10 @@
   ],
   "sections": [
     {
-      "content_hash": "170b00846f81339137d7ae9bff75aade8dd8c9cef14948659235890b68826dc3",
-      "heading": "宣言の書き込み",
-      "position": 6,
-      "section_id": "dl-3e9m78"
-    },
-    {
-      "content_hash": "1e7fd4db63393f5ea4b0e9874dee359d6f0dbf6064b821431b56a6770f155cb9",
-      "heading": "受け入れ条件",
-      "position": 13,
-      "section_id": "dl-ecsetr"
+      "content_hash": "0771606639897491d97409e1a6bf5853b57df00a37d482ef70c936602d74730d",
+      "heading": "宣言の書式",
+      "position": 3,
+      "section_id": "dl-gkbe9n"
     },
     {
       "content_hash": "21d693ddd60df290cbb3e7d67e26bd42f27a2775d577da844840f7524c23f32e",
@@ -118,16 +112,16 @@
       "section_id": "dl-rw7rhg"
     },
     {
+      "content_hash": "440165ae31a1f432ce9b4644646f82b3d2ab422b0112f673e3ddf77a33edf2db",
+      "heading": "REQ-009 充足の宣言",
+      "position": 0,
+      "section_id": "dl-p3n3j2"
+    },
+    {
       "content_hash": "4afdbb2a60c22f249f3a9fa5ef124a396e14f0f90afffd927de2d6f6c3832069",
       "heading": "概要",
       "position": 1,
       "section_id": "dl-bk9w1g"
-    },
-    {
-      "content_hash": "4ee05d7da070a38fc34c9cd3f71b7b8cdd751666a8e14b52d4e02b9934800c46",
-      "heading": "宣言の書式",
-      "position": 3,
-      "section_id": "dl-gkbe9n"
     },
     {
       "content_hash": "4f9727ee8fcb1bba9569b1277806c26bfd01673c75bcc01c2738a8592a7f69d9",
@@ -142,6 +136,12 @@
       "section_id": "dl-brpa4d"
     },
     {
+      "content_hash": "72d7003ff237f9dcc247bf5578c5d4dc96c72e948812c581e55acc0db9b5ace3",
+      "heading": "受け入れ条件",
+      "position": 13,
+      "section_id": "dl-ecsetr"
+    },
+    {
       "content_hash": "7683d63dcb9245312a24c99d331d19028e1e884426e2937d95f764fe9a09d306",
       "heading": "エラーケース",
       "position": 12,
@@ -152,12 +152,6 @@
       "heading": "節の内容の取り出し",
       "position": 9,
       "section_id": "dl-708cz1"
-    },
-    {
-      "content_hash": "9553f800df26a1e2318deefa58bbc059405a6dfd283d16994e60fa6499477084",
-      "heading": "REQ-009 充足の宣言",
-      "position": 0,
-      "section_id": "dl-p3n3j2"
     },
     {
       "content_hash": "9fe15535a716296344fe0ed7feade20cda400037e4d76fe208a21b2568696815",
@@ -182,6 +176,12 @@
       "heading": "満たす先の照会",
       "position": 8,
       "section_id": "dl-e2wrde"
+    },
+    {
+      "content_hash": "ec5544c5d91988b0a9ef875b3e4f103c14ac8a4631fb2dc035c38256093cf847",
+      "heading": "宣言の書き込み",
+      "position": 6,
+      "section_id": "dl-3e9m78"
     }
   ]
 }

@@ -17,6 +17,7 @@ import state_store  # noqa: E402
 import target_spec  # noqa: E402
 from satisfies import SatisfiedTarget, confirmation_of  # noqa: E402
 from satisfies_plan import (  # noqa: E402
+    Kind,
     PlanRejected,
     RecordedScopes,
     Request,
@@ -50,7 +51,7 @@ def replace(dlid, *targets):
 
 
 def confirm(dlid, *targets):
-    return Request(dlid, targets, confirms=True)
+    return Request(dlid, targets, Kind.CONFIRM)
 
 
 class PlanTestCase(ProjectTestCase):
@@ -149,6 +150,19 @@ class ReplaceTest(PlanTestCase):
     def test_a_target_in_the_same_document(self):
         self.design(section(D1), section(D2))
         self.assertEqual(self.planned(replace(D1, D2)).targets, (self.current(D2),))
+
+
+class ReplaceUnconfirmedTest(PlanTestCase):
+    def test_no_record_is_added_and_an_existing_one_is_kept(self):
+        self.design(section(D1, f"{R1}({OLD}) {R2}"))
+        planned = self.planned(Request(D1, (R3, R2, R1, R3), Kind.SET_UNCONFIRMED))
+        self.assertEqual(
+            planned.targets,
+            (SatisfiedTarget(R3), SatisfiedTarget(R2), SatisfiedTarget(R1, OLD)),
+        )
+        self.assertEqual(
+            planned.after_text, f"<!-- satisfies: {R3} {R2} {R1}({OLD}) -->"
+        )
 
 
 class ConfirmTest(PlanTestCase):

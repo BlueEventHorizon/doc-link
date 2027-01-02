@@ -28,6 +28,7 @@ import os
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from enum import StrEnum
 from functools import cache
 from pathlib import Path
 
@@ -60,17 +61,28 @@ NOT_DECLARED = "not_declared"
 OUT_OF_SCOPE = "out_of_scope"
 
 
+class Kind(StrEnum):
+    """組の種類。値は、`--requests-file` の要素の項目の名前である。"""
+
+    #: 宣言を置き換え、記録の無い[満たす先]に、今の値を記録する
+    SET = "satisfies"
+    #: 宣言を置き換え、新しい記録を付けない
+    SET_UNCONFIRMED = "unconfirmed"
+    #: 宣言にある[満たす先]の、確認の記録だけを今の値に更新する
+    CONFIRM = "confirm"
+
+
 @dataclass(frozen=True)
 class Request:
     """書き込みの組 1 つ。
 
-    `confirms` が偽なら、`section` の宣言を `targets` に置き換える（空なら消す）。真なら、宣言にある `targets` の
-    確認の記録だけを、今の値に更新する。
+    `kind` が `CONFIRM` なら、宣言にある `targets` の記録を更新する。ほかは、`section` の宣言を `targets` に置き換える
+    （空なら消す）。
     """
 
     section: str
     targets: tuple[str, ...]
-    confirms: bool = False
+    kind: Kind = Kind.SET
 
 
 @dataclass(frozen=True)
@@ -219,7 +231,7 @@ def _new_targets(
     current: Callable[[str], SatisfiedTarget],
 ) -> tuple[SatisfiedTarget, ...]:
     """新しい宣言の[満たす先]の並び。`declared` は、今の宣言の並び。"""
-    if request.confirms:
+    if request.kind is Kind.CONFIRM:
         return tuple(
             current(target.dlid) if target.dlid in request.targets else target
             for target in declared
@@ -228,8 +240,9 @@ def _new_targets(
     recorded = {
         target.dlid: target for target in declared if target.confirmation is not None
     }
+    added = SatisfiedTarget if request.kind is Kind.SET_UNCONFIRMED else current
     return tuple(
-        recorded.get(dlid) or current(dlid) for dlid in dict.fromkeys(request.targets)
+        recorded.get(dlid) or added(dlid) for dlid in dict.fromkeys(request.targets)
     )
 
 
@@ -299,7 +312,7 @@ def _target_errors(
             f"満たす先に、節でなく文書 ID が渡された: {dlid}（{found.located.path}）"
         )
         errors.append(PlanError(dlid, DOCUMENT_ID, message))
-    if request.confirms and satisfaction.targets is not None:
+    if request.kind is Kind.CONFIRM and satisfaction.targets is not None:
         if all(target.dlid != dlid for target in satisfaction.targets):
             message = (
                 f"確認の記録を更新する {dlid} が、{request.section} の充足の宣言に無い"

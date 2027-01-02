@@ -48,7 +48,7 @@ ToC 識別キー・ディレクトリ・除外の指定は受け取らない。�
 script を 1 回だけ呼ぶ。
 
 ```bash
-uv run --locked "${CLAUDE_SKILL_DIR}/scripts/update_satisfies.py" --project-root "${CLAUDE_PROJECT_DIR}" {受け取った --set・--clear・--confirm・--requests-file の引数}
+uv run --locked "${CLAUDE_SKILL_DIR}/scripts/update_satisfies.py" --project-root "${CLAUDE_PROJECT_DIR}" {受け取った --set・--set-unconfirmed・--clear・--confirm・--requests-file の引数}
 ```
 
 - 終了コードが 0 のときは、完了した。渡した宣言が今の宣言と同じで、書く必要が無かったときも 0 である。手順 2 へ進む
@@ -81,7 +81,7 @@ uv run --locked "${CLAUDE_SKILL_DIR}/scripts/update_satisfies.py" --project-root
 | DLID の書式に合わない・文書 ID である・文書 ID が渡された | 節のセクション ID を渡す。文書の節は `list-sections` で得られる                                                                                                                                                                                                                  |
 | 書き込む節と満たす先が、同じ節である                      | 満たす先から外す                                                                                                                                                                                                                                                                 |
 | 組が 2 つ以上ある                                         | 同じ節への指定を、1 つにまとめる                                                                                                                                                                                                                                                 |
-| 確認の記録を更新する満たす先が、宣言に無い                | 今の並びを `get-satisfies` で確かめる。加えるなら `--set` で全体を渡す                                                                                                                                                                                                           |
+| 確認の記録を更新する満たす先が、宣言に無い                | 今の並びを `get-satisfies` で確かめる。加えるなら `--set` で全体を渡す。未確認の満たす先がある節なら、`--set-unconfirmed` で加えてから、もう一度 `--confirm` に渡す                                                                                                              |
 | 充足の宣言に誤りがある                                    | 示された行の宣言を、手で直す。1 つの節に 1 つだけ、見出しの直後の、それだけの行に置く                                                                                                                                                                                            |
 | どの文書スコープにも入っていない                          | その文書へ書いてよいかを利用者に確かめる。よければ、その文書を含む対象の指定で `index-dlid`（ToC を使うときは `index-docs`）を実行し、範囲を記録する。既にあるキーに実行すると記録が置き換わるので、今の範囲も含めて指定する。満たす先の文書は、文書スコープに入っていなくてよい |
 | 文書スコープが記録されていない・記録を読めない            | `errors` が示す方法で、範囲を記録する                                                                                                                                                                                                                                            |

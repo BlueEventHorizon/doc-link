@@ -37,6 +37,8 @@ class SkillMdTest(unittest.TestCase):
             with self.subTest(option=option):
                 self.assertRegex(self.keys["argument-hint"], rf"{option} <")
                 self.assertRegex(self.body, rf"\n- `{option} <")
+                # 呼び出しの例に無いと、受け取った引数を script に渡し忘れる
+                self.assertRegex(self.body, rf"\{{受け取った [^}}]*{option}[・ ]")
 
     def test_the_description_tells_the_similar_skills_apart(self):
         for skill in ("check-satisfies", "get-satisfies", "update-links", "embed-dlid"):

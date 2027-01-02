@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.1] - 2027-01-02
+
+### doc-link
+
+- **feat**: `update-satisfies` に `--set-unconfirmed` を追加した（`--requests-file` では `unconfirmed`）。節が満たす節を、まだ確かめていないものとして書く。確認の記録を付けないので、読んで `--confirm` に渡すまで、`check-satisfies` が `unconfirmed` として返す。ほかの形で書かれた対応を、読む前にまとめて移すときに使う。既にある記録と、`--set`・`--clear`・`--confirm` の動きは変わらない。
+- **docs**: 1 つの節を複数の節で分担して満たすときは、それぞれの節に同じ満たす先を並べることを、要件に明記した。
+- **docs**: `check-satisfies` の結果の読み方を、SKILL.md・README・要件に書いた。対応が記録されていても、満たす先の節の内容がすべて満たされているとは限らない。`unsatisfied` と `without_satisfies` は、渡した全文書の合計なので、漏れの件数として読まない。
+
+### marketplace
+
+- **chore**: doc-link 0.4.1 のリリースに伴い marketplace バージョンをバンプ。
+
 ## [0.4.0] - 2026-12-31
 
 ### doc-link

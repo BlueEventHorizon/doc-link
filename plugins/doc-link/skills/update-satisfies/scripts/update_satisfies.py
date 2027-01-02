@@ -26,7 +26,8 @@
 - `--clear`: 節の宣言を消す。繰り返せる
 - `--confirm`: 確かめた[満たす先]の確認の記録を更新する。繰り返せる
 - `--requests-file`: 同じ内容の JSON 配列。要素は `section` と、`satisfies`（`--set`。空なら消す）・`unconfirmed`
-  （`--set-unconfirmed`）・`confirm` のどれか 1 つだけを持つ。引数と合わせて使える
+  （`--set-unconfirmed`）・`confirm` のどれか 1 つだけを持つ。空にできるのは `satisfies` だけである。引数と
+  合わせて使える
 
 `--set`・`--set-unconfirmed`・`--confirm` に[満たす先]が無いときは、書き忘れとみなして拒否する（終了コード 5）。
 

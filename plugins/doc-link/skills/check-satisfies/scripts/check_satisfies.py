@@ -36,7 +36,8 @@
   - `documents`（調べた文書の数）・`sections`（節の数）
   - `changed`・`unconfirmed`・`errors`（結果ファイルの同じ名前の配列の件数）・`errors_by_kind`（種類ごとの内訳。0 件の
     種類も持つ）
-  - `without_satisfies`（`satisfies` が空の節の数）・`unsatisfied`（`satisfied_by` が空の節の数）
+  - `without_satisfies`（`satisfies` が空の節の数）・`unsatisfied`（`satisfied_by` が空の節の数）。どちらも、
+    渡したすべての文書の合計で、満たす側と満たされる側の節が混ざる。漏れの件数ではない
   - `unexamined_documents`（調べられなかった指定の数）・`unexamined_by_reason`（理由ごとの内訳。0 件の理由も持つ）
   - `unsearched_documents`（節を探すときに読めなかった文書とディレクトリの数）
 - `warnings`: 警告（自然文の配列）

@@ -26,7 +26,7 @@ argument-hint: "--set <節> <満たす先> [...] | --set-unconfirmed <節> <満�
 - `--set-unconfirmed <節> <満たす先>...`: `--set` と同じように置き換えるが、新しい満たす先と、記録の無い満たす先に、記録を付けない。既にある記録は変えない。両方の節をまだ読んでいない対応を書くときに使う。節ごとに繰り返す
 - `--clear <節>...`: 節の宣言を消す
 - `--confirm <節> <満たす先>...`: 宣言に既にある満たす先のうち、渡したものの確認の記録だけを、今の値に更新する。並びと、渡さなかったものの記録は変えない。節ごとに `--confirm` を繰り返す
-- `--requests-file <ファイル>`: 上と同じ内容の JSON 配列を持つファイル。件数が多いときに使い、値を引数へ書き写さない。要素は、`section`（節）と、`satisfies`（`--set` と同じ配列。空なら `--clear` と同じ）・`unconfirmed`（`--set-unconfirmed` と同じ配列）・`confirm`（`--confirm` と同じ配列）のどれか 1 つだけを持つオブジェクトである。例: `[{"section": "dl-xxxxxx", "satisfies": ["dl-yyyyyy"]}, {"section": "dl-zzzzzz", "confirm": ["dl-yyyyyy"]}]`
+- `--requests-file <ファイル>`: 上と同じ内容の JSON 配列を持つファイル。件数が多いときに使い、値を引数へ書き写さない。要素は、`section`（節）と、`satisfies`（`--set` と同じ配列。空なら `--clear` と同じ）・`unconfirmed`（`--set-unconfirmed` と同じ配列）・`confirm`（`--confirm` と同じ配列）のどれか 1 つだけを持つオブジェクトである。`unconfirmed` と `confirm` に、空の配列は渡せない。例: `[{"section": "dl-xxxxxx", "satisfies": ["dl-yyyyyy"]}, {"section": "dl-wwwwww", "unconfirmed": ["dl-yyyyyy"]}, {"section": "dl-zzzzzz", "confirm": ["dl-yyyyyy"]}]`
 
 同じ節は、1 回の呼び出しで、どれか 1 つに 1 度だけ渡す。
 
